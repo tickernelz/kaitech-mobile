@@ -13,6 +13,7 @@ export const flingDpPerMs = 0.8;
 const defaultPanelHeight = 300;
 const panelMin = 260;
 const panelMax = 360;
+const reachSlop = 1;
 export const searchPanelHeight = 196;
 
 export type PanelTab = 'emoji' | 'sticker' | 'gif';
@@ -58,6 +59,16 @@ export function emojiRows(recent: string[]): EmojiRow[] {
   add('recent', recent);
   for (const group of emojiGroups()) add(group.category, group.items.map((item) => item.emoji));
   return rows;
+}
+
+export function sectionAt<S>(rows: readonly { section: S }[], headers: readonly number[], top: (index: number) => number | undefined, offset: number): S | null {
+  let shown: S | null = headers.length ? rows[headers[0]].section : null;
+  for (const index of headers) {
+    const y = top(index);
+    if (y === undefined || y > offset + reachSlop) break;
+    shown = rows[index].section;
+  }
+  return shown;
 }
 
 export function stickerSections(shelf: StickerShelf, titles: { favorites: string; recent: string }): StickerSection[] {

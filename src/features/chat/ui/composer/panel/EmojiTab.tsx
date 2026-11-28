@@ -12,7 +12,7 @@ import { Text } from '../../../../../ui/Text';
 import { noteEmoji, recentEmoji, rememberSkin, searchEmoji, skinFor, skinTones, supportsSkin, withSkin } from '../../../emoji/emoji';
 import type { Sticker } from '../../../types';
 import { StickerCell } from './StickerCell';
-import { emojiColumns, emojiRows, type EmojiRow, type EmojiSection } from './logic';
+import { emojiColumns, emojiRows, sectionAt, type EmojiRow, type EmojiSection } from './logic';
 import { useWhenPanelShows } from './paging';
 import { reachBelow, touchTarget } from '../../../../../ui/touch';
 
@@ -193,10 +193,7 @@ export function EmojiTab({
               getItemType={(row) => row.type}
               stickyHeaderIndices={headers}
               keyboardShouldPersistTaps="handled"
-              onViewableItemsChanged={({ viewableItems }) => {
-                const first = viewableItems.find((entry) => entry.item);
-                if (first?.item) setActive(first.item.section);
-              }}
+              onScroll={(event) => setActive(sectionAt(rows, headers, (index) => list.current?.getLayout(index)?.y, event.nativeEvent.contentOffset.y))}
               renderItem={({ item, index }) =>
                 item.type === 'header' ? (
                   <Text variant="footnote" tone="inkSoft" style={[styles.header, { backgroundColor: colors.canvas }]} accessibilityRole="header">

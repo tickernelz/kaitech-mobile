@@ -13,7 +13,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
 jest.mock('../src/auth/session', () => ({ getSession: () => mockSession, onAccountForgotten: (listener: (id: string) => void) => mockForgotten.push(listener) }));
 
 const { noteEmoji, recentEmoji, rememberSkin, skinFor, supportsSkin, withSkin } = require('../src/features/chat/emoji/emoji') as typeof import('../src/features/chat/emoji/emoji');
-const { emojiColumns, emojiRows, halfPanelHeight, handleOutcome, lastPanelTab, problemOf, rememberPanelTab, stickerSections } = require('../src/features/chat/ui/composer/panel/logic') as typeof import('../src/features/chat/ui/composer/panel/logic');
+const { emojiColumns, emojiRows, halfPanelHeight, handleOutcome, lastPanelTab, problemOf, rememberPanelTab, sectionAt, stickerSections } = require('../src/features/chat/ui/composer/panel/logic') as typeof import('../src/features/chat/ui/composer/panel/logic');
 
 const sticker = (id: number) => ({ source: 'pack' as const, id, packId: 1, alt: `s${id}`, animated: false, width: 512, height: 512, url: `/s/${id}`, poster: `/p/${id}` });
 
@@ -71,6 +71,32 @@ describe('emoji list rows', () => {
 
   it('has no recent section when nothing was used yet', () => {
     expect(emojiRows([])[0]).toEqual({ type: 'header', section: 'smileys' });
+  });
+});
+
+describe('category in view', () => {
+  const rows = emojiRows([]);
+  const headers = rows.flatMap((row, index) => (row.type === 'header' ? [index] : []));
+  const tops = rows.reduce<number[]>((acc, row, index) => [...acc, index ? acc[index - 1] + (rows[index - 1].type === 'header' ? 32 : 46) : 0], []);
+  const top = (index: number) => tops[index];
+  const food = rows.findIndex((row) => row.type === 'header' && row.section === 'food');
+  const travel = rows.findIndex((row) => row.type === 'header' && row.section === 'travel');
+
+  it('is the jumped-to category when the list lands a pixel short of its header', () => {
+    expect(rows[food - 1].section).toBe('nature');
+    expect(sectionAt(rows, headers, top, tops[food] - 0.6)).toBe('food');
+  });
+
+  it('is the category whose header is stuck at the top while scrolling by hand', () => {
+    expect(sectionAt(rows, headers, top, 0)).toBe('smileys');
+    expect(sectionAt(rows, headers, top, tops[food] - 23)).toBe('nature');
+    expect(sectionAt(rows, headers, top, (tops[food] + tops[travel]) / 2)).toBe('food');
+    expect(sectionAt(rows, headers, top, tops[tops.length - 1])).toBe('symbols');
+  });
+
+  it('stops at a header the list has not laid out yet', () => {
+    expect(sectionAt(rows, headers, (index) => (index < food ? tops[index] : undefined), tops[travel])).toBe('nature');
+    expect(sectionAt([], [], top, 100)).toBeNull();
   });
 });
 
