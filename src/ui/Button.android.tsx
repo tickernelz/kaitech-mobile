@@ -1,7 +1,7 @@
 import { ActivityIndicator, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { Pressable } from './Pressable';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
-import { space, useTheme } from '../theme';
+import { disabledOpacity, space, useTheme } from '../theme';
 import { spring } from '../theme/motion';
 import { Text } from './Text';
 
@@ -32,7 +32,7 @@ export function Button({
     if (!reduceMotion) corner.set(withSpring(to, spring.spatialFast));
   };
   return (
-    <Animated.View style={[styles.shape, shape, { backgroundColor: muted && kind !== 'plain' ? `${material.onSurface}1F` : fill }, style]}>
+    <Animated.View style={[styles.shape, shape, { backgroundColor: fill, opacity: muted ? disabledOpacity : 1 }, style]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: !!inactive, busy }}
@@ -52,7 +52,7 @@ export function Button({
         {busy ? (
           <ActivityIndicator color={ink} />
         ) : (
-          <Text variant="headline" style={[styles.label, { color: muted ? `${material.onSurface}61` : ink }]}>
+          <Text variant="headline" style={[styles.label, { color: ink }]}>
             {label}
           </Text>
         )}
