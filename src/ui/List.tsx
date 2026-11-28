@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { PixelRatio, StyleSheet, Switch, View } from 'react-native';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 import { Pressable } from './Pressable';
 import { radioGeometry } from './radio';
 import { radius, space, stroke, useTheme } from '../theme';
 import type { RowBind } from './RowActions';
+import { Switch } from './Switch';
 import { Text } from './Text';
 
 export function Section({ title, children }: { title?: string; children: ReactNode }) {
@@ -122,16 +123,7 @@ export function ToggleRow({
       testID={testID}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}>
       <Lines title={title} detail={detail} />
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Switch
-          value={value}
-          disabled={disabled}
-          trackColor={{ true: colors.primary, false: colors.lineStrong }}
-          thumbColor={colors.surface}
-          ios_backgroundColor={colors.lineStrong}
-          testID={testID ? `${testID}-switch` : undefined}
-        />
-      </View>
+      <Switch value={value} disabled={disabled} testID={testID ? `${testID}-switch` : undefined} />
     </Pressable>
   );
 }
@@ -151,5 +143,5 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: 2 },
   radio: { width: radio.ring, height: radio.ring, borderRadius: radio.ring / 2, borderWidth: radio.border, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: radio.dot, height: radio.dot, borderRadius: radio.dot / 2 },
-  divider: { height: stroke.hairline, marginLeft: 16 },
+  divider: { height: stroke.hairline, marginLeft: space.lg },
 });
