@@ -298,7 +298,7 @@ export function ClientHome() {
     }
   };
   return (
-    <SafeAreaView edges={['top', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-home">
+    <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-home">
       <TopAppBar title={t('tabs.home')} scrolled={bar.scrolled} actions={<HeaderActions />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.lg + tabSpace }]}
