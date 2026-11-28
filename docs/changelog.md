@@ -2,6 +2,17 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.4 - 2026-11-28
+
+### Changed
+
+- Architecture docs state when the client Home may stop sending `questions_left`: builds 0.17.0 to 0.20.1 read it, so it can go only once a minimum app version at or above the first release carrying #194 is enforced. No app behaviour change (#197, ZHA-8163).
+
+### Fixed
+
+- A selected emoji category, sticker source, emoji in the picker and your own reaction in the message actions draw the selection tone with a 2 dp outline, so the selection reaches 3:1 against every surface instead of 1.03 to 1.33; cells keep their size and touch area. Selected emoji category and sticker source icons switch to the filled variant (#196, ZHA-8160).
+- Every one-line list filter (activity assignee, call invite, minutes screens, records relation, record list, sections, choice sheets) uses the 48 dp search capsule with a search icon instead of the floating-label field, and the capsule draws the 2 dp focus outline while it has focus (#200, ZHA-8153).
+
 ## 0.20.3 - 2026-11-28
 
 ### Fixed
