@@ -54,7 +54,7 @@ export function ActionSheet({
       <View style={styles.head}>
         {page ? <IconButton icon="back" label={t('row.back')} onPress={() => setPage(null)} testID="row-sheet-back" /> : null}
         <View style={styles.flex}>
-          <Text variant="headline" accessibilityRole="header" numberOfLines={2}>
+          <Text variant="title" accessibilityRole="header" numberOfLines={2}>
             {page ? page.label : title}
           </Text>
           {!page && subtitle ? (

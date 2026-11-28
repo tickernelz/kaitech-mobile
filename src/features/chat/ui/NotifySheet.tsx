@@ -85,7 +85,7 @@ export function NotifySheet({
     <Overlay visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('actions.close')}>
         <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="notify-sheet">
-          <Text variant="headline" accessibilityRole="header" style={styles.title}>
+          <Text variant="title" accessibilityRole="header" style={styles.title}>
             {t('notify.title')}
           </Text>
           {status ? (

@@ -57,7 +57,7 @@ export function MoreSheet({
           onPress={() => undefined}
           accessibilityViewIsModal
           testID={testID}>
-          <Text variant="headline" accessibilityRole="header" style={styles.title}>
+          <Text variant="title" accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           {searchable ? (

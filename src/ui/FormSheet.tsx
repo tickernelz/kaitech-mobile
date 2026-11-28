@@ -51,7 +51,7 @@ export function FormSheet({
   };
   const form = (
     <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-      <Text variant="headline" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header">
         {title}
       </Text>
       {lines.map((line, index) => (

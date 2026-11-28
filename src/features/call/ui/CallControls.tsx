@@ -189,7 +189,7 @@ export function MoreSheet({
         <View style={[styles.grabber, { backgroundColor: colors.lineStrong }]} />
         {view === 'people' ? (
           <ScrollView style={styles.peopleList}>
-            <Text variant="headline" accessibilityRole="header" style={styles.sheetTitle}>
+            <Text variant="title" accessibilityRole="header" style={styles.sheetTitle}>
               {t('people')}
             </Text>
             {people.map((person) => (
