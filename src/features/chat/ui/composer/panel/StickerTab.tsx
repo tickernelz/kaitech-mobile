@@ -17,7 +17,7 @@ import { usePaged, useVisiblePlaying } from './paging';
 import { MediaPreview } from './Preview';
 import { StickerCell } from './StickerCell';
 import { PanelState, Skeleton } from './states';
-import { problemOf, stickerColumns, stickerRows, stickerSections, type StickerRow } from './logic';
+import { problemOf, sectionAt, stickerColumns, stickerRows, stickerSections, type StickerRow } from './logic';
 
 export function StickerTab({
   shelf,
@@ -106,11 +106,8 @@ export function StickerTab({
             keyExtractor={(row, index) => (row.type === 'header' ? `h-${row.section}` : `r-${row.section}-${index}`)}
             getItemType={(row) => row.type}
             stickyHeaderIndices={headers}
-            onViewableItemsChanged={(info) => {
-              visible.onViewableItemsChanged(info);
-              const first = info.viewableItems.find((entry) => entry.item);
-              if (first?.item) setActive(first.item.section);
-            }}
+            onScroll={(event) => setActive(sectionAt(rows, headers, (index) => list.current?.getLayout(index)?.y, event.nativeEvent.contentOffset.y))}
+            onViewableItemsChanged={visible.onViewableItemsChanged}
             viewabilityConfig={visible.viewabilityConfig}
             renderItem={({ item, index }) =>
               item.type === 'header' ? (
