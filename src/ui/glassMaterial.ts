@@ -19,7 +19,7 @@ export function glassMaterial(scheme: Scheme, thickness: Thickness = 'regular', 
   const white = colorsFor('light').surface;
   return {
     tint: `${android ? material.surfaceContainerHighest : colors.glass}${body[thickness][scheme]}`,
-    edge: android ? material.outlineVariant : colors.lineStrong,
+    edge: colors.lineStrong,
     sheen: `${white}${sheen[scheme]}`,
     well: `${white}${well[scheme]}`,
     shadow: `0px 6px 20px -4px ${colors.stage}${shadow[scheme]}`,

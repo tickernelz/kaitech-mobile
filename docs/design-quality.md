@@ -66,6 +66,7 @@ One family for the whole app, taken from the three pieces Zhafron approved on 28
 | Floating layer: anything drawn above scrolling content that is not a sheet or dialog (tab bar, composer, FAB, undo bar, format bar, lock pill, hints, call controls) | capsule or circle, never a rounded rectangle | |
 | Press morph (Android) | `Button.android.tsx` may shrink its capsule to `md` while pressed and return on release; no other control changes shape | M3 Expressive buttons offer round and square shapes (m3.material.io/components/buttons, "M3 Expressive update") |
 | FAB | circle 56 on both platforms | deviation from M3, below |
+| Switch (Android) | M3 switch: track 52 x 32 capsule with a 2 dp edge; off: thumb 16 in `outline` on a `surfaceVariant` track edged in `outline`; on: thumb 24 in `onPrimary` on `primary`. The row around it is the touch target. iOS keeps the system switch with a `primary` track | M3 switch; `src/ui/Switch.android.tsx`; ZHA-8169 (the off thumb in `surface` vanished on a dark card) |
 
 The M3 FAB keeps a rounded-square container (m3.material.io/components/floating-action-button). Here it sits right above a glass capsule, so it follows the capsule family instead: a circle of the same glass. M3 Expressive offers round as one of its two button shapes, so the circle stays inside Material's own vocabulary, but it is a deviation from the FAB component and is recorded as one.
 
@@ -75,6 +76,7 @@ The M3 FAB keeps a rounded-square container (m3.material.io/components/floating-
 |---|---|---|
 | Floating controls | the tab bar's glass: `GlassCapsule` with `useGlassShadow`; FAB and lock pill `thick`, composer buttons the composer's own thickness | `PillBar.android.tsx`, `Controls.tsx` |
 | Solid fallback | under Reduce Transparency or high contrast `GlassCapsule` draws its `solid` style: `surfaceContainer` (Android) or `surface` (iOS) with the same 1 dp edge; never a coloured fill | `glass.ts` |
+| Glass edge | `stroke.thin` in `lineStrong` on both platforms: 1.56 light / 2.12 dark against `canvas`, 1.18 / 1.56 against the glass body. `line` (Android before ZHA-8169) was 1.11 against the dark body, so the tab bar and FAB had no visible edge | `glassMaterial.ts` |
 | Glass inside glass | not allowed: a control inside a glass capsule is an icon on that capsule, not a second blur | |
 | A new blur layer | only with a before and after `dumpsys gfxinfo` sample of the screen that gains it, numbers in the issue before merge | each blur layer re-renders what is behind it |
 
@@ -205,7 +207,7 @@ The in-house set in `src/ui/icons` is the only icon source ([Development](develo
 | Android press | ripple from `src/ui/Pressable`, ink at 10% (`1A`), its radius bounded to the shape: half the smaller side, half the `minHeight` of a pill, otherwise 24 dp, so it ends as a circle inside the curve | M3 pressed state layer 10%; ZHA-8109 (square ripple on round controls; a ripple clipped with `overflow: 'hidden'` cost 7.1% janky frames in the thread scroll, see `docs/architecture.md`) |
 | iOS press | opacity 0.8 | most used value in the code today (4 of 13); one value replaces 0.7, 0.75, 0.85 |
 | Hover and focus state layer | 8% and 10% | M3 |
-| Disabled | content and container at 0.38 opacity, no ripple, `accessibilityState.disabled` | M3; `IconButton.android.tsx` |
+| Disabled | content and container keep their colours at 0.38 opacity (`disabledOpacity`), no ripple, `accessibilityState.disabled`; a disabled button never turns into a grey slab | M3; `Button`, `IconButton.android.tsx`, `Switch.android.tsx` |
 | Keyboard focus | 3 dp ring in `focus` | M3 |
 | **lint** | `Pressable` and the `Touchable*` controls come from `src/ui/Pressable`, never from `react-native`; an explicit `android_ripple` replaces the bounded one, so on a style with a radius it needs a `radius`, `borderless: true` or `overflow: 'hidden'` on that style | |
 

@@ -72,7 +72,8 @@ describe('glass stands apart from a plain screen', () => {
     for (const screenColor of screens(scheme)[os]) {
       const ground = parse(screenColor).rgb;
       expect(contrast(over(glass.tint, ground), ground)).toBeGreaterThanOrEqual(1.1);
-      expect(contrast(parse(glass.edge).rgb, ground)).toBeGreaterThanOrEqual(1.15);
+      expect(contrast(parse(glass.edge).rgb, ground)).toBeGreaterThanOrEqual(1.5);
+      expect(contrast(parse(glass.edge).rgb, over(glass.tint, ground))).toBeGreaterThanOrEqual(1.15);
     }
   });
 
@@ -90,8 +91,7 @@ describe('glass stands apart from a plain screen', () => {
     for (const scheme of schemes) {
       expect(glassMaterial(scheme, 'regular', 'ios').tint.slice(0, 7)).toBe(colorsFor(scheme).glass);
       expect(glassMaterial(scheme, 'thick', 'android').tint.slice(0, 7)).toBe(materialColors(scheme).surfaceContainerHighest);
-      expect(glassMaterial(scheme, 'regular', 'ios').edge).toBe(colorsFor(scheme).lineStrong);
-      expect(glassMaterial(scheme, 'regular', 'android').edge).toBe(materialColors(scheme).outlineVariant);
+      for (const os of oses) expect(glassMaterial(scheme, 'regular', os).edge).toBe(colorsFor(scheme).lineStrong);
     }
   });
 });
