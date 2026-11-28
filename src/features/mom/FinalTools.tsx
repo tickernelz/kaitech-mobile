@@ -10,7 +10,7 @@ import { Check, Row, Section } from '../../ui/List';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, StateView, useErrorText } from '../discovery/ui';
 import type { Edit, FinalView } from './api';
 import {
@@ -41,8 +41,7 @@ export function FinalToolScreen(props: Props) {
   const view = final.data;
   if (!view) {
     return (
-      <Screen edges={['top', 'bottom', 'left', 'right']} testID={`final-${props.tool}`}>
-        <Header title={t(`mom.finalTools.${props.tool}.title`)} />
+      <Screen edges={['top', 'bottom', 'left', 'right']} testID={`final-${props.tool}`} header={<PushHeader title={t(`mom.finalTools.${props.tool}.title`)} />}>
         <StateView loading={!final.error} error={final.error} onRetry={() => void final.refresh()} testID="final-tool" />
       </Screen>
     );
@@ -92,6 +91,7 @@ function Frame({ tool, title, problem, footer, children }: { tool: FinalTool; ti
       edges={['top', 'bottom', 'left', 'right']}
       contentStyle={styles.body}
       testID={`final-${tool}`}
+      header={<PushHeader title={title ?? t(`mom.finalTools.${tool}.title`)} />}
       footer={
         problem || footer ? (
           <>
@@ -104,7 +104,6 @@ function Frame({ tool, title, problem, footer, children }: { tool: FinalTool; ti
           </>
         ) : undefined
       }>
-      <Header title={title ?? t(`mom.finalTools.${tool}.title`)} />
       {children}
     </Screen>
   );

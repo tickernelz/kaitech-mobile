@@ -9,6 +9,7 @@ const shortWindow = 480;
 
 export function Screen({
   children,
+  header,
   footer,
   scroll = false,
   edges = ['top', 'bottom'],
@@ -16,6 +17,7 @@ export function Screen({
   contentStyle,
 }: {
   children: ReactNode;
+  header?: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
@@ -37,6 +39,7 @@ export function Screen({
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding" automaticOffset>
+        {header}
         {body}
         {footerInside ? null : footerView}
       </KeyboardAvoidingView>

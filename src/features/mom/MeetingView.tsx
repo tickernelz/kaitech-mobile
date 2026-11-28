@@ -8,7 +8,7 @@ import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, Chip, Segmented, StateView } from '../discovery/ui';
 import { minutesDetail, secondsOf, transcript, type Detail, type Item } from './api';
 import { FinalPanel } from './FinalPanel';
@@ -217,7 +217,7 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
   if (!data || data.closed) {
     return (
       <View style={styles.fill} testID="mom-meeting">
-        <Header title={data?.meeting ?? ''} back={back} />
+        <PushHeader title={data?.meeting ?? ''} back={back} />
         {data?.closed ? (
           <StateView empty={{ title: t('mom.detail.closedTitle'), body: t('mom.detail.closedBody') }} />
         ) : (
@@ -235,7 +235,7 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
   ];
   const top = (
     <>
-      <Header
+      <PushHeader
         title={data.meeting}
         subtitle={t('mom.meetingLine', { day: format.day(data.day), programme: data.programme })}
         back={back}

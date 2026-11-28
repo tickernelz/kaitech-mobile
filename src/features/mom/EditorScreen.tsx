@@ -17,7 +17,7 @@ import { IconButton } from '../../ui/IconButton';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { StateView, useErrorText } from '../discovery/ui';
 import {
   correct,
@@ -105,7 +105,7 @@ export function EditorScreen({ recording }: { recording: number }) {
   if (!data) {
     return (
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-editor">
-        <Header title={t('mom.editor.title')} />
+        <PushHeader title={t('mom.editor.title')} />
         <StateView loading={!view.error} error={view.error} onRetry={() => void view.refresh()} testID="editor" />
       </SafeAreaView>
     );
@@ -141,7 +141,7 @@ export function EditorScreen({ recording }: { recording: number }) {
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-editor">
-      <Header
+      <PushHeader
         title={data.recording.name}
         subtitle={t('mom.editor.title')}
         actions={<IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="editor-more" />}

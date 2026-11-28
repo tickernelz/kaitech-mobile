@@ -82,7 +82,7 @@ onFlowStart:
 - assertNotVisible:
     id: com.android.permissioncontroller:id/permission_deny_button
 - tapOn:
-    id: settings-back
+    id: header-back
 - extendedWaitUntil:
     visible:
       id: settings-close

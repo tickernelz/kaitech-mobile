@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Kaitech"
+    "name": "Kaitech",
+    "back": "Kembali"
   },
   "welcome": {
     "title": "Selamat datang di Kaitech",
@@ -114,7 +115,6 @@
     "signOutOffline": "Sudah keluar. Perangkat ini mungkin masih tercantum di akun sampai dihapus lewat web.",
     "cancel": "Batal",
     "version": "Versi {{version}} ({{build}})",
-    "back": "Kembali",
     "profile": "Profil",
     "appearance": "Tampilan",
     "notifications": "Notifikasi",
@@ -131,7 +131,6 @@
   "discovery": {
     "loading": "Memuat",
     "retry": "Coba lagi",
-    "back": "Kembali",
     "errors": {
       "forbidden": "Akun ini belum punya akses. Minta ke pemimpin program.",
       "not_found": "Item ini sudah tidak ada.",

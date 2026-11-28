@@ -48,7 +48,7 @@ onFlowStart:
     env:
       SCREEN: c2-person
 - tapOn:
-    id: settings-back
+    id: header-back
 - extendedWaitUntil:
     visible:
       id: search

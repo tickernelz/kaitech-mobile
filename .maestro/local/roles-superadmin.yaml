@@ -57,11 +57,11 @@ name: Superadmin account - admin to internal and back, invite an external person
 - takeScreenshot: s2-history
 - scrollUntilVisible:
     element:
-      id: settings-back
+      id: header-back
     direction: UP
     timeout: 30000
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: user-${TARGET_ID}
 - extendedWaitUntil:
@@ -90,11 +90,11 @@ name: Superadmin account - admin to internal and back, invite an external person
     timeout: 30000
 - scrollUntilVisible:
     element:
-      id: settings-back
+      id: header-back
     direction: UP
     timeout: 30000
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: users-invite
 - tapOn:

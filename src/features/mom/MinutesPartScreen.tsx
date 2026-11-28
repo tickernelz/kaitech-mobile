@@ -9,7 +9,7 @@ import { space, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, Chip, StateView, useErrorText } from '../discovery/ui';
 import { minutesDetail, type Detail, type Hint } from './api';
 import { contextBlocks, decideHint, documentBlocks, dynamicsBlocks, type Block, type MinutesPart } from './minutes';
@@ -100,7 +100,7 @@ export function MinutesPartScreen({ part, meeting }: { part: MinutesPart; meetin
           : [];
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`minutes-${part}`}>
-      <Header title={t(`mom.minutesParts.${part}.title`)} subtitle={data?.meeting} />
+      <PushHeader title={t(`mom.minutesParts.${part}.title`)} subtitle={data?.meeting} />
       <ScrollView contentContainerStyle={styles.content}>
         {!data ? (
           <StateView loading={!detail.error} error={detail.error} onRetry={() => void detail.refresh()} testID="minutes-part" />

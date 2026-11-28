@@ -2,11 +2,12 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { space } from '../../theme';
-import { Text } from '../../ui/Text';
-import { IconButton } from '../../ui/IconButton';
+import { space } from '../theme';
+import { appBarHeight } from './AppBar';
+import { IconButton } from './IconButton';
+import { Text } from './Text';
 
-export function Header({
+export function PushHeader({
   title,
   subtitle,
   back = true,
@@ -24,15 +25,10 @@ export function Header({
   return (
     <View style={styles.header} testID={testID}>
       {back ? (
-        <IconButton
-          icon="back"
-          label={t('discovery.back')}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/discovery'))}
-          testID="header-back"
-        />
+        <IconButton icon="back" label={t('app.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} testID="header-back" />
       ) : null}
-      <View style={styles.titles}>
-        <Text variant="headline" accessibilityRole="header" numberOfLines={2}>
+      <View style={[styles.titles, !back && styles.titleInset]}>
+        <Text variant="title" accessibilityRole="header" numberOfLines={subtitle ? 1 : 2}>
           {title}
         </Text>
         {subtitle ? (
@@ -47,6 +43,7 @@ export function Header({
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 56 },
-  titles: { flex: 1, gap: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, paddingVertical: space.xs, minHeight: appBarHeight },
+  titles: { flex: 1 },
+  titleInset: { paddingLeft: space.md },
 });

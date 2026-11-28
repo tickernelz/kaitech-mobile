@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Kaitech"
+    "name": "Kaitech",
+    "back": "Back"
   },
   "welcome": {
     "title": "Welcome to Kaitech",
@@ -114,7 +115,6 @@
     "signOutOffline": "Signed out. This device may stay listed on the account until you remove it on the web.",
     "cancel": "Cancel",
     "version": "Version {{version}} ({{build}})",
-    "back": "Back",
     "profile": "Profile",
     "appearance": "Appearance",
     "notifications": "Notifications",
@@ -131,7 +131,6 @@
   "discovery": {
     "loading": "Loading",
     "retry": "Try again",
-    "back": "Back",
     "errors": {
       "forbidden": "This account has no access. Ask the programme lead.",
       "not_found": "This item no longer exists.",

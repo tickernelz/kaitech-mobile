@@ -10,7 +10,7 @@ import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { useCurrentProgramme } from '../discovery/Home';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { StateView, useErrorText } from '../discovery/ui';
 import { DueField, PickRow, UrgencyChoice } from './followupParts';
 import { followupBoard, followupItem, isDay, raiseFollowup, saveDetails, type FollowupItem, type Urgency } from './followups';
@@ -29,8 +29,7 @@ export function FollowupFormScreen({ id }: { id: number | null }) {
   if (!choices.data || (id && !item.data)) {
     const error = choices.error ?? item.error;
     return (
-      <Screen edges={['top', 'bottom', 'left', 'right']} testID="mom-followup-form">
-        <Header title={t(id ? 'mom.followups.edit' : 'mom.followups.add')} />
+      <Screen edges={['top', 'bottom', 'left', 'right']} testID="mom-followup-form" header={<PushHeader title={t(id ? 'mom.followups.edit' : 'mom.followups.add')} />}>
         <StateView loading={!error} error={error} onRetry={() => void (choices.error ? choices.refresh() : item.refresh())} testID="followup-form" />
       </Screen>
     );
@@ -85,6 +84,7 @@ function Form({ item, owners, meetings }: { item: FollowupItem | null; owners: {
       edges={['top', 'bottom', 'left', 'right']}
       contentStyle={styles.body}
       testID="mom-followup-form"
+      header={<PushHeader title={item ? item.name : t('mom.followups.add')} subtitle={item ? t('mom.followups.edit') : undefined} />}
       footer={
         <>
           {problem ? (
@@ -95,7 +95,6 @@ function Form({ item, owners, meetings }: { item: FollowupItem | null; owners: {
           <Button label={t('mom.followups.save')} onPress={() => void save()} disabled={!ready} busy={busy} testID="followup-save" />
         </>
       }>
-      <Header title={item ? item.name : t('mom.followups.add')} subtitle={item ? t('mom.followups.edit') : undefined} />
       {item ? null : (
         <>
           <PickRow label={t('mom.followups.meeting')} value={meetingName} placeholder={t('mom.setup.choose')} onPress={() => setPicking('meeting')} testID="followup-meeting" />

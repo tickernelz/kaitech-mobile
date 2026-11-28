@@ -7,7 +7,7 @@ import { readableWidth } from '../../layout/windowClass';
 import { useTheme } from '../../theme';
 import { Check, Divider, Row } from '../../ui/List';
 import { RowActions } from '../../ui/RowActions';
-import { Header } from './Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { useCurrentProgramme } from './Home';
 import { rememberProgramme } from './store';
 import { Chip, StateView } from './ui';
@@ -20,7 +20,7 @@ export function PickScreen() {
   const { list, current } = useCurrentProgramme();
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="programme-pick">
-      <Header title={t('discovery.pick.title')} />
+      <PushHeader title={t('discovery.pick.title')} />
       <FlatList
         style={styles.list}
         data={list.data ?? []}

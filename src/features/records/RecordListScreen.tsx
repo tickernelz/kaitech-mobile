@@ -12,7 +12,7 @@ import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Chip, StateView } from '../discovery/ui';
 import { getViews, loadAction, readGroups, searchRecords, specOf, type Fields, type Group, type RecordValues, type Spec, type WindowAction } from './api';
 import { andDomains, defaultFilters, filtersDomain, textDomain } from './domain';
@@ -207,14 +207,14 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
           ) : null}
         </View>
         {status ? <Chip label={status} /> : null}
-        <Icon name="forward" size={18} color={colors.inkFaint} />
+        <Icon name="forward" size={20} color={colors.inkFaint} />
       </Pressable>
     );
   };
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="list-screen">
-      <Header
+      <PushHeader
         title={title}
         subtitle={loaded ? t('records.total', { count: total }) : undefined}
         actions={
@@ -272,7 +272,7 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
               <Text variant="footnote" tone="inkSoft">
                 {item.__count}
               </Text>
-              <Icon name="forward" size={18} color={colors.inkFaint} />
+              <Icon name="forward" size={20} color={colors.inkFaint} />
             </Pressable>
           )}
           ListEmptyComponent={groups ? <StateView empty={{ title: t('records.empty'), icon: 'search' }} testID="list-groups" /> : <StateView loading testID="list-groups" />}

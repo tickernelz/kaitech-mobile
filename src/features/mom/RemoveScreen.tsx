@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { StateView, useErrorText } from '../discovery/ui';
 import { removalPreview, removeRecording } from './api';
 import { meetingRecordings } from './records';
@@ -68,7 +68,7 @@ export function RemoveScreen({ recording, meeting }: { recording: number; meetin
           <Button label={t('mom.removeScreen.keep')} kind="secondary" onPress={() => router.back()} testID="mom-remove-keep" />
         </>
       }>
-      <Header title={t('mom.removeScreen.title')} />
+      <PushHeader title={t('mom.removeScreen.title')} />
       {loading ? (
         <StateView loading={!preview.error && !board.error} error={preview.error ?? board.error} onRetry={() => void (preview.error ? preview.refresh() : board.refresh())} testID="mom-remove" />
       ) : card ? (

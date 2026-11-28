@@ -9,7 +9,7 @@ import { useSession } from '../../auth/session';
 import { useTheme } from '../../theme';
 import { programmes } from './api';
 import { CoworkerThread } from './CoworkerThread';
-import { Header } from './Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, useOpenConversation } from './store';
 import { IconButton } from '../../ui/IconButton';
 import { Behind } from '../../ui/cover';
@@ -51,7 +51,7 @@ export function CoworkerScreen({
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="coworker-screen">
       <Behind>
       {roomy ? (
-      <Header
+      <PushHeader
         title={t('discovery.thread.title')}
         subtitle={name}
         actions={

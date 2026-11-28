@@ -132,12 +132,6 @@ module.exports = {
   'src/features/mom/parts.tsx': {
     spacing: [3, 3],
   },
-  'src/features/records/ClientScreens.tsx': {
-    spacing: [4],
-  },
-  'src/features/records/RecordListScreen.tsx': {
-    'icon-size': [18, 18],
-  },
   'src/layout/NavRail.android.tsx': {
     spacing: [4],
   },

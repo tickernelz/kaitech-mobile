@@ -10,7 +10,7 @@ import { Button } from '../../ui/Button';
 import { Row, Section, ToggleRow } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, StateView, useErrorText } from '../discovery/ui';
 import {
   decideProject,
@@ -64,7 +64,7 @@ export function AdminScreen({ part }: { part: AdminPart }) {
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`admin-${part}`}>
-      <Header title={t(`mom.admin.${part}.title`)} />
+      <PushHeader title={t(`mom.admin.${part}.title`)} />
       {part === 'keys' ? <McpKeysScreen /> : part === 'settings' ? <SettingsPanel /> : <ImportPanel />}
     </SafeAreaView>
   );

@@ -58,7 +58,7 @@ name: Admin account - Users list, move a person between internal and external, s
       text: (.* is now Internal\.|.* sekarang Internal\.)
     timeout: 30000
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: users-search
 - eraseText: 30

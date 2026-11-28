@@ -7,7 +7,7 @@ import { useSession } from '../../auth/session';
 import { useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Check, Row, Section } from '../../ui/List';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { StateView, useErrorText } from '../discovery/ui';
 import { Scroll } from './assistParts';
 import { fileUnderDepartment, meetingRecordings, recordingHistory, setClientDepartments, type MeetingRecordings, type RecordingCard } from './records';
@@ -19,7 +19,7 @@ export function RecordingHistoryScreen({ recording }: { recording: number }) {
   const history = useResource(`mom.history.${recording}`, (account) => recordingHistory(account, recording));
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="recording-history">
-      <Header title={t('mom.recordingMenu.history')} />
+      <PushHeader title={t('mom.recordingMenu.history')} />
       {history.data ? (
         <Scroll onRefresh={history.refresh}>
           <Section>
@@ -44,7 +44,7 @@ export function RecordingDepartmentsScreen({ recording, meeting }: { recording: 
   const card = board.data?.recordings.find((one) => one.id === recording);
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="recording-departments">
-      <Header title={t('mom.recordingMenu.departments')} subtitle={card?.name} />
+      <PushHeader title={t('mom.recordingMenu.departments')} subtitle={card?.name} />
       {board.data && card ? (
         <Departments key={card.id} board={board.data} card={card} meeting={meeting} />
       ) : (

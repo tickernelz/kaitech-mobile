@@ -45,6 +45,7 @@ const { ChatHome } = require('../src/features/chat/ui/ChatHome') as typeof impor
 const { ClientHome } = require('../src/features/client/ClientHome') as typeof import('../src/features/client/ClientHome');
 const { TopAppBar, useScrolledUnder } = require('../src/ui/AppBar') as typeof import('../src/ui/AppBar');
 const { Refresh } = require('../src/ui/Refresh') as typeof import('../src/ui/Refresh');
+const { PushHeader } = require('../src/ui/PushHeader') as typeof import('../src/ui/PushHeader');
 
 const frame = { x: 0, y: 0, width: 390, height: 844 };
 const insets = { top: 47, right: 0, bottom: 34, left: 0 };
@@ -135,6 +136,30 @@ describe('top app bar', () => {
     expect(style('app-bar-surface').backgroundColor).toBe(resting);
     expect(style('app-bar-title').opacity ?? 1).toBe(1);
     expect(screenRenders).toBe(rendered);
+  });
+});
+
+describe('pushed screen header', () => {
+  test('keeps the tab bar row, so moving between a tab and a pushed screen shifts neither the title size nor the row height', async () => {
+    function Bars() {
+      const bar = useScrolledUnder();
+      return (
+        <>
+          <TopAppBar title="Chat" scrolled={bar.scrolled} />
+          <PushHeader title="Settings" subtitle="Programme" testID="push-header" />
+        </>
+      );
+    }
+    await render(
+      <SafeAreaProvider initialMetrics={{ frame, insets }}>
+        <Bars />
+      </SafeAreaProvider>,
+    );
+    expect(style('push-header').minHeight).toBe(style('app-bar').height);
+    expect(style('push-header').paddingHorizontal).toBe(style('app-bar').paddingHorizontal);
+    const [tab, pushed] = screen.getAllByRole('header');
+    expect(StyleSheet.flatten(pushed.props.style).fontSize).toBe(StyleSheet.flatten(tab.props.style).fontSize);
+    expect(screen.getByTestId('header-back')).toBeTruthy();
   });
 });
 

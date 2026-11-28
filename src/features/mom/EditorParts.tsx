@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { Check, Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, StateView } from '../discovery/ui';
 import { applyDoubts, editor, mapSpeakers, setSpeakerPerson, settleDoubt, speakerMappings, undoRelabel, validateSpeaker, type EditorSpeaker, type EditorView } from './editor';
 import { editorKey, useEditorRun } from './EditorScreen';
@@ -23,7 +23,7 @@ function Shell({ recording, part, children }: { recording: number; part: 'speake
   const view = useResource(editorKey(recording), (account) => editor(account, recording), 60_000);
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`editor-${part}`}>
-      <Header title={t(`mom.editor.${part}Title`)} subtitle={view.data?.recording.name} />
+      <PushHeader title={t(`mom.editor.${part}Title`)} subtitle={view.data?.recording.name} />
       {view.data ? children(view.data) : <StateView loading={!view.error} error={view.error} onRetry={() => void view.refresh()} testID={`editor-${part}`} />}
     </SafeAreaView>
   );

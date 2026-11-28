@@ -12,7 +12,7 @@ import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { localFile } from '../chat/files';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, Chip, StateView, useErrorText } from '../discovery/ui';
 import {
   acceptTask,
@@ -44,7 +44,7 @@ export function AssistScreen({ part, meeting }: { part: AssistPart; meeting: num
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`assist-${part}`}>
-      <Header title={t(`mom.assist.${part}.title`)} />
+      <PushHeader title={t(`mom.assist.${part}.title`)} />
       {part === 'notes' ? <Notes meeting={meeting} /> : part === 'tasks' ? <Tasks meeting={meeting} /> : <SolusiPanel meeting={meeting} />}
     </SafeAreaView>
   );
