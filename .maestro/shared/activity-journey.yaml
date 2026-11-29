@@ -47,7 +47,7 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
     timeout: 15000
 - swipe:
     from:
-      id: activities-filter-overdue
+      id: activities-filter
     direction: LEFT
 - tapOn:
     id: activities-filter-planned
@@ -75,7 +75,7 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
     timeout: 15000
 - swipe:
     from:
-      id: activities-filter-planned
+      id: activities-filter
     direction: RIGHT
 - tapOn:
     id: activities-filter-all
@@ -171,8 +171,12 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
     timeout: 15000
 - scrollUntilVisible:
     element:
-      id: activity-source-discovery
+      id: activities-filter
     direction: UP
+- swipe:
+    from:
+      id: activities-filter
+    direction: RIGHT
 - tapOn:
     id: activity-source-discovery
 - extendedWaitUntil:
