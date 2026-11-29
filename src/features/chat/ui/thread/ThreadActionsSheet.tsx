@@ -120,7 +120,7 @@ export function ThreadActionsSheet({
       <SheetItem icon={muted ? 'bellOff' : 'bell'} label={t('threadActions.notifications')} onPress={act(onNotify)} testID="thread-action-notify" />
       {team && onWork ? <SheetItem icon="sparkle" label={t('threadActionsWork.label')} onPress={act(onWork)} testID="thread-action-work" /> : null}
       {team ? <SheetItem icon="search" label={t('threadActions.search')} onPress={go('search')} testID="thread-action-search" /> : null}
-      {team ? <SheetItem icon="pin" label={t('threadActions.pinned')} onPress={go('pinned')} testID="thread-action-pinned" /> : null}
+      {team ? <SheetItem icon="pinnedMessages" label={t('threadActions.pinned')} onPress={go('pinned')} testID="thread-action-pinned" /> : null}
       <SheetItem icon="file" label={t('threadActions.files')} onPress={go('files')} testID="thread-action-files" />
       {on.threads ? <SheetItem icon="thread" label={t('threadActions.threads')} detail={threads.length ? String(threads.length) : undefined} onPress={go('threads')} testID="thread-action-threads" /> : null}
       {type !== 'chat' ? <SheetItem icon="people" label={t('threadActions.members', { count: info?.memberCount ?? 0 })} onPress={go('members')} testID="thread-action-members" /> : null}

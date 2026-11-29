@@ -1,7 +1,4 @@
 module.exports = {
-  'src/app/settings/background.tsx': {
-    'icon-size': [28],
-  },
   'src/app/settings/two-step.tsx': {
     colour: ['#ffffff'],
   },
@@ -56,10 +53,6 @@ module.exports = {
     duration: [500, 500, 160, 160, 280],
     'icon-size': [18],
     spacing: [4],
-  },
-  'src/features/chat/ui/composer/panel/EmojiTab.tsx': {
-    'font-size': [30],
-    'line-height': [72],
   },
   'src/features/chat/ui/composer/panel/StickerCell.tsx': {
     spacing: [6],

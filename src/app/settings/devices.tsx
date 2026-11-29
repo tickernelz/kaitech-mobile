@@ -94,7 +94,7 @@ export default function DeviceSettings() {
             return (
               <Row
                 key={device.id}
-                leading={<RowIcon name="phone" />}
+                leading={<RowIcon name="device" />}
                 title={device.current ? t('security.devices.current', { name }) : name}
                 detail={last ? date(last) : undefined}
                 onPress={device.current ? undefined : () => revokeApp(device)}
@@ -103,7 +103,7 @@ export default function DeviceSettings() {
             );
           })
         ) : (
-          <StateView loading={apps.loading} error={apps.error} empty={{ title: t('security.devices.none'), icon: 'phone' }} onRetry={() => void apps.refresh()} testID="app-devices" />
+          <StateView loading={apps.loading} error={apps.error} empty={{ title: t('security.devices.none'), icon: 'device' }} onRetry={() => void apps.refresh()} testID="app-devices" />
         )}
         {moreApps > 0 ? <Row title={t('security.devices.showMore', { count: Math.min(moreApps, pageCount) })} tone="link" onPress={() => setAppCount((count) => count + pageCount)} testID="app-devices-more" /> : null}
       </Section>
@@ -121,7 +121,7 @@ export default function DeviceSettings() {
                 return (
                   <Row
                     key={device.id}
-                    leading={<RowIcon name={device.type === 'mobile' ? 'phone' : 'table'} />}
+                    leading={<RowIcon name={device.type === 'mobile' ? 'device' : 'laptop'} />}
                     title={device.current ? t('security.devices.current', { name: titleOf(device) }) : titleOf(device)}
                     detail={[device.place || device.ip, last ? date(last) : ''].filter(Boolean).join(' \u00b7 ')}
                     onPress={device.current ? undefined : () => revokeBrowser(device)}
@@ -130,7 +130,7 @@ export default function DeviceSettings() {
                 );
               })
             ) : (
-              <StateView loading={browsers.loading} error={browsers.error} empty={{ title: t('security.devices.none'), icon: 'table' }} onRetry={() => void browsers.refresh()} testID="devices" />
+              <StateView loading={browsers.loading} error={browsers.error} empty={{ title: t('security.devices.none'), icon: 'laptop' }} onRetry={() => void browsers.refresh()} testID="devices" />
             )}
             {moreBrowsers > 0 ? <Row title={t('security.devices.showMore', { count: Math.min(moreBrowsers, pageCount) })} tone="link" onPress={() => setBrowserCount((count) => count + pageCount)} testID="devices-more" /> : null}
           </Section>

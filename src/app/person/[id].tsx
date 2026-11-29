@@ -91,7 +91,7 @@ function PersonScreen() {
             <Section>
               {person.title ? <Row leading={<RowIcon name="people" />} title={person.title} detail={t('person.jobTitle')} testID="person-title" /> : null}
               {person.company ? <Row leading={<RowIcon name="table" />} title={person.company} detail={t('person.company')} testID="person-company" /> : null}
-              {person.email ? <Row leading={<RowIcon name="send" />} title={person.email} detail={t('person.email')} onPress={() => void Linking.openURL(`mailto:${person.email}`)} testID="person-email" /> : null}
+              {person.email ? <Row leading={<RowIcon name="mail" />} title={person.email} detail={t('person.email')} onPress={() => void Linking.openURL(`mailto:${person.email}`)} testID="person-email" /> : null}
               {person.phone ? <Row leading={<RowIcon name="phone" />} title={person.phone} detail={t('person.phone')} onPress={() => void Linking.openURL(`tel:${person.phone}`)} testID="person-phone" /> : null}
             </Section>
           ) : null}

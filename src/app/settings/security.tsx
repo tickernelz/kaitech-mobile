@@ -31,7 +31,7 @@ export default function SecuritySettings() {
     },
     { icon: 'sign', title: t('security.passkeys.title'), href: '/settings/passkeys', testID: 'security-passkeys' },
     ...(team ? [{ icon: 'hash' as const, title: t('security.apiKeys.title'), href: '/settings/api-keys' as const, testID: 'security-api-keys' }] : []),
-    { icon: 'phone', title: t('security.devices.title'), href: '/settings/devices', testID: 'security-devices' },
+    { icon: 'device', title: t('security.devices.title'), href: '/settings/devices', testID: 'security-devices' },
   ];
   return (
     <SettingsPage title={t('settings.security')} testID="settings-security-screen">

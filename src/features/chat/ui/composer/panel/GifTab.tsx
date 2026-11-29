@@ -15,7 +15,7 @@ import { MediaPreview } from './Preview';
 import { GifCell } from './StickerCell';
 import { PanelState, Skeleton } from './states';
 import { problemOf } from './logic';
-import { reachBelow, touchTarget } from '../../../../../ui/touch';
+import { platformReach, reachBelow, touchTarget } from '../../../../../ui/touch';
 import { choiceLook } from '../../../../../ui/pill';
 
 export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: string; onPick: (gif: GifMedia) => void; onSearching: (searching: boolean) => void }) {
@@ -130,7 +130,7 @@ function Chip({ label, thumb, selected, onPress, testID }: { label: string; thum
 }
 
 const gifChipHeight = 32;
-const gifChipSlop = reachBelow(gifChipHeight, space.xs);
+const gifChipSlop = reachBelow(gifChipHeight, space.xs, platformReach);
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
