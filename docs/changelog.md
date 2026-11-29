@@ -6,7 +6,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Fixed
 
-- The app no longer closes when you open a person's profile from the chat header, or open a photo, PDF or place, after Android restarted the app's screen while it kept running. Android does this when the font size or display size changes, and on Android 17 also when the app is opened again soon after a start. Before, the next such tap closed the app with "The imperative router is unavailable before the first render has finished"; measured on the Mblu 21, the build without the fix closed on that tap after a font size change, the fixed build opened the profile in all three rounds (#220, ZHA-8185).
+- The app no longer closes when you open a person's profile from the chat header, or open a photo, PDF or place, after Android restarted the app's screen while it kept running. Android does this, for example, when the font size or display size changes. Before, the next such tap closed the app with "The imperative router is unavailable before the first render has finished"; measured on the Mblu 21, the build without the fix closed on that tap after a font size change, the fixed build opened the profile in all three rounds (#220, ZHA-8185).
 
 The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
 
