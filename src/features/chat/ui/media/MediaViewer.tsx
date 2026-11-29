@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Image, PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '../../../../theme';
+import { useBottomInset } from '../../../../ui/insets';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
@@ -140,6 +141,7 @@ export function MediaViewer() {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const noticeBottom = useBottomInset(space.xl);
   const { width, height } = useWindowDimensions();
   const [session] = useState(viewerSession);
   const [index, setIndex] = useState(session?.index ?? 0);
@@ -250,7 +252,7 @@ export function MediaViewer() {
         </View>
       ) : null}
       {notice ? (
-        <View style={[styles.notice, { bottom: insets.bottom + space.xl, backgroundColor: colors.surface }]} accessibilityLiveRegion="polite" testID="viewer-notice">
+        <View style={[styles.notice, { bottom: noticeBottom, backgroundColor: colors.surface }]} accessibilityLiveRegion="polite" testID="viewer-notice">
           <Text variant="callout">{notice}</Text>
         </View>
       ) : null}

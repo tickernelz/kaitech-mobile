@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../../../ui/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useTheme } from '../../../theme';
+import { useBottomInset } from '../../../ui/insets';
 import { Text } from '../../../ui/Text';
 import { Avatar } from '../../chat/ui/Avatar';
 import { Icon } from '../../../ui/icons';
@@ -12,11 +13,12 @@ export function IncomingCall() {
   const { t } = useTranslation('call');
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const bottom = useBottomInset(space.xl);
   const call = useCallState();
   if (call.phase !== 'incoming') return null;
 
   return (
-    <View style={[styles.fill, { backgroundColor: colors.canvas, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl }]} testID="incoming-call">
+    <View style={[styles.fill, { backgroundColor: colors.canvas, paddingTop: insets.top + space.xl, paddingBottom: bottom }]} testID="incoming-call">
       <View style={styles.who}>
         <Avatar name={call.callerName} seed={call.callerPartnerId ?? 0} partnerId={call.callerPartnerId} size={96} />
         <Text variant="title" numberOfLines={2} style={styles.center} testID="incoming-name">

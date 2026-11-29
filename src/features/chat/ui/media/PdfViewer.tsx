@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Image, PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '../../../../theme';
+import { useBottomInset } from '../../../../ui/insets';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
@@ -104,6 +105,7 @@ function PdfDocument({ session }: { session: PdfSession }) {
   const { colors } = useTheme();
   const { size } = useChatFormat();
   const insets = useSafeAreaInsets();
+  const pagesBottom = useBottomInset(space.lg);
   const { width } = useWindowDimensions();
   const attachment = session.attachment;
   const meta = useMediaMeta(session.accountId, attachment);
@@ -165,7 +167,7 @@ function PdfDocument({ session }: { session: PdfSession }) {
         <FlatList
           data={Array.from({ length: opened.pages }, (_, index) => index)}
           keyExtractor={(index) => String(index)}
-          contentContainerStyle={[styles.pages, { paddingBottom: insets.bottom + space.lg }]}
+          contentContainerStyle={[styles.pages, { paddingBottom: pagesBottom }]}
           windowSize={5}
           initialNumToRender={2}
           maxToRenderPerBatch={2}

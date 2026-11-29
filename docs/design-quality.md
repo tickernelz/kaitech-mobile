@@ -33,6 +33,7 @@ Pixel values from Z-images were measured with Pillow on the original JPEGs at 1.
 | Rule | Value | Reference |
 |---|---|---|
 | Spacing scale | 4, 8, 12, 16, 24, 32, 40 (`space.xs` to `space.xxxl`); 2 for optical nudges inside one control (icon to label, badge to edge) | tokens; S uses 4, 8, 12, 16 for list and bubble padding |
+| Gap above the gesture pill or the navigation buttons | the system inset **plus** the control's own gap, never the larger of the two: 8 under the composer, the emoji panel tabs and the tab capsule, 16 under sheets, the FAB, the rail and screen footers; dropped while the keyboard covers the bar | ZHA-7854, ZHA-8184; **lint** `design/bottom-inset` |
 | Screen edge inset | 16 | S `conversation_individual_left_gutter` and `dsl_settings_gutter` 16dp; Z2 WhatsApp is tighter, avatars 21 px (12 dp) from the edge |
 | Gap between related items (icon and its label, chips in a row) | 8 | M3 chips; Z2 WhatsApp chip gap 12 px (7 dp) |
 | Gap between groups (section to section) | 24 | M3 |
@@ -294,6 +295,7 @@ The script runs the lint rules of `lint/design.js` over `src` (`src/theme` exclu
 | design/colour | literal | 15 | colour literal outside `src/theme` (wallpaper presets, plain backgrounds and the icon mask are content and excluded) |
 | design/icon-size | offScale | 28 | `Icon` size 12, 14, 18, 22, 28 or 40 |
 | design/ripple | unbounded | 0 | explicit `android_ripple` on a rounded, unclipped Pressable without a radius or `borderless` |
+| design/bottom-inset | direct | 0 | bottom safe-area inset read outside `src/ui/insets.ts` (`insets.bottom`, `useSafeAreaInsets().bottom`, a destructured `bottom`); 17 reads in 13 files at `d7649c9`, moved to `useBottomInset` in ZHA-8184 |
 
 Two guards outside the script also stand at zero: `StyleSheet.hairlineWidth` outside `src/theme` and `stroke.hairline` on a curved style (`no-restricted-syntax`, from 79 curved hairlines at `1cbf970` to 0 after ZHA-8109), and `Pressable` or a `Touchable*` control imported from `react-native` outside `src/ui/Pressable` (`no-restricted-imports`).
 
@@ -305,4 +307,6 @@ The 92 hits counted above, in 48 files, sit in `lint/design-exceptions.js`: for 
 
 The exceptions are not an audit waiver. They were taken as they stood when the guard landed, before the screen audit (ZHA-8113) graded any finding. When the audit grades a listed value A, the batch that fixes it deletes the entry; a listed value never keeps an A finding open.
 
-Cost: ESLint's `TIMING=all` puts the nine `design/*` rules at 68 ms together over the whole repository. Cold `npm run lint` (no `.expo/cache/eslint`), three runs each on a shared machine: 16.7 to 17.0 s before the guard at load 2.7, 17.5 to 18.0 s with it at load 4.6, and 19.2 to 22.2 s before it again at load 5.0, so the difference is within the machine's load noise.
+`design/bottom-inset` has no exceptions: every control at the bottom of the screen takes the system inset plus its own gap from `useBottomInset(gap, keyboardVisible)` (`docs/architecture.md`, Bottom and top insets), never the inset alone or the larger of the two.
+
+Cost: ESLint's `TIMING=all` puts the nine `design/*` rules before `design/bottom-inset` at 68 ms together over the whole repository. Cold `npm run lint` (no `.expo/cache/eslint`), three runs each on a shared machine: 16.7 to 17.0 s before the guard at load 2.7, 17.5 to 18.0 s with it at load 4.6, and 19.2 to 22.2 s before it again at load 5.0, so the difference is within the machine's load noise.
