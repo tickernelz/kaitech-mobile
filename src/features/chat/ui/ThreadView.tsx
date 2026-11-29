@@ -65,6 +65,7 @@ const noticeMs = 4000;
 const revealCapMs = 1500;
 const loadingAfterMs = 700;
 const steadyMs = 140;
+const olderStep = 20;
 let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
@@ -172,7 +173,22 @@ export function ThreadView({
 
   const pending = useMemo(() => allPending.filter((item) => item.channelId === channelId), [allPending, channelId]);
   const delivered = useMemo(() => allDelivered.filter((item) => item.pending.channelId === channelId), [allDelivered, channelId]);
-  const rows = useMemo(() => buildRows(thread.messages, pending, delivered, sameDay, sent), [thread.messages, pending, delivered, sameDay, sent]);
+  const [floor, setFloor] = useState(() => (primed.channelId === channelId ? (primed.thread.messages[0]?.id ?? 0) : 0));
+  const floorRef = useRef(floor);
+  useEffect(() => {
+    floorRef.current = floor;
+  }, [floor]);
+  const shownMessages = useMemo(() => (floor ? thread.messages.filter((message) => message.id >= floor) : thread.messages), [thread.messages, floor]);
+  const rows = useMemo(() => buildRows(shownMessages, pending, delivered, sameDay, sent), [shownMessages, pending, delivered, sameDay, sent]);
+  const showOlder = useCallback(() => {
+    const hidden = floorRef.current ? threadOf(getChat(), channelId).messages.filter((message) => message.id < floorRef.current) : [];
+    if (!hidden.length) {
+      void loadOlder(channelId);
+      return;
+    }
+    floorRef.current = hidden[Math.max(0, hidden.length - olderStep)].id;
+    setFloor(floorRef.current);
+  }, [channelId]);
   const subThreads = useMemo(
     () => Object.entries(thread.subChannels).map(([messageId, id]) => ({ id, name: bodyPreview(thread.messages.find((message) => message.id === Number(messageId))?.body ?? '') || `#${id}` })),
     [thread.messages, thread.subChannels],
@@ -188,8 +204,13 @@ export function ThreadView({
     (messageId: number) => {
       void loadAround(channelId, messageId).then((found) => {
         if (!found) return;
+        if (floorRef.current && messageId < floorRef.current) {
+          floorRef.current = 0;
+          setFloor(0);
+        }
         requestAnimationFrame(() => {
-          const index = buildRows(threadOf(getChat(), channelId).messages, [], [], sameDay).findIndex((row) => row.kind === 'message' && row.message.id === messageId);
+          const all = threadOf(getChat(), channelId).messages;
+          const index = buildRows(floorRef.current ? all.filter((message) => message.id >= floorRef.current) : all, [], [], sameDay).findIndex((row) => row.kind === 'message' && row.message.id === messageId);
           if (index >= 0) void list.current?.scrollToIndex({ index, animated: !reduceMotion, viewPosition: 0.4 });
         });
       });
@@ -514,7 +535,7 @@ export function ThreadView({
             onScrollBeginDrag={() => {
               userScrolled.current = true;
             }}
-            onStartReached={() => void loadOlder(channelId)}
+            onStartReached={showOlder}
             onStartReachedThreshold={0.6}
             onEndReached={thread.hasNewer ? () => void fetchNewer(channelId) : undefined}
             onViewableItemsChanged={({ viewableItems }) => {
