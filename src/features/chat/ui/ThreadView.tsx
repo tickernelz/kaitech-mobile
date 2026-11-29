@@ -3,13 +3,15 @@ import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
-import { ThreadSkeleton } from './thread/ThreadSkeleton';
+import { ThreadLoading } from './thread/ThreadLoading';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { readableWidth, useLargeText } from '../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { useReduceMotion } from '../../../theme/reduceMotion';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
 import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
@@ -61,6 +63,9 @@ import { useCan } from '../../../auth/useAccess';
 
 const noticeMs = 4000;
 const revealCapMs = 1500;
+const loadingAfterMs = 700;
+const steadyMs = 140;
+let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
 
@@ -124,7 +129,11 @@ export function ThreadView({
   }, []);
   const [sheet, setSheet] = useState<{ kind: SheetKind; message: Message } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [overlap, setOverlap] = useState(0);
+  const [overlap, setOverlapState] = useState(lastOverlap);
+  const setOverlap = useCallback((next: number) => {
+    lastOverlap = next;
+    setOverlapState(next);
+  }, []);
   const content = useMemo(() => [styles.content, { paddingBottom: space.md + overlap }], [overlap]);
   const features = useChat((state) => state.features);
   const team = useCan('team');
@@ -308,24 +317,32 @@ export function ThreadView({
   const atBottom = useRef(true);
   const userScrolled = useRef(false);
   const [shownList, setRevealed] = useState(false);
-  const listDrawn = useRef(false);
-  const revealing = useRef(false);
-  const reveal = useCallback(() => {
-    if (revealing.current) return;
-    revealing.current = true;
-    requestAnimationFrame(() => {
-      if (initialIndex === undefined && !focusMessage && !userScrolled.current) void list.current?.scrollToEnd({ animated: false });
-      requestAnimationFrame(() => setRevealed(true));
-    });
-  }, [initialIndex, focusMessage]);
+  const listShown = useSharedValue(0);
   const hasRows = rows.length > 0;
   const revealed = shownList || (!hasRows && settled && (live.loaded || !!live.error));
-  useEffect(() => {
-    if (!revealed && hasRows && listDrawn.current) reveal();
-  }, [revealed, hasRows, reveal]);
+  const steady = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listMoved = useCallback(() => {
+    if (shownList) return;
+    if (steady.current) clearTimeout(steady.current);
+    steady.current = setTimeout(() => setRevealed(true), steadyMs);
+  }, [shownList]);
+  useEffect(() => () => {
+    if (steady.current) clearTimeout(steady.current);
+  }, []);
   useEffect(() => {
     if (revealed) return;
     const timer = setTimeout(() => setRevealed(true), revealCapMs);
+    return () => clearTimeout(timer);
+  }, [revealed]);
+  useEffect(() => {
+    if (!revealed) return;
+    listShown.set(reduceMotion ? 1 : withTiming(1, { duration: duration.quick, easing: easing.standard }));
+  }, [revealed, reduceMotion, listShown]);
+  const listFade = useAnimatedStyle(() => ({ opacity: listShown.get() }));
+  const [waitedLong, setWaitedLong] = useState(false);
+  useEffect(() => {
+    if (revealed) return;
+    const timer = setTimeout(() => setWaitedLong(true), loadingAfterMs);
     return () => clearTimeout(timer);
   }, [revealed]);
   useEffect(() => {
@@ -483,17 +500,15 @@ export function ThreadView({
       <KeyboardAvoidingView behavior="padding" automaticOffset style={styles.flex}>
         <Behind style={styles.flex}>
           <ChatBackground channelId={channelId} />
+          <Animated.View style={[styles.flex, listFade]}>
           <FlashList
             ref={list}
             data={rows}
             keyExtractor={(item) => item.key}
             getItemType={rowType}
             renderItem={renderItem}
-            onLoad={() => {
-              listDrawn.current = true;
-              if (rows.length) reveal();
-            }}
-            style={revealed ? undefined : styles.hidden}
+            onLoad={listMoved}
+            onContentSizeChange={listMoved}
             initialScrollIndex={initialIndex}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
             onScrollBeginDrag={() => {
@@ -520,7 +535,8 @@ export function ThreadView({
             keyboardShouldPersistTaps="handled"
             testID="thread-list"
           />
-          {revealed ? null : <ThreadSkeleton inset={overlap} />}
+          </Animated.View>
+          {!revealed && waitedLong ? <ThreadLoading inset={overlap} /> : null}
         </Behind>
         {accountId ? (
           <View pointerEvents="box-none" style={[styles.composerWrap, { marginTop: -overlap }]}>
@@ -605,7 +621,6 @@ export function ThreadView({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hidden: { opacity: 0 },
   center: { textAlign: 'center' },
   content: { paddingVertical: space.md },
   day: { alignItems: 'center', paddingVertical: space.sm },
