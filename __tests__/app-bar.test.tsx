@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { render, screen, within } from '@testing-library/react-native';
+import { RefreshControl, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('react-native-reanimated', () => {
@@ -19,13 +19,13 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('../src/features/activity/OdooActivities', () => ({ OdooActivities: ({ sources }: { sources: unknown }) => sources }));
 jest.mock('../src/features/activity/DiscoveryActivities', () => ({ DiscoveryActivities: ({ sources }: { sources: unknown }) => sources }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));
 jest.mock('../src/features/chat/ui/ConversationList', () => ({ ConversationList: () => null }));
 jest.mock('../src/features/chat/ui/ThreadView', () => ({ ThreadView: () => null }));
 jest.mock('../src/features/chat/ui/list/NewConversationSheet', () => ({ NewConversationSheet: () => null }));
 jest.mock('../src/features/chat/selection', () => ({ focusedMessage: () => null, selectChannel: jest.fn(), selectedChannel: () => null, useSelectedChannel: () => null }));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
-jest.mock('expo-network', () => ({ useNetworkState: () => ({ isConnected: true, isInternetReachable: true }) }));
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('../src/auth/session', () => ({
   useSession: () => ({ active: { id: 'u1_a', name: 'Budi Santoso', partnerId: 3, origin: 'https://a.test' } }),
   accountKnown: () => true,
@@ -43,7 +43,7 @@ const i18n = require('../src/i18n').default as typeof import('../src/i18n').defa
 const { ActivityScreen } = require('../src/features/activity/ActivityScreen') as typeof import('../src/features/activity/ActivityScreen');
 const { ChatHome } = require('../src/features/chat/ui/ChatHome') as typeof import('../src/features/chat/ui/ChatHome');
 const { ClientHome } = require('../src/features/client/ClientHome') as typeof import('../src/features/client/ClientHome');
-const { TopAppBar, useScrolledUnder } = require('../src/ui/AppBar') as typeof import('../src/ui/AppBar');
+const { TopAppBar } = require('../src/ui/AppBar') as typeof import('../src/ui/AppBar');
 const { Refresh } = require('../src/ui/Refresh') as typeof import('../src/ui/Refresh');
 const { PushHeader } = require('../src/ui/PushHeader') as typeof import('../src/ui/PushHeader');
 
@@ -107,45 +107,14 @@ describe('top app bar', () => {
     expect(style('app-bar-surface').paddingTop).toBe(insets.top);
     expect(screen.getByTestId('tab-home').props.edges.top).toBe('off');
   });
-
-  test('the bar tints once the list scrolls under it and clears again at the top, without re-rendering the screen', async () => {
-    let screenRenders = 0;
-    function Probe() {
-      screenRenders += 1;
-      const bar = useScrolledUnder();
-      return (
-        <>
-          <TopAppBar title="Chat" scrolled={bar.scrolled} />
-          <ScrollView testID="list" onScroll={bar.onScroll} />
-        </>
-      );
-    }
-    await render(
-      <SafeAreaProvider initialMetrics={{ frame, insets }}>
-        <Probe />
-      </SafeAreaProvider>,
-    );
-    const resting = style('app-bar-surface').backgroundColor;
-    const rendered = screenRenders;
-    await fireEvent.scroll(screen.getByTestId('list'), { nativeEvent: { contentOffset: { x: 0, y: 1 } } });
-    await fireEvent.scroll(screen.getByTestId('list'), { nativeEvent: { contentOffset: { x: 0, y: 40 } } });
-    expect(style('app-bar-surface').backgroundColor).not.toBe(resting);
-    expect(style('app-bar-surface').paddingTop).toBe(insets.top);
-    expect(style('app-bar').backgroundColor).toBeUndefined();
-    await fireEvent.scroll(screen.getByTestId('list'), { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
-    expect(style('app-bar-surface').backgroundColor).toBe(resting);
-    expect(style('app-bar-title').opacity ?? 1).toBe(1);
-    expect(screenRenders).toBe(rendered);
-  });
 });
 
 describe('pushed screen header', () => {
   test('keeps the tab bar row, so moving between a tab and a pushed screen shifts neither the title size nor the row height', async () => {
     function Bars() {
-      const bar = useScrolledUnder();
       return (
         <>
-          <TopAppBar title="Chat" scrolled={bar.scrolled} />
+          <TopAppBar title="Chat" />
           <PushHeader title="Settings" subtitle="Programme" testID="push-header" />
         </>
       );

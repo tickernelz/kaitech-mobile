@@ -18,7 +18,7 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}) }));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
-jest.mock('expo-network', () => ({ useNetworkState: () => ({ isConnected: true, isInternetReachable: true }) }));
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('../src/auth/session', () => ({
   useSession: () => ({ active: { id: 'u1_a', name: 'Budi Santoso', partnerId: 3, origin: 'https://a.test' } }),
   accountKnown: () => true,

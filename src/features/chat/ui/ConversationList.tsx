@@ -1,7 +1,9 @@
-import { FlashList } from '@shopify/flash-list';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useRouter } from 'expo-router';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { LayoutAnimation, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../../ui/Pressable';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
@@ -11,10 +13,13 @@ import { Banner } from '../../../ui/Banner';
 import { Fab } from '../../../ui/Fab';
 import { fabClearance } from '../../../ui/fabSpace';
 import { radius, space, stroke, useTheme } from '../../../theme';
-import { TopAppBar, useScrolledUnder } from '../../../ui/AppBar';
+import { TopAppBar } from '../../../ui/AppBar';
+import { Reveal } from '../../../ui/Reveal';
+import { duration, useMotion } from '../../../theme/motion';
 import { Refresh } from '../../../ui/Refresh';
 import { Text } from '../../../ui/Text';
-import { loadArchived, loadMoreConversations, refreshConversations, useChat } from '../chat';
+import { getChat, loadArchived, loadMoreConversations, refreshConversations, subscribeChat, useChat } from '../chat';
+import { useBottomInset } from '../../../ui/insets';
 import { IconButton } from '../../../ui/IconButton';
 import { hasFeature } from '../features';
 import { listFilters, matches, type Filter } from '../listFilters';
@@ -35,6 +40,47 @@ import { ChatShortcuts } from './ChatShortcuts';
 import { chatRow } from './chatRow';
 import { ChipRow, FilterChip } from '../../../ui/Chips';
 import { StateView } from '../../discovery/ui';
+
+const badgeEnter = FadeIn.duration(duration.quick);
+const listEnter = FadeIn.duration(duration.base);
+const rowLayout = LayoutAnimation.create(duration.base, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity);
+
+function shownOf(conversations: Conversation[], archived: Conversation[] | null, filter: Filter, archive: boolean): Conversation[] {
+  return archive ? (archived ?? []) : conversations.filter((conversation) => matches(conversation, filter));
+}
+
+function idsOf(rows: Conversation[]): string {
+  return rows.map((row) => row.id).join(',');
+}
+
+function useRowMotion(filter: Filter, archive: boolean) {
+  const motion = useMotion(rowLayout);
+  const list = useRef<FlashListRef<Conversation>>(null);
+  const animate = useCallback(() => {
+    if (!motion) return;
+    list.current?.prepareForLayoutAnimationRender();
+    LayoutAnimation.configureNext(motion);
+  }, [motion]);
+  useEffect(() => {
+    let { conversations, archived } = getChat();
+    let ids = idsOf(shownOf(conversations, archived, filter, archive));
+    return subscribeChat(() => {
+      const now = getChat();
+      if (now.conversations === conversations && now.archived === archived) return;
+      conversations = now.conversations;
+      archived = now.archived;
+      const next = idsOf(shownOf(conversations, archived, filter, archive));
+      if (next === ids) return;
+      ids = next;
+      animate();
+    });
+  }, [filter, archive, animate]);
+  return { list, animate };
+}
+
+function keyOf(conversation: Conversation): string {
+  return String(conversation.id);
+}
 
 function usePreview() {
   const { t } = useTranslation('chat');
@@ -152,14 +198,18 @@ export function ConversationList({
   selectedId,
   onOpen,
   onNew,
+  archive,
 }: {
   selectedId: number | null;
   onOpen: (id: number, message?: number | null) => void;
   onNew: () => void;
+  archive: boolean;
 }) {
   const { t } = useTranslation(['chat', 'translation']);
   const { colors } = useTheme();
+  const router = useRouter();
   const tabSpace = useTabBarSpace();
+  const bottom = useBottomInset(0);
   const { short } = useWindowClass();
   const conversations = useChat((state) => state.conversations);
   const loading = useChat((state) => state.listLoading);
@@ -173,7 +223,6 @@ export function ConversationList({
   const features = useChat((state) => state.features);
   const filters = useMemo(() => listFilters(hasFeature(features, 'chat_filters'), hasFeature(features, 'agents')), [features]);
   const filter = filters.includes(chosen) ? chosen : 'all';
-  const [inArchive, setInArchive] = useState(false);
   const [inStarred, setInStarred] = useState(false);
   const [inTickets, setInTickets] = useState(false);
   const starred = useChat((state) => state.starred);
@@ -186,18 +235,21 @@ export function ConversationList({
     for (const item of pending) counts.set(item.channelId, (counts.get(item.channelId) ?? 0) + 1);
     return counts;
   }, [pending]);
-  const shown = useMemo(
-    () => (inArchive ? (archived ?? []) : conversations.filter((conversation) => matches(conversation, filter))),
-    [archived, conversations, filter, inArchive],
+  const shown = useMemo(() => shownOf(conversations, archived, filter, archive), [archived, conversations, filter, archive]);
+  const { list, animate } = useRowMotion(filter, archive);
+  const renderRow = useCallback(
+    ({ item }: { item: Conversation }) => <Row conversation={item} selected={item.id === selectedId} pending={waiting.get(item.id) ?? 0} onOpen={onOpen} inArchive={archive} />,
+    [selectedId, waiting, onOpen, archive],
   );
   const openArchive = () => {
-    setInArchive(true);
+    router.push('/archive');
     void loadArchived();
   };
   const unreadTotal = useUnreadConversations();
-  const bar = useScrolledUnder();
+  const chipBadgeIn = useMotion(badgeEnter);
+  const emptyIn = useMotion(listEnter);
 
-  const archiveBack = <IconButton icon="back" label={t('translation:row.back')} onPress={() => setInArchive(false)} testID="chat-archive-back" />;
+  const archiveBack = <IconButton icon="back" label={t('translation:row.back')} onPress={() => router.back()} testID="chat-archive-back" />;
 
   const shortcutCells = [
     filter === 'all' && starred > 0
@@ -208,8 +260,8 @@ export function ConversationList({
       : null,
   ].filter((cell) => cell !== null);
 
-  const archiveEntry =
-    filter === 'all' && archivedSummary && archivedSummary.count > 0 ? (
+  const archiveShown = filter === 'all' && !!archivedSummary && archivedSummary.count > 0;
+  const archiveEntry = archivedSummary ? (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[t('rowActions.archivedTitle'), String(archivedSummary.count), archivedSummary.unread ? t('list.unreadCount', { count: archivedSummary.unread }) : ''].filter(Boolean).join(', ')}
@@ -234,14 +286,17 @@ export function ConversationList({
         label={t(`list.filter.${name}`)}
         selected={on}
         accessibilityLabel={name === 'unread' && unreadTotal ? `${t('list.filter.unread')}, ${unreadTotal}` : undefined}
-        onPress={() => setFilter(name)}
+        onPress={() => {
+          if (name !== filter) animate();
+          setFilter(name);
+        }}
         testID={`chat-filter-${name}`}>
         {name === 'unread' && unreadTotal ? (
-          <View style={[styles.count, { backgroundColor: colors.primary }]}>
+          <Animated.View entering={chipBadgeIn} style={[styles.count, { backgroundColor: colors.primary }]}>
             <Text variant="label" style={{ color: colors.onPrimary }}>
               {badgeText(unreadTotal)}
             </Text>
-          </View>
+          </Animated.View>
         ) : null}
       </FilterChip>
     );
@@ -252,37 +307,48 @@ export function ConversationList({
       <ChipRow inset={space.lg} role="tablist">
         {chips}
       </ChipRow>
-      {!online ? (
+      <Reveal shown={!online} gap={space.md}>
         <Banner tone="warn" icon="cloudOff" text={pending.length ? t('list.offlineQueued', { count: pending.length }) : t('list.offline')} testID="chat-offline" />
+      </Reveal>
+      {!pushSupported ? (
+        <View style={styles.gap}>
+          <Banner tone="info" icon="bell" text={t('list.iosNoPush')} testID="chat-ios-push-note" />
+        </View>
       ) : null}
-      {!pushSupported ? <Banner tone="info" icon="bell" text={t('list.iosNoPush')} testID="chat-ios-push-note" /> : null}
-      {archiveEntry}
-      <ChatShortcuts cells={shortcutCells} />
+      <Reveal shown={archiveShown} gap={space.md}>
+        {archiveEntry}
+      </Reveal>
+      <Reveal shown={shortcutCells.length > 0} gap={space.md}>
+        <ChatShortcuts cells={shortcutCells} />
+      </Reveal>
     </View>
   );
 
-  const failed = !inArchive && !!error && !conversations.length;
-  const empty =
-    (inArchive && archived === null) || (!inArchive && !failed && !loaded && loading) ? (
-      <StateView loading testID="chat-list" />
-    ) : (
-      <StateView
-        empty={{
-          title: inArchive ? t('rowActions.archivedEmpty') : failed ? t(`errors.${error === 'network' ? 'network' : 'load'}`) : t(`list.empty.${filter}`),
-          icon: inArchive ? 'archive' : failed ? (error === 'network' ? 'cloudOff' : 'alert') : 'chat',
-        }}
-        testID="chat-list"
-      />
-    );
+  const failed = !archive && !!error && !conversations.length;
+  const waitingForList = (archive && archived === null) || (!archive && !failed && !loaded && loading);
+  const empty = (
+    <Animated.View key={waitingForList ? 'loading' : `empty-${filter}`} entering={emptyIn}>
+      {waitingForList ? (
+        <StateView loading testID="chat-list" />
+      ) : (
+        <StateView
+          empty={{
+            title: archive ? t('rowActions.archivedEmpty') : failed ? t(`errors.${error === 'network' ? 'network' : 'load'}`) : t(`list.empty.${filter}`),
+            icon: archive ? 'archive' : failed ? (error === 'network' ? 'cloudOff' : 'alert') : 'chat',
+          }}
+          testID="chat-list"
+        />
+      )}
+    </Animated.View>
+  );
 
   return (
     <View style={styles.flex} testID="chat-list">
       <TopAppBar
-        title={inArchive ? t('rowActions.archivedTitle') : t('translation:tabs.chat')}
-        scrolled={bar.scrolled}
-        navigation={inArchive ? archiveBack : null}
+        title={archive ? t('rowActions.archivedTitle') : t('translation:tabs.chat')}
+        navigation={archive ? archiveBack : null}
         actions={
-          inArchive ? null : (
+          archive ? null : (
             <>
               {short ? <IconButton icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" /> : null}
               <HeaderActions />
@@ -292,27 +358,26 @@ export function ConversationList({
       />
       <VoiceMiniBar />
       <FlashList
-        onScroll={bar.onScroll}
-        scrollEventThrottle={16}
+        ref={list}
         data={shown}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => <Row conversation={item} selected={item.id === selectedId} pending={waiting.get(item.id) ?? 0} onOpen={onOpen} inArchive={inArchive} />}
-        extraData={`${selectedId}|${pending.length}|${inArchive}`}
-        contentContainerStyle={{ paddingBottom: tabSpace + (inArchive || short ? space.sm : fabClearance) }}
-        ListHeaderComponent={inArchive ? null : header}
+        keyExtractor={keyOf}
+        renderItem={renderRow}
+        extraData={`${selectedId}|${pending.length}|${archive}`}
+        contentContainerStyle={{ paddingBottom: (archive ? bottom : tabSpace) + (archive || short ? space.sm : fabClearance) }}
+        ListHeaderComponent={archive ? null : header}
         ListEmptyComponent={empty}
-        onEndReached={() => void (inArchive ? loadArchived(true) : loadMoreConversations())}
+        onEndReached={() => void (archive ? loadArchived(true) : loadMoreConversations())}
         onEndReachedThreshold={0.5}
         refreshControl={
           <Refresh
             onRefresh={() => {
-              if (!inArchive) void refreshStarred();
-              return inArchive ? loadArchived() : refreshConversations();
+              if (!archive) void refreshStarred();
+              return archive ? loadArchived() : refreshConversations();
             }}
           />
         }
       />
-      {inArchive || short ? null : <Fab icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />}
+      {archive || short ? null : <Fab icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />}
       {inTickets ? <TicketsSheet onClose={() => setInTickets(false)} onOpenThread={(channelId, messageId) => onOpen(channelId, messageId)} /> : null}
       {inStarred ? (
         <StarredSheet
@@ -331,7 +396,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   archiveEntry: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: stroke.thin },
   strong: { fontWeight: '600' },
-  header: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, gap: space.md },
+  header: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm },
+  gap: { paddingTop: space.md },
   count: { minWidth: 18, minHeight: 18, borderRadius: radius.pill, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
 });

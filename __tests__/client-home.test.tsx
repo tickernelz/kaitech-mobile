@@ -8,11 +8,11 @@ const mockHome = jest.fn<Promise<ProgrammeBlock[]>, []>();
 const mockCorrect = jest.fn<Promise<void>, [unknown, number, string]>();
 const mockNotify = jest.fn();
 const mockPrompt = jest.fn<Promise<string | null>, []>();
-const mockOnline = { value: true };
+const { setNetwork } = require('./fixtures/network') as typeof import('./fixtures/network');
 let mockAccount = { id: 'u31_a', origin: 'https://lab0.test', db: 'lab0', userId: 31, partnerId: 41, deviceId: 5, name: 'Klien', login: 'klien@example.com', signedInAt: 0, access: { role: 'external', capabilities: ['client.home'] } };
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
-jest.mock('expo-network', () => ({ useNetworkState: () => (mockOnline.value ? { isConnected: true, isInternetReachable: true } : { isConnected: false }) }));
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
   return { useRouter: () => ({ push: jest.fn() }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
@@ -75,7 +75,7 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u31_run${run}` };
-  mockOnline.value = true;
+  setNetwork({ isConnected: true, isInternetReachable: true });
   mockHome.mockReset();
   mockCorrect.mockReset();
   mockNotify.mockReset();
@@ -144,7 +144,7 @@ describe('ClientHome', () => {
   });
 
   it('shows the offline state instead of an empty home', async () => {
-    mockOnline.value = false;
+    setNetwork({ isConnected: false });
     mockHome.mockRejectedValue(new TypeError('Network request failed'));
     await render(<ClientHome />);
     await waitFor(() => expect(screen.getByTestId('home-offline')).toBeTruthy());

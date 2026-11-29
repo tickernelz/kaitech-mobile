@@ -1,6 +1,8 @@
 const mockStore = new Map<string, { id: number }[]>();
 let mockAccount = 'a';
 jest.mock('../src/features/chat/db', () => ({
+  cachedSummary: () => null,
+  storeSummary: jest.fn(),
   cachedTickets: (account: string) => mockStore.get(account) ?? [],
   storeTickets: (account: string, tickets: { id: number }[]) => {
     const kept = (mockStore.get(account) ?? []).filter((item) => !tickets.some((ticket) => ticket.id === item.id));

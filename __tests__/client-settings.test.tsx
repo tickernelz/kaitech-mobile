@@ -8,7 +8,7 @@ const mockAppDevices = jest.fn(async () => [{ id: 9, name: 'Mblu 21', platform: 
 const mockAccount: { id: string; origin: string; db: string; userId: number; partnerId: number; name: string; login: string; access?: Access } = { id: 'u7_x', origin: 'https://lab0.test', db: 'lab0', userId: 7, partnerId: 8, name: 'Klien', login: 'klien@example.com' };
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
-jest.mock('expo-network', () => ({ useNetworkState: () => ({ isConnected: true, isInternetReachable: true }) }));
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
   return { useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };

@@ -1,15 +1,14 @@
 import { randomUUID } from 'expo-crypto';
-import { addNetworkStateListener, getNetworkStateAsync } from 'expo-network';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
-import { isOnline } from '../../api/network';
+import { networkOnline, onNetworkChange } from '../../api/network';
 import type { Account } from '../../auth/oauth';
 import { onAccountForgotten } from '../../auth/session';
 import { ChatClient, errorCode, sendErrorFrom } from './api';
 import { forgetChatAccount } from './cleanup';
 import { forgetDrafts } from './drafts';
 import { clearOpenedFiles, dropFile, sweepStaging } from './files';
-import { allPendingFileUris, cachedConversations, dropConversation, cachedMessages, forgetAccount, pendingFor, removePending, savePending, storeConversations, storeMessages } from './db';
+import { allPendingFileUris, cachedConversations, cachedSummary, storeSummary, dropConversation, cachedMessages, forgetAccount, pendingFor, removePending, savePending, storeConversations, storeMessages } from './db';
 import { composeBody, mentionsInText } from './html';
 import { bodyPreview } from './markdown';
 import {
@@ -34,7 +33,7 @@ import {
 } from './odoo';
 import { isShownWork, workFrom, workOf, type Work } from './coworker';
 import { noticeTicket } from './tickets';
-import { featuresFromSession, noFeatures, urgentLeftFrom, type ChatFeatures } from './features';
+import { featuresFromCache, featuresFromSession, noFeatures, urgentLeftFrom, type ChatFeatures } from './features';
 import { Outbox, retryDelay, type Sent } from './outbox';
 import { Realtime, type Notification, type RealtimeState } from './realtime';
 import type { Conversation, Member, Mention, Message, Pending, PendingFile, Reaction, Rich } from './types';
@@ -127,18 +126,43 @@ let readTimers = new Map<number, ReturnType<typeof setTimeout>>();
 let teardown: (() => void)[] = [];
 let active = false;
 
+type ListSummary = Pick<ChatState, 'features' | 'archivedSummary' | 'starred'>;
+
+export function listSummaryFrom(raw: unknown): ListSummary {
+  const value = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const archived = value.archivedSummary !== null && typeof value.archivedSummary === 'object' ? (value.archivedSummary as Record<string, unknown>) : null;
+  return {
+    features: featuresFromCache(value.features),
+    archivedSummary: archived && typeof archived.count === 'number' && typeof archived.unread === 'number' ? { count: archived.count, unread: archived.unread } : null,
+    starred: typeof value.starred === 'number' && value.starred >= 0 ? value.starred : 0,
+  };
+}
+
+let storedSummary = '';
+
 function set(next: Partial<ChatState>) {
+  const before = state;
   state = { ...state, ...next };
+  if (state.accountId && state.accountId === before.accountId && (state.features !== before.features || state.archivedSummary !== before.archivedSummary || state.starred !== before.starred)) {
+    const summary: ListSummary = { features: state.features, archivedSummary: state.archivedSummary, starred: state.starred };
+    const key = `${state.accountId}:${JSON.stringify(summary)}`;
+    if (key !== storedSummary) {
+      storedSummary = key;
+      storeSummary(state.accountId, summary);
+    }
+  }
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: () => void) {
+export function subscribeChat(listener: () => void): () => void {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function useChat<T>(select: (current: ChatState) => T): T {
-  return useSyncExternalStore(subscribe, () => select(state));
+  return useSyncExternalStore(subscribeChat, () => select(state));
 }
 
 export function getChat(): ChatState {
@@ -433,8 +457,34 @@ function expireTyping(channelId: number) {
   if (typing.length !== thread.typing.length) patchThread(channelId, { typing });
 }
 
+const offlineGraceMs = 2000;
+let reached = false;
+let offlineTimer: ReturnType<typeof setTimeout> | null = null;
+
+function connected(): boolean {
+  return networkOnline() || reached || state.realtime === 'open';
+}
+
+function settleOnline(afterRefresh = false) {
+  if (connected()) {
+    if (offlineTimer) clearTimeout(offlineTimer);
+    offlineTimer = null;
+    if (state.online) return;
+    set({ online: true });
+    void flush();
+    if (!afterRefresh) void refreshConversations();
+    return;
+  }
+  if (!state.online || offlineTimer) return;
+  offlineTimer = setTimeout(() => {
+    offlineTimer = null;
+    if (!connected() && state.online) set({ online: false });
+  }, offlineGraceMs);
+}
+
 function onRealtimeState(next: RealtimeState, reconnected: boolean) {
   set({ realtime: next });
+  settleOnline();
   if (next === 'open' && reconnected) {
     void refreshConversations();
     for (const channelId of state.openChannels) void fetchNewer(channelId);
@@ -448,6 +498,9 @@ function stop() {
   outbox = null;
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
+  if (offlineTimer) clearTimeout(offlineTimer);
+  offlineTimer = null;
+  reached = false;
   readTimers.forEach((timer) => clearTimeout(timer));
   readTimers = new Map();
   teardown.forEach((undo) => undo());
@@ -475,6 +528,7 @@ export function startChat(account: Account) {
     partnerId: account.partnerId,
     userId: account.userId,
     origin: account.origin,
+    online: networkOnline(),
     conversations: listOrder(cachedConversations(account.id)),
     nextCursor: null,
     listLoading: false,
@@ -486,12 +540,10 @@ export function startChat(account: Account) {
     sent: {},
     openChannels: [],
     invited: [],
-    archivedSummary: null,
     archived: null,
     archivedCursor: null,
     archivedLoading: false,
-    features: noFeatures,
-    starred: 0,
+    ...listSummaryFrom(cachedSummary(account.id)),
   };
   leaving = new Set();
   dropRefreshAsked();
@@ -540,17 +592,11 @@ export function startChat(account: Account) {
   if (active) realtime.start();
   void refreshConversations();
   void flush();
-  const network = addNetworkStateListener((network) => {
-    const online = isOnline(network);
-    const wasOnline = state.online;
-    set({ online });
-    if (online !== wasOnline) realtime?.reconnectNow();
-    if (online && !wasOnline) {
-      void flush();
-      void refreshConversations();
-    }
+  const stopNetwork = onNetworkChange((online) => {
+    if (!online) reached = false;
+    realtime?.reconnectNow();
+    settleOnline();
   });
-  void getNetworkStateAsync().then((network) => set({ online: isOnline(network) }));
   const stopPresence = onPresenceChange((next) => {
     const nowActive = userInApp(next);
     if (nowActive === active) return;
@@ -567,7 +613,7 @@ export function startChat(account: Account) {
       realtime?.stop();
     }
   });
-  teardown = [() => network.remove(), stopPresence];
+  teardown = [stopNetwork, stopPresence];
 }
 
 export function stopChat() {
@@ -618,6 +664,8 @@ export async function refreshConversations(): Promise<void> {
       const page = conversationPage(body);
       notePhotoList(account, conversationPhotos(body));
       set({ conversations: listOrder(staying(page.conversations)), nextCursor: page.nextCursor, listLoaded: true, listLoading: false, archivedSummary: page.archived });
+      reached = true;
+      settleOnline(true);
       await storeConversations(account, page.conversations, true);
     } catch (error) {
       if (client === current) set({ listLoading: false, listError: errorCode(error) });
@@ -995,8 +1043,11 @@ export function removalOf(channelId: number, kind: Removal): { apply: () => void
   const conversation = listed ?? state.archived?.find((item) => item.id === channelId);
   if (!current || !account || !conversation) return null;
   const owned = () => client === current && state.accountId === account;
+  const intoArchive = kind === 'archive' && !fromArchive;
+  const unread = conversation.unread > 0 ? 1 : 0;
   const take = () => {
     if (fromArchive) set({ archived: (state.archived ?? []).filter((item) => item.id !== channelId) });
+    else if (intoArchive) set({ conversations: state.conversations.filter((item) => item.id !== channelId), archivedSummary: { count: (state.archivedSummary?.count ?? 0) + 1, unread: (state.archivedSummary?.unread ?? 0) + unread } });
     else set({ conversations: state.conversations.filter((item) => item.id !== channelId) });
   };
   return {
@@ -1008,7 +1059,7 @@ export function removalOf(channelId: number, kind: Removal): { apply: () => void
       leaving.delete(channelId);
       if (!owned()) return;
       if (fromArchive) set({ archived: [conversation, ...(state.archived ?? []).filter((item) => item.id !== channelId)] });
-      else set({ conversations: listOrder([conversation, ...state.conversations.filter((item) => item.id !== channelId)]) });
+      else set({ conversations: listOrder([conversation, ...state.conversations.filter((item) => item.id !== channelId)]), ...(intoArchive && state.archivedSummary ? { archivedSummary: { count: Math.max(0, state.archivedSummary.count - 1), unread: Math.max(0, state.archivedSummary.unread - unread) } } : {}) });
     },
     commit: async () => {
       try {
