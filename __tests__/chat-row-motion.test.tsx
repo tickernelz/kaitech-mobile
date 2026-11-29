@@ -31,10 +31,31 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('expo-haptics', () => ({ selectionAsync: async () => undefined, performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
+const mockBlurs = new Set<() => void>();
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
-  return { useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useFocusEffect: (effect: () => void) => useEffect(() => (mockFocus.value ? effect() : undefined), [effect]) };
+  return {
+    useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+    useFocusEffect: (effect: () => (() => void) | void) =>
+      useEffect(() => {
+        if (!mockFocus.value) return undefined;
+        const cleanup = effect();
+        if (!cleanup) return undefined;
+        mockBlurs.add(cleanup);
+        return () => {
+          if (mockBlurs.delete(cleanup)) cleanup();
+        };
+      }, [effect]),
+  };
 });
+
+async function blur() {
+  await act(async () => {
+    mockFocus.value = false;
+    mockBlurs.forEach((cleanup) => cleanup());
+    mockBlurs.clear();
+  });
+}
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: 'compact', short: false, width: 411 }), useLargeText: () => false }));
 jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/features/chat/chat', () => ({
@@ -100,6 +121,7 @@ let configured: jest.SpyInstance;
 
 beforeEach(() => {
   mockListeners.clear();
+  mockBlurs.clear();
   mockPrepared.mockClear();
   mockFocus.value = true;
   configured = jest.spyOn(LayoutAnimation, 'configureNext').mockImplementation(() => undefined);
@@ -125,6 +147,14 @@ test('a message reordering the list behind an open conversation never starts a s
   seed([conversation(1), conversation(2), conversation(3)]);
   mockFocus.value = false;
   await render(list(null));
+  await reorder([conversation(3), conversation(1), conversation(2)]);
+  expect(configured).not.toHaveBeenCalled();
+});
+
+test('a list that was in front stops animating once a thread or Archived is pushed over it', async () => {
+  seed([conversation(1), conversation(2), conversation(3)]);
+  await render(list(null));
+  await blur();
   await reorder([conversation(3), conversation(1), conversation(2)]);
   expect(configured).not.toHaveBeenCalled();
 });
