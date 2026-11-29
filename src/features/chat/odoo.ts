@@ -120,6 +120,7 @@ function serverMedia(value: Raw): ServerMedia | undefined {
     height: positive(value.kaitech_mobile_height),
     pages: positive(value.kaitech_mobile_pages),
     thumbnail: value.has_thumbnail === true ? { token: text(value.thumbnail_access_token) || null } : undefined,
+    thumbhash: text(value.kaitech_mobile_thumbhash) || undefined,
   };
   const known = Object.fromEntries(Object.entries(media).filter(([, field]) => field !== undefined)) as ServerMedia;
   return Object.keys(known).length ? known : undefined;
