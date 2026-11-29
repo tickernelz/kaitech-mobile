@@ -3,7 +3,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { invalidate, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -11,6 +11,7 @@ import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Check, Divider, Row, Section } from '../../ui/List';
 import { Screen } from '../../ui/Screen';
+import { Switch } from '../../ui/Switch';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
@@ -287,15 +288,7 @@ export function SetupScreen() {
               {t('mom.setup.consentHint')}
             </Text>
           </View>
-          <Switch
-            value={consent}
-            onValueChange={setConsent}
-            importantForAccessibility="no"
-            accessibilityElementsHidden
-            trackColor={{ true: colors.primary, false: colors.lineStrong }}
-            thumbColor={colors.surface}
-            ios_backgroundColor={colors.lineStrong}
-          />
+          <Switch value={consent} />
         </Pressable>
       ) : (
         <Text variant="footnote" tone="okInk">

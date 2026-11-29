@@ -143,9 +143,6 @@ module.exports = {
     'font-size': [10],
     spacing: [4],
   },
-  'src/ui/List.tsx': {
-    spacing: [16],
-  },
   'src/ui/RowActions.tsx': {
     'icon-size': [22],
   },

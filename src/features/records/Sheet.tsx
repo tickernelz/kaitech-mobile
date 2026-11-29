@@ -23,7 +23,7 @@ export function Sheet({ title, items, onClose, children, testID }: { title?: str
           accessibilityViewIsModal
           testID={testID}>
           {title ? (
-            <Text variant="headline" accessibilityRole="header" style={styles.title}>
+            <Text variant="title" accessibilityRole="header" style={styles.title}>
               {title}
             </Text>
           ) : null}

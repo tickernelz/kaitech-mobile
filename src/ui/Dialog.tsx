@@ -97,7 +97,7 @@ function DialogView({ dialog }: { dialog: OpenDialog }) {
             ) : null}
             <View ref={heading} accessible accessibilityRole={dialog.title ? 'header' : 'text'} accessibilityLabel={label || undefined} style={styles.texts}>
               {dialog.title ? (
-                <Text variant="headline" testID={`${id}-title`}>
+                <Text variant="title" testID={`${id}-title`}>
                   {dialog.title}
                 </Text>
               ) : null}

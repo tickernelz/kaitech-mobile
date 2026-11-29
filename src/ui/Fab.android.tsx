@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarSpace } from '../layout/tabBar';
 import { space, useTheme } from '../theme';
 import { GlassCapsule } from './GlassCapsule';
+import { glassMaterial } from './glassMaterial';
 import { Icon, type IconName } from './icons';
 import { glassEdge } from './pill';
 import { Pressable } from './Pressable';
@@ -10,10 +11,10 @@ import { Pressable } from './Pressable';
 const size = 56;
 
 export function Fab({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
-  const { material } = useTheme();
+  const { material, scheme } = useTheme();
   const bottom = space.lg + Math.max(useTabBarSpace(), useSafeAreaInsets().bottom);
   return (
-    <GlassCapsule thickness="thick" solid={[styles.raised, { backgroundColor: material.surfaceContainer, borderColor: material.outlineVariant }]} style={[styles.fab, { bottom }]}>
+    <GlassCapsule thickness="thick" solid={[styles.raised, { backgroundColor: material.surfaceContainer, borderColor: glassMaterial(scheme, 'thick').edge }]} style={[styles.fab, { bottom }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}

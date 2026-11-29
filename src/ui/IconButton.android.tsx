@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, type View } from 'react-native';
 import { Pressable } from './Pressable';
-import { radius, useTheme } from '../theme';
+import { disabledOpacity, radius, useTheme } from '../theme';
 import { Icon, type IconName } from './icons';
 
 export function IconButton({
@@ -34,7 +34,7 @@ export function IconButton({
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: `${ink}1A`, foreground: true }}
-      style={[styles.button, { backgroundColor: filled ? material.primary : 'transparent', opacity: disabled ? 0.38 : 1 }]}>
+      style={[styles.button, { backgroundColor: filled ? material.primary : 'transparent', opacity: disabled ? disabledOpacity : 1 }]}>
       <Icon name={icon} color={ink} />
     </Pressable>
   );

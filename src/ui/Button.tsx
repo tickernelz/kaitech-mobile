@@ -1,7 +1,7 @@
 import { ActivityIndicator, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { Pressable } from './Pressable';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { radius, space, useTheme } from '../theme';
+import { disabledOpacity, radius, space, useTheme } from '../theme';
 import { duration, easing } from '../theme/motion';
 import { Text } from './Text';
 
@@ -36,7 +36,7 @@ export function Button({
         onPressOut={() => press(1)}
         style={({ pressed }) => [
           styles.base,
-          { backgroundColor: fill, opacity: inactive && !busy ? 0.5 : pressed && reduceMotion ? 0.8 : 1 },
+          { backgroundColor: fill, opacity: inactive && !busy ? disabledOpacity : pressed && reduceMotion ? 0.8 : 1 },
         ]}
         {...props}>
         {busy ? (

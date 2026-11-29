@@ -24,6 +24,8 @@ require('../src/i18n');
 const { Button } = require('../src/ui/Button.android') as typeof import('../src/ui/Button.android');
 const { TextField } = require('../src/ui/TextField.android') as typeof import('../src/ui/TextField.android');
 const { Fab } = require('../src/ui/Fab.android') as typeof import('../src/ui/Fab.android');
+const { switchLook } = require('../src/ui/Switch.android') as typeof import('../src/ui/Switch.android');
+const { contrast, materialColors } = require('../src/theme') as typeof import('../src/theme');
 const { Pressable: RipplePressable, stateLayerInk } = require('../src/ui/Pressable.android') as typeof import('../src/ui/Pressable.android');
 
 function labelLift(text: string): number {
@@ -58,11 +60,26 @@ describe('Android Material 3 button', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  test('disabled ignores presses', async () => {
+  test('disabled ignores presses and keeps its shape and colour at 0.38 opacity', async () => {
     const onPress = jest.fn();
     await render(<Button label="Save" disabled onPress={onPress} testID="save" />);
     await act(async () => fireEvent.press(screen.getByTestId('save')));
     expect(onPress).not.toHaveBeenCalled();
+    let node = screen.getByTestId('save').parent;
+    while (node && StyleSheet.flatten(node.props.style)?.opacity === undefined) node = node.parent;
+    expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ backgroundColor: materialColors('light').primary, opacity: 0.38 });
+    expect(StyleSheet.flatten(screen.getByText('Save').props.style).color).toBe(materialColors('light').onPrimary);
+  });
+});
+
+describe('Android Material 3 switch', () => {
+  test.each(['light', 'dark'] as const)('in %s every thumb reaches 3:1 against its track and the card it sits on', (scheme) => {
+    const material = materialColors(scheme);
+    const look = switchLook(material);
+    for (const ground of [look.off.track, material.surface]) expect(contrast(look.off.thumb, ground)).toBeGreaterThanOrEqual(3);
+    expect(contrast(look.off.edge, material.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrast(look.on.thumb, look.on.track)).toBeGreaterThanOrEqual(3);
+    expect(contrast(look.on.track, material.surface)).toBeGreaterThanOrEqual(3);
   });
 });
 
