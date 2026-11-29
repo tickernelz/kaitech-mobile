@@ -1,0 +1,76 @@
+appId: io.kaitech.mobile
+name: Android back on the setup lock step returns to the language step (ZHA-8242). Needs a device screen lock (emulator - adb shell locksettings set-pin 1111) so setup has a second step, and a lab0 test account in LOGIN and PASSWORD.
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome-sign-in
+    timeout: 30000
+- stopApp: com.android.chrome
+- tapOn:
+    id: welcome-sign-in
+- extendedWaitUntil:
+    visible:
+      text: (Email|Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
+    timeout: 60000
+- runFlow:
+    when:
+      visible:
+        text: (Password|Kata Sandi)
+    commands:
+      - tapOn:
+          text: (Email|Login)
+          index: 0
+      - inputText: ${LOGIN}
+      - hideKeyboard
+      - scrollUntilVisible:
+          element:
+            text: (Password|Kata Sandi)
+      - tapOn:
+          text: (Password|Kata Sandi)
+          index: 0
+      - inputText: ${PASSWORD}
+      - pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      text: (Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
+    timeout: 60000
+- tapOn:
+    text: (Lain kali|Not now|Never|Jangan pernah)
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: (Sign in|Masuk)
+- tapOn:
+    text: (Sign in|Masuk)
+    index: -1
+- extendedWaitUntil:
+    visible:
+      id: setup
+    timeout: 60000
+- tapOn:
+    id: setup-next
+- extendedWaitUntil:
+    visible:
+      id: setup-lock-later
+    timeout: 10000
+- takeScreenshot: g1e-1-lock-step
+- back
+- extendedWaitUntil:
+    visible:
+      id: setup-next
+    timeout: 10000
+- assertNotVisible:
+    id: setup-lock-later
+- assertVisible:
+    id: setup
+- takeScreenshot: g1e-2-back-to-language
+- tapOn:
+    id: setup-next
+- tapOn:
+    id: setup-lock-later
+- extendedWaitUntil:
+    visible:
+      id: tab-chat
+    timeout: 30000
