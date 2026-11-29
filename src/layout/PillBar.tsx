@@ -46,7 +46,7 @@ export function PillBar() {
       style={[styles.wrap, { bottom: bar.bottom, paddingLeft: bar.sideInsets.left, paddingRight: bar.sideInsets.right }, lift]}>
       <GlassCapsule
         accessibilityRole="tablist"
-        solid={[styles.edge, { backgroundColor: colors.surface, borderColor: colors.line, boxShadow: glassMaterial(scheme).shadow }]}
+        solid={[styles.edge, { backgroundColor: colors.surface, borderColor: glassMaterial(scheme).edge, boxShadow: glassMaterial(scheme).shadow }]}
         style={[styles.capsule, { width }]}
         testID="navigation-bar">
         <View style={styles.track} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

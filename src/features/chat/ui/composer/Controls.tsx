@@ -13,6 +13,7 @@ import { isHeld } from '../../voice/machine';
 import { lockDistance, type SendMode } from './gesture';
 import type { VoiceRecorder } from './useVoiceRecorder';
 import { GlassCapsule, useGlassShadow } from '../../../../ui/GlassCapsule';
+import { glassMaterial } from '../../../../ui/glassMaterial';
 import { glassEdge, pill } from '../../../../ui/pill';
 
 export const buttonSize = pill.composer.button;
@@ -22,8 +23,8 @@ export const controlGap = pill.composer.gap;
 const lockIcon = 20;
 
 export function useSolidCapsule(): ViewStyle {
-  const { colors, material } = useTheme();
-  return { backgroundColor: Platform.OS === 'android' ? material.surfaceContainer : colors.surface, borderColor: colors.line, borderWidth: glassEdge };
+  const { colors, material, scheme } = useTheme();
+  return { backgroundColor: Platform.OS === 'android' ? material.surfaceContainer : colors.surface, borderColor: glassMaterial(scheme, 'thick').edge, borderWidth: glassEdge };
 }
 
 export function useToward(target: number, ms: number = duration.base, curve = easing.standard) {

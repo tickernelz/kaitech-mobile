@@ -17,7 +17,7 @@ export function Fab({ icon, label, onPress, testID }: { icon: IconName; label: s
     <GlassCapsule
       liquid
       thickness="thick"
-      solid={[styles.edge, { backgroundColor: colors.surface, borderColor: colors.line, boxShadow: glassMaterial(scheme, 'thick').shadow }]}
+      solid={[styles.edge, { backgroundColor: colors.surface, borderColor: glassMaterial(scheme, 'thick').edge, boxShadow: glassMaterial(scheme, 'thick').shadow }]}
       style={[styles.fab, { bottom }]}
       testID={testID ? `${testID}-glass` : undefined}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.press, { opacity: pressed ? 0.8 : 1 }]} testID={testID}>

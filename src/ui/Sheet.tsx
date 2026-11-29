@@ -35,7 +35,7 @@ export function Sheet({
   const head = title ? (
     <View style={styles.head}>
       <View style={styles.fill}>
-        <Text variant="headline" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header">
           {title}
         </Text>
         {detail ? (
