@@ -96,7 +96,7 @@ const Row = memo(function Row({
       onPress={() => onOpen(conversation.id)}
       testID={`conversation-${conversation.id}`}
       style={({ pressed }) => [
-        styles.row,
+        chatRow.row,
         { backgroundColor: selected ? colors.select : pressed ? colors.surface2 : colors.canvas },
       ]}>
       <Avatar
@@ -106,8 +106,8 @@ const Row = memo(function Row({
         partnerId={conversation.type === 'chat' ? conversation.partnerId : undefined}
         photo={conversation.type === 'chat' ? undefined : (conversation.photo ?? null)}
       />
-      <View style={[styles.rowBody, { borderBottomColor: colors.line }]}>
-        <View style={styles.rowTop}>
+      <View style={[chatRow.body, { borderBottomColor: colors.line }]}>
+        <View style={chatRow.top}>
           <Text variant="headline" numberOfLines={1} style={styles.flex}>
             {conversation.name}
           </Text>
@@ -116,7 +116,7 @@ const Row = memo(function Row({
             {listTime(conversation.last?.date ?? conversation.activityAt)}
           </Text>
         </View>
-        <View style={styles.rowTop}>
+        <View style={chatRow.top}>
           {conversation.last?.call ? <Icon name="phone" size={16} color={colors.inkSoft} /> : null}
           <Text variant="callout" tone="inkSoft" numberOfLines={2} style={styles.flex}>
             {pending ? (
@@ -333,14 +333,6 @@ const styles = StyleSheet.create({
   archiveEntry: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: stroke.thin },
   strong: { fontWeight: '600' },
   header: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, gap: space.md },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  chips: { gap: space.sm, paddingHorizontal: space.xs, paddingVertical: chipBand.paddingVertical },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  count: { minWidth: 18, minHeight: 18, borderRadius: radius.pill, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg, minHeight: 76 },
-  rowBody: { flex: 1, paddingVertical: space.md, paddingRight: space.lg, gap: 2, borderBottomWidth: stroke.hairline },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
-  empty: { padding: space.xxl, alignItems: 'center' },
+  count: { minWidth: 18, minHeight: 18, borderRadius: radius.pill, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
+  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
 });

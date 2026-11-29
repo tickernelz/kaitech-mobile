@@ -20,9 +20,6 @@ module.exports = {
   'src/features/chat/live.ts': {
     colour: ['#441D65'],
   },
-  'src/features/chat/ui/ConversationList.tsx': {
-    spacing: [5, 6],
-  },
   'src/features/chat/ui/LocationCard.tsx': {
     'icon-size': [18],
   },
@@ -79,9 +76,6 @@ module.exports = {
   'src/features/chat/ui/media/Tiles.tsx': {
     'icon-size': [14],
   },
-  'src/features/discovery/CoworkerThread.tsx': {
-    spacing: [11, 11],
-  },
   'src/features/discovery/KtBlockView.tsx': {
     'icon-size': [12],
     spacing: [4, 3],
@@ -119,9 +113,6 @@ module.exports = {
   },
   'src/features/discovery/kt/ui.tsx': {
     colour: ['#7955A0', '#BB99E3', '#007D7E', '#3FC0C0', '#286CAB', '#73B0EE', '#A24852', '#E88D94', '#905D00', '#D3A056', '#357A3A', '#7DBD7F'],
-  },
-  'src/features/discovery/ui.tsx': {
-    spacing: [3],
   },
   'src/features/mom/StatusRow.tsx': {
     'icon-size': [18],

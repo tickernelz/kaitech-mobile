@@ -138,9 +138,7 @@ export function StateView({
 }
 
 export const styles = StyleSheet.create({
-  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 3 },
-  segments: { gap: space.sm, paddingVertical: space.xs },
-  segment: { minHeight: 44, borderRadius: radius.pill, borderWidth: stroke.thin, paddingHorizontal: space.lg, justifyContent: 'center' },
+  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 2 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   state: { alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, paddingTop: space.xxl, paddingBottom: space.xl },
   center: { textAlign: 'center' },
