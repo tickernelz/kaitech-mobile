@@ -9,6 +9,7 @@ import { EmojiTab } from '../src/features/chat/ui/composer/panel/EmojiTab';
 import { StickerTab } from '../src/features/chat/ui/composer/panel/StickerTab';
 import { colorsFor } from '../src/theme/tokens';
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual('react-native');
   const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });

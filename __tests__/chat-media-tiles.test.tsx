@@ -11,6 +11,7 @@ const mockPreview = jest.fn();
 const mockMeasured = new Map<number, { width?: number; height?: number; durationMs?: number }>();
 let mockReduced = false;
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduced }));
 jest.mock('react-native-reanimated', () => ({ Easing: { bezier: () => () => 0 }, useReducedMotion: () => mockReduced }));
 
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));

@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import type { Attribution, Page } from '../../../composerExtras';
 import type { Failure, Result } from '../../../messageActions';
 import { failureText } from '../../actions/failure';
+import { useReduceMotion } from '../../../../../theme/reduceMotion';
 
 export const PanelShown = createContext(true);
 
@@ -82,7 +82,7 @@ export function usePaged<T>(load: (query: string, position: string | null) => Pr
 }
 
 export function useVisiblePlaying() {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [playing, setPlaying] = useState<Set<string>>(() => new Set());
   const [active, setActive] = useState(AppState.currentState === 'active');
   useEffect(() => {

@@ -4,6 +4,7 @@ import { RecordListScreen } from '../src/features/records/RecordListScreen';
 import { stash } from '../src/features/records/stash';
 import { ApiError } from '../src/api/odoo';
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 
 const account = { id: 'u2_x', origin: 'https://odoo.test', db: 'lab0', userId: 2, partnerId: 3, deviceId: 4, name: 'T', login: 't', signedInAt: 0 };

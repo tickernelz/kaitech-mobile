@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
-let reduced = false;
+let reduced: boolean | null = null;
 let watching = false;
 const listeners = new Set<() => void>();
 
@@ -21,6 +21,10 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+export function seedReduceMotion(atLaunch: boolean) {
+  if (reduced === null) reduced = atLaunch;
+}
+
 export function useReduceMotion(): boolean {
-  return useSyncExternalStore(subscribe, () => reduced);
+  return useSyncExternalStore(subscribe, () => reduced ?? false);
 }

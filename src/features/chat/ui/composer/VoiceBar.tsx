@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { radius, space, useTheme } from '../../../../theme';
 import { duration as motion, easing } from '../../../../theme/motion';
@@ -18,6 +18,7 @@ import { cancelDistance } from './gesture';
 import { useVoiceClock, voiceLimitMs, voiceWarnMs, type ClockStore } from '../../voice/clock';
 import type { VoiceRecorder } from './useVoiceRecorder';
 import { reach } from '../../../../ui/touch';
+import { useReduceMotion } from '../../../../theme/reduceMotion';
 
 const barPitch = 5;
 const barWidth = 3;
@@ -52,7 +53,7 @@ function RoundAction({ icon, label, color, onPress, testID }: { icon: IconName; 
 
 function RecordingDot({ live }: { live: boolean }) {
   const { colors } = useTheme();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const blink = useSharedValue(1);
   useEffect(() => {
     if (!live || reduce) {
@@ -243,7 +244,7 @@ export function InterruptionBanner({ reason }: { reason: Interruption | null }) 
 
 export function DiscardAnimation({ onDone }: { onDone: () => void }) {
   const { colors } = useTheme();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const rise = useSharedValue(reduce ? 1 : 0);
   const fly = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {

@@ -2,7 +2,7 @@ import { type ComponentRef, type RefObject, useEffect, useRef, useState } from '
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, BackHandler, Keyboard, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { radius, space, stroke, useTheme } from '../../../../theme';
 import { duration, easing } from '../../../../theme/motion';
@@ -15,6 +15,7 @@ import { Pressable } from '../../../../ui/Pressable';
 import { SheetItem } from '../../../../ui/Sheet';
 import { Text } from '../../../../ui/Text';
 import { attachSources, type AttachSource } from '../attach';
+import { useReduceMotion } from '../../../../theme/reduceMotion';
 
 export type Extra = { key: string; icon: IconName; label: string; detail?: string; disabled?: boolean; onPress: () => void };
 
@@ -43,7 +44,7 @@ export function AttachSheet({
   const { height } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const largeText = useLargeText();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const inWindow = Platform.OS === 'android';
   const [mounted, setMounted] = useState(visible);
   const shown = useSharedValue(0);

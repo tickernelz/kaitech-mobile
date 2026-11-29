@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { ReducedMotionConfig, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getSession, useSession, verifyActiveSession } from '../auth/session';
 import { CallRuntime, CallStrip } from '../features/call/CallRuntime';
@@ -15,7 +16,7 @@ import { useStackOptions } from '../layout/stackOptions';
 import { useLock } from '../lock/lock';
 import { useRecentsGuard } from '../lock/useRecentsGuard';
 import { useTheme } from '../theme';
-import { useReduceMotion } from '../theme/reduceMotion';
+import { seedReduceMotion, useReduceMotion } from '../theme/reduceMotion';
 import { applyTheme, useAppliedTheme } from '../features/appearance/appearance';
 import { DialogLayer } from '../ui/Dialog';
 import { holdDialogs } from '../ui/dialog';
@@ -34,6 +35,8 @@ function ScreenLayout({ children }: { children: ReactNode }) {
 
 export default function RootLayout() {
   const { colors } = useTheme();
+  const atLaunch = useReducedMotion();
+  seedReduceMotion(atLaunch);
   const reduceMotion = useReduceMotion();
   const fade = reduceMotion ? 'none' : 'fade';
   const stackOptions = useStackOptions();
@@ -62,6 +65,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={[styles.fill, { backgroundColor: colors.canvas }]}>
+    <ReducedMotionConfig mode={reduceMotion ? ReduceMotion.Always : ReduceMotion.Never} />
     <SafeAreaProvider>
       <KeyboardProvider>
       <StatusBar style="auto" />

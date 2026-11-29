@@ -9,6 +9,7 @@ const network = require('./fixtures/network') as typeof import('./fixtures/netwo
 let account = { id: 'u2_x', origin: 'https://odoo.test', db: 'lab0', userId: 2, partnerId: 3, deviceId: 4, name: 'T', login: 't', signedInAt: 0 };
 const mockBoard = jest.fn<Promise<Board>, []>();
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-router', () => {
@@ -150,6 +151,24 @@ describe('MomHome connection states', () => {
     mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
     await fireEvent.press(screen.getByTestId('mom-connection-retry'));
     await waitFor(() => expect(screen.queryByTestId('mom-connection-failed')).toBeNull());
+    await view.unmount();
+  });
+
+  it('reloads a failed list once when the connection returns', async () => {
+    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    const view = await render(<MomHome />);
+    await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
+    await setNetwork({ isConnected: false });
+    mockBoard.mockRejectedValue(new TypeError('Network request failed'));
+    await act(async () => {
+      await resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+    });
+    const before = mockBoard.mock.calls.length;
+    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    await setNetwork({ isConnected: true, isInternetReachable: true });
+    await waitFor(() => expect(screen.queryByTestId('mom-connection-failed')).toBeNull());
+    await act(async () => undefined);
+    expect(mockBoard.mock.calls.length - before).toBe(1);
     await view.unmount();
   });
 

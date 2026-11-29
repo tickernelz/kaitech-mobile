@@ -5,6 +5,7 @@ import '../src/i18n';
 
 const mockSend = jest.fn(async () => 'key');
 const mockSendFeel = jest.fn();
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel() } }));
 const mockSendVoice = jest.fn();
 const mockDiscard = jest.fn();
