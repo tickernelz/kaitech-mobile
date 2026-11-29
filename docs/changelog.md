@@ -2,6 +2,16 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.23.3 - 2026-11-29
+
+### Fixed
+
+- A screen that failed with "Server can't be reached" while the phone was offline now loads again on its own once the connection returns, instead of waiting for a tap on Try again. Only failed screens that are open reload, each once; screens that already show their data are left alone, and an answer the server refused (no access, not found) is not retried. Recorded on the Mblu 21: the error on a decision card and on a finding cleared within 5 s of turning airplane mode off, where 0.23.2 still showed it after 40 s; lab0 received one request per failed screen, 5 on reconnect from the card against 4 before (#239, ZHA-8257).
+- Turning Remove animations on or off while the app runs now takes effect at once; before, animated parts kept the setting the app started with until a restart. Recorded on the Mblu 21: with the setting turned on mid-session the offline banner moved over 11 of 13 frames in 0.23.2 and now appears in 1; turned off again it opens over 13 frames instead of 1 (#239, ZHA-8257).
+- The Android rows end-to-end flow lets the chat header settle before it long-presses a row; the app itself is unchanged by this (#238, ZHA-8252).
+
+The reference screens are unchanged: they show screens after loading.
+
 ## 0.23.2 - 2026-11-29
 
 ### Fixed
