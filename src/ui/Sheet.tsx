@@ -14,6 +14,7 @@ export function Sheet({
   title,
   detail,
   onClose,
+  onBack,
   children,
   footer,
   scroll = true,
@@ -22,6 +23,7 @@ export function Sheet({
   title?: string;
   detail?: string;
   onClose: () => void;
+  onBack?: () => void;
   children: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
@@ -34,6 +36,11 @@ export function Sheet({
   const sheet = useSheetPresentation(onClose);
   const head = title ? (
     <View style={styles.head}>
+      {onBack ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('row.back')} onPress={onBack} hitSlop={8} style={styles.close} testID={testID ? `${testID}-back` : undefined}>
+          <Icon name="back" color={colors.ink} />
+        </Pressable>
+      ) : null}
       <View style={styles.fill}>
         <Text variant="title" accessibilityRole="header">
           {title}
@@ -70,7 +77,7 @@ export function Sheet({
     );
   }
   return (
-    <Overlay visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
+    <Overlay visible transparent animationType="fade" onRequestClose={onBack ?? onClose} supportedOrientations={['portrait', 'landscape']} testID={testID ? `${testID}-modal` : undefined}>
       <Pressable
         style={[styles.scrim, { backgroundColor: colors.scrim, paddingBottom: keyboard }]}
         onPress={onClose}

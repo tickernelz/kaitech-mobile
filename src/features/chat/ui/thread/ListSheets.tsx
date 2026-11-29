@@ -63,11 +63,11 @@ function Loading<T>({ result, children }: { result: Result<T> | null; children: 
   return <>{children(result.value)}</>;
 }
 
-export function PinnedSheet({ channelId, onClose, onOpen }: { channelId: number; onClose: () => void; onOpen: (message: Message) => void }) {
+export function PinnedSheet({ channelId, onClose, onBack, onOpen }: { channelId: number; onClose: () => void; onBack?: () => void; onOpen: (message: Message) => void }) {
   const { t } = useTranslation('chat');
   const result = useLoad(pinnedMessages, channelId);
   return (
-    <Sheet title={t('threadActions.pinned')} onClose={onClose} testID="pinned-sheet">
+    <Sheet title={t('threadActions.pinned')} onClose={onClose} onBack={onBack} testID="pinned-sheet">
       <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={{ title: t('threadActions.noPinned'), icon: 'pin' }} />}</Loading>
     </Sheet>
   );
@@ -114,7 +114,7 @@ export function StarredSheet({ onClose, onOpen }: { onClose: () => void; onOpen:
   );
 }
 
-export function SearchSheet({ channelId, onClose, onOpen }: { channelId: number; onClose: () => void; onOpen: (message: Message) => void }) {
+export function SearchSheet({ channelId, onClose, onBack, onOpen }: { channelId: number; onClose: () => void; onBack?: () => void; onOpen: (message: Message) => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
@@ -130,7 +130,7 @@ export function SearchSheet({ channelId, onClose, onOpen }: { channelId: number;
     };
   }, [channelId, term]);
   return (
-    <Sheet title={t('threadActions.search')} onClose={onClose} testID="search-sheet">
+    <Sheet title={t('threadActions.search')} onClose={onClose} onBack={onBack} testID="search-sheet">
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -146,13 +146,13 @@ export function SearchSheet({ channelId, onClose, onOpen }: { channelId: number;
   );
 }
 
-export function FilesSheet({ channelId, onClose }: { channelId: number; onClose: () => void }) {
+export function FilesSheet({ channelId, onClose, onBack }: { channelId: number; onClose: () => void; onBack?: () => void }) {
   const { t } = useTranslation('chat');
   const { size } = useChatFormat();
   const { open } = useOpenAttachment();
   const result = useLoad(loadFiles, channelId);
   return (
-    <Sheet title={t('threadActions.files')} onClose={onClose} testID="files-sheet">
+    <Sheet title={t('threadActions.files')} onClose={onClose} onBack={onBack} testID="files-sheet">
       <Loading result={result}>
         {(files: Attachment[]) =>
           files.length ? (
@@ -177,10 +177,10 @@ export function FilesSheet({ channelId, onClose }: { channelId: number; onClose:
   );
 }
 
-export function ThreadsSheet({ threads, onClose, onOpen }: { threads: { id: number; name: string }[]; onClose: () => void; onOpen: (id: number) => void }) {
+export function ThreadsSheet({ threads, onClose, onBack, onOpen }: { threads: { id: number; name: string }[]; onClose: () => void; onBack?: () => void; onOpen: (id: number) => void }) {
   const { t } = useTranslation('chat');
   return (
-    <Sheet title={t('threadActions.threads')} onClose={onClose} testID="threads-sheet">
+    <Sheet title={t('threadActions.threads')} onClose={onClose} onBack={onBack} testID="threads-sheet">
       {threads.length ? (
         threads.map((item) => <SheetItem key={item.id} icon="thread" label={item.name} onPress={() => onOpen(item.id)} testID={`sub-${item.id}`} />)
       ) : (

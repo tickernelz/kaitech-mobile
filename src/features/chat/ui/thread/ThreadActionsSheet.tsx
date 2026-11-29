@@ -72,6 +72,7 @@ export function ThreadActionsSheet({
   const result = (ok: string) => (next: { ok: boolean } & Partial<{ code: string; detail: string | null }>) =>
     next.ok ? onNotice(ok) : onNotice(failureText(t, { code: next.code ?? 'unknown', detail: next.detail ?? null }));
   const go = (next: Panel) => () => setPanel(next);
+  const toMenu = () => setPanel('menu');
   const act = (work: () => void) => () => {
     close();
     work();
@@ -100,14 +101,14 @@ export function ThreadActionsSheet({
     if (next.ok) onLeft();
     else onNotice(failureText(t, next));
   };
-  if (panel === 'pinned') return <PinnedSheet channelId={channelId} onClose={close} onOpen={(message) => { close(); onJump(message); }} />;
-  if (panel === 'search') return <SearchSheet channelId={channelId} onClose={close} onOpen={(message) => { close(); onJump(message); }} />;
-  if (panel === 'files') return <FilesSheet channelId={channelId} onClose={close} />;
-  if (panel === 'threads') return <ThreadsSheet threads={threads} onClose={close} onOpen={(id) => { close(); onOpenChannel(id); }} />;
-  if (panel === 'members') return <MembersSheet channelId={channelId} manages={!!manages} canInvite={team && type !== 'chat'} onClose={close} onNotice={onNotice} />;
-  if (panel === 'rename') return <RenameSheet channelId={channelId} type={type} name={name} description={info?.description ?? ''} onClose={close} onDone={done} />;
-  if (panel === 'scheduled') return <ScheduledSheet channelId={channelId} onClose={close} onTakeBack={(taken) => { close(); onTakeBack(taken); }} onNotice={onNotice} />;
-  if (panel === 'meeting') return <MeetingSheet channelId={channelId} messageId={null} onClose={close} onDone={done} />;
+  if (panel === 'pinned') return <PinnedSheet channelId={channelId} onClose={close} onBack={toMenu} onOpen={(message) => { close(); onJump(message); }} />;
+  if (panel === 'search') return <SearchSheet channelId={channelId} onClose={close} onBack={toMenu} onOpen={(message) => { close(); onJump(message); }} />;
+  if (panel === 'files') return <FilesSheet channelId={channelId} onClose={close} onBack={toMenu} />;
+  if (panel === 'threads') return <ThreadsSheet threads={threads} onClose={close} onBack={toMenu} onOpen={(id) => { close(); onOpenChannel(id); }} />;
+  if (panel === 'members') return <MembersSheet channelId={channelId} manages={!!manages} canInvite={team && type !== 'chat'} onClose={close} onBack={toMenu} onNotice={onNotice} />;
+  if (panel === 'rename') return <RenameSheet channelId={channelId} type={type} name={name} description={info?.description ?? ''} onClose={close} onBack={toMenu} onDone={done} />;
+  if (panel === 'scheduled') return <ScheduledSheet channelId={channelId} onClose={close} onBack={toMenu} onTakeBack={(taken) => { close(); onTakeBack(taken); }} onNotice={onNotice} />;
+  if (panel === 'meeting') return <MeetingSheet channelId={channelId} messageId={null} onClose={close} onBack={toMenu} onDone={done} />;
   const canRename = team && (type === 'chat' || info?.editable === true);
   const on = {
     threads: team && type !== 'chat' && !sub && hasFeature(features, 'thread'),

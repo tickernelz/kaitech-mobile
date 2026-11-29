@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, SlideInRight, SlideOutLeft } from 'react-native-reanimated';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight } from 'react-native-reanimated';
 import { markOnboarded } from '../auth/session';
 import { setLockEnabled, useLock } from '../lock/lock';
 import { useLockLabel } from '../lock/useLockLabel';
@@ -20,11 +20,25 @@ export default function Setup() {
   const { method, label, ready } = useLockLabel();
   const [step, setStep] = useState<Step>('language');
   const [busy, setBusy] = useState(false);
+  const [returned, setReturned] = useState(false);
   const steps: Step[] = method ? ['language', 'lock'] : ['language'];
   const index = steps.indexOf(step);
   const last = index === steps.length - 1;
-  const enter = useMotion(index === 0 ? FadeIn.duration(duration.hero) : SlideInRight.duration(duration.axis).easing(easing.expo));
-  const exit = useMotion(SlideOutLeft.duration(duration.slow).easing(easing.exit));
+  const enter = useMotion(
+    index > 0 ? SlideInRight.duration(duration.axis).easing(easing.expo) : returned ? SlideInLeft.duration(duration.axis).easing(easing.expo) : FadeIn.duration(duration.hero),
+  );
+  const exit = useMotion(index > 0 ? SlideOutRight.duration(duration.slow).easing(easing.exit) : SlideOutLeft.duration(duration.slow).easing(easing.exit));
+  const previous = index > 0 ? steps[index - 1] : null;
+  useEffect(() => {
+    if (!previous) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (busy) return true;
+      setReturned(true);
+      setStep(previous);
+      return true;
+    });
+    return () => back.remove();
+  }, [busy, previous]);
   const fadeIn = useMotion(FadeIn);
   const fadeOut = useMotion(FadeOut);
 
