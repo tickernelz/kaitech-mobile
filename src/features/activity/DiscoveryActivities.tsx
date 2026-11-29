@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState, type ReactElement } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
@@ -9,6 +9,7 @@ import { useFormatters } from '../../i18n';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { ToggleRow } from '../../ui/List';
 import { Refresh } from '../../ui/Refresh';
 import { RowActions } from '../../ui/RowActions';
@@ -18,10 +19,12 @@ import { Icon, type IconName } from '../../ui/icons';
 import { setDailyBriefing, type Briefing, type BriefingItem } from '../discovery/api';
 import { parseServerDate } from '../discovery/dates';
 import { openConversation, rememberProgramme } from '../discovery/store';
-import { Segmented, StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../discovery/ui';
 import { offersDaily } from './rules';
 
 type Filter = 'waiting' | 'all';
+
+const filters: Filter[] = ['waiting', 'all'];
 
 const waitingKinds = new Set(['card', 'coworker_asks', 'answer', 'chase']);
 
@@ -33,11 +36,11 @@ export function activityKindKey(kind: string): string {
 
 export function DiscoveryActivities({
   items,
-  header,
+  sources,
   onScroll,
 }: {
   items: Resource<Briefing>;
-  header: ReactElement;
+  sources: ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
   const { t } = useTranslation();
@@ -97,17 +100,13 @@ export function DiscoveryActivities({
       refreshControl={<Refresh onRefresh={items.refresh} />}
       ListHeaderComponent={
         <View style={styles.head}>
-          {header}
-          <Segmented
-            inset={space.lg}
-            testID="activity-filter"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'waiting', label: t('activity.waiting') },
-              { value: 'all', label: t('activity.all') },
-            ]}
-          />
+          <ChipRow inset={space.lg} role="tablist" testID="activity-filter">
+            {sources}
+            <ChipSeparator />
+            {filters.map((key) => (
+              <FilterChip key={key} label={t(`activity.${key}`)} selected={key === filter} onPress={() => setFilter(key)} testID={`activity-filter-${key}`} />
+            ))}
+          </ChipRow>
         </View>
       }
       renderItem={({ item, index }) => {

@@ -9,6 +9,7 @@ import { HeaderActions } from '../../../screens/HeaderActions';
 import { useWindowClass } from '../../../layout/windowClass';
 import { Banner } from '../../../ui/Banner';
 import { Fab } from '../../../ui/Fab';
+import { fabClearance } from '../../../ui/fabSpace';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { TopAppBar, useScrolledUnder } from '../../../ui/AppBar';
 import { Refresh } from '../../../ui/Refresh';
@@ -325,8 +326,6 @@ export function ConversationList({
     </View>
   );
 }
-
-const fabClearance = 56 + space.lg * 2;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

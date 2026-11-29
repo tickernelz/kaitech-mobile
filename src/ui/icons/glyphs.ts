@@ -171,6 +171,7 @@ export const glyphs = {
   arrowUp: { parts: [line('M12 20V5'), line('M5.5 11.5 12 5l6.5 6.5')] },
   arrowDown: { parts: [line('M12 4v15'), line('M5.5 12.5 12 19l6.5-6.5')] },
   minus: { parts: [line('M5 12h14')] },
+  add: { parts: [line('M12 5v14M5 12h14')] },
   zoomIn: { parts: [line(circle(10.5, 10.5, 7)), line('M15.5 15.5 21 21'), line('M7.5 10.5h6M10.5 7.5v6')] },
   zoomOut: { parts: [line(circle(10.5, 10.5, 7)), line('M15.5 15.5 21 21'), line('M7.5 10.5h6')] },
   slides: { parts: [body(tile(3, 4, 21, 16)), cut('M7 12.5l3-3 2.5 2.5L17 7.5'), line('M12 16v4.5M8 20.5h8')] },

@@ -6,9 +6,8 @@ import { GlassCapsule } from './GlassCapsule';
 import { glassMaterial } from './glassMaterial';
 import { Icon, type IconName } from './icons';
 import { glassEdge } from './pill';
+import { fabSize as size } from './fabSpace';
 import { Pressable } from './Pressable';
-
-const size = 56;
 
 export function Fab({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID?: string }) {
   const { material, scheme } = useTheme();

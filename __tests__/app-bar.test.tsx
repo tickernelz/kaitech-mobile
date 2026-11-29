@@ -16,8 +16,8 @@ jest.mock('react-native-reanimated', () => {
     withSpring: (value: unknown) => value,
   };
 });
-jest.mock('../src/features/activity/OdooActivities', () => ({ OdooActivities: ({ header }: { header: unknown }) => header }));
-jest.mock('../src/features/activity/DiscoveryActivities', () => ({ DiscoveryActivities: ({ header }: { header: unknown }) => header }));
+jest.mock('../src/features/activity/OdooActivities', () => ({ OdooActivities: ({ sources }: { sources: unknown }) => sources }));
+jest.mock('../src/features/activity/DiscoveryActivities', () => ({ DiscoveryActivities: ({ sources }: { sources: unknown }) => sources }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}) }));
 jest.mock('../src/features/chat/ui/ConversationList', () => ({ ConversationList: () => null }));
