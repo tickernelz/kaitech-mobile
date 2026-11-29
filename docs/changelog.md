@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.9 - 2026-11-29
+
+### Fixed
+
+- The emoji, sticker and GIF tabs of the composer panel end 8 dp above the gesture pill or the navigation buttons. Before, the open panel dropped the composer's bottom gap and the tabs sat inside the navigation area: 12.6 dp into the gesture pill on the Mblu 21, and 36.6 dp into the three-button bar, where tapping Stickers pressed Home (#212, ZHA-8184).
+- Before the keyboard has opened once, the panel is 300 dp plus the navigation inset, like a keyboard, so it still shows two full rows of emoji above the lifted tabs (#212, ZHA-8184).
+- The last row of the location picker ends 8 dp above the gesture pill instead of 4 dp (#212, ZHA-8184).
+
+### Changed
+
+- Every control at the bottom of the screen (tab bar, new-chat button, undo bar, navigation rail, call screens, media and PDF viewers) takes the navigation inset from one helper, and `npm run lint` fails on any other read of the bottom inset; their positions are unchanged. The reference screens in `docs/screens` show the composer closed and are unchanged (#212, ZHA-8184).
+
 ## 0.20.8 - 2026-11-29
 
 ### Added
