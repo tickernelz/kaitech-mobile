@@ -7,6 +7,7 @@ let mockState: Record<string, unknown> = {};
 const mockListeners = new Set<() => void>();
 let mockWindow: 'compact' | 'medium' | 'expanded' = 'compact';
 
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-reanimated', () => {
   const { View: Plain } = require('react-native');
   const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });

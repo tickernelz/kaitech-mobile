@@ -313,7 +313,7 @@ export function ConversationList({
   });
 
   const header = (
-    <View style={styles.header}>
+    <View key={accountId ?? ''} style={styles.header}>
       <ChipRow inset={space.lg} role="tablist">
         {chips}
       </ChipRow>
