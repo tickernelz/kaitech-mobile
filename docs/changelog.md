@@ -2,6 +2,15 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.23.2 - 2026-11-29
+
+### Fixed
+
+- Discovery, MoM, Activity and the client Home no longer jump from the loading spinner or an error straight to the content: the content fades in, and each loading, error, offline and empty state fades in too. Content the phone already holds when the screen opens shows at once. The connection banner on these screens grows and shrinks instead of appearing and vanishing in one frame. Recorded on the Mblu 21: switching programme in Discovery fades the new panel in over 18 frames (0.23.1 drew it in one), and the banner opens over 9 frames and closes over 7 (one each before). Switching tabs stays at 5.1% janky frames against 5.0% before, both orders measured (#230, ZHA-8243).
+- With Reduce Motion on, screens opened inside MoM, Discovery programmes and Settings now appear at once like the rest of the app; before, they still slid in (16 to 23 moving frames on the Mblu 21, now 1 to 2) (#230, ZHA-8243).
+
+The reference screens are unchanged: they show screens after loading.
+
 ## 0.23.1 - 2026-11-29
 
 ### Fixed
