@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { duration, useMotion, withSteadyTiming } from '../theme/motion';
+import { duration, easing, useMotion, withSteadyTiming } from '../theme/motion';
 
 export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; gap?: number; testID?: string; children: ReactNode }) {
   const time = useMotion(duration.base) ?? 0;
@@ -25,7 +25,7 @@ export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; g
     const open = progress.get();
     if (shown) {
       if (open === 1) return;
-      if (height.get() > 0) progress.set(withSteadyTiming(1, time));
+      if (height.get() > 0) progress.set(withSteadyTiming(1, time, easing.resize));
       else waiting.current = true;
       return;
     }
@@ -36,7 +36,7 @@ export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; g
       setMounted(false);
     };
     progress.set(
-      withSteadyTiming(0, time, (finished) => {
+      withSteadyTiming(0, time, easing.resize, (finished) => {
         'worklet';
         if (finished) scheduleOnRN(gone);
       }),
@@ -62,7 +62,7 @@ export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; g
     height.set(next);
     if (!waiting.current || next <= 0) return;
     waiting.current = false;
-    progress.set(withSteadyTiming(1, time));
+    progress.set(withSteadyTiming(1, time, easing.resize));
   };
   return (
     <Animated.View style={[styles.clip, frame]} testID={testID}>

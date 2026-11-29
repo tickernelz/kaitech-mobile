@@ -6,6 +6,7 @@ export const easing = {
   standard: Easing.bezier(0.25, 1, 0.5, 1),
   expo: Easing.bezier(0.16, 1, 0.3, 1),
   exit: Easing.bezier(0.5, 0, 0.75, 0),
+  resize: Easing.bezier(0.2, 0, 0, 1),
 } as const;
 
 export const shift = { small: 4, large: 8 } as const;
@@ -32,7 +33,7 @@ const longestStepMs = 34;
 
 type Steady = Animation<Steady> & { current: number; from: number; elapsed: number; last: number; ease: (value: number) => number };
 
-export function withSteadyTiming(toValue: number, time: number, callback?: AnimationCallback): number {
+export function withSteadyTiming(toValue: number, time: number, curve = easing.standard, callback?: AnimationCallback): number {
   'worklet';
   return defineAnimation<Steady, Steady>(toValue, () => {
     'worklet';
@@ -41,7 +42,7 @@ export function withSteadyTiming(toValue: number, time: number, callback?: Anima
       animation.current = value;
       animation.elapsed = 0;
       animation.last = now;
-      animation.ease = easing.standard.factory();
+      animation.ease = curve.factory();
     };
     const onFrame = (animation: Steady, now: number) => {
       animation.elapsed += Math.min(Math.max(now - animation.last, 0), longestStepMs);
