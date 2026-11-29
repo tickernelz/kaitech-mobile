@@ -2,6 +2,21 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.10 - 2026-11-29
+
+### Fixed
+
+- Horizontal chip rows run to the screen edge instead of stopping at the screen padding, so the last chip shows half and reads as scrollable. Before, "Terunggah" on Rekaman, "Dibagikan" on Notulen and "MoM Final" on a meeting were cut at the padding. Tabs and choice chips share one 36 dp chip, so Tindak lanjut no longer shows two chip sizes (#211, ZHA-8174).
+- With the system font at 2.0, the chat list and Users filters stay one scrolling row instead of wrapping into three rows that pushed the list down by about 120 dp (#211, ZHA-8174).
+- Empty screens share one layout: a 48 dp icon, the title and an optional second line, 32 dp below the top of the list. Before, meeting items and transcripts were plain text in the corner, Passkey and API key sat halfway down the screen, and the chat list, directory and pinned, starred and search lists had no icon. The Passkey add button now has the same style as the API key one (#211, ZHA-8174).
+- Search results show the person's or conversation's avatar and line up with the chat list (avatar 48, text 76 dp from the edge) (#211, ZHA-8174).
+
+### Changed
+
+- Leading row icons in Settings, MoM and Discovery use one well: a 40 dp grey circle with a 20 dp grey icon. Purple only marks a selected row (#211, ZHA-8174).
+- Rows in the MoM menu and in every action sheet are one 56 dp row, and MoM menu section titles use the label style (#211, ZHA-8174).
+- The reference screens in `docs/screens` for the chat list, Discovery, MoM and Settings are refreshed; the thread is unchanged (#211, ZHA-8174).
+
 ## 0.20.9 - 2026-11-29
 
 ### Fixed
