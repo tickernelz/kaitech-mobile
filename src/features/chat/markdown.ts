@@ -648,6 +648,22 @@ export function bodyBlocks(html: string): MdBlock[] {
   });
 }
 
+const preparseSliceMs = 8;
+
+export function preparseBodies(htmls: string[]): () => void {
+  const waiting = htmls.filter((html) => !cache.has(`h${html}`));
+  let handle: number | null = null;
+  const step = (deadline: IdleDeadline) => {
+    const until = Date.now() + Math.min(preparseSliceMs, deadline.timeRemaining());
+    while (waiting.length && Date.now() < until) bodyBlocks(waiting.pop() as string);
+    handle = waiting.length ? requestIdleCallback(step) : null;
+  };
+  if (waiting.length) handle = requestIdleCallback(step);
+  return () => {
+    if (handle !== null) cancelIdleCallback(handle);
+  };
+}
+
 export function isFlatList(block: Extract<MdBlock, { kind: 'list' }>): boolean {
   return block.items.every((item) => item.sub.every((sub) => sub.kind === 'list' && isFlatList(sub)));
 }

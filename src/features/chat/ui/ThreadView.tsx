@@ -3,6 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { ThreadSkeleton } from './thread/ThreadSkeleton';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,10 +11,10 @@ import { readableWidth, useLargeText } from '../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { useReduceMotion } from '../../../theme/reduceMotion';
 import { Text } from '../../../ui/Text';
-import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, getChat, loadAround, loadOlder, openSubThread, openThread, retrySend, threadOf, useChat } from '../chat';
+import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
-import { bodyPreview, bodyShape } from '../markdown';
+import { bodyPreview, preparseBodies } from '../markdown';
 import { attachmentUrl, readersOf, readState } from '../odoo';
 import { isPlayed, setVoiceNext } from '../voicePlayer';
 import { nextVoiceAfter, voiceIdOf } from '../voice/next';
@@ -59,6 +60,7 @@ import { Behind } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
 
 const noticeMs = 4000;
+const revealCapMs = 1500;
 const drawDistance = 1000;
 const noLinks: string[] = [];
 
@@ -71,9 +73,11 @@ export function ThreadView({
   onOpenChannel,
   onBack,
   bubble = false,
+  settled = true,
 }: {
   channelId: number;
   twoPane: boolean;
+  settled?: boolean;
   focusMessage?: number | null;
   onOpenChannel: (id: number) => void;
   onBack?: () => void;
@@ -89,7 +93,10 @@ export function ThreadView({
   const accountId = useChat((state) => state.accountId);
   const partnerId = useChat((state) => state.partnerId);
   const origin = useChat((state) => state.origin);
-  const thread = useChat((state) => threadOf(state, channelId));
+  const live = useChat((state) => threadOf(state, channelId));
+  const [primed] = useState(() => ({ channelId, thread: primeThread(channelId, !!focusMessage || (!!accountId && readAnchor(accountId, channelId) !== null)) }));
+  const known = useChat((state) => channelId in state.threads);
+  const thread = (settled && known) || primed.channelId !== channelId ? live : primed.thread;
   const voiceCookie = useCookie();
   useEffect(
     () =>
@@ -147,7 +154,11 @@ export function ThreadView({
   }, [agentsOn, channelId]);
   const [highlight, setHighlight] = useState<number | null>(focusMessage ?? null);
 
-  useEffect(() => openThread(channelId), [channelId]);
+  useEffect(() => openThread(channelId, primed.channelId === channelId ? primed.thread.messages : undefined), [channelId, primed]);
+  useEffect(() => {
+    if (settled) fillThreadFromCache(channelId);
+  }, [settled, channelId]);
+  useEffect(() => (settled ? preparseBodies(thread.messages.map((message) => message.body)) : undefined), [settled, thread.messages]);
   useEffect(() => () => setShownMessages([]), [channelId]);
 
   const pending = useMemo(() => allPending.filter((item) => item.channelId === channelId), [allPending, channelId]);
@@ -296,6 +307,27 @@ export function ThreadView({
 
   const atBottom = useRef(true);
   const userScrolled = useRef(false);
+  const [shownList, setRevealed] = useState(false);
+  const listDrawn = useRef(false);
+  const revealing = useRef(false);
+  const reveal = useCallback(() => {
+    if (revealing.current) return;
+    revealing.current = true;
+    requestAnimationFrame(() => {
+      if (initialIndex === undefined && !focusMessage && !userScrolled.current) void list.current?.scrollToEnd({ animated: false });
+      requestAnimationFrame(() => setRevealed(true));
+    });
+  }, [initialIndex, focusMessage]);
+  const hasRows = rows.length > 0;
+  const revealed = shownList || (!hasRows && settled && (live.loaded || !!live.error));
+  useEffect(() => {
+    if (!revealed && hasRows && listDrawn.current) reveal();
+  }, [revealed, hasRows, reveal]);
+  useEffect(() => {
+    if (revealed) return;
+    const timer = setTimeout(() => setRevealed(true), revealCapMs);
+    return () => clearTimeout(timer);
+  }, [revealed]);
   useEffect(() => {
     if (!thread.loaded || initialIndex !== undefined || focusMessage || userScrolled.current) return;
     requestAnimationFrame(() => void list.current?.scrollToEnd({ animated: false }));
@@ -420,17 +452,13 @@ export function ThreadView({
     />
   );
 
-  const empty = (
+  const empty = revealed ? (
     <View style={styles.empty}>
-      {thread.loading && !thread.messages.length ? (
-        <ActivityIndicator color={colors.primary} />
-      ) : (
-        <Text variant="callout" tone="inkSoft" style={styles.center}>
-          {thread.error ? t(`errors.${thread.error === 'network' ? 'network' : 'load'}`) : t('thread.empty')}
-        </Text>
-      )}
+      <Text variant="callout" tone="inkSoft" style={styles.center}>
+        {live.error ? t(`errors.${live.error === 'network' ? 'network' : 'load'}`) : t('thread.empty')}
+      </Text>
     </View>
-  );
+  ) : null;
 
   return (
     <GalleryContext.Provider value={gallery}>
@@ -461,6 +489,11 @@ export function ThreadView({
             keyExtractor={(item) => item.key}
             getItemType={rowType}
             renderItem={renderItem}
+            onLoad={() => {
+              listDrawn.current = true;
+              if (rows.length) reveal();
+            }}
+            style={revealed ? undefined : styles.hidden}
             initialScrollIndex={initialIndex}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
             onScrollBeginDrag={() => {
@@ -487,6 +520,7 @@ export function ThreadView({
             keyboardShouldPersistTaps="handled"
             testID="thread-list"
           />
+          {revealed ? null : <ThreadSkeleton inset={overlap} />}
         </Behind>
         {accountId ? (
           <View pointerEvents="box-none" style={[styles.composerWrap, { marginTop: -overlap }]}>
@@ -571,6 +605,7 @@ export function ThreadView({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  hidden: { opacity: 0 },
   center: { textAlign: 'center' },
   content: { paddingVertical: space.md },
   day: { alignItems: 'center', paddingVertical: space.sm },

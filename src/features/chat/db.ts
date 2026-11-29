@@ -55,9 +55,9 @@ export async function dropConversation(account: string, id: number) {
   await db().runAsync('DELETE FROM conversations WHERE account = ? AND id = ?', [account, id]);
 }
 
-export function cachedMessages(account: string, channel: number): Message[] {
+export function cachedMessages(account: string, channel: number, limit = keepPerChannel): Message[] {
   return parse<Cached<Message>>(
-    db().getAllSync<{ json: string }>('SELECT json FROM (SELECT id, json FROM messages WHERE account = ? AND channel = ? ORDER BY id DESC LIMIT ?) ORDER BY id', [account, channel, keepPerChannel]),
+    db().getAllSync<{ json: string }>('SELECT json FROM (SELECT id, json FROM messages WHERE account = ? AND channel = ? ORDER BY id DESC LIMIT ?) ORDER BY id', [account, channel, Math.min(limit, keepPerChannel)]),
   ).map((raw) => fromCache<Message>(raw));
 }
 
