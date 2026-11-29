@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { duration, easing, useMotion } from '../theme/motion';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { duration, useMotion, withSteadyTiming } from '../theme/motion';
 
 export function Reveal({
   shown,
@@ -25,7 +25,7 @@ export function Reveal({
   if (!shown && mounted && time === 0) setMounted(false);
   if (shown && kept !== children) setKept(children);
   useEffect(() => {
-    progress.set(withTiming(shown ? 1 : 0, { duration: time, easing: easing.standard }));
+    progress.set(time ? withSteadyTiming(shown ? 1 : 0, time) : shown ? 1 : 0);
     if (shown) return;
     const gone = setTimeout(() => setMounted(false), time);
     return () => clearTimeout(gone);

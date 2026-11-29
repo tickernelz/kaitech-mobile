@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Easing, useReducedMotion } from 'react-native-reanimated';
+import { defineAnimation, Easing, useReducedMotion, type Animation, type EasingFunction } from 'react-native-reanimated';
 
 export const duration = { quick: 120, base: 180, slow: 240, hero: 320, axis: 300 } as const;
 
@@ -24,6 +24,35 @@ export const spring = {
 } as const;
 
 export const stagger = 60;
+
+const longestStepMs = 34;
+
+type Steady = Animation<Steady> & { current: number; toValue: number; from: number; elapsed: number; last: number; ease: EasingFunction };
+
+export function withSteadyTiming(toValue: number, time: number): number {
+  'worklet';
+  return defineAnimation<Steady, Steady>(toValue, () => {
+    'worklet';
+    const onStart = (animation: Steady, value: number, now: number) => {
+      animation.current = value;
+      animation.from = value;
+      animation.elapsed = 0;
+      animation.last = now;
+      animation.ease = easing.standard.factory();
+    };
+    const onFrame = (animation: Steady, now: number) => {
+      animation.elapsed += Math.min(Math.max(now - animation.last, 0), longestStepMs);
+      animation.last = now;
+      if (animation.elapsed >= time) {
+        animation.current = toValue;
+        return true;
+      }
+      animation.current = animation.from + (toValue - animation.from) * animation.ease(animation.elapsed / time);
+      return false;
+    };
+    return { onStart, onFrame, current: toValue, toValue, from: 0, elapsed: 0, last: 0, ease: (value: number) => value, reduceMotion: false } as Steady;
+  }) as unknown as number;
+}
 
 export function useMotion<T>(animation: T): T | undefined {
   return useReducedMotion() ? undefined : animation;
