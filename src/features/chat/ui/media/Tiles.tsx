@@ -1,7 +1,9 @@
+import { Image as ExpoImage } from 'expo-image';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, PixelRatio, StyleSheet, View } from 'react-native';
 import { radius, space, stroke, useTheme } from '../../../../theme';
+import { duration, useMotion } from '../../../../theme/motion';
 import type { ColorName } from '../../../../theme/tokens';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
@@ -55,6 +57,8 @@ export const PhotoTile = memo(function PhotoTile({ attachment, origin, width, on
   const [failed, setFailed] = useState(false);
   const size = tileSize(meta, width);
   const uri = imageUrl(origin, attachment, size.width * PixelRatio.get());
+  const thumbhash = attachment.media?.thumbhash;
+  const fade = useMotion(duration.quick);
   return (
     <Pressable
       accessibilityRole="imagebutton"
@@ -79,15 +83,20 @@ export const PhotoTile = memo(function PhotoTile({ attachment, origin, width, on
           </Text>
         </View>
       ) : (
-        <Image
+        <ExpoImage
           key={attempt}
           source={{ uri, ...(cookie ? { headers: cookie } : {}) }}
+          placeholder={thumbhash ? { thumbhash } : undefined}
+          placeholderContentFit="cover"
+          contentFit="cover"
+          transition={fade}
+          recyclingKey={`${attachment.id}-${attachment.checksum}-${attempt}`}
           style={StyleSheet.absoluteFill}
-          resizeMode="cover"
+          accessible={false}
           onError={() => setFailed(true)}
           testID="media-photo-image"
           onLoad={(event) => {
-            const loaded = event.nativeEvent.source;
+            const loaded = event.source;
             if (accountId && !meta.width && loaded?.width && loaded.height) rememberMeta(accountId, attachment, { width: loaded.width, height: loaded.height });
           }}
         />
