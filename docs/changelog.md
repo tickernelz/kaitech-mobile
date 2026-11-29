@@ -2,6 +2,12 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.7 - 2026-11-29
+
+### Fixed
+
+- Activity rows no longer show a done check on work that is not done: an activity of an unknown type shows the task icon, and an overdue activity on the red band shows the alert icon. Before, a late "MoM processing failed" row carried a check mark (#208, ZHA-8173).
+
 ## 0.20.6 - 2026-11-29
 
 ### Fixed
