@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.5 - 2026-11-29
+
+### Added
+
+- Four glyphs drawn to the Kaitech icon spec: device, laptop, mail and pinned messages. No screen uses them yet (#203, ZHA-8170).
+
+### Fixed
+
+- Android switches follow Material 3: an off switch shows an outlined thumb on an edged track, so it no longer disappears on a dark card, and an on switch shows a light thumb on the primary track; iOS keeps the system switch. Applies to every settings toggle and the recording consent row (#204, ZHA-8169).
+- Sheet and dialog titles use the 22/28 title size instead of the 16/24 row size (#204, ZHA-8169).
+- A disabled button keeps its shape and colours at 0.38 opacity instead of turning into a grey slab, as in the "Start chat" sheet (#204, ZHA-8169).
+- The glass tab bar and the new-chat button carry a visible edge in dark mode on Android (2.12:1 against the background instead of 1.11:1 against the glass), and the solid versions shown with reduce transparency or high contrast keep the same edge (#204, ZHA-8169).
+
 ## 0.20.4 - 2026-11-28
 
 ### Changed
