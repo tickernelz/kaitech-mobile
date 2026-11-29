@@ -4,6 +4,7 @@ import '../src/i18n';
 
 const mockAccount = { id: 'u2_cw', origin: 'https://odoo.test', db: 'lab0', userId: 2, partnerId: 3, deviceId: 4, name: 'T', login: 't', signedInAt: 0 };
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual('react-native');
   const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });
