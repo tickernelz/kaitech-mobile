@@ -20,6 +20,7 @@ Every release ships a changelog: its section in [changelog.md](changelog.md) and
 2. In the same pull request, add `## X.Y.Z - YYYY-MM-DD` (the day you will tag it, UTC) at the top of `docs/changelog.md`. List every pull request merged since the last tag (`git log --first-parent --merges v<last>..origin/main`) under Added, Changed, Fixed, and what the release does not do yet under Known gaps; every line names its pull request and ZHA task.
 3. After the merge, tag that `main` commit: `git tag vX.Y.Z <merge sha> && git push origin vX.Y.Z`. The Release workflow ([CI](ci.md#release)) stops in its first job when `docs/changelog.md` at that commit has no `## X.Y.Z` section; otherwise the release body is `.github/release-notes.md`, the build notes and the changelog section.
 4. Check the published page: `gh release view vX.Y.Z --json isDraft,body,assets`. A correction goes to `docs/changelog.md` through a pull request, then `gh release edit vX.Y.Z --notes-file <file>` copies it to the page.
+5. Refresh the [reference screens](screens/README.md) from the published APK on the Mblu 21 when the release changed how any of those screens looks, and record the release in that page; a release that leaves them unchanged says so in its changelog section. A reviewer compares a visual change against these pictures.
 
 ## Proven
 

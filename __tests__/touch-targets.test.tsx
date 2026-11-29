@@ -50,6 +50,8 @@ describe('touch reach', () => {
   test('a control right under another one reaches up only to the gap and takes the rest below', () => {
     expect(reachBelow(32, 4)).toEqual({ top: 4, bottom: 8, left: 0, right: 0 });
     expect(reachBelow(44, 4)).toEqual({ top: 4, bottom: 0, left: 0, right: 0 });
+    expect(reachBelow(32, 4, 48)).toEqual({ top: 4, bottom: 12, left: 0, right: 0 });
+    expect(reach(40, 64, 48)).toEqual({ top: 4, bottom: 4, left: 0, right: 0 });
   });
 
   test('a control already 44 dp or larger gets no extra reach', () => {
