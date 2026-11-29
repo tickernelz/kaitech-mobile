@@ -15,7 +15,7 @@ import { WhenPicker } from './WhenPicker';
 
 const durations = [15, 30, 45, 60, 90];
 
-export function MeetingSheet({ channelId, messageId, onClose, onDone }: { channelId: number; messageId: number | null; onClose: () => void; onDone: (text: string) => void }) {
+export function MeetingSheet({ channelId, messageId, onClose, onBack, onDone }: { channelId: number; messageId: number | null; onClose: () => void; onBack?: () => void; onDone: (text: string) => void }) {
   const { t, i18n } = useTranslation('chat');
   const { colors } = useTheme();
   const locale = intlLocale(i18n.language === 'id' ? 'id' : 'en');
@@ -69,6 +69,7 @@ export function MeetingSheet({ channelId, messageId, onClose, onDone }: { channe
     <Sheet
       title={t('meeting.title')}
       onClose={onClose}
+      onBack={onBack}
       testID="meeting-sheet"
       footer={
         draft?.ok ? (

@@ -7,7 +7,7 @@ import { TextField } from '../../../../ui/TextField';
 import { rename } from '../../threadActions';
 import { failureText } from '../actions/failure';
 
-export function RenameSheet({ channelId, type, name, description, onClose, onDone }: { channelId: number; type: string; name: string; description: string; onClose: () => void; onDone: (text: string) => void }) {
+export function RenameSheet({ channelId, type, name, description, onClose, onBack, onDone }: { channelId: number; type: string; name: string; description: string; onClose: () => void; onBack?: () => void; onDone: (text: string) => void }) {
   const { t } = useTranslation('chat');
   const [nextName, setNextName] = useState(name);
   const [nextDescription, setNextDescription] = useState(description);
@@ -26,6 +26,7 @@ export function RenameSheet({ channelId, type, name, description, onClose, onDon
     <Sheet
       title={withDescription ? t('rename.titleInfo') : t('rename.title')}
       onClose={onClose}
+      onBack={onBack}
       testID="rename-sheet"
       footer={
         <>

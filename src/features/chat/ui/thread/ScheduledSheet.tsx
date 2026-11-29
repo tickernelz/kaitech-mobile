@@ -10,7 +10,7 @@ import type { Result } from '../../messageActions';
 import { cancelScheduled, scheduledMessages, sendScheduledNow, takeBackScheduled, type Scheduled, type TakenBack } from '../../threadActions';
 import { failureText } from '../actions/failure';
 
-export function ScheduledSheet({ channelId, onClose, onTakeBack, onNotice }: { channelId: number; onClose: () => void; onTakeBack: (taken: TakenBack) => void; onNotice: (text: string) => void }) {
+export function ScheduledSheet({ channelId, onClose, onBack, onTakeBack, onNotice }: { channelId: number; onClose: () => void; onBack?: () => void; onTakeBack: (taken: TakenBack) => void; onNotice: (text: string) => void }) {
   const { t, i18n } = useTranslation('chat');
   const { colors } = useTheme();
   const when = useMemo(() => new Intl.DateTimeFormat(intlLocale(i18n.language === 'id' ? 'id' : 'en'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), [i18n.language]);
@@ -42,7 +42,7 @@ export function ScheduledSheet({ channelId, onClose, onTakeBack, onNotice }: { c
     else setError(failureText(t, next));
   };
   return (
-    <Sheet title={t('scheduled.title')} onClose={onClose} testID="scheduled-sheet">
+    <Sheet title={t('scheduled.title')} onClose={onClose} onBack={onBack} testID="scheduled-sheet">
       {!result ? <ActivityIndicator color={colors.primary} style={styles.pad} /> : null}
       {result && !result.ok ? (
         <Text variant="callout" tone="danger">

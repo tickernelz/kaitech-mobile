@@ -11,12 +11,14 @@ export function PushHeader({
   title,
   subtitle,
   back = true,
+  onBack,
   actions,
   testID,
 }: {
   title: string;
   subtitle?: string;
   back?: boolean;
+  onBack?: () => void;
   actions?: ReactNode;
   testID?: string;
 }) {
@@ -25,7 +27,7 @@ export function PushHeader({
   return (
     <View style={styles.header} testID={testID}>
       {back ? (
-        <IconButton icon="back" label={t('app.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} testID="header-back" />
+        <IconButton icon="back" label={t('app.back')} onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} testID="header-back" />
       ) : null}
       <View style={[styles.titles, !back && styles.titleInset]}>
         <Text variant="title" accessibilityRole="header" numberOfLines={2}>

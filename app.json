@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kaitech",
     "slug": "kaitech-mobile",
-    "version": "0.20.14",
+    "version": "0.20.15",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -159,7 +159,8 @@
       ],
       "expo-background-task",
       "./plugins/meeting-recording.js",
-      "./plugins/with-native-sheets"
+      "./plugins/with-native-sheets",
+      "./plugins/with-legacy-back-callback"
     ]
   }
 }

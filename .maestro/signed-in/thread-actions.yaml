@@ -131,10 +131,17 @@ onFlowComplete:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: b3-files
-- tapOn:
-    id: files-sheet-close
-- tapOn:
-    id: thread-more
+- back
+- extendedWaitUntil:
+    visible:
+      id: thread-actions
+    timeout: 10000
+- assertNotVisible:
+    id: files-sheet
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: b3-files-back
 - scrollUntilVisible:
     element:
       id: thread-action-members
