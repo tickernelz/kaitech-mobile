@@ -40,6 +40,7 @@ jest.mock('../src/features/chat/ui/useOpenAttachment', () => ({ useOpenAttachmen
 jest.mock('../src/features/chat/ui/useCookie', () => ({ useCookie: () => null }));
 jest.mock('../src/features/chat/ui/coworker/Cards', () => ({ AgentSaid: () => null }));
 jest.mock('../src/features/chat/ui/Avatar', () => ({ Avatar: () => null }));
+jest.mock('../src/features/chat/ui/media/Tiles', () => ({ MediaAttachment: () => null }));
 require('react-native-gesture-handler/jestSetup');
 require('../src/i18n');
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
