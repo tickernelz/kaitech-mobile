@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.23.1 - 2026-11-29
+
+### Fixed
+
+- After a force close, the Archived row and the Starred and Tickets shortcuts no longer pop in a moment after the chat list and push every conversation down in one frame: what the phone already knows is on screen together with the first conversations. The offline banner and these rows now grow and shrink smoothly even while the list is still loading, instead of finishing in one frame; with Reduce Motion they appear and disappear at once. Recorded on the Mblu 21: after a cold start 0.23.0 moved the rows about 180 px in one frame, this version does not move them; the offline banner opens and closes over 11 to 13 frames. Scrolling the chat list stays at 6.7% janky frames against 6.9% before, three rounds each (#235, ZHA-8252).
+
+The reference screens are unchanged: they show screens after loading.
+
 ## 0.23.0 - 2026-11-29
 
 ### Changed
