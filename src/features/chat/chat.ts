@@ -482,6 +482,13 @@ function settleOnline(afterRefresh = false) {
   }, offlineGraceMs);
 }
 
+function noteListAnswer(error: unknown | null) {
+  if (error === null) reached = true;
+  else if (errorCode(error) === 'network') reached = false;
+  else return;
+  settleOnline(error === null);
+}
+
 function onRealtimeState(next: RealtimeState, reconnected: boolean) {
   set({ realtime: next });
   settleOnline();
@@ -664,11 +671,13 @@ export async function refreshConversations(): Promise<void> {
       const page = conversationPage(body);
       notePhotoList(account, conversationPhotos(body));
       set({ conversations: listOrder(staying(page.conversations)), nextCursor: page.nextCursor, listLoaded: true, listLoading: false, archivedSummary: page.archived });
-      reached = true;
-      settleOnline(true);
+      noteListAnswer(null);
       await storeConversations(account, page.conversations, true);
     } catch (error) {
-      if (client === current) set({ listLoading: false, listError: errorCode(error) });
+      if (client === current) {
+        set({ listLoading: false, listError: errorCode(error) });
+        noteListAnswer(error);
+      }
     }
     refreshIfAsked(current);
   } finally {
@@ -688,9 +697,13 @@ export async function loadMoreConversations() {
     notePhotoList(account, conversationPhotos(body));
     const known = new Set(state.conversations.map((conversation) => conversation.id));
     set({ conversations: [...state.conversations, ...staying(page.conversations).filter((conversation) => !known.has(conversation.id))], nextCursor: page.nextCursor, listLoading: false });
+    noteListAnswer(null);
     await storeConversations(account, page.conversations, false);
   } catch (error) {
-    if (client === current) set({ listLoading: false, listError: errorCode(error) });
+    if (client === current) {
+      set({ listLoading: false, listError: errorCode(error) });
+      noteListAnswer(error);
+    }
   }
   refreshIfAsked(current);
 }

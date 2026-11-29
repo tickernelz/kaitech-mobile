@@ -2,7 +2,7 @@ let mockSocket: (state: 'connecting' | 'open' | 'closed', reconnected: boolean) 
 const mockSummaries: unknown[] = [];
 let mockCachedSummary: unknown = null;
 const mockCalls: { method: string; args: unknown[] }[] = [];
-const mockPages: { resolve: (body: unknown) => void; cursor: unknown }[] = [];
+const mockPages: { resolve: (body: unknown) => void; reject: (error: unknown) => void; cursor: unknown }[] = [];
 let mockNotify: (notifications: unknown[]) => void = () => undefined;
 
 const mockAppStates: ((next: string) => void)[] = [];
@@ -60,7 +60,7 @@ jest.mock('../src/features/chat/api', () => ({
         {
           get: (_target, method: string) => (...args: unknown[]) => {
             mockCalls.push({ method, args });
-            if (method === 'conversations') return new Promise((resolve) => mockPages.push({ resolve, cursor: args[0] }));
+            if (method === 'conversations') return new Promise((resolve, reject) => mockPages.push({ resolve, reject, cursor: args[0] }));
             return Promise.resolve({});
           },
         },
@@ -140,6 +140,22 @@ test('a list that loads from the server proves the connection and clears the ban
   mockPages.shift()?.resolve(page);
   await pull;
   expect(chat.getChat().online).toBe(true);
+});
+
+test('when the network reading is stuck on unreachable, a list that later fails to load still brings the banner back', async () => {
+  fixture.setNetwork({ isConnected: true, isInternetReachable: false });
+  chat.startChat(account as never);
+  await settle();
+  mockPages.shift()?.resolve(page);
+  await settle();
+  await jest.advanceTimersByTimeAsync(2500);
+  expect(chat.getChat().online).toBe(true);
+  const pull = chat.refreshConversations();
+  await settle();
+  mockPages.shift()?.reject(new TypeError('Network request failed'));
+  await pull;
+  await jest.advanceTimersByTimeAsync(2500);
+  expect(chat.getChat().online).toBe(false);
 });
 
 test('a real outage still shows the banner after the short grace, and a blip shorter than that never does', async () => {

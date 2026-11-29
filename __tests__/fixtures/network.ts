@@ -8,8 +8,20 @@ export const expoNetwork = {
     listeners.add(listener);
     return { remove: () => listeners.delete(listener) };
   },
-  getNetworkStateAsync: async () => state,
+  getNetworkStateAsync: () => (holding ? new Promise<Partial<NetworkState>>((resolve) => held.push(resolve)) : Promise.resolve(state)),
 };
+
+let holding = false;
+const held: ((value: Partial<NetworkState>) => void)[] = [];
+
+export function holdQueries() {
+  holding = true;
+}
+
+export function answerHeldQueries(value: Partial<NetworkState>) {
+  holding = false;
+  held.splice(0).forEach((resolve) => resolve(value));
+}
 
 export function setNetworkSilently(next: Partial<NetworkState>) {
   state = next;

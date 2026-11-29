@@ -56,3 +56,19 @@ test('a stuck offline reading in the foreground heals on the next check, and a r
   expect(network.networkOnline()).toBe(true);
   expect(seen).toEqual([false, true]);
 });
+
+test('a reading that started before a newer network event never overwrites it, and the offline re-check keeps running', async () => {
+  expect(network.networkOnline()).toBe(true);
+  await settle();
+  fixture.holdQueries();
+  appStates.forEach((listener) => listener('active'));
+  await settle();
+  fixture.setNetwork({ isConnected: false });
+  expect(network.networkOnline()).toBe(false);
+  fixture.answerHeldQueries({ isConnected: true, isInternetReachable: true });
+  await settle();
+  expect(network.networkOnline()).toBe(false);
+  fixture.setNetworkSilently({ isConnected: true, isInternetReachable: true });
+  await jest.advanceTimersByTimeAsync(network.offlineRecheckMs);
+  expect(network.networkOnline()).toBe(true);
+});

@@ -90,7 +90,7 @@ jest.mock('expo-router/native-tabs', () => {
   NativeTabs.Trigger = Trigger;
   return { NativeTabs };
 });
-jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useRouter: () => ({ push: jest.fn(), back: jest.fn() }) }));
+jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useIsFocused: () => true }));
 jest.mock('@shopify/flash-list', () => ({ FlashList: ({ ListHeaderComponent }: { ListHeaderComponent: unknown }) => ListHeaderComponent }));
 
 require('../src/i18n');

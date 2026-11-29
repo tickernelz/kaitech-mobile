@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
@@ -53,14 +53,14 @@ function idsOf(rows: Conversation[]): string {
   return rows.map((row) => row.id).join(',');
 }
 
-function useRowMotion(filter: Filter, archive: boolean) {
+function useRowMotion(filter: Filter, archive: boolean, alone: boolean) {
   const motion = useMotion(rowLayout);
   const list = useRef<FlashListRef<Conversation>>(null);
   const animate = useCallback(() => {
-    if (!motion) return;
+    if (!motion || !alone) return;
     list.current?.prepareForLayoutAnimationRender();
     LayoutAnimation.configureNext(motion);
-  }, [motion]);
+  }, [motion, alone]);
   useEffect(() => {
     let { conversations, archived } = getChat();
     let ids = idsOf(shownOf(conversations, archived, filter, archive));
@@ -237,7 +237,8 @@ export function ConversationList({
     return counts;
   }, [pending]);
   const shown = useMemo(() => shownOf(conversations, archived, filter, archive), [archived, conversations, filter, archive]);
-  const { list, animate } = useRowMotion(filter, archive);
+  const focused = useIsFocused();
+  const { list, animate } = useRowMotion(filter, archive, focused && selectedId === null);
   const renderRow = useCallback(
     ({ item }: { item: Conversation }) => <Row conversation={item} selected={item.id === selectedId} pending={waiting.get(item.id) ?? 0} onOpen={onOpen} inArchive={archive} />,
     [selectedId, waiting, onOpen, archive],
