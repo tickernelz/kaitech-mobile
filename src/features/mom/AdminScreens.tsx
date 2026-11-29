@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import Animated, { SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight } from 'react-native-reanimated';
+import Animated, { SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { invalidate, useResource } from '../../api/resource';
 import type { Account } from '../../auth/oauth';
@@ -64,13 +64,13 @@ function useAdminRun(key: string) {
 export function AdminScreen({ part }: { part: AdminPart }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [run, setRun] = useState<{ id: number | null; back: boolean }>({ id: null, back: false });
-  const closeRun = () => setRun({ id: null, back: true });
-  const open = run.id !== null;
+  const [run, setRun] = useState<number | null>(null);
+  const closeRun = () => setRun(null);
+  const open = run !== null;
   useEffect(() => {
     if (!open) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setRun({ id: null, back: true });
+      setRun(null);
       return true;
     });
     return () => back.remove();
@@ -78,7 +78,7 @@ export function AdminScreen({ part }: { part: AdminPart }) {
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`admin-${part}`}>
       <PushHeader title={t(`mom.admin.${part}.title`)} onBack={open ? closeRun : undefined} />
-      {part === 'keys' ? <McpKeysScreen /> : part === 'settings' ? <SettingsPanel /> : <ImportPanel run={run.id} returned={run.back} onRun={(id) => setRun({ id, back: false })} onBack={closeRun} />}
+      {part === 'keys' ? <McpKeysScreen /> : part === 'settings' ? <SettingsPanel /> : <ImportPanel run={run} onRun={setRun} onBack={closeRun} />}
     </SafeAreaView>
   );
 }
@@ -207,75 +207,74 @@ function RateSheet({ data, vendor, onClose }: { data: Settings; vendor: string; 
   );
 }
 
-function ImportPanel({ run, returned, onRun, onBack }: { run: number | null; returned: boolean; onRun: (id: number) => void; onBack: () => void }) {
+function ImportPanel({ run, onRun, onBack }: { run: number | null; onRun: (id: number) => void; onBack: () => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const overview = useResource('mom.admin.import', importOverview, 0);
   const action = useAdminRun('mom.admin.import');
   const [project, setProject] = useState<ImportProject | null>(null);
-  const forwardIn = useMotion(SlideInRight.duration(duration.axis).easing(easing.expo));
-  const forwardOut = useMotion(SlideOutLeft.duration(duration.slow).easing(easing.exit));
-  const backIn = useMotion(SlideInLeft.duration(duration.axis).easing(easing.expo));
-  const backOut = useMotion(SlideOutRight.duration(duration.slow).easing(easing.exit));
+  const slideIn = useMotion(SlideInRight.duration(duration.axis).easing(easing.expo));
+  const slideOut = useMotion(SlideOutRight.duration(duration.slow).easing(easing.exit));
   const data = overview.data;
   if (!data) return <StateView loading={!overview.error} error={overview.error} onRetry={() => void overview.refresh()} testID="admin-import" />;
-  if (run) {
-    return (
-      <Animated.View key="run" entering={forwardIn} exiting={backOut} style={styles.fill}>
-        <RunPanel run={run} onBack={onBack} />
-      </Animated.View>
-    );
-  }
   return (
-    <Animated.View key="runs" entering={returned ? backIn : undefined} exiting={forwardOut} style={styles.fill}>
-      <Scroll onRefresh={overview.refresh}>
-        <Section title={t('mom.admin.import.projects', { count: data.projects.length })}>
-          {data.projects.map((one) => (
-            <Row
-              key={one.id}
-              title={[one.code, one.name].filter(Boolean).join(' · ')}
-              detail={[one.decisionLabel, one.programme || one.landsIn, t('mom.admin.import.projectLine', { recordings: one.recordings, rows: one.rows }), one.decidedBy].filter(Boolean).join(' · ')}
-              onPress={() => setProject(one)}
-              testID={`import-project-${one.id}`}
-            />
-          ))}
-        </Section>
-        <Section title={t('mom.admin.import.runs')}>
-          {data.runs.length ? (
-            data.runs.map((one) => (
+    <View style={styles.fill}>
+      <View style={styles.fill} importantForAccessibility={run ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={!!run}>
+        <Scroll onRefresh={overview.refresh}>
+          <Section title={t('mom.admin.import.projects', { count: data.projects.length })}>
+            {data.projects.map((one) => (
               <Row
                 key={one.id}
-                title={one.name}
-                detail={[one.stateLabel, one.verdictLabel, t('mom.admin.import.runLine', { created: one.created, updated: one.updated, failed: one.failed, conflicts: one.conflicts }), one.startedAt].filter(Boolean).join(' · ')}
-                onPress={() => onRun(one.id)}
-                testID={`import-run-${one.id}`}
+                title={[one.code, one.name].filter(Boolean).join(' · ')}
+                detail={[one.decisionLabel, one.programme || one.landsIn, t('mom.admin.import.projectLine', { recordings: one.recordings, rows: one.rows }), one.decidedBy].filter(Boolean).join(' · ')}
+                onPress={() => setProject(one)}
+                testID={`import-project-${one.id}`}
               />
-            ))
-          ) : (
-            <Row title={t('mom.admin.import.noRuns')} />
-          )}
-        </Section>
-        {project ? (
-          <MoreSheet
-            title={project.name}
-            groups={[
-              {
-                key: 'decide',
-                title: t('mom.admin.import.mapTo'),
-                actions: data.programmes.map((one) => ({ key: `map-${one.id}`, icon: 'compass' as const, label: one.name, onPress: () => void action.run('map', (account) => decideProject(account, project.id, 'map', one.id)) })),
-              },
-              {
-                key: 'other',
-                actions: [
-                  { key: 'skip', icon: 'close' as const, label: t('mom.admin.import.skip'), onPress: () => void action.run('skip', (account) => decideProject(account, project.id, 'skip')) },
-                  { key: 'reopen', icon: 'retry' as const, label: t('mom.admin.import.reopen'), onPress: () => void action.run('reopen', (account) => decideProject(account, project.id, 'reopen')) },
-                ],
-              },
-            ]}
-            onClose={() => setProject(null)}
-          />
-        ) : null}
-      </Scroll>
-    </Animated.View>
+            ))}
+          </Section>
+          <Section title={t('mom.admin.import.runs')}>
+            {data.runs.length ? (
+              data.runs.map((one) => (
+                <Row
+                  key={one.id}
+                  title={one.name}
+                  detail={[one.stateLabel, one.verdictLabel, t('mom.admin.import.runLine', { created: one.created, updated: one.updated, failed: one.failed, conflicts: one.conflicts }), one.startedAt].filter(Boolean).join(' · ')}
+                  onPress={() => onRun(one.id)}
+                  testID={`import-run-${one.id}`}
+                />
+              ))
+            ) : (
+              <Row title={t('mom.admin.import.noRuns')} />
+            )}
+          </Section>
+          {project ? (
+            <MoreSheet
+              title={project.name}
+              groups={[
+                {
+                  key: 'decide',
+                  title: t('mom.admin.import.mapTo'),
+                  actions: data.programmes.map((one) => ({ key: `map-${one.id}`, icon: 'compass' as const, label: one.name, onPress: () => void action.run('map', (account) => decideProject(account, project.id, 'map', one.id)) })),
+                },
+                {
+                  key: 'other',
+                  actions: [
+                    { key: 'skip', icon: 'close' as const, label: t('mom.admin.import.skip'), onPress: () => void action.run('skip', (account) => decideProject(account, project.id, 'skip')) },
+                    { key: 'reopen', icon: 'retry' as const, label: t('mom.admin.import.reopen'), onPress: () => void action.run('reopen', (account) => decideProject(account, project.id, 'reopen')) },
+                  ],
+                },
+              ]}
+              onClose={() => setProject(null)}
+            />
+          ) : null}
+        </Scroll>
+      </View>
+      {run ? (
+        <Animated.View key={run} entering={slideIn} exiting={slideOut} style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas }]}>
+          <RunPanel run={run} onBack={onBack} />
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }
 
