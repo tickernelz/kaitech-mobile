@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { defineAnimation, Easing, useReducedMotion, type Animation, type AnimationCallback } from 'react-native-reanimated';
+import { defineAnimation, Easing, type Animation, type AnimationCallback } from 'react-native-reanimated';
+import { useReduceMotion } from './reduceMotion';
 
 export const duration = { quick: 120, base: 180, slow: 240, hero: 320, axis: 300 } as const;
 
@@ -27,7 +28,7 @@ export const spring = {
 export const stagger = 60;
 
 export function useMotion<T>(animation: T): T | undefined {
-  return useReducedMotion() ? undefined : animation;
+  return useReduceMotion() ? undefined : animation;
 }
 
 export function useArrival(waiting: boolean): boolean {

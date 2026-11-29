@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');

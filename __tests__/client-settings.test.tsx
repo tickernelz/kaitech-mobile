@@ -7,6 +7,7 @@ const mockDevices = jest.fn(async () => [{ id: 4, type: 'computer', platform: 'L
 const mockAppDevices = jest.fn(async () => [{ id: 9, name: 'Mblu 21', platform: 'android', signedInAt: '2026-11-28 08:00:00', lastUsedAt: '2026-11-28 09:00:00', current: true }]);
 const mockAccount: { id: string; origin: string; db: string; userId: number; partnerId: number; name: string; login: string; access?: Access } = { id: 'u7_x', origin: 'https://lab0.test', db: 'lab0', userId: 7, partnerId: 8, name: 'Klien', login: 'klien@example.com' };
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => {

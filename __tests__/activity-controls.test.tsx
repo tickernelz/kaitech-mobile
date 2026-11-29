@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
   const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });

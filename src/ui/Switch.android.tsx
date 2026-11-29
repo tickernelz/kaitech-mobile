@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { disabledOpacity, radius, useTheme, type MaterialColors } from '../theme';
 import { duration, easing } from '../theme/motion';
+import { useReduceMotion } from '../theme/reduceMotion';
 
 const track = { width: 52, height: 32, edge: 2 } as const;
 const thumb = { off: 16, on: 24 } as const;
@@ -18,7 +19,7 @@ export function switchLook(material: MaterialColors) {
 
 export function Switch({ value, disabled, testID }: { value: boolean; disabled?: boolean; testID?: string }) {
   const { material } = useTheme();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const look = switchLook(material);
   const progress = useSharedValue(value ? 1 : 0);
   useEffect(() => {

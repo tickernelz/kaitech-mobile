@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getSession, useSession, verifyActiveSession } from '../auth/session';
 import { CallRuntime, CallStrip } from '../features/call/CallRuntime';
@@ -62,6 +63,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={[styles.fill, { backgroundColor: colors.canvas }]}>
+    <ReducedMotionConfig mode={reduceMotion ? ReduceMotion.Always : ReduceMotion.Never} />
     <SafeAreaProvider>
       <KeyboardProvider>
       <StatusBar style="auto" />

@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-let reduced = false;
+let reduced: boolean | null = null;
 let watching = false;
 const listeners = new Set<() => void>();
 
@@ -22,5 +23,6 @@ function subscribe(listener: () => void) {
 }
 
 export function useReduceMotion(): boolean {
-  return useSyncExternalStore(subscribe, () => reduced);
+  const atLaunch = useReducedMotion();
+  return useSyncExternalStore(subscribe, () => reduced ?? atLaunch);
 }

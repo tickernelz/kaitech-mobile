@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type TextInputSelectionChangeEvent } from 'react-native';
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardController, useKeyboardState, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
@@ -48,6 +48,7 @@ import { glassEdge, pill } from '../../../ui/pill';
 import { touchTarget } from '../../../ui/touch';
 import { hideWhen } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
+import { useReduceMotion } from '../../../theme/reduceMotion';
 
 type Staged = Outgoing['files'][number];
 
@@ -367,7 +368,7 @@ export const Composer = forwardRef<
     void send({ channelId, text: '', parentId: replyTo, mentions: [], files: [], rich }, clock()).then((key) => delivered(key));
   };
 
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReduceMotion();
   const navInset = useBottomInset(0);
   const keyboard = useReanimatedKeyboardAnimation();
   const open = useSharedValue(0);

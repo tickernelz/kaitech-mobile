@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { radius, space, useTheme } from '../../../../theme';
 import { duration, easing, spring } from '../../../../theme/motion';
 import { Icon, type IconName } from '../../../../ui/icons';
@@ -15,6 +15,7 @@ import type { VoiceRecorder } from './useVoiceRecorder';
 import { GlassCapsule, useGlassShadow } from '../../../../ui/GlassCapsule';
 import { glassMaterial } from '../../../../ui/glassMaterial';
 import { glassEdge, pill } from '../../../../ui/pill';
+import { useReduceMotion } from '../../../../theme/reduceMotion';
 
 export const buttonSize = pill.composer.button;
 export const insideSize = pill.composer.inside;
@@ -28,7 +29,7 @@ export function useSolidCapsule(): ViewStyle {
 }
 
 export function useToward(target: number, ms: number = duration.base, curve = easing.standard) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const value = useSharedValue(target);
   useEffect(() => {
     value.set(reduce ? target : withTiming(target, { duration: ms, easing: curve }));
@@ -39,7 +40,7 @@ export function useToward(target: number, ms: number = duration.base, curve = ea
 export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode; voice: VoiceRecorder; tapMode: boolean; onSend: () => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const held = isHeld(voice.state);
   const sending = useToward(mode === 'mic' ? 0 : 1, duration.quick);
   const grow = useSharedValue(0);
@@ -104,7 +105,7 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
 export function CameraSlot({ shown, onPress, onLongPress }: { shown: boolean; onPress: () => void; onLongPress?: () => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const open = useToward(shown ? 1 : 0, reduce ? 0 : duration.base);
   const fade = useToward(shown ? 1 : 0, duration.quick);
   const slot = useAnimatedStyle(() => ({
@@ -134,7 +135,7 @@ export function LockPill({ voice }: { voice: VoiceRecorder }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const solid = useSolidCapsule();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const shown = isHeld(voice.state);
   const open = useSharedValue(0);
   useEffect(() => {

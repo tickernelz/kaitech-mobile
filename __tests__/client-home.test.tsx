@@ -11,6 +11,7 @@ const mockPrompt = jest.fn<Promise<string | null>, []>();
 const { setNetwork } = require('./fixtures/network') as typeof import('./fixtures/network');
 let mockAccount = { id: 'u31_a', origin: 'https://lab0.test', db: 'lab0', userId: 31, partnerId: 41, deviceId: 5, name: 'Klien', login: 'klien@example.com', signedInAt: 0, access: { role: 'external', capabilities: ['client.home'] } };
 
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => {

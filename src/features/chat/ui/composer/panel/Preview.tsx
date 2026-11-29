@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { radius, space, stroke, useTheme } from '../../../../../theme';
 import { duration, easing } from '../../../../../theme/motion';
 import { Overlay } from '../../../../../ui/Overlay';
@@ -12,6 +12,7 @@ import { mediaSource } from '../../../rich';
 import type { GifMedia, Sticker } from '../../../types';
 import { useCookie } from '../../useCookie';
 import { gifStill, stickerSource } from './StickerCell';
+import { useReduceMotion } from '../../../../../theme/reduceMotion';
 
 export type Previewed = { sticker: Sticker } | { gif: GifMedia };
 
@@ -21,7 +22,7 @@ export function MediaPreview({ item, origin, favorite, onSend, onFavorite, onClo
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const cookie = useCookie();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const open = useSharedValue(0);
   useEffect(() => {
     if (!item) return;

@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { radius, space, stroke, useTheme } from '../../../../../theme';
 import { Icon, type IconName } from '../../../../../ui/icons';
 import { Pressable } from '../../../../../ui/Pressable';
 import { Text } from '../../../../../ui/Text';
 import type { PanelProblem } from './logic';
+import { useReduceMotion } from '../../../../../theme/reduceMotion';
 
 const problemIcons: Record<PanelProblem, IconName> = { offline: 'cloudOff', unavailable: 'gif', server: 'alert', emptySearch: 'search', noStickers: 'sticker' };
 
@@ -48,7 +49,7 @@ const skeletonHeights = [96, 132, 120, 88, 140, 104, 92, 128];
 
 export function Skeleton() {
   const { colors } = useTheme();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const pulse = useSharedValue(1);
   useEffect(() => {
     if (reduce) return;
