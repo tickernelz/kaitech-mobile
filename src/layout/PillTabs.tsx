@@ -11,6 +11,7 @@ import { PillBar } from './PillBar';
 import { TabBarSpace, pillCover } from './tabBar';
 import { allTabs, routes } from './tabs';
 import { useClientLanding } from './useClientLanding';
+import { useTabWarmup } from '../features/tabWarmup';
 import { useWindowClass } from './windowClass';
 
 type SlotRender = typeof defaultTabsSlotRender;
@@ -37,6 +38,7 @@ export function PillTabs() {
   const rail = windowClass !== 'compact';
   const started = useRef(false);
   useClientLanding();
+  useTabWarmup();
   useEffect(() => {
     started.current = true;
   }, []);

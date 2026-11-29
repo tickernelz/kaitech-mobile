@@ -58,6 +58,7 @@
     "retry": "Coba lagi",
     "discard": "Hapus",
     "olderMessage": "Pesan sebelumnya",
+    "loading": "Memuat pesan",
     "typing_one": "{{name}} mengetik…",
     "typing_other": "{{name}} mengetik…",
     "status": "Status: {{status}}",

@@ -25,7 +25,7 @@ export function ActivityScreen() {
   const [source, setSource] = useState<Source>('odoo');
   const [adding, setAdding] = useState(false);
   const odoo = useActivityOverview();
-  const discovery = useResource('activity.discovery', briefing, 30_000);
+  const discovery = useResource('activity.discovery', briefing, 30_000, true);
   const mine = source === 'odoo';
   const sources = (
     <>

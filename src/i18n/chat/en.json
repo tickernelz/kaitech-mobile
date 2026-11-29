@@ -58,6 +58,7 @@
     "retry": "Try again",
     "discard": "Delete",
     "olderMessage": "Earlier message",
+    "loading": "Loading messages",
     "typing_one": "{{name}} is typing…",
     "typing_other": "{{name}} are typing…",
     "status": "Status: {{status}}",

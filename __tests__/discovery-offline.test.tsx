@@ -8,7 +8,7 @@ const mockAccount = { id: 'u2_disc', origin: 'https://odoo.test', db: 'lab0', us
 const mockApi = { programmes: jest.fn(), panel: jest.fn(), findings: jest.fn(), counts: jest.fn() };
 
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
-jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
+jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] } }));
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
   return { useRouter: () => ({ push: jest.fn() }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };

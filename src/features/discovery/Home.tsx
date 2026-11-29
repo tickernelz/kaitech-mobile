@@ -20,7 +20,8 @@ import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
 import { textActions } from '../../ui/textActions';
-import { counts, findings, panel, programmes, type Panel, type Programme } from './api';
+import { counts, findings, panel, type Panel, type Programme } from './api';
+import { readProgrammes } from './programmes';
 import { CoworkerThread } from './CoworkerThread';
 import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, rememberProgramme, useLastProgramme, useOpenConversation } from './store';
@@ -33,7 +34,7 @@ import { Refresh } from '../../ui/Refresh';
 
 export function useCurrentProgramme(): { list: ReturnType<typeof useResource<Programme[]>>; current: Programme | null } {
   const { active } = useSession();
-  const list = useResource('discovery.programmes', programmes, 60_000);
+  const list = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);
   const rows = list.data ?? [];
   const current = rows.find((row) => row.id === last) ?? rows[0] ?? null;
@@ -56,7 +57,7 @@ function Summary({ data, programme }: { data: Panel; programme: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { number } = useFormatters();
-  const tally = useResource(`discovery.counts.${programme}`, (account) => counts(account, programme));
+  const tally = useResource(`discovery.counts.${programme}`, (account) => counts(account, programme), undefined, true);
   const { question_answered: answered, question_total: total, gates_signed: signed, gates_total: gates } = data.progress;
   const share = total ? Math.min(1, answered / total) : 0;
   return (
@@ -165,8 +166,8 @@ export function DiscoveryHome() {
   const { list, current } = useCurrentProgramme();
   const programme = current?.id ?? 0;
   const account = active?.id ?? '';
-  const programmePanel = useResource(programme ? `discovery.panel.${programme}` : null, (signedIn) => panel(signedIn, programme));
-  const latest = useResource(programme ? `discovery.findings.${programme}` : null, (signedIn) => findings(signedIn, programme));
+  const programmePanel = useResource(programme ? `discovery.panel.${programme}` : null, (signedIn) => panel(signedIn, programme), undefined, true);
+  const latest = useResource(programme ? `discovery.findings.${programme}` : null, (signedIn) => findings(signedIn, programme), undefined, true);
   const conversation = useOpenConversation(account, programme);
   const [focusCard, setFocusCard] = useState<number>();
   const [focusInput, setFocusInput] = useState(0);

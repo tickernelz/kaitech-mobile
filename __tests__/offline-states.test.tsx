@@ -30,7 +30,7 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount() }), onAccountForgotten: () => () => undefined }));
-jest.mock('../src/features/mom/api', () => ({ board: () => mockBoard() }));
+jest.mock('../src/features/mom/api', () => ({ board: () => mockBoard(), boardPageSize: 40 }));
 jest.mock('../src/features/discovery/Home', () => ({ useCurrentProgramme: () => ({ current: null }) }));
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => null, clock: () => '', useRecorderClock: () => 0 }));
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => [], discard: jest.fn(), dismiss: jest.fn(), retry: jest.fn() }));

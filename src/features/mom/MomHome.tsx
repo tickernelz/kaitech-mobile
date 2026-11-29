@@ -21,7 +21,7 @@ import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
 import { StateView } from '../discovery/ui';
-import { board } from './api';
+import { board, boardPageSize } from './api';
 import { MeetingView } from './MeetingView';
 import { useCurrentProgramme } from '../discovery/Home';
 import { Line, MeetingChip, MeetingStatusIcon, needsAction, RecordingCard, SmallButton, UploadCard, useMomFormat, useStatusLabel } from './parts';
@@ -32,8 +32,6 @@ import { textActions } from '../../ui/textActions';
 import { useRecording } from './recorder';
 import { useUploads } from './uploads';
 import { Refresh } from '../../ui/Refresh';
-
-const pageSize = 40;
 
 export function MomHome() {
   const { t } = useTranslation();
@@ -47,13 +45,13 @@ export function MomHome() {
   const { active } = useSession();
   const { windowClass } = useWindowClass();
   const expanded = windowClass === 'expanded';
-  const [limit, setLimit] = useState(pageSize);
+  const [limit, setLimit] = useState(boardPageSize);
   const [selection, setSelection] = useState<{ account: string; meeting: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const momAdmin = useCan('mom.admin');
   const [removing, setRemoving] = useState<{ meeting: number; title: string } | null>(null);
   const selected = selection && selection.account === active?.id ? selection.meeting : null;
-  const meetings = useResource(`mom.board.${limit}`, (account) => board(account, limit));
+  const meetings = useResource(`mom.board.${limit}`, (account) => board(account, limit), undefined, limit === boardPageSize);
   const uploads = useUploads(active?.id ?? null);
   const recording = useRecording();
   const ownRecording = recording && recording.account === active?.id ? recording : null;
@@ -162,7 +160,7 @@ export function MomHome() {
           />
         )}
         {meetings.data && meetings.data.total > rows.length ? (
-          <SmallButton label={t('mom.more')} onPress={() => setLimit((count) => count + pageSize)} testID="mom-more" />
+          <SmallButton label={t('mom.more')} onPress={() => setLimit((count) => count + boardPageSize)} testID="mom-more" />
         ) : null}
       </ScrollView>
     </View>

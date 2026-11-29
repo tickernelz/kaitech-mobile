@@ -4,6 +4,7 @@ import { useWindowClass } from '../../layout/windowClass';
 import { getChat } from '../../features/chat/chat';
 import { selectChannel } from '../../features/chat/selection';
 import { ThreadView } from '../../features/chat/ui/ThreadView';
+import { useTransitionSettled } from '../../features/chat/ui/useTransitionSettled';
 
 export default function ChatThread() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export default function ChatThread() {
   const { windowClass } = useWindowClass();
   const expanded = windowClass === 'expanded';
   const expandedRef = useRef(expanded);
+  const settled = useTransitionSettled();
   useEffect(() => {
     expandedRef.current = expanded;
   }, [expanded]);
@@ -34,6 +36,7 @@ export default function ChatThread() {
     <ThreadView
       channelId={id}
       twoPane={false}
+      settled={settled}
       focusMessage={Number.isInteger(message) && message > 0 ? message : null}
       onOpenChannel={(next) => router.push({ pathname: '/chat/[id]', params: { id: String(next) } })}
       onBack={() => router.back()}
