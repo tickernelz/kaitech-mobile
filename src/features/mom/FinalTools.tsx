@@ -271,6 +271,7 @@ function Rewrite({ view, section, index }: { view: FinalView; section?: string; 
               ]}
               value={mode}
               onChange={setMode}
+              inset={space.xl}
               testID="final-mode"
             />
           )}

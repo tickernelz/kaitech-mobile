@@ -344,12 +344,13 @@ function SegmentSheet({ segment, view, editable, onPlay, onClose }: { segment: E
               ) : null}
               {page === 'speaker' ? (
                 <>
-                  <ChoiceRow options={view.speakers.map((one) => ({ value: one.label, label: one.person || one.label }))} value={label} onChange={setLabel} testID="segment-label" />
+                  <ChoiceRow options={view.speakers.map((one) => ({ value: one.label, label: one.person || one.label }))} value={label} onChange={setLabel} inset={space.lg} testID="segment-label" />
                   <TextField label={t('mom.editor.newLabel')} value={label} onChangeText={setLabel} autoCorrect={false} testID="segment-label-text" />
                   <ChoiceRow
                     options={(['segment', 'from', 'until'] as const).map((value) => ({ value, label: t(`mom.editor.scope.${value}`) }))}
                     value={scope}
                     onChange={setScope}
+                    inset={space.lg}
                     testID="segment-scope"
                   />
                   <Button

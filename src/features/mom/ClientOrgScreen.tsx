@@ -312,6 +312,7 @@ function EditSheet({ editing, data, client, onClose }: { editing: NonNullable<Ed
                     options={[{ value: 0, label: t('mom.clientOrg.noDepartment') }, ...data.departments.filter((one) => one.active).map((one) => ({ value: one.id, label: one.name }))]}
                     value={belongs || 0}
                     onChange={(value) => setBelongs(value || false)}
+                    inset={space.lg}
                     testID="client-org-belongs"
                   />
                   <TextField label={t('mom.clientOrg.aliases')} hint={t('mom.clientOrg.aliasesHint')} value={aliases} onChangeText={setAliases} multiline />

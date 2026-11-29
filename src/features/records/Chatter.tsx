@@ -89,6 +89,7 @@ export function Chatter({ model, id, generation }: { model: string; id: number; 
           ]}
           value={kind}
           onChange={setKind}
+          inset={space.lg}
           testID="chatter-kind"
         />
         <TextField label={kind === 'note' ? t('records.noteLabel') : t('records.messageLabel')} value={text} onChangeText={setText} multiline testID="chatter-input" />

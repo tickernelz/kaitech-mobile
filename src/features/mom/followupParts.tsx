@@ -66,7 +66,7 @@ export function ChoiceRow<T extends string | number>({
   return <ChipChoices role="radio" options={options} value={value} onChange={onChange} inset={inset} testID={testID} />;
 }
 
-export function UrgencyChoice({ value, onChange }: { value: Urgency | ''; onChange: (next: Urgency | '') => void }) {
+export function UrgencyChoice({ value, onChange, inset }: { value: Urgency | ''; onChange: (next: Urgency | '') => void; inset: number }) {
   const { t } = useTranslation();
   return (
     <View style={styles.field}>
@@ -77,13 +77,14 @@ export function UrgencyChoice({ value, onChange }: { value: Urgency | ''; onChan
         options={[{ value: '' as Urgency | '', label: t('mom.followups.urgencies.none') }, ...urgencies.map((one) => ({ value: one as Urgency | '', label: t(`mom.followups.urgencies.${one}`) }))]}
         value={value}
         onChange={onChange}
+        inset={inset}
         testID="followup-urgency"
       />
     </View>
   );
 }
 
-export function DueField({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+export function DueField({ value, onChange, inset }: { value: string; onChange: (next: string) => void; inset: number }) {
   const { t } = useTranslation();
   const wrong = !!value && !isDay(value);
   return (
@@ -108,6 +109,7 @@ export function DueField({ value, onChange }: { value: string; onChange: (next: 
         ]}
         value={value}
         onChange={onChange}
+        inset={inset}
         testID="followup-due-quick"
       />
     </View>

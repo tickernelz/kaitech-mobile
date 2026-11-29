@@ -238,6 +238,7 @@ export function SetupScreen() {
             { value: 'new', label: t('mom.setup.newMeeting') },
             { value: 'held', label: t('mom.setup.heldMeeting') },
           ]}
+          inset={space.xl}
           testID="setup-mode"
         />
       </View>
