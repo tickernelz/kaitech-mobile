@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
-import { Pressable } from '../../ui/Pressable';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { ApiError } from '../../api/odoo';
 import { AppError } from '../../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../../theme';
-import { choiceLook } from '../../ui/pill';
+import { ChipChoices } from '../../ui/Chips';
 import { Button } from '../../ui/Button';
 import { Icon, type IconName } from '../../ui/icons';
 import { Text } from '../../ui/Text';
@@ -37,37 +36,16 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  inset,
   testID,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (next: T) => void;
+  inset?: number;
   testID?: string;
 }) {
-  const { colors } = useTheme();
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.segments} accessibilityRole="tablist">
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.value)}
-            testID={testID ? `${testID}-${option.value}` : undefined}
-            style={[
-              styles.segment,
-              choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.lg }),
-            ]}>
-            <Text variant="callout" style={{ color: selected ? colors.selectInk : colors.ink }}>
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
+  return <ChipChoices role="tab" options={options} value={value} onChange={onChange} inset={inset} testID={testID} />;
 }
 
 export function Card({ children, style, testID }: { children: ReactNode; style?: object; testID?: string }) {

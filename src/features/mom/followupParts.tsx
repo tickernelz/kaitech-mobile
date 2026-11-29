@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { radius, space, stroke, useTheme } from '../../theme';
 import type { IconName } from '../../ui/icons';
@@ -8,7 +8,7 @@ import { TextField } from '../../ui/TextField';
 import { Chip } from '../discovery/ui';
 import { dayFrom, isDay, urgencies, type FollowupRow, type Urgency } from './followups';
 import { Line, useMomFormat } from './parts';
-import { touchTarget } from '../../ui/touch';
+import { ChipChoices } from '../../ui/Chips';
 
 const statusIcons: Record<string, IconName> = { draft: 'bulb', open: 'clock', late: 'alert', done: 'check', dropped: 'close' };
 const statusTones = { draft: 'info', open: 'neutral', late: 'danger', done: 'ok', dropped: 'neutral' } as const;
@@ -54,34 +54,16 @@ export function ChoiceRow<T extends string | number>({
   options,
   value,
   onChange,
+  inset,
   testID,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (next: T) => void;
+  inset?: number;
   testID: string;
 }) {
-  const { colors } = useTheme();
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.choices} keyboardShouldPersistTaps="handled">
-      {options.map((option) => {
-        const chosen = option.value === value;
-        return (
-          <Pressable
-            key={String(option.value)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: chosen }}
-            onPress={() => onChange(option.value)}
-            testID={`${testID}-${option.value}`}
-            style={[styles.choice, { borderColor: chosen ? colors.primary : colors.line, backgroundColor: chosen ? colors.select : colors.surface }]}>
-            <Text variant="callout" style={{ color: chosen ? colors.selectInk : colors.ink }}>
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
+  return <ChipChoices role="radio" options={options} value={value} onChange={onChange} inset={inset} testID={testID} />;
 }
 
 export function UrgencyChoice({ value, onChange }: { value: Urgency | ''; onChange: (next: Urgency | '') => void }) {
@@ -155,7 +137,5 @@ export function PickRow({ label, value, placeholder, onPress, testID }: { label:
 
 const styles = StyleSheet.create({
   field: { gap: space.xs },
-  choices: { gap: space.sm, paddingVertical: space.xs },
-  choice: { minHeight: touchTarget, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, justifyContent: 'center' },
   pick: { minHeight: 48, borderRadius: radius.field, borderWidth: stroke.thin, paddingHorizontal: space.md, justifyContent: 'center' },
 });

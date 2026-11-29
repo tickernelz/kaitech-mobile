@@ -173,6 +173,7 @@ export function EditorScreen({ recording }: { recording: number }) {
                 setFilter(next);
                 setLimit(pageSize);
               }}
+              inset={space.lg}
               testID="editor-filter"
             />
             {data.speakers.length > 1 ? (
@@ -180,6 +181,7 @@ export function EditorScreen({ recording }: { recording: number }) {
                 options={[{ value: '', label: t('mom.editor.everyone') }, ...data.speakers.map((one) => ({ value: one.label, label: one.person || one.label }))]}
                 value={speaker}
                 onChange={setSpeaker}
+                inset={space.lg}
                 testID="editor-speaker"
               />
             ) : null}

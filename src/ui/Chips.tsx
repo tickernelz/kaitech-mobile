@@ -1,0 +1,106 @@
+import type { ReactNode } from 'react';
+import { ScrollView, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { radius, space, stroke, useTheme } from '../theme';
+import { choiceLook } from './pill';
+import { Pressable } from './Pressable';
+import { Text } from './Text';
+import { chipBand, chipHeight, chipSlop, touchTarget } from './touch';
+
+export function ChipRow({
+  inset = 0,
+  role,
+  style,
+  testID,
+  children,
+}: {
+  inset?: number;
+  role?: 'tablist' | 'radiogroup';
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+  children: ReactNode;
+}) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      accessibilityRole={role}
+      testID={testID}
+      style={[styles.bar, { marginHorizontal: -inset }, style]}
+      contentContainerStyle={[styles.chips, { paddingHorizontal: inset }]}>
+      {children}
+    </ScrollView>
+  );
+}
+
+export function FilterChip({
+  label,
+  selected,
+  onPress,
+  role = 'tab',
+  accessibilityLabel,
+  testID,
+  children,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  role?: 'tab' | 'radio';
+  accessibilityLabel?: string;
+  testID?: string;
+  children?: ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole={role}
+      accessibilityState={{ selected }}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      hitSlop={chipSlop}
+      testID={testID}
+      style={[styles.chip, choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.md })]}>
+      <Text variant="callout" style={{ color: selected ? colors.selectInk : colors.ink }}>
+        {label}
+      </Text>
+      {children}
+    </Pressable>
+  );
+}
+
+export function ChipChoices<T extends string | number>({
+  options,
+  value,
+  onChange,
+  role,
+  inset,
+  testID,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (next: T) => void;
+  role: 'tab' | 'radio';
+  inset?: number;
+  testID?: string;
+}) {
+  return (
+    <ChipRow inset={inset} role={role === 'tab' ? 'tablist' : 'radiogroup'}>
+      {options.map((option) => (
+        <FilterChip
+          key={String(option.value)}
+          label={option.label}
+          selected={option.value === value}
+          onPress={() => onChange(option.value)}
+          role={role}
+          testID={testID ? `${testID}-${option.value}` : undefined}
+        />
+      ))}
+    </ChipRow>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { flexGrow: 0, marginVertical: chipBand.marginVertical },
+  chips: { gap: space.sm, paddingVertical: chipBand.paddingVertical },
+  chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin },
+});

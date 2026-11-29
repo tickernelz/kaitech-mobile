@@ -242,12 +242,13 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
         actions={<MeetingMenu meeting={meeting} />}
       />
       <View style={styles.tabs}>
-        <Segmented options={tabs} value={tab} onChange={setTab} testID="meeting-tab" />
+        <Segmented options={tabs} value={tab} onChange={setTab} inset={space.lg} testID="meeting-tab" />
         {recordings.length > 1 && (tab === 'transcript' || tab === 'notes') ? (
           <Segmented
             options={recordings.map((one, index) => ({ value: String(index), label: one.title }))}
             value={String(which)}
             onChange={(next) => setWhich(Number(next))}
+            inset={space.lg}
             testID="meeting-recording"
           />
         ) : null}

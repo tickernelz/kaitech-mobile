@@ -146,6 +146,7 @@ export function EvidenceScreen({ programme, initial = 'findings' }: { programme:
   const header = (
     <View style={styles.filters}>
       <Segmented
+        inset={space.lg}
         testID="evidence-view"
         value={view}
         onChange={setView}
@@ -156,6 +157,7 @@ export function EvidenceScreen({ programme, initial = 'findings' }: { programme:
       />
       {view === 'evidence' ? (
         <Segmented
+          inset={space.lg}
           testID="evidence-kind"
           value={kind}
           onChange={setKind}
