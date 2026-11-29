@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Pressable } from '../../../../ui/Pressable';
-import { radius, space, stroke, useTheme } from '../../../../theme';
+import { StyleSheet, View } from 'react-native';
+import { space } from '../../../../theme';
+import { ChipRow, FilterChip } from '../../../../ui/Chips';
 import { Text } from '../../../../ui/Text';
 import { intlLocale } from '../../../../i18n/language';
-import { chipBand, chipHeight, chipSlop, touchTarget } from '../../../../ui/touch';
 
 const dayMs = 86400000;
 const days = 14;
@@ -20,23 +19,6 @@ export function timesOfDay(stepMinutes = 30, from = 7, to = 22): number[] {
   const out: number[] = [];
   for (let minute = from * 60; minute < to * 60; minute += stepMinutes) out.push(minute);
   return out;
-}
-
-function Chip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      hitSlop={chipSlop}
-      style={[styles.chip, { borderColor: selected ? colors.focus : colors.line, backgroundColor: selected ? colors.select : 'transparent' }]}
-      testID={testID}>
-      <Text variant="footnote" tone={selected ? 'selectInk' : 'ink'}>
-        {label}
-      </Text>
-    </Pressable>
-  );
 }
 
 export function WhenPicker({
@@ -70,18 +52,18 @@ export function WhenPicker({
       <Text variant="label" tone="inkSoft">
         {label}
       </Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.row}>
-        {allowNone ? <Chip label={t('when.none')} selected={value === null} onPress={() => onChange(null)} testID={testID ? `${testID}-none` : undefined} /> : null}
+      <ChipRow inset={space.lg} role="radiogroup" testID={testID ? `${testID}-days` : undefined}>
+        {allowNone ? <FilterChip role="radio" label={t('when.none')} selected={value === null} onPress={() => onChange(null)} testID={testID ? `${testID}-none` : undefined} /> : null}
         {dayList.map((ms, index) => (
-          <Chip key={ms} label={dayLabel(ms)} selected={day === ms} onPress={() => pickDay(ms)} testID={testID ? `${testID}-day-${index}` : undefined} />
+          <FilterChip key={ms} role="radio" label={dayLabel(ms)} selected={day === ms} onPress={() => pickDay(ms)} testID={testID ? `${testID}-day-${index}` : undefined} />
         ))}
-      </ScrollView>
+      </ChipRow>
       {withTime && value !== null ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.row}>
+        <ChipRow inset={space.lg} role="radiogroup" testID={testID ? `${testID}-times` : undefined}>
           {timesOfDay().map((minutes) => (
-            <Chip key={minutes} label={clock.format(today + minutes * 60000)} selected={minute === minutes} onPress={() => pickTime(minutes)} testID={testID ? `${testID}-time-${minutes}` : undefined} />
+            <FilterChip key={minutes} role="radio" label={clock.format(today + minutes * 60000)} selected={minute === minutes} onPress={() => pickTime(minutes)} testID={testID ? `${testID}-time-${minutes}` : undefined} />
           ))}
-        </ScrollView>
+        </ChipRow>
       ) : null}
     </View>
   );
@@ -89,7 +71,4 @@ export function WhenPicker({
 
 const styles = StyleSheet.create({
   wrap: { gap: space.xs, paddingVertical: space.xs },
-  row: { gap: space.xs, paddingVertical: chipBand.paddingVertical },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, justifyContent: 'center' },
 });

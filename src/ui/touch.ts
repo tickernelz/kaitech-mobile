@@ -15,8 +15,8 @@ export function reachBelow(height: number, above: number, target: number = touch
   return { top: above, bottom: Math.max(0, target - height - above), left: 0, right: 0 };
 }
 
-export function band(height: number): ViewStyle {
-  return { paddingVertical: shortfall(height), marginVertical: -shortfall(height) };
+export function band(height: number, target: number = touchTarget): ViewStyle {
+  return { paddingVertical: shortfall(height, target), marginVertical: -shortfall(height, target) };
 }
 
 export const chipHeight = 36;

@@ -3,9 +3,9 @@ import { Image } from 'expo-image';
 import { useNetworkState } from 'expo-network';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, StyleSheet, TextInput, View, type LayoutChangeEvent } from 'react-native';
-import { radius, space, stroke, useTheme } from '../../../../../theme';
-import { Pressable } from '../../../../../ui/Pressable';
+import { Linking, StyleSheet, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { radius, space, useTheme } from '../../../../../theme';
+import { ChipRow, FilterChip } from '../../../../../ui/Chips';
 import { Text } from '../../../../../ui/Text';
 import { useChat } from '../../../chat';
 import { gifCategories, gifPage, type GifCategory } from '../../../composerExtras';
@@ -15,8 +15,7 @@ import { MediaPreview } from './Preview';
 import { GifCell } from './StickerCell';
 import { PanelState, Skeleton } from './states';
 import { problemOf } from './logic';
-import { platformReach, reachBelow, touchTarget } from '../../../../../ui/touch';
-import { choiceLook } from '../../../../../ui/pill';
+import { platformReach, touchTarget } from '../../../../../ui/touch';
 
 export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: string; onPick: (gif: GifMedia) => void; onSearching: (searching: boolean) => void }) {
   const { t } = useTranslation('chat');
@@ -65,12 +64,20 @@ export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: st
         testID="gif-search"
       />
       {!query.trim() ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bar} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
-          <Chip label={t('panel.trending')} selected={!category} onPress={() => setCategory(null)} testID="gif-chip-trending" />
+        <ChipRow inset={space.sm} reach={platformReach} role="tablist" style={styles.bar} testID="gif-chips">
+          <FilterChip reach={platformReach} label={t('panel.trending')} selected={!category} onPress={() => setCategory(null)} testID="gif-chip-trending" />
           {categories.map((item) => (
-            <Chip key={item.query} label={item.name} thumb={item.preview?.url} selected={category?.query === item.query} onPress={() => setCategory(item)} testID={`gif-chip-${item.query}`} />
+            <FilterChip
+              key={item.query}
+              reach={platformReach}
+              label={item.name}
+              lead={item.preview?.url ? <Image source={{ uri: item.preview.url }} cachePolicy="memory" style={styles.thumb} accessible={false} /> : null}
+              selected={category?.query === item.query}
+              onPress={() => setCategory(item)}
+              testID={`gif-chip-${item.query}`}
+            />
           ))}
-        </ScrollView>
+        </ChipRow>
       ) : null}
       <View style={styles.fill} onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)} testID="gif-list">
         {problem ? (
@@ -117,27 +124,10 @@ export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: st
   );
 }
 
-function Chip({ label, thumb, selected, onPress, testID }: { label: string; thumb?: string; selected: boolean; onPress: () => void; testID: string }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected }} onPress={onPress} hitSlop={gifChipSlop} style={[styles.chip, choiceLook(selected, colors, { fill: colors.surface2, paddingHorizontal: space.sm, edge: 'transparent' })]} testID={testID}>
-      {thumb ? <Image source={{ uri: thumb }} cachePolicy="memory" style={styles.thumb} accessible={false} /> : null}
-      <Text variant="footnote" tone={selected ? 'selectInk' : 'inkSoft'} numberOfLines={1}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-const gifChipHeight = 32;
-const gifChipSlop = reachBelow(gifChipHeight, space.xs, platformReach);
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   search: { height: touchTarget, borderRadius: radius.pill, paddingHorizontal: space.md, fontSize: 16 },
-  bar: { flexGrow: 0 },
-  chips: { gap: space.xs, paddingTop: gifChipSlop.top, paddingBottom: gifChipSlop.bottom },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, height: gifChipHeight, minWidth: touchTarget, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.pill, borderWidth: stroke.thin },
+  bar: { marginVertical: 0 },
   thumb: { width: 24, height: 24, borderRadius: 12 },
   mark: { textAlign: 'center', paddingVertical: space.sm },
 });

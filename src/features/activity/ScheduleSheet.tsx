@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Pressable } from '../../ui/Pressable';
+import { StyleSheet, View } from 'react-native';
 import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -26,8 +25,8 @@ import {
   type ActivityType,
   type Person,
 } from './odoo';
-import { chipBand, chipHeight, chipRowGap, chipSlop, touchTarget } from '../../ui/touch';
-import { choiceLook } from '../../ui/pill';
+import { chipBand, chipRowGap } from '../../ui/touch';
+import { ChipRow, FilterChip } from '../../ui/Chips';
 
 export type ScheduleMode =
   | { kind: 'edit'; activity: Activity }
@@ -116,11 +115,11 @@ export function ScheduleSheet({ mode, onClose, onSaved }: { mode: ScheduleMode; 
           <Text variant="label" tone="inkSoft">
             {t('activities.type')}
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.chips}>
+          <ChipRow inset={space.lg} role="radiogroup" testID="activity-types">
             {ordered.map((type) => (
-              <Choice key={type.id} label={type.name} selected={type.id === chosenType} onPress={() => pickType(type)} testID={`activity-type-${type.id}`} />
+              <FilterChip key={type.id} role="radio" label={type.name} selected={type.id === chosenType} onPress={() => pickType(type)} testID={`activity-type-${type.id}`} />
             ))}
-          </ScrollView>
+          </ChipRow>
         </View>
       ) : null}
       <TextField label={t('activities.summary')} value={summary} onChangeText={setSummary} maxLength={200} testID="activity-summary" />
@@ -128,11 +127,12 @@ export function ScheduleSheet({ mode, onClose, onSaved }: { mode: ScheduleMode; 
         <Text variant="label" tone="inkSoft">
           {t('activities.due')}
         </Text>
-        <View style={[styles.chips, styles.chipBar]}>
+        <View accessibilityRole="radiogroup" style={styles.quick}>
           {quick.map((option) => (
-            <Choice key={option.key} label={option.label} selected={deadline === option.iso} onPress={() => setDeadline(option.iso)} testID={`activity-due-${option.key}`} />
+            <FilterChip key={option.key} role="radio" label={option.label} selected={deadline === option.iso} onPress={() => setDeadline(option.iso)} testID={`activity-due-${option.key}`} />
           ))}
-          <Choice
+          <FilterChip
+            role="radio"
             label={quick.some((option) => option.iso === deadline) ? t('activities.pickDate') : due(deadline)}
             selected={!quick.some((option) => option.iso === deadline)}
             onPress={() => setPicking(picking === 'date' ? null : 'date')}
@@ -182,28 +182,9 @@ export function ScheduleSheet({ mode, onClose, onSaved }: { mode: ScheduleMode; 
   );
 }
 
-function Choice({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      hitSlop={chipSlop}
-      style={[styles.choice, choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.md })]}
-      testID={testID}>
-      <Text variant="footnote" style={{ color: selected ? colors.selectInk : colors.ink }}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   block: { gap: space.xs, paddingVertical: space.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xs, rowGap: chipRowGap, paddingVertical: chipBand.paddingVertical },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  choice: { minHeight: chipHeight, minWidth: touchTarget, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, rowGap: chipRowGap, ...chipBand },
   people: { borderWidth: stroke.thin, borderRadius: radius.md, padding: space.sm, gap: space.xs },
   note: { minHeight: 88, textAlignVertical: 'top' },
 });

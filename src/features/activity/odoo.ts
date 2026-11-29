@@ -1,5 +1,5 @@
 import type { Account } from '../../auth/oauth';
-import { route, rpc } from '../../api/odoo';
+import { route, rpc, serverLanguage } from '../../api/odoo';
 
 export type ActivityState = 'overdue' | 'today' | 'planned';
 
@@ -192,7 +192,10 @@ export function defaultDeadline(type: ActivityType | undefined, today: Date): st
 }
 
 export async function systray(account: Account): Promise<{ groups: ActivityGroup[]; meetings: Meeting[] }> {
-  const data = await route<Record<string, unknown>>(account, '/mail/data', { fetch_params: ['systray_get_activities'] });
+  const data = await route<Record<string, unknown>>(account, '/mail/data', {
+    fetch_params: ['systray_get_activities'],
+    context: { lang: serverLanguage() },
+  });
   const store = (data?.Store ?? data) as Record<string, unknown> | undefined;
   return groupsFrom(store?.activityGroups);
 }

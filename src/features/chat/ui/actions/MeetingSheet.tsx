@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
-import { Pressable } from '../../../../ui/Pressable';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 import { intlLocale } from '../../../../i18n/language';
-import { radius, space, stroke, useTheme } from '../../../../theme';
+import { space, useTheme } from '../../../../theme';
 import { Button } from '../../../../ui/Button';
+import { ChipRow, FilterChip } from '../../../../ui/Chips';
 import { Sheet } from '../../../../ui/Sheet';
 import { Text } from '../../../../ui/Text';
 import { TextField } from '../../../../ui/TextField';
@@ -12,7 +12,6 @@ import { meetingBusy, meetingDraft, scheduleMeeting, type Busy, type MeetingDraf
 import { failureText } from './failure';
 import { PersonChips, PersonSearch } from './PersonSearch';
 import { WhenPicker } from './WhenPicker';
-import { chipBand, chipHeight, chipSlop, touchTarget } from '../../../../ui/touch';
 
 const durations = [15, 30, 45, 60, 90];
 
@@ -66,7 +65,6 @@ export function MeetingSheet({ channelId, messageId, onClose, onDone }: { channe
     if (result.ok) onDone(t('meeting.done', { when: slotFormat.format(start) }));
     else setError(failureText(t, result));
   };
-  const chip = (selected: boolean) => [styles.chip, { borderColor: selected ? colors.focus : colors.line, backgroundColor: selected ? colors.select : 'transparent' }];
   return (
     <Sheet
       title={t('meeting.title')}
@@ -107,29 +105,21 @@ export function MeetingSheet({ channelId, messageId, onClose, onDone }: { channe
           <Text variant="label" tone="inkSoft" style={styles.gap}>
             {t('meeting.duration')}
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.row}>
+          <ChipRow inset={space.lg} role="radiogroup" testID="meeting-durations">
             {durations.map((minutes) => (
-              <Pressable key={minutes} accessibilityRole="button" accessibilityState={{ selected: duration === minutes }} onPress={() => setDuration(minutes)} hitSlop={chipSlop} style={chip(duration === minutes)}>
-                <Text variant="footnote" tone={duration === minutes ? 'selectInk' : 'ink'}>
-                  {t('meeting.minutes', { count: minutes })}
-                </Text>
-              </Pressable>
+              <FilterChip key={minutes} role="radio" label={t('meeting.minutes', { count: minutes })} selected={duration === minutes} onPress={() => setDuration(minutes)} testID={`meeting-duration-${minutes}`} />
             ))}
-          </ScrollView>
+          </ChipRow>
           {draft.value.slots.length ? (
             <>
               <Text variant="label" tone="inkSoft" style={styles.gap}>
                 {t('meeting.free')}
               </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.row}>
+              <ChipRow inset={space.lg} role="radiogroup" testID="meeting-slots">
                 {draft.value.slots.map((slot, index) => (
-                  <Pressable key={slot.start} accessibilityRole="button" accessibilityState={{ selected: start === slot.start }} onPress={() => setStart(slot.start)} hitSlop={chipSlop} style={chip(start === slot.start)} testID={`meeting-slot-${index}`}>
-                    <Text variant="footnote" tone={start === slot.start ? 'selectInk' : 'ink'}>
-                      {slotFormat.format(slot.start)}
-                    </Text>
-                  </Pressable>
+                  <FilterChip key={slot.start} role="radio" label={slotFormat.format(slot.start)} selected={start === slot.start} onPress={() => setStart(slot.start)} testID={`meeting-slot-${index}`} />
                 ))}
-              </ScrollView>
+              </ChipRow>
             </>
           ) : null}
           <WhenPicker label={t('meeting.start')} value={start} onChange={setStart} testID="meeting-start" />
@@ -147,7 +137,4 @@ export function MeetingSheet({ channelId, messageId, onClose, onDone }: { channe
 const styles = StyleSheet.create({
   pad: { padding: space.xl },
   gap: { marginTop: space.sm },
-  row: { gap: space.xs, paddingVertical: chipBand.paddingVertical },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, justifyContent: 'center' },
 });
