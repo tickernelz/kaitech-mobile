@@ -451,6 +451,7 @@ export const Composer = forwardRef<
   const solidCapsule = useSolidCapsule();
 
   return (
+    <>
     <Animated.View pointerEvents="box-none" style={[styles.container, liftStyle]} testID="composer">
       {queryText !== null && suggestions.length ? (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="mention-suggestions">
@@ -635,6 +636,7 @@ export const Composer = forwardRef<
           </View>
         </Animated.View>
       ) : null}
+    </Animated.View>
       <AttachSheet
         visible={sheet}
         onClose={() => setSheet(false)}
@@ -653,7 +655,7 @@ export const Composer = forwardRef<
       {extra === 'poll' ? <PollSheet onClose={() => setExtra(null)} onSend={(poll) => { setExtra(null); sendRich({ poll }); }} /> : null}
       {extra === 'location' ? <LocationPicker onClose={() => setExtra(null)} onSend={(location) => { setExtra(null); sendRich({ location }); }} /> : null}
       {extra === 'later' ? <SendLaterSheet busy={laterBusy} onClose={() => setExtra(null)} onPick={(when) => void scheduleAt(when)} /> : null}
-    </Animated.View>
+    </>
   );
 });
 
