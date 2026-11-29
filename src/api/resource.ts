@@ -1,4 +1,5 @@
 import { useFocusEffect } from 'expo-router';
+import Storage from 'expo-sqlite/kv-store';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Account } from '../auth/oauth';
 import { onAccountForgotten, useSession } from '../auth/session';
@@ -16,12 +17,47 @@ function generationOf(key: string): number {
   return generations.get(key.slice(0, key.indexOf(':'))) ?? 0;
 }
 
+const storedPrefix = 'resource:';
+const keptKeys = new Set<string>();
+const hydrated = new Set<string>();
+
+function entryOf(key: string, keepAcrossLaunches = false): Entry | undefined {
+  if (keepAcrossLaunches) keptKeys.add(key);
+  const known = entries.get(key);
+  if (known || hydrated.has(key) || !keptKeys.has(key)) return known;
+  hydrated.add(key);
+  try {
+    const raw = Storage.getItemSync(storedPrefix + key);
+    if (!raw) return undefined;
+    const saved = JSON.parse(raw) as { data: unknown; at: number };
+    const entry: Entry = { data: saved.data, at: saved.at, loading: false };
+    entries.set(key, entry);
+    return entry;
+  } catch {
+    return undefined;
+  }
+}
+
+function keep(key: string, entry: Entry) {
+  if (!keptKeys.has(key)) return;
+  if (entry.data === undefined) {
+    Storage.removeItemSync(storedPrefix + key);
+    return;
+  }
+  if (entry.at) Storage.setItemSync(storedPrefix + key, JSON.stringify({ data: entry.data, at: entry.at }));
+}
+
+function revoked(error: unknown): boolean {
+  const code = error instanceof Error && 'code' in error ? error.code : null;
+  return code === 'forbidden' || code === 'not_found';
+}
+
 function notify(key: string) {
   listeners.get(key)?.forEach((listener) => listener());
 }
 
 function put(key: string, next: Partial<Entry>) {
-  entries.set(key, { ...(entries.get(key) ?? idle), ...next });
+  entries.set(key, { ...(entryOf(key) ?? idle), ...next });
   notify(key);
 }
 
@@ -31,11 +67,12 @@ async function fetchOnce<T>(key: string, generation: number, fetcher: () => Prom
   try {
     next = { data: await fetcher(), error: undefined, at: Date.now(), loading: false };
   } catch (error) {
-    next = { error, loading: false };
+    next = revoked(error) ? { error, data: undefined, at: 0, loading: false } : { error, loading: false };
   }
   const outdated = invalidatedWhileLoading.delete(key) && next.at !== undefined;
   if (generationOf(key) !== generation) return false;
   put(key, outdated ? { ...next, at: 0 } : next);
+  if (!outdated && ('data' in next)) keep(key, entries.get(key) ?? idle);
   return outdated;
 }
 
@@ -54,8 +91,19 @@ async function fetchUntilCurrent<T>(key: string, generation: number, fetcher: ()
   while (await fetchOnce(key, generation, fetcher));
 }
 
+export function warm<T>(account: Account, path: string, fetcher: (account: Account) => Promise<T>, staleMs = 30_000): Promise<void> {
+  const key = `${account.id}:${path}`;
+  if (Date.now() - (entryOf(key, true)?.at ?? 0) <= staleMs) return Promise.resolve();
+  return load(key, () => fetcher(account));
+}
+
+export function peek<T>(account: Account, path: string): T | undefined {
+  return entryOf(`${account.id}:${path}`, true)?.data as T | undefined;
+}
+
 export function update<T>(key: string, change: (current: T | undefined) => T) {
-  put(key, { data: change(entries.get(key)?.data as T | undefined) });
+  put(key, { data: change(entryOf(key)?.data as T | undefined) });
+  keep(key, entries.get(key) ?? idle);
 }
 
 export function invalidate(prefix: string) {
@@ -71,6 +119,9 @@ export function invalidate(prefix: string) {
 onAccountForgotten((accountId) => {
   generations.set(accountId, (generations.get(accountId) ?? 0) + 1);
   for (const key of [...entries.keys()]) if (key.startsWith(`${accountId}:`)) entries.delete(key);
+  for (const key of [...hydrated]) if (key.startsWith(`${accountId}:`)) hydrated.delete(key);
+  for (const key of [...keptKeys]) if (key.startsWith(`${accountId}:`)) keptKeys.delete(key);
+  for (const key of Storage.getAllKeysSync()) if (key.startsWith(`${storedPrefix}${accountId}:`)) Storage.removeItemSync(key);
 });
 
 function subscribe(key: string, listener: () => void) {
@@ -95,6 +146,7 @@ export function useResource<T>(
   path: string | null,
   fetcher: (account: Account) => Promise<T>,
   staleMs = 30_000,
+  keepAcrossLaunches = false,
 ): Resource<T> {
   const { active } = useSession();
   const key = active && path ? `${active.id}:${path}` : null;
@@ -104,13 +156,13 @@ export function useResource<T>(
   });
   const entry = useSyncExternalStore(
     useCallback((listener: () => void) => (key ? subscribe(key, listener) : () => undefined), [key]),
-    () => (key ? (entries.get(key) ?? idle) : idle),
+    () => (key ? (entryOf(key, keepAcrossLaunches) ?? idle) : idle),
   );
   const refresh = useCallback(async () => {
     if (key && active) await load(key, () => fetcherRef.current(active));
   }, [key, active]);
   const refreshIfStale = useCallback(() => {
-    if (key && Date.now() - (entries.get(key)?.at ?? 0) > staleMs) void refresh();
+    if (key && Date.now() - (entryOf(key)?.at ?? 0) > staleMs) void refresh();
   }, [key, staleMs, refresh]);
   useEffect(refreshIfStale, [refreshIfStale, entry.at]);
   useFocusEffect(refreshIfStale);

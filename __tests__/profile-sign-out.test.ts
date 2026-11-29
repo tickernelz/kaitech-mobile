@@ -7,6 +7,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
   getItemSync: (key: string) => mockStore.get(key) ?? null,
   setItemSync: (key: string, value: string) => mockStore.set(key, value),
   removeItemSync: (key: string) => mockStore.delete(key),
+  getAllKeysSync: () => [...mockStore.keys()],
 }));
 jest.mock('expo-router', () => ({ useFocusEffect: () => undefined }));
 jest.mock('expo-image-picker', () => ({}));

@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 const mockForget: ((id: string) => void)[] = [];
 const mockGone = new Set<string>();
 
-jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: jest.fn(), removeItemSync: jest.fn() }));
+jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: jest.fn(), removeItemSync: jest.fn(), getAllKeysSync: () => [] }));
 jest.mock('expo-router', () => ({ useFocusEffect: () => undefined }));
 jest.mock('expo-image-picker', () => ({}));
 jest.mock('../src/features/media/shrink', () => ({ shrinkToJpeg: jest.fn() }));

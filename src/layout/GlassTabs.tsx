@@ -5,6 +5,7 @@ import { colorsFor } from '../theme/tokens';
 import { useAccess } from '../auth/useAccess';
 import { allTabs, badgeText, routes, tabsFor, type TabName } from './tabs';
 import { useClientLanding } from './useClientLanding';
+import { useTabWarmup } from '../features/tabWarmup';
 import { useTabCounts } from './useTabCounts';
 
 const glyphs: Record<TabName, { default: ImageSourcePropType; selected: ImageSourcePropType }> = {
@@ -22,6 +23,7 @@ export function GlassTabs() {
   const counts = useTabCounts();
   const shown = tabsFor(useAccess());
   useClientLanding();
+  useTabWarmup();
   return (
     <NativeTabs tintColor={brand}>
       {allTabs.map((name) => (

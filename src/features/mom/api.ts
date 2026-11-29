@@ -148,9 +148,9 @@ export type Recipient = {
   mailFailure: string;
 };
 
-const pageSize = 40;
+export const boardPageSize = 40;
 
-export async function board(account: Account, limit = pageSize): Promise<Board> {
+export async function board(account: Account, limit = boardPageSize): Promise<Board> {
   const [minutes, finals] = await Promise.all([
     rpc<{ meetings: MeetingRow[]; total: number }>(account, 'ck.mom.document', 'minutes_board', [], { limit }),
     rpc<{ documents: FinalRow[] }>(account, 'ck.mom.document', 'final_board', [], { limit }),
