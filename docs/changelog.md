@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.22.0 - 2026-11-30
+
+### Changed
+
+- Discovery, MoM and Activity keep their last answer on the phone across launches, per account, and refresh it in the background; Discovery and MoM also load in the background shortly after the app starts. On the Mblu 21, MoM first opened after a launch shows its meetings at once instead of after 2.6 s, and Discovery after 0.5 s instead of 1.8 s. A kept answer is deleted when its account signs out, when the server refuses that account access, and when the programme leaves the account's list of programmes (#227, ZHA-8236).
+
+### Fixed
+
+- Opening a conversation no longer jumps. The thread drew its 200 newest messages with guessed heights and corrected the scroll position about 1.1 s after the tap; it now draws the newest messages first and fades them in where they stand, and older messages appear only when you scroll up to them. Recorded on the Mblu 21 over four openings: no frame changes later than 0.55 s after the tap. Without messages on the phone the thread shows "Loading messages" instead of empty bubbles. Thread scrolling stays at 5.6% janky frames against 5.7% before (#227, ZHA-8236).
+
+The reference screens are unchanged: they show screens after loading.
+
 ## 0.21.1 - 2026-11-29
 
 ### Fixed
