@@ -98,6 +98,7 @@ export function SheetItem({
   disabled,
   danger,
   selected,
+  next,
   testID,
 }: {
   icon?: IconName;
@@ -107,6 +108,7 @@ export function SheetItem({
   disabled?: boolean;
   danger?: boolean;
   selected?: boolean;
+  next?: boolean;
   testID?: string;
 }) {
   const { colors } = useTheme();
@@ -114,6 +116,7 @@ export function SheetItem({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
       accessibilityState={{ disabled: !!disabled, selected }}
       disabled={disabled || !onPress}
       onPress={onPress}
@@ -125,12 +128,13 @@ export function SheetItem({
           {label}
         </Text>
         {detail ? (
-          <Text variant="footnote" tone="inkSoft">
+          <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
             {detail}
           </Text>
         ) : null}
       </View>
       {selected ? <Icon name="check" color={colors.primary} /> : null}
+      {next ? <Icon name="forward" size={20} color={colors.inkFaint} /> : null}
     </Pressable>
   );
 }
@@ -144,6 +148,15 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingLeft: space.sm, paddingBottom: space.sm },
   close: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -space.sm },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.sm, borderRadius: radius.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.sm, paddingVertical: space.sm, borderRadius: radius.md },
   dim: { opacity: 0.5 },
+  section: { paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.xs },
 });
+
+export function SheetSection({ title }: { title: string }) {
+  return (
+    <Text variant="label" tone="inkSoft" accessibilityRole="header" style={styles.section}>
+      {title}
+    </Text>
+  );
+}

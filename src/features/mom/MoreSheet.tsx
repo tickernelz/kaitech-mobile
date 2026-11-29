@@ -4,9 +4,10 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Overlay } from '../../ui/Overlay';
 import { Pressable } from '../../ui/Pressable';
 import { radius, space, useTheme } from '../../theme';
-import { Icon, type IconName } from '../../ui/icons';
+import type { IconName } from '../../ui/icons';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
+import { SheetItem, SheetSection } from '../../ui/Sheet';
 import { useBottomInset, useTopInset } from '../../ui/insets';
 
 const searchFrom = 12;
@@ -76,34 +77,20 @@ export function MoreSheet({
           <ScrollView style={styles.scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             {shown.map((group) => (
               <View key={group.key} style={styles.group}>
-                {group.title ? (
-                  <Text variant="footnote" tone="inkSoft" accessibilityRole="header" style={styles.groupTitle}>
-                    {group.title}
-                  </Text>
-                ) : null}
+                {group.title ? <SheetSection title={group.title} /> : null}
                 {group.actions.map((action) => (
-                  <Pressable
+                  <SheetItem
                     key={action.key}
-                    accessibilityRole="button"
-                    accessibilityLabel={action.detail ? `${action.label}, ${action.detail}` : action.label}
+                    icon={action.icon}
+                    label={action.label}
+                    detail={action.detail}
+                    danger={action.tone === 'danger'}
                     onPress={() => {
                       onClose();
                       action.onPress();
                     }}
-                    style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.surface2 }]}
-                    testID={`mom-more-${action.key}`}>
-                    <Icon name={action.icon} color={action.tone === 'danger' ? colors.dangerInk : colors.ink} />
-                    <View style={styles.flex}>
-                      <Text variant="body" tone={action.tone === 'danger' ? 'dangerInk' : 'ink'}>
-                        {action.label}
-                      </Text>
-                      {action.detail ? (
-                        <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
-                          {action.detail}
-                        </Text>
-                      ) : null}
-                    </View>
-                  </Pressable>
+                    testID={`mom-more-${action.key}`}
+                  />
                 ))}
               </View>
             ))}
@@ -116,15 +103,12 @@ export function MoreSheet({
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
   raised: { borderRadius: radius.sheet },
   title: { paddingHorizontal: space.sm, paddingBottom: space.sm },
   search: { paddingHorizontal: space.sm, paddingBottom: space.sm },
   scroll: { flexGrow: 0, flexShrink: 1 },
-  body: { gap: space.md, paddingBottom: space.sm },
+  body: { gap: space.sm, paddingBottom: space.sm },
   group: { gap: space.xs },
-  groupTitle: { paddingHorizontal: space.sm, paddingTop: space.xs },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.md },
 });
