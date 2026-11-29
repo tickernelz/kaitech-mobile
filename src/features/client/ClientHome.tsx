@@ -301,7 +301,8 @@ export function ClientHome() {
       <TopAppBar title={t('tabs.home')} actions={<HeaderActions />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.lg + tabSpace }]}
-        refreshControl={<Refresh onRefresh={home.refresh} />}>
+        refreshControl={<Refresh onRefresh={home.refresh} />}
+        showsVerticalScrollIndicator={false}>
         <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} testID="home-connection" />
         {active && blocks.length ? (
           blocks.map((block) => <Programme key={block.engagementId} block={block} account={active} busy={busy} act={act} />)
