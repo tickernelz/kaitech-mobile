@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.14 - 2026-11-29
+
+### Fixed
+
+- The app no longer closes when you open a person's profile from the chat header, or open a photo, PDF or place, after Android restarted the app's screen while it kept running. Android does this, for example, when the font size or display size changes. Before, the next such tap closed the app with "The imperative router is unavailable before the first render has finished"; measured on the Mblu 21, the build without the fix closed on that tap after a font size change, the fixed build opened the profile in all three rounds (#220, ZHA-8185).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
+
 ## 0.20.13 - 2026-11-29
 
 ### Changed
