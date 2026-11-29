@@ -1,0 +1,80 @@
+appId: io.kaitech.mobile
+name: Android back and the header back on a MoM import run close the run panel before the admin page (ZHA-8242). Needs a signed-in admin account (mom.admin) on a server with at least one Circle import run.
+---
+- launchApp
+- runFlow:
+    when:
+      visible:
+        id: setup
+    commands:
+      - tapOn:
+          id: setup-next
+      - tapOn:
+          id: setup-lock-later
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: tab-button-mom
+    timeout: 30000
+- tapOn:
+    id: tab-button-mom
+- extendedWaitUntil:
+    visible:
+      id: mom-menu
+    timeout: 30000
+- tapOn:
+    id: mom-menu
+- scrollUntilVisible:
+    element:
+      id: mom-more-import
+    direction: DOWN
+- tapOn:
+    id: mom-more-import
+- extendedWaitUntil:
+    visible:
+      id: import-project-[0-9]+
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: import-run-[0-9]+
+    direction: DOWN
+- tapOn:
+    id: import-run-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: import-run-back
+    timeout: 30000
+- takeScreenshot: g1c-1-run-panel
+- back
+- extendedWaitUntil:
+    visible:
+      id: import-run-[0-9]+
+    timeout: 10000
+- assertVisible:
+    id: admin-import
+- assertNotVisible:
+    id: import-run-back
+- takeScreenshot: g1c-2-back-to-runs
+- tapOn:
+    id: import-run-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: import-run-back
+    timeout: 30000
+- tapOn:
+    id: header-back
+- extendedWaitUntil:
+    visible:
+      id: import-run-[0-9]+
+    timeout: 10000
+- assertVisible:
+    id: admin-import
+- takeScreenshot: g1c-3-header-back-to-runs
+- tapOn:
+    id: header-back
+- extendedWaitUntil:
+    visible:
+      id: tab-mom
+    timeout: 10000
