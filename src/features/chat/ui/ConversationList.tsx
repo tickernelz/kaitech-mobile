@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useIsFocused, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
@@ -53,14 +53,23 @@ function idsOf(rows: Conversation[]): string {
   return rows.map((row) => row.id).join(',');
 }
 
-function useRowMotion(filter: Filter, archive: boolean, alone: boolean) {
+function useRowMotion(filter: Filter, archive: boolean, paneOpen: boolean) {
   const motion = useMotion(rowLayout);
   const list = useRef<FlashListRef<Conversation>>(null);
+  const front = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      front.current = true;
+      return () => {
+        front.current = false;
+      };
+    }, []),
+  );
   const animate = useCallback(() => {
-    if (!motion || !alone) return;
+    if (!motion || !front.current || paneOpen) return;
     list.current?.prepareForLayoutAnimationRender();
     LayoutAnimation.configureNext(motion);
-  }, [motion, alone]);
+  }, [motion, paneOpen]);
   useEffect(() => {
     let { conversations, archived } = getChat();
     let ids = idsOf(shownOf(conversations, archived, filter, archive));
@@ -237,8 +246,7 @@ export function ConversationList({
     return counts;
   }, [pending]);
   const shown = useMemo(() => shownOf(conversations, archived, filter, archive), [archived, conversations, filter, archive]);
-  const focused = useIsFocused();
-  const { list, animate } = useRowMotion(filter, archive, focused && selectedId === null);
+  const { list, animate } = useRowMotion(filter, archive, selectedId !== null);
   const renderRow = useCallback(
     ({ item }: { item: Conversation }) => <Row conversation={item} selected={item.id === selectedId} pending={waiting.get(item.id) ?? 0} onOpen={onOpen} inArchive={archive} />,
     [selectedId, waiting, onOpen, archive],

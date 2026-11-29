@@ -31,7 +31,10 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('expo-haptics', () => ({ selectionAsync: async () => undefined, performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useIsFocused: () => mockFocus.value }));
+jest.mock('expo-router', () => {
+  const { useEffect } = require('react');
+  return { useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useFocusEffect: (effect: () => void) => useEffect(() => (mockFocus.value ? effect() : undefined), [effect]) };
+});
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: 'compact', short: false, width: 411 }), useLargeText: () => false }));
 jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/features/chat/chat', () => ({
