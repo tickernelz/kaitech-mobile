@@ -1,13 +1,21 @@
-import { useEffect, type ReactNode } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing, useMotion } from '../theme/motion';
 
-export function Appear({ animate = true, style, testID, children }: { animate?: boolean; style?: StyleProp<ViewStyle>; testID?: string; children: ReactNode }) {
+type Props = { animate?: boolean; style?: StyleProp<ViewStyle>; testID?: string; children: ReactNode };
+
+export function Appear({ animate = true, ...props }: Props) {
   const time = useMotion(duration.base) ?? 0;
-  const opacity = useSharedValue(animate && time ? 0 : 1);
+  const [fades] = useState(animate && time > 0);
+  if (!fades) return <View style={props.style} testID={props.testID}>{props.children}</View>;
+  return <FadeIn time={time} {...props} />;
+}
+
+function FadeIn({ time, style, testID, children }: Props & { time: number }) {
+  const opacity = useSharedValue(0);
   useEffect(() => {
-    if (opacity.get() < 1) opacity.set(withTiming(1, { duration: time, easing: easing.standard }));
+    opacity.set(withTiming(1, { duration: time, easing: easing.standard }));
   }, [opacity, time]);
   const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
