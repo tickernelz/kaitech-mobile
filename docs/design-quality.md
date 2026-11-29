@@ -75,7 +75,7 @@ The M3 FAB keeps a rounded-square container (m3.material.io/components/floating-
 | Rule | Value | Reference |
 |---|---|---|
 | Floating controls | the tab bar's glass: `GlassCapsule` with `useGlassShadow`; FAB and lock pill `thick`, composer buttons the composer's own thickness | `PillBar.android.tsx`, `Controls.tsx` |
-| Solid fallback | under Reduce Transparency or high contrast `GlassCapsule` draws its `solid` style: `surfaceContainer` (Android) or `surface` (iOS) with the same 1 dp edge; never a coloured fill | `glass.ts` |
+| Solid fallback | under Reduce Transparency or high contrast `GlassCapsule` draws its `solid` style: `surfaceContainer` (Android) or `surface` (iOS) with the same 1 dp glass edge (`glassMaterial(...).edge`), so high contrast never gets a weaker edge than glass; never a coloured fill | `glass.ts` |
 | Glass edge | `stroke.thin` in `lineStrong` on both platforms: 1.56 light / 2.12 dark against `canvas`, 1.18 / 1.56 against the glass body. `line` (Android before ZHA-8169) was 1.11 against the dark body, so the tab bar and FAB had no visible edge | `glassMaterial.ts` |
 | Glass inside glass | not allowed: a control inside a glass capsule is an icon on that capsule, not a second blur | |
 | A new blur layer | only with a before and after `dumpsys gfxinfo` sample of the screen that gains it, numbers in the issue before merge | each blur layer re-renders what is behind it |

@@ -7,7 +7,7 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '../../../theme';
 import { GlassCapsule } from '../../../ui/GlassCapsule';
-import { pill as pillSize } from '../../../ui/pill';
+import { glassEdge, pill as pillSize } from '../../../ui/pill';
 import { useSeeThrough, useSurface } from '../../../ui/glass';
 import { glassMaterial } from '../../../ui/glassMaterial';
 import { Text } from '../../../ui/Text';
@@ -143,7 +143,7 @@ export function CallPill({
       <GlassCapsule
         liquid
         tone={tone}
-        solid={{ backgroundColor: onStage ? colors.stageScrim : colors.surface2 }}
+        solid={{ backgroundColor: onStage ? colors.stageScrim : colors.surface2, borderColor: glassMaterial(tone).edge, borderWidth: glassEdge }}
         overMedia={onStage}
         onTouchStart={onTouch}
         style={[styles.pill, vertical ? styles.pillColumn : styles.pillRow]}

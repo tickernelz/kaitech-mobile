@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { radius, space, useTheme, type MaterialColors } from '../theme';
 import { GlassCapsule } from '../ui/GlassCapsule';
+import { glassMaterial } from '../ui/glassMaterial';
+import { glassEdge } from '../ui/pill';
 import { Icon } from '../ui/icons';
 import { Pressable } from '../ui/Pressable';
 import { Text } from '../ui/Text';
@@ -70,7 +72,7 @@ function Slot({ tab, width, focusRing, ripple }: { tab: PillTab; width: number; 
 }
 
 export function PillBar() {
-  const { material } = useTheme();
+  const { material, scheme } = useTheme();
   const bar = usePillBar();
   const { position, pressScale, hidden, cover, width, selected } = bar;
   const { wide, narrow } = pillSlots(width, bar.items.length);
@@ -87,7 +89,7 @@ export function PillBar() {
       pointerEvents={bar.keyboard ? 'none' : 'box-none'}
       testID="tab-bar"
       style={[styles.wrap, { bottom: bar.bottom, paddingLeft: bar.sideInsets.left, paddingRight: bar.sideInsets.right }, lift]}>
-      <GlassCapsule accessibilityRole="tablist" solid={[styles.raised, { backgroundColor: material.surfaceContainer }]} style={[styles.capsule, { width }]} testID="navigation-bar">
+      <GlassCapsule accessibilityRole="tablist" solid={[styles.raised, { backgroundColor: material.surfaceContainer, borderColor: glassMaterial(scheme).edge }]} style={[styles.capsule, { width }]} testID="navigation-bar">
         <View style={styles.track} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Animated.View style={[styles.indicator, { width: wide, borderRadius: indicatorRadius, backgroundColor: material.secondaryContainer }, morph]} testID="tab-highlight" />
           {bar.items.map((tab) => (
@@ -105,7 +107,7 @@ export function PillBar() {
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   capsule: { height: pillHeight, padding: pillPadding, borderRadius: radius.pill, flexDirection: 'row' },
-  raised: { elevation: 3 },
+  raised: { borderWidth: glassEdge, elevation: 3 },
   track: { position: 'absolute', top: pillPadding, left: pillPadding, right: pillPadding, bottom: pillPadding },
   indicator: { position: 'absolute', top: 0, bottom: 0, left: 0 },
   glyph: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row', alignItems: 'center' },
