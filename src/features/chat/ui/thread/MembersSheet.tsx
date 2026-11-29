@@ -13,7 +13,7 @@ import { choose } from '../../../../ui/dialog';
 
 const roles = ['owner', 'admin', 'member'] as const;
 
-export function MembersSheet({ channelId, manages, canInvite, onClose, onNotice }: { channelId: number; manages: boolean; canInvite: boolean; onClose: () => void; onNotice: (text: string) => void }) {
+export function MembersSheet({ channelId, manages, canInvite, onClose, onBack, onNotice }: { channelId: number; manages: boolean; canInvite: boolean; onClose: () => void; onBack?: () => void; onNotice: (text: string) => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const [result, setResult] = useState<Result<Member[]> | null>(null);
@@ -38,7 +38,7 @@ export function MembersSheet({ channelId, manages, canInvite, onClose, onNotice 
   };
   if (inviting) return <InviteSheet channelId={channelId} onClose={() => setInviting(false)} onDone={(text) => { setInviting(false); onNotice(text); load(); }} />;
   return (
-    <Sheet title={t('members.title')} onClose={onClose} testID="members-sheet">
+    <Sheet title={t('members.title')} onClose={onClose} onBack={onBack} testID="members-sheet">
       {canInvite ? <SheetItem icon="people" label={t('members.invite')} onPress={() => setInviting(true)} testID="members-invite" /> : null}
       {error ? (
         <Text variant="footnote" tone="danger" accessibilityLiveRegion="polite">

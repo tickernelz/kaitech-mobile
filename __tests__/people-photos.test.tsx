@@ -93,11 +93,12 @@ describe('photo registry', () => {
   it('draws the photo of a known person in a list and the larger one on a call screen', async () => {
     photos.notePhoto('A', 11, { version: 'v9', small: '/web/image/res.partner/11/avatar_128?unique=v9', medium: '/web/image/res.partner/11/avatar_512?unique=v9' });
     const list = await render(createElement(Avatar, { name: 'Budi Santoso', seed: 11, partnerId: 11 }));
-    expect(screen.getByTestId('avatar-small', hidden).props.source).toEqual({ uri: 'https://odoo.test/web/image/res.partner/11/avatar_128?unique=v9' });
-    expect(screen.queryByTestId('avatar-medium', hidden)).toBeNull();
+    expect(screen.getByTestId('avatar-image', hidden).props.source).toEqual([{ uri: 'https://odoo.test/web/image/res.partner/11/avatar_128?unique=v9' }]);
+    expect(screen.getByTestId('avatar-image', hidden).props.placeholder ?? []).toEqual([]);
     await list.unmount();
     const call = await render(createElement(Avatar, { name: 'Budi Santoso', seed: 11, partnerId: 11, size: 112 }));
-    expect(screen.getByTestId('avatar-medium', hidden).props.source).toEqual({ uri: 'https://odoo.test/web/image/res.partner/11/avatar_512?unique=v9', headers: { Cookie: 'session_id=s' } });
+    expect(screen.getByTestId('avatar-image', hidden).props.source).toEqual([{ uri: 'https://odoo.test/web/image/res.partner/11/avatar_512?unique=v9', headers: { Cookie: 'session_id=s' } }]);
+    expect(screen.getByTestId('avatar-image', hidden).props.placeholder).toEqual([{ uri: 'https://odoo.test/web/image/res.partner/11/avatar_128?unique=v9' }]);
     await call.unmount();
     photos.notePhoto('A', 11, null);
     await render(createElement(Avatar, { name: 'Budi Santoso', seed: 11, partnerId: 11 }));

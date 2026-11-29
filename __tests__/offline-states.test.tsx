@@ -4,25 +4,12 @@ import { noticeFor, useConnection } from '../src/api/network';
 import type { Board } from '../src/features/mom/api';
 
 require('../src/i18n');
+const network = require('./fixtures/network') as typeof import('./fixtures/network');
 
 let account = { id: 'u2_x', origin: 'https://odoo.test', db: 'lab0', userId: 2, partnerId: 3, deviceId: 4, name: 'T', login: 't', signedInAt: 0 };
-const mockNetwork: { state: Partial<NetworkState>; listeners: Set<() => void> } = { state: { isConnected: true, isInternetReachable: true }, listeners: new Set() };
 const mockBoard = jest.fn<Promise<Board>, []>();
 
-jest.mock('expo-network', () => {
-  const { useSyncExternalStore } = require('react');
-  return {
-    useNetworkState: () =>
-      useSyncExternalStore(
-        (listener: () => void) => {
-          mockNetwork.listeners.add(listener);
-          return () => mockNetwork.listeners.delete(listener);
-        },
-        () => mockNetwork.state,
-      ),
-    addNetworkStateListener: () => ({ remove: () => undefined }),
-  };
-});
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
@@ -64,17 +51,14 @@ function mockAccount() {
 }
 
 async function setNetwork(state: Partial<NetworkState>) {
-  await act(() => {
-    mockNetwork.state = state;
-    mockNetwork.listeners.forEach((listener) => listener());
-  });
+  await act(() => network.setNetwork(state));
 }
 
 const meeting = { id: 7, name: 'Kickoff', day: '2026-11-20', programme: { id: 1, name: 'P' }, recordings: 1, transcribed: 1, chip: 'done', chipLabel: 'Done', generatedAt: false as const };
 
-beforeEach(() => {
+beforeEach(async () => {
   mockBoard.mockReset();
-  mockNetwork.state = { isConnected: true, isInternetReachable: true };
+  await setNetwork({ isConnected: true, isInternetReachable: true });
 });
 
 describe('noticeFor', () => {
@@ -91,7 +75,7 @@ describe('noticeFor', () => {
 
 describe('useConnection', () => {
   it('refreshes once when the connection comes back, never while it stays', async () => {
-    mockNetwork.state = { isConnected: false };
+    await setNetwork({ isConnected: false });
     const refresh = jest.fn();
     const { result, rerender } = await renderHook(() => useConnection({ shown: true, failed: false, refresh }));
     expect(result.current).toEqual({ online: false, notice: 'offline' });
@@ -103,7 +87,7 @@ describe('useConnection', () => {
   });
 
   it('treats a connected network without internet as offline', async () => {
-    mockNetwork.state = { isConnected: true, isInternetReachable: false };
+    await setNetwork({ isConnected: true, isInternetReachable: false });
     const { result } = await renderHook(() => useConnection({ shown: true, failed: false, refresh: jest.fn() }));
     expect(result.current.notice).toBe('offline');
   });

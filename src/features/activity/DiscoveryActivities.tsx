@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { update, type Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -37,11 +37,9 @@ export function activityKindKey(kind: string): string {
 export function DiscoveryActivities({
   items,
   sources,
-  onScroll,
 }: {
   items: Resource<Briefing>;
   sources: ReactNode;
-  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -95,8 +93,6 @@ export function DiscoveryActivities({
       data={shown}
       keyExtractor={(item, index) => `${item.kind}-${item.packet_id ?? item.conversation_id ?? item.engagement_id}-${index}`}
       contentContainerStyle={[styles.list, { paddingBottom: space.lg + tabSpace }]}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
       refreshControl={<Refresh onRefresh={items.refresh} />}
       ListHeaderComponent={
         <View style={styles.head}>

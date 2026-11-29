@@ -23,6 +23,8 @@ jest.mock('react-native-reanimated', () => {
       return kept.current;
     },
     useAnimatedStyle: (style: () => object) => style(),
+    useReducedMotion: () => true,
+    FadeIn: chain(),
     withSpring: (value: unknown) => value,
     withTiming: (value: unknown) => value,
     interpolateColor: (_: number, __: number[], colors: string[]) => colors[1],
@@ -54,6 +56,11 @@ jest.mock('../src/features/chat/chat', () => ({
       () => select(mockState),
     );
   },
+  getChat: () => mockState,
+  subscribeChat: (listener: () => void) => {
+    mockListeners.add(listener);
+    return () => mockListeners.delete(listener);
+  },
   loadArchived: async () => undefined,
   loadMoreConversations: async () => undefined,
   refreshConversations: async () => undefined,
@@ -83,6 +90,7 @@ jest.mock('expo-router/native-tabs', () => {
   NativeTabs.Trigger = Trigger;
   return { NativeTabs };
 });
+jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useRouter: () => ({ push: jest.fn(), back: jest.fn() }), useFocusEffect: () => undefined }));
 jest.mock('@shopify/flash-list', () => ({ FlashList: ({ ListHeaderComponent }: { ListHeaderComponent: unknown }) => ListHeaderComponent }));
 
 require('../src/i18n');
@@ -115,7 +123,7 @@ function screenWith(bar: React.ReactNode) {
   return (
     <SafeAreaProvider initialMetrics={metrics}>
       <View>
-        <ConversationList selectedId={null} onOpen={() => undefined} onNew={() => undefined} />
+        <ConversationList selectedId={null} onOpen={() => undefined} onNew={() => undefined} archive={false} />
         {bar}
       </View>
     </SafeAreaProvider>

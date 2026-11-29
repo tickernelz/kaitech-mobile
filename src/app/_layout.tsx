@@ -71,6 +71,7 @@ export default function RootLayout() {
           <Stack.Protected guard={signedIn && session.onboarded} redirectTo={home}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="chat/[id]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
+            <Stack.Screen name="archive" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
             <Stack.Screen name="call/[id]" options={{ presentation: 'fullScreenModal', animation: fade }} />
             <Stack.Screen name="recording/[id]" options={{ presentation: 'fullScreenModal', animation: fade }} />
             <Stack.Screen name="media" options={{ presentation: 'fullScreenModal', animation: fade }} />

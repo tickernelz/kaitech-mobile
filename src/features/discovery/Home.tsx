@@ -12,7 +12,7 @@ import { Panes } from '../../layout/Panes';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
-import { TopAppBar, useScrolledUnder } from '../../ui/AppBar';
+import { TopAppBar } from '../../ui/AppBar';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Section } from '../../ui/List';
 import { RowActions, type RowBind } from '../../ui/RowActions';
@@ -170,7 +170,6 @@ export function DiscoveryHome() {
   const conversation = useOpenConversation(account, programme);
   const [focusCard, setFocusCard] = useState<number>();
   const [focusInput, setFocusInput] = useState(0);
-  const bar = useScrolledUnder();
   const threadActive = useRef(false);
   const shownClass = useRef(windowClass);
 
@@ -222,10 +221,8 @@ export function DiscoveryHome() {
 
   const home = (
     <View style={styles.fill}>
-      <TopAppBar title={t('tabs.discovery')} scrolled={bar.scrolled} actions={<HeaderActions />} />
+      <TopAppBar title={t('tabs.discovery')} actions={<HeaderActions />} />
       <ScrollView
-        onScroll={bar.onScroll}
-        scrollEventThrottle={16}
         contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
         refreshControl={<Refresh onRefresh={refresh} />}
         testID="discovery-home">

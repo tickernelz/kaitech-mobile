@@ -1,7 +1,7 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Panes } from '../../../layout/Panes';
 import { useWindowClass } from '../../../layout/windowClass';
@@ -21,7 +21,7 @@ function toId(value: string | string[] | undefined): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-export function ChatHome() {
+export function ChatHome({ archive = false }: { archive?: boolean }) {
   const { t } = useTranslation(['chat', 'translation']);
   const { colors } = useTheme();
   const router = useRouter();
@@ -40,6 +40,17 @@ export function ChatHome() {
     [expanded, router],
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      if (!expanded || !selected) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        selectChannel(null);
+        return true;
+      });
+      return () => back.remove();
+    }, [expanded, selected]),
+  );
+
   useEffect(() => {
     const channel = toId(params.channel);
     if (!channel) return;
@@ -50,9 +61,9 @@ export function ChatHome() {
   const wasExpanded = useRef(expanded);
   useEffect(() => {
     const current = selectedChannel();
-    if (wasExpanded.current && !expanded && current) router.push({ pathname: '/chat/[id]', params: { id: String(current) } });
+    if (!archive && wasExpanded.current && !expanded && current) router.push({ pathname: '/chat/[id]', params: { id: String(current) } });
     wasExpanded.current = expanded;
-  }, [expanded, router]);
+  }, [archive, expanded, router]);
 
   const detail = selected ? (
     <ThreadView key={selected} channelId={selected} twoPane focusMessage={focusedMessage()} onOpenChannel={(id) => selectChannel(id)} onBack={() => selectChannel(null)} />
@@ -68,8 +79,8 @@ export function ChatHome() {
   );
 
   return (
-    <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-chat">
-      <Panes list={<ConversationList selectedId={expanded ? selected : null} onOpen={open} onNew={() => setCreating(true)} />} detail={detail} />
+    <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={archive ? 'chat-archive' : 'tab-chat'}>
+      <Panes list={<ConversationList selectedId={expanded ? selected : null} onOpen={open} onNew={() => setCreating(true)} archive={archive} />} detail={detail} />
       {creating && !team ? (
         <DirectorySheet
           onClose={() => setCreating(false)}

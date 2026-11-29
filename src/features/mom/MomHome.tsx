@@ -14,7 +14,7 @@ import { Panes } from '../../layout/Panes';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
-import { TopAppBar, useScrolledUnder } from '../../ui/AppBar';
+import { TopAppBar } from '../../ui/AppBar';
 import { space, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/List';
@@ -48,7 +48,6 @@ export function MomHome() {
   const [limit, setLimit] = useState(boardPageSize);
   const [selection, setSelection] = useState<{ account: string; meeting: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const bar = useScrolledUnder();
   const momAdmin = useCan('mom.admin');
   const [removing, setRemoving] = useState<{ meeting: number; title: string } | null>(null);
   const selected = selection && selection.account === active?.id ? selection.meeting : null;
@@ -86,7 +85,7 @@ export function MomHome() {
     <View style={styles.fill}>
       <TopAppBar
         title={t('tabs.mom')}
-        scrolled={bar.scrolled}
+       
         actions={
           <>
             {menu}
@@ -95,8 +94,6 @@ export function MomHome() {
         }
       />
       <ScrollView
-        onScroll={bar.onScroll}
-        scrollEventThrottle={16}
         contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
         refreshControl={<Refresh onRefresh={meetings.refresh} testID="mom-refresh" />}
         testID="mom-home">

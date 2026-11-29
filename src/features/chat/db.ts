@@ -17,6 +17,7 @@ function db(): SQLiteDatabase {
     CREATE TABLE IF NOT EXISTS outbox (key TEXT PRIMARY KEY NOT NULL, account TEXT NOT NULL, created INTEGER NOT NULL, json TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS drafts (account TEXT NOT NULL, channel INTEGER NOT NULL, json TEXT NOT NULL, PRIMARY KEY (account, channel));
     CREATE TABLE IF NOT EXISTS tickets (account TEXT NOT NULL, id INTEGER NOT NULL, stored INTEGER NOT NULL, json TEXT NOT NULL, PRIMARY KEY (account, id));
+    CREATE TABLE IF NOT EXISTS summary (account TEXT PRIMARY KEY NOT NULL, json TEXT NOT NULL);
   `);
   return opened;
 }
@@ -125,9 +126,17 @@ export function dropTicket(account: string, id: number) {
   void db().runAsync('DELETE FROM tickets WHERE account = ? AND id = ?', [account, id]);
 }
 
+export function cachedSummary(account: string): unknown {
+  return parse<unknown>(db().getAllSync<{ json: string }>('SELECT json FROM summary WHERE account = ?', [account]))[0] ?? null;
+}
+
+export function storeSummary(account: string, summary: object) {
+  void db().runAsync('INSERT OR REPLACE INTO summary (account, json) VALUES (?, ?)', [account, JSON.stringify(summary)]);
+}
+
 export async function forgetAccount(account: string) {
   await db().withTransactionAsync(async () => {
-    for (const table of ['conversations', 'messages', 'outbox', 'drafts', 'tickets']) {
+    for (const table of ['conversations', 'messages', 'outbox', 'drafts', 'tickets', 'summary']) {
       await db().runAsync(`DELETE FROM ${table} WHERE account = ?`, [account]);
     }
   });

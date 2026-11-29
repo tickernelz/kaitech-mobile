@@ -2,6 +2,34 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.21.0 - 2026-11-29
+
+### Added
+
+- Archived is its own screen. It slides in from the chat list and slides out again, and the back gesture, the back button and the arrow in its header all return to the chat list. Before, Archived replaced the list in place with no transition, and back closed the app (#225, ZHA-8235).
+- After a cold start the filter chips, the Archived row and the Starred and Tickets shortcuts show at once from what the account last loaded, instead of popping in when the server answers (#225, ZHA-8235).
+
+### Changed
+
+- The top bar of Chat, Discovery, MoM, Activity and the client Home keeps one colour, the screen background, at the top and while the list scrolls under it, like WhatsApp. Measured on the Mblu 21, the bar reads #100F11 (dark) and #F4F4F5 (light) in both positions; before, it turned #1C1B1F and #EFEFF1 once scrolled (#225, ZHA-8235).
+- The offline banner, the Archived row and the shortcuts grow and fade in and out; conversations that enter, leave or move in the list animate their place; the unread count on the Unread chip and an empty list fade in. Archiving a conversation counts it in the Archived row at once. Reduce Motion makes all of it instant (#225, ZHA-8235).
+- Avatars in lists draw one image with its own recycling key, so a recycled row never shows the previous person's photo for a moment (#225, ZHA-8235).
+
+### Fixed
+
+- The "No connection" banner no longer stays after the connection is back. Android sends the app no network event while it is in the background, so a drop that ended there left the banner until a force close; measured on the Mblu 21, after going to the home screen, airplane mode on for 6 s and off, and reopening 12 s later, 0.20.14 still showed the banner 10 s later and this version showed none. The app now reads the network state again when it comes to the front and every 3 s while it shows offline, and the chat list also counts its open server connection or a list that just loaded as connected. Discovery, MoM, the client Home and Users share the same check. A real outage still shows the banner, after 2 s (#225, ZHA-8235).
+- On a tablet showing a conversation beside the list, back closes the conversation instead of the app (#225, ZHA-8235).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged: at rest the chat list, Discovery and MoM match 0.20.15 pixel for pixel on the Mblu 21 except 141 antialiased pixels of the search icon and avatar; the changes above show only while scrolling, offline, or in motion.
+
+## 0.20.15 - 2026-11-29
+
+### Fixed
+
+- Android back closes the top layer first. Back on a panel opened from a chat's menu (Files, Pinned, Search, Threads, Members, Rename, Scheduled, Meeting) returns to the menu, and the panel's header has a back arrow for the same step; the close button and a tap outside still close everything. Back on a Circle import run in MoM admin returns to the run list where you left it, and back on the setup lock step returns to the language step. Before, back closed the whole menu, and on Android 13 to 15 it closed the app from any screen because the system skipped the app's back handling (#224, ZHA-8242).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
+
 ## 0.20.14 - 2026-11-29
 
 ### Fixed
