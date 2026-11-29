@@ -5,9 +5,6 @@ module.exports = {
   'src/features/activity/ActivitySheet.tsx': {
     'icon-size': [18],
   },
-  'src/features/activity/OdooActivities.tsx': {
-    'icon-size': [18],
-  },
   'src/features/appearance/ChatBackground.tsx': {
     colour: ['#000000'],
   },

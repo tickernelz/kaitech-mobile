@@ -19,7 +19,7 @@ import { rememberProgramme } from '../discovery/store';
 import { StateView } from '../discovery/ui';
 import { ActivitySheet } from './ActivitySheet';
 import { useDueLabel } from './due';
-import { iconOfCategory } from './icons';
+import { iconOfActivity } from './icons';
 import { byModel, filtered, overviewLimit, tally, type Activity, type Filter, type Meeting, type Overview } from './odoo';
 import { ScheduleSheet, type ScheduleMode } from './ScheduleSheet';
 import { chipBand, chipHeight, chipRowGap, chipSlop, touchTarget } from '../../ui/touch';
@@ -126,7 +126,7 @@ export function OdooActivities({
                         {time(meeting)}
                       </Text>
                     </View>
-                    <Icon name="external" size={18} color={colors.inkFaint} />
+                    <Icon name="external" size={20} color={colors.inkFaint} />
                   </Pressable>
                 ))}
               </View>
@@ -166,7 +166,7 @@ export function OdooActivities({
                     style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line }]}
                     testID={`activity-odoo-${item.id}`}>
                     <View style={[styles.icon, { backgroundColor: late ? colors.dangerBand : colors.surface2 }]}>
-                      <Icon name={iconOfCategory(item.category)} size={20} color={late ? colors.dangerInk : colors.selectInk} />
+                      <Icon name={iconOfActivity(item.category, item.state)} size={20} color={late ? colors.dangerInk : colors.selectInk} />
                     </View>
                     <View style={styles.fill}>
                       <Text variant="callout" numberOfLines={2}>
