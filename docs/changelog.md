@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.12 - 2026-11-29
+
+### Fixed
+
+- Activity group titles follow the app language instead of the Odoo account's language. An Indonesian app signed in to an English account showed the MoM recording group as "Meeting recording kept in S3 storage for its Minutes of Meeting"; it now reads "Rekaman rapat yang disimpan di S3 untuk Notulen Rapatnya" (#218, ZHA-8212).
+
+### Known gaps
+
+- An activity's own summary, such as "MoM processing failed", is written by the server in the assignee's Odoo language when the activity is scheduled, so it stays English for an English account (ZHA-8212).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
+
 ## 0.20.11 - 2026-11-29
 
 ### Changed
