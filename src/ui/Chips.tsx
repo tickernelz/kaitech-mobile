@@ -4,21 +4,24 @@ import { radius, space, stroke, useTheme } from '../theme';
 import { choiceLook } from './pill';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
-import { chipBand, chipHeight, chipSlop, touchTarget } from './touch';
+import { band, chipBand, chipHeight, chipSlop, reach, touchTarget } from './touch';
 
 export function ChipRow({
   inset = 0,
+  reach: target = touchTarget,
   role,
   style,
   testID,
   children,
 }: {
   inset?: number;
+  reach?: number;
   role?: 'tablist' | 'radiogroup';
   style?: StyleProp<ViewStyle>;
   testID?: string;
   children: ReactNode;
 }) {
+  const edge = target === touchTarget ? chipBand : band(chipHeight, target);
   return (
     <ScrollView
       horizontal
@@ -26,8 +29,8 @@ export function ChipRow({
       keyboardShouldPersistTaps="handled"
       accessibilityRole={role}
       testID={testID}
-      style={[styles.bar, { marginHorizontal: -inset }, style]}
-      contentContainerStyle={[styles.chips, { paddingHorizontal: inset }]}>
+      style={[styles.bar, { marginVertical: edge.marginVertical, marginHorizontal: -inset }, style]}
+      contentContainerStyle={[styles.chips, { paddingVertical: edge.paddingVertical, paddingHorizontal: inset }]}>
       {children}
     </ScrollView>
   );
@@ -39,6 +42,8 @@ export function FilterChip({
   onPress,
   role = 'tab',
   tone,
+  reach: target = touchTarget,
+  lead,
   accessibilityLabel,
   testID,
   children,
@@ -48,6 +53,8 @@ export function FilterChip({
   onPress: () => void;
   role?: 'tab' | 'radio';
   tone?: 'danger';
+  reach?: number;
+  lead?: ReactNode;
   accessibilityLabel?: string;
   testID?: string;
   children?: ReactNode;
@@ -59,9 +66,10 @@ export function FilterChip({
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      hitSlop={chipSlop}
+      hitSlop={target === touchTarget ? chipSlop : reach(chipHeight, target, target)}
       testID={testID}
       style={[styles.chip, choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.md })]}>
+      {lead}
       <Text variant="callout" style={{ color: selected ? colors.selectInk : tone === 'danger' ? colors.dangerInk : colors.ink }}>
         {label}
       </Text>
@@ -115,8 +123,8 @@ export function ChipChoices<T extends string | number>({
 }
 
 const styles = StyleSheet.create({
-  bar: { flexGrow: 0, marginVertical: chipBand.marginVertical },
-  chips: { gap: space.sm, paddingVertical: chipBand.paddingVertical },
+  bar: { flexGrow: 0 },
+  chips: { gap: space.sm },
   group: { flexDirection: 'row', gap: space.sm },
   separator: { width: stroke.thin, alignSelf: 'stretch', marginVertical: space.sm, marginHorizontal: space.xs },
   chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin },

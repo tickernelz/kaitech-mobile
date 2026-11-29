@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
-import { Pressable } from '../../../../ui/Pressable';
-import { radius, space, stroke, useTheme } from '../../../../theme';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { space, useTheme } from '../../../../theme';
 import { Button } from '../../../../ui/Button';
+import { ChipRow, FilterChip } from '../../../../ui/Chips';
 import { Sheet } from '../../../../ui/Sheet';
 import { Text } from '../../../../ui/Text';
 import { TextField } from '../../../../ui/TextField';
@@ -11,7 +11,6 @@ import { activityDraft, makeActivity, type ActivityDraft, type Result } from '..
 import type { Message } from '../../types';
 import { failureText } from './failure';
 import { WhenPicker } from './WhenPicker';
-import { chipBand, chipHeight, chipSlop, touchTarget } from '../../../../ui/touch';
 
 export function ActivitySheet({ message, onClose, onDone }: { message: Message; onClose: () => void; onDone: (text: string) => void }) {
   const { t } = useTranslation('chat');
@@ -73,22 +72,18 @@ export function ActivitySheet({ message, onClose, onDone }: { message: Message; 
               <Text variant="label" tone="inkSoft">
                 {t('activity.type')}
               </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.row}>
+              <ChipRow inset={space.lg} role="radiogroup" testID="activity-types">
                 {draft.value.types.map((type) => (
-                  <Pressable
+                  <FilterChip
                     key={type.id}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: typeId === type.id }}
+                    role="radio"
+                    label={type.name}
+                    selected={typeId === type.id}
                     onPress={() => setTypeId(typeId === type.id ? null : type.id)}
-                    hitSlop={chipSlop}
-                    style={[styles.chip, { borderColor: typeId === type.id ? colors.focus : colors.line, backgroundColor: typeId === type.id ? colors.select : 'transparent' }]}
-                    testID={`activity-type-${type.id}`}>
-                    <Text variant="footnote" tone={typeId === type.id ? 'selectInk' : 'ink'}>
-                      {type.name}
-                    </Text>
-                  </Pressable>
+                    testID={`activity-type-${type.id}`}
+                  />
                 ))}
-              </ScrollView>
+              </ChipRow>
             </>
           ) : null}
           <WhenPicker label={t('activity.due')} value={deadline} onChange={setDeadline} withTime={false} testID="activity-due" />
@@ -100,7 +95,4 @@ export function ActivitySheet({ message, onClose, onDone }: { message: Message; 
 
 const styles = StyleSheet.create({
   pad: { padding: space.xl },
-  row: { gap: space.xs, paddingVertical: chipBand.paddingVertical },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, alignItems: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, justifyContent: 'center' },
 });
