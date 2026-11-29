@@ -2,6 +2,13 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.6 - 2026-11-29
+
+### Fixed
+
+- The client Home tab bar starts right under the status bar like the other tabs; it sat 40 dp lower because the top inset was added twice (#205, ZHA-8172).
+- Every pushed screen in Discovery, MoM, records, Settings and Users shares one header: the back button sits at the same place as on the tab bars, the title uses the tab bar title size, a subtitle goes under it, and on scrolling pages the header stays fixed above the content. Before, Discovery and MoM used a smaller title with the back button 12 dp from the edge, and Settings put it 24 dp in, so the back button and title moved between screens (#205, ZHA-8172).
+
 ## 0.20.5 - 2026-11-29
 
 ### Added
