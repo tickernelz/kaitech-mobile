@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Pressable } from './Pressable';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pillCover } from '../layout/tabBar';
 import { useWindowClass } from '../layout/windowClass';
 import { radius, space, useTheme } from '../theme';
+import { useBottomInset } from './insets';
 import { FloatingSurface } from './FloatingSurface';
 import { useSurface } from './glass';
 import { Text } from './Text';
@@ -26,11 +26,12 @@ export function UndoBar({ clearTabs }: { clearTabs: boolean }) {
 function Bar({ shown, clearTabs }: { shown: NonNullable<UndoState>; clearTabs: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(0);
+  const clear = useBottomInset(space.lg);
   const { windowClass } = useWindowClass();
   const glass = useSurface() === 'glass';
   const ink = glass ? colors.ink : colors.canvas;
-  const bottom = clearTabs && windowClass === 'compact' ? pillCover(insets.bottom) + space.sm : insets.bottom + space.lg;
+  const bottom = clearTabs && windowClass === 'compact' ? pillCover(bottomInset) + space.sm : clear;
   const plain = shown.failed || shown.notice;
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>

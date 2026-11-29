@@ -17,6 +17,7 @@ const radiusKey = /^border(TopLeft|TopRight|BottomLeft|BottomRight|TopStart|TopE
 const colourText = /^#[0-9a-f]{3,8}$|^(rgb|rgba|hsl|hsla)\(/i;
 
 const exceptionsFile = 'lint/design-exceptions.js';
+const insetsFile = 'src/ui/insets.ts';
 
 function keyOf(property) {
   if (property.type !== 'Property' || property.computed) return null;
@@ -237,6 +238,30 @@ const rules = {
             const found = shapes(style);
             if (found.some((shape) => shape.curved) && !found.some((shape) => shape.clipped)) report(ripple, 'unbounded', 'android_ripple');
           }
+        },
+      };
+    },
+  ),
+  'bottom-inset': guarded(
+    'bottom-inset',
+    'the bottom safe-area inset is read only through useBottomInset in src/ui/insets.ts',
+    { direct: 'The bottom safe-area inset is read here without the shared gap: use useBottomInset(gap, keyboardVisible) from src/ui/insets.ts so the control keeps inset + gap above the gesture pill or navigation buttons.' },
+    (report, context) => {
+      if (fileOf(context) === insetsFile) return {};
+      const insets = new Set();
+      const isInsets = (node) => node?.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'useSafeAreaInsets';
+      const isInsetsValue = (node) => isInsets(node) || (node?.type === 'Identifier' && insets.has(node.name));
+      return {
+        VariableDeclarator(declarator) {
+          if (!isInsetsValue(declarator.init)) return;
+          if (declarator.id.type === 'Identifier') insets.add(declarator.id.name);
+          if (declarator.id.type !== 'ObjectPattern') return;
+          for (const property of declarator.id.properties) if (property.type === 'Property' && keyOf(property) === 'bottom') report(property, 'direct', 'bottom');
+        },
+        MemberExpression(member) {
+          const name = member.computed ? stringOf(member.property) : member.property.name;
+          if (name !== 'bottom') return;
+          if (isInsetsValue(member.object)) report(member, 'direct', 'bottom');
         },
       };
     },

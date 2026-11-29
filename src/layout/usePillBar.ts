@@ -5,6 +5,7 @@ import { Platform, useWindowDimensions } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../ui/insets';
 import { duration, easing, spring } from '../theme/motion';
 import { useReduceMotion } from '../theme/reduceMotion';
 import { pillBottom, pillCover, pillWidth } from './tabBar';
@@ -38,6 +39,7 @@ function tick() {
 export function usePillBar(): PillBarState {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(0);
   const window = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const keyboard = useKeyboardState((state) => state.isVisible);
@@ -88,8 +90,8 @@ export function usePillBar(): PillBarState {
     hidden,
     keyboard,
     width: pillWidth(window.width, insets.left + insets.right),
-    bottom: pillBottom(insets.bottom),
-    cover: pillCover(insets.bottom),
+    bottom: pillBottom(bottomInset),
+    cover: pillCover(bottomInset),
     sideInsets: { left: insets.left, right: insets.right },
     reduceMotion,
   };

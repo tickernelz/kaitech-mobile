@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layoutFor, pagesFor, presenterOf, stageFor, stageView, tileGap } from '../grid';
 import { screenShareSupported, setBroadcastPicker } from '../screenShare';
 import { useTheme, space } from '../../../theme';
+import { useBottomInset } from '../../../ui/insets';
 import { Text } from '../../../ui/Text';
 import { Icon } from '../../../ui/icons';
 import { Avatar } from '../../chat/ui/Avatar';
@@ -60,6 +61,8 @@ export function CallScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const pillBottom = useBottomInset(edge);
+  const stageBottom = useBottomInset(space.sm);
   const { width, height } = useWindowDimensions();
   const call = useCallState();
   const layout = layoutFor(width, height);
@@ -103,7 +106,7 @@ export function CallScreen() {
     crowd: call.people.length > 2,
     blur: blurSupported(),
   });
-  const button = callButtonSize(controls.pill.length, vertical ? height - insets.top - insets.bottom - 2 * edge : width - insets.left - insets.right - 2 * space.sm);
+  const button = callButtonSize(controls.pill.length, vertical ? height - insets.top - pillBottom - edge : width - insets.left - insets.right - 2 * space.sm);
   const pillSize = callPillThickness(button);
   const state: ControlState = {
     muted: call.muted || call.deaf,
@@ -208,9 +211,8 @@ export function CallScreen() {
 
   const { big, small } = view;
   const scrimTop = insets.top + scrimSize;
-  const pillBottom = insets.bottom + edge;
   const shownPill = hide.shown ? pillSize + space.md : 0;
-  const framed = { paddingTop: scrimTop, paddingBottom: vertical ? insets.bottom + space.sm : pillBottom + pillSize + space.sm, paddingLeft: insets.left + space.sm, paddingRight: vertical ? insets.right + pillSize + edge + space.sm : insets.right + space.sm };
+  const framed = { paddingTop: scrimTop, paddingBottom: vertical ? stageBottom : pillBottom + pillSize + space.sm, paddingLeft: insets.left + space.sm, paddingRight: vertical ? insets.right + pillSize + edge + space.sm : insets.right + space.sm };
 
   let stage;
   if (presenter) {
