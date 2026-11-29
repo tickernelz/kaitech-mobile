@@ -58,11 +58,22 @@ function selected(testID: string): boolean {
   return Boolean(screen.getByTestId(testID).props.accessibilityState?.selected);
 }
 
+function oneSelectedPerTablist() {
+  const row = screen.getByTestId(screen.queryByTestId('activities-filter') ? 'activities-filter' : 'activity-filter');
+  expect(row.props.accessibilityRole).toBeUndefined();
+  const lists = within(row).getAllByTestId(/^activit(y|ies)-(sources|filters)$/);
+  expect(lists).toHaveLength(2);
+  for (const list of lists) {
+    expect(list.props.accessibilityRole).toBe('tablist');
+    expect(within(list).getAllByRole('tab', { selected: true })).toHaveLength(1);
+  }
+}
+
 beforeEach(() => {
   mockWindow.short = false;
 });
 
-test('one chip row holds the source and its filters, and every former source and filter pair can be chosen', async () => {
+test('one chip row holds the source and its filters as two tab lists, and every former source and filter pair can be chosen', async () => {
   await show();
   const mine = screen.getByTestId('activities-filter');
   for (const id of ['activity-source-odoo', 'activity-source-discovery', 'activities-filter-all', 'activities-filter-overdue', 'activities-filter-today', 'activities-filter-planned']) {
@@ -73,6 +84,7 @@ test('one chip row holds the source and its filters, and every former source and
     await fireEvent.press(screen.getByTestId(`activities-filter-${key}`));
     expect(selected('activity-source-odoo')).toBe(true);
     expect(selected(`activities-filter-${key}`)).toBe(true);
+    oneSelectedPerTablist();
   }
 
   await fireEvent.press(screen.getByTestId('activity-source-discovery'));
@@ -84,8 +96,10 @@ test('one chip row holds the source and its filters, and every former source and
   await fireEvent.press(screen.getByTestId('activity-filter-all'));
   expect(selected('activity-source-discovery')).toBe(true);
   expect(selected('activity-filter-all')).toBe(true);
+  oneSelectedPerTablist();
   await fireEvent.press(screen.getByTestId('activity-filter-waiting'));
   expect(selected('activity-filter-waiting')).toBe(true);
+  oneSelectedPerTablist();
 });
 
 test('Add a to-do floats as the glass button on Mine only', async () => {

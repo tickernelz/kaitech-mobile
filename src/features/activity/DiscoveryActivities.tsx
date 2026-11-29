@@ -9,7 +9,7 @@ import { useFormatters } from '../../i18n';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
+import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { ToggleRow } from '../../ui/List';
 import { Refresh } from '../../ui/Refresh';
 import { RowActions } from '../../ui/RowActions';
@@ -100,12 +100,14 @@ export function DiscoveryActivities({
       refreshControl={<Refresh onRefresh={items.refresh} />}
       ListHeaderComponent={
         <View style={styles.head}>
-          <ChipRow inset={space.lg} role="tablist" testID="activity-filter">
-            {sources}
+          <ChipRow inset={space.lg} testID="activity-filter">
+            <ChipGroup testID="activity-sources">{sources}</ChipGroup>
             <ChipSeparator />
-            {filters.map((key) => (
-              <FilterChip key={key} label={t(`activity.${key}`)} selected={key === filter} onPress={() => setFilter(key)} testID={`activity-filter-${key}`} />
-            ))}
+            <ChipGroup testID="activity-filters">
+              {filters.map((key) => (
+                <FilterChip key={key} label={t(`activity.${key}`)} selected={key === filter} onPress={() => setFilter(key)} testID={`activity-filter-${key}`} />
+              ))}
+            </ChipGroup>
           </ChipRow>
         </View>
       }

@@ -9,7 +9,7 @@ import { useSession } from '../../auth/session';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
+import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { fabClearance } from '../../ui/fabSpace';
 import { Refresh } from '../../ui/Refresh';
 import { RowActions } from '../../ui/RowActions';
@@ -84,19 +84,21 @@ export function OdooActivities({
         refreshControl={<Refresh onRefresh={items.refresh} />}
         ListHeaderComponent={
           <View style={styles.head}>
-            <ChipRow inset={space.lg} role="tablist" testID="activities-filter">
-              {sources}
+            <ChipRow inset={space.lg} testID="activities-filter">
+              <ChipGroup testID="activity-sources">{sources}</ChipGroup>
               <ChipSeparator />
-              {filters.map((key) => (
-                <FilterChip
-                  key={key}
-                  label={t(`activities.filter.${key}`, { count: counts[key] })}
-                  selected={key === filter}
-                  onPress={() => setFilter(key)}
-                  tone={key === 'overdue' && counts.overdue ? 'danger' : undefined}
-                  testID={`activities-filter-${key}`}
-                />
-              ))}
+              <ChipGroup testID="activities-filters">
+                {filters.map((key) => (
+                  <FilterChip
+                    key={key}
+                    label={t(`activities.filter.${key}`, { count: counts[key] })}
+                    selected={key === filter}
+                    onPress={() => setFilter(key)}
+                    tone={key === 'overdue' && counts.overdue ? 'danger' : undefined}
+                    testID={`activities-filter-${key}`}
+                  />
+                ))}
+              </ChipGroup>
             </ChipRow>
             {meetings.length ? (
               <View style={styles.block} testID="activities-meetings">

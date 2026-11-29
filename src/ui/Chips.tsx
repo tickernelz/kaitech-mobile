@@ -70,6 +70,14 @@ export function FilterChip({
   );
 }
 
+export function ChipGroup({ testID, children }: { testID?: string; children: ReactNode }) {
+  return (
+    <View accessibilityRole="tablist" style={styles.group} testID={testID}>
+      {children}
+    </View>
+  );
+}
+
 export function ChipSeparator() {
   const { colors } = useTheme();
   return <View style={[styles.separator, { backgroundColor: colors.line }]} />;
@@ -109,6 +117,7 @@ export function ChipChoices<T extends string | number>({
 const styles = StyleSheet.create({
   bar: { flexGrow: 0, marginVertical: chipBand.marginVertical },
   chips: { gap: space.sm, paddingVertical: chipBand.paddingVertical },
+  group: { flexDirection: 'row', gap: space.sm },
   separator: { width: stroke.thin, alignSelf: 'stretch', marginVertical: space.sm, marginHorizontal: space.xs },
   chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin },
 });
