@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.15 - 2026-11-29
+
+### Fixed
+
+- Android back closes the top layer first. Back on a panel opened from a chat's menu (Files, Pinned, Search, Threads, Members, Rename, Scheduled, Meeting) returns to the menu, and the panel's header has a back arrow for the same step; the close button and a tap outside still close everything. Back on a Circle import run in MoM admin returns to the run list where you left it, and back on the setup lock step returns to the language step. Before, back closed the whole menu, and on Android 13 to 15 it closed the app from any screen because the system skipped the app's back handling (#224, ZHA-8242).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
+
 ## 0.20.14 - 2026-11-29
 
 ### Fixed
