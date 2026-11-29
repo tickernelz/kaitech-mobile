@@ -28,7 +28,7 @@ export function PushHeader({
         <IconButton icon="back" label={t('app.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} testID="header-back" />
       ) : null}
       <View style={[styles.titles, !back && styles.titleInset]}>
-        <Text variant="title" accessibilityRole="header" numberOfLines={subtitle ? 1 : 2}>
+        <Text variant="title" accessibilityRole="header" numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (
