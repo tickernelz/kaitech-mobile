@@ -313,7 +313,8 @@ export function ClientHome() {
       <TopAppBar title={t('tabs.home')} actions={<HeaderActions />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.lg + tabSpace }]}
-        refreshControl={<Refresh onRefresh={home.refresh} />}>
+        refreshControl={<Refresh onRefresh={home.refresh} />}
+        showsVerticalScrollIndicator={false}>
         <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} parentGap={space.lg} testID="home-connection" />
         {active && blocks.length ? (
           <Animated.View entering={arrive} style={styles.stack}>

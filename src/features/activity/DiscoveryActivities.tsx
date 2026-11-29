@@ -99,6 +99,7 @@ export function DiscoveryActivities({
       keyExtractor={(item, index) => `${item.kind}-${item.packet_id ?? item.conversation_id ?? item.engagement_id}-${index}`}
       contentContainerStyle={[styles.list, { paddingBottom: space.lg + tabSpace }]}
       refreshControl={<Refresh onRefresh={items.refresh} />}
+      showsVerticalScrollIndicator={false}
       ListHeaderComponent={
         <View style={styles.head}>
           <ChipRow inset={space.lg} testID="activity-filter">
