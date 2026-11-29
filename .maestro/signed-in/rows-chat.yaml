@@ -164,10 +164,17 @@ onFlowComplete:
           timeout: 15000
       - tapOn:
           id: chat-archive-back
+      - extendedWaitUntil:
+          notVisible:
+            id: chat-archive-open
+          timeout: 15000
+          optional: true
       - scrollUntilVisible:
           element:
             id: ${output.row}
           timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
 - longPressOn:
     id: ${output.row}
 - extendedWaitUntil:
