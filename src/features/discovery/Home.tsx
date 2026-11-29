@@ -16,6 +16,7 @@ import { TopAppBar, useScrolledUnder } from '../../ui/AppBar';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Section } from '../../ui/List';
 import { RowActions, type RowBind } from '../../ui/RowActions';
+import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
 import { textActions } from '../../ui/textActions';
@@ -104,9 +105,7 @@ function Line({
   const { colors } = useTheme();
   const body = (
     <>
-      <View style={[styles.lineIcon, { backgroundColor: colors.surface2 }]}>
-        <Icon name={icon} size={20} color={colors.selectInk} />
-      </View>
+      <RowIcon name={icon} />
       <View style={styles.lineText}>
         <Text variant="callout" style={styles.strong}>
           {title}
@@ -387,6 +386,5 @@ const styles = StyleSheet.create({
     borderWidth: stroke.thin,
   },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.md },
-  lineIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   lineText: { flex: 1, gap: 2 },
 });

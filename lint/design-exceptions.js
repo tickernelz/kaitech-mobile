@@ -126,9 +126,6 @@ module.exports = {
   'src/features/mom/StatusRow.tsx': {
     'icon-size': [18],
   },
-  'src/features/mom/parts.tsx': {
-    spacing: [3, 3],
-  },
   'src/layout/NavRail.android.tsx': {
     spacing: [4],
   },

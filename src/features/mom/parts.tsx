@@ -7,6 +7,7 @@ import { intlLocale } from '../../i18n/language';
 import { radius, space, stroke, useTheme, type Colors } from '../../theme';
 import { Icon, type IconName } from '../../ui/icons';
 import type { RowBind } from '../../ui/RowActions';
+import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
 import { Chip } from '../discovery/ui';
 import type { MeetingRow } from './api';
@@ -142,9 +143,7 @@ export function Line({
         styles.line,
         (pressed || selected) ? { backgroundColor: selected ? colors.select : colors.surface2 } : bind && { backgroundColor: colors.surface },
       ]}>
-      <View style={[styles.lineIcon, { backgroundColor: colors.surface2 }]}>
-        <Icon name={icon} size={20} color={colors.selectInk} />
-      </View>
+      <RowIcon name={icon} selected={selected} />
       <View style={styles.lineText}>
         <Text variant="callout" style={styles.strong}>
           {title}
@@ -286,11 +285,10 @@ export function RecordingCard({ recording, onOpen }: { recording: Recording; onO
 export const styles = StyleSheet.create({
   fill: { flex: 1 },
   strong: { fontWeight: '600' },
-  wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 },
+  wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
   bar: { width: 4, borderRadius: 2 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md },
-  lineIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  lineText: { flex: 1, gap: 3 },
+  lineText: { flex: 1, gap: 2 },
   track: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },
   fillBar: { height: 6 },
   upload: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.md },
