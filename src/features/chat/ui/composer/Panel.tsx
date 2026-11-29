@@ -15,7 +15,7 @@ import { GifTab } from './panel/GifTab';
 import { StickerTab } from './panel/StickerTab';
 import { lastPanelTab, panelTabs, rememberPanelTab, handleOutcome, type PanelTab } from './panel/logic';
 import { PanelShown } from './panel/paging';
-import { reach } from '../../../../ui/touch';
+import { platformReach, reach } from '../../../../ui/touch';
 
 const tabIcons: Record<PanelTab, IconName> = { emoji: 'emoji', sticker: 'sticker', gif: 'gif' };
 function tabEnter() {
@@ -140,7 +140,7 @@ export function ComposerPanel({
                 accessibilityLabel={t(`panel.${key}`)}
                 accessibilityState={{ selected }}
                 onPress={() => choose(key)}
-                hitSlop={reach(tabHeight, tabWidth)}
+                hitSlop={reach(tabHeight, tabWidth, platformReach)}
                 style={[styles.tab, selected && { backgroundColor: colors.select }]}
                 testID={`panel-tab-${key}`}>
                 <Icon name={tabIcons[key]} variant={selected ? 'fill' : 'line'} color={selected ? colors.selectInk : colors.inkSoft} />

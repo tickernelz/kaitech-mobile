@@ -19,15 +19,23 @@ function same(a: Background | null, b: Background | null): boolean {
   return 'value' in a && 'value' in b ? a.value === b.value : true;
 }
 
+const columns = 3;
+
+function tileWidth(gridWidth: number): number {
+  return Math.floor((gridWidth - (columns - 1) * space.sm) / columns);
+}
+
 const Tile = memo(function Tile({
   label,
   selected,
+  width,
   onPress,
   testID,
   children,
 }: {
   label: string;
   selected: boolean;
+  width: number;
   onPress: () => void;
   testID: string;
   children: ReactNode;
@@ -40,7 +48,7 @@ const Tile = memo(function Tile({
       accessibilityState={{ selected }}
       onPress={onPress}
       testID={testID}
-      style={[styles.tile, { borderColor: selected ? colors.primary : colors.line, borderWidth: selected ? 3 : stroke.thin, backgroundColor: colors.surface2 }]}>
+      style={[styles.tile, { width, height: Math.round((width * 4) / 3), borderColor: selected ? colors.primary : colors.line, borderWidth: selected ? 3 : stroke.thin, backgroundColor: colors.surface2 }]}>
       {children}
       {selected ? (
         <View style={[styles.tick, { backgroundColor: colors.primary }]}>
@@ -55,7 +63,7 @@ function IconFace({ name }: { name: IconName }) {
   const { colors } = useTheme();
   return (
     <View style={styles.iconFace}>
-      <Icon name={name} size={28} color={colors.inkSoft} />
+      <Icon name={name} size={32} color={colors.inkSoft} />
     </View>
   );
 }
@@ -72,7 +80,9 @@ export default function BackgroundSettings() {
   const devicePhoto = useDevicePhoto(accountId, scope);
   const dim = useDim(accountId);
   const [failed, setFailed] = useState(false);
+  const [gridWidth, setGridWidth] = useState(0);
   if (!active) return null;
+  const width = tileWidth(gridWidth);
   const shown = channelId ? backgroundFor(appearance, channelId) : { background: appearance.background, scope: 'all' as const };
   const chosen = channelId ? (appearance.conversations[String(channelId)] ?? null) : appearance.background;
 
@@ -105,29 +115,33 @@ export default function BackgroundSettings() {
           <Slider value={dim} max={0.8} label={t('appearance.dim')} onChange={(next) => setDim(active.id, next)} testID="background-dim-slider" />
         </View>
       </View>
-      <View style={styles.grid}>
-        {channelId ? (
-          <Tile label={t('appearance.followDefault')} selected={chosen === null} onPress={() => choose(null)} testID="background-follow">
-            <IconFace name="retry" />
-          </Tile>
-        ) : null}
-        {wallpapers.map((wallpaper) => {
-          const background = presetBackground(wallpaper.id);
-          const selected = same(chosen, background) || (!channelId && wallpaper.id === 'doodle' && chosen?.kind === 'default');
-          return (
-            <Tile key={wallpaper.id} label={t(wallpaper.nameKey)} selected={selected} onPress={() => choose(background)} testID={`background-preset-${wallpaper.id}`}>
-              <Wallpaper id={wallpaper.id} />
+      <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)} testID="background-grid">
+        {gridWidth > 0 ? (
+          <>
+            {channelId ? (
+              <Tile label={t('appearance.followDefault')} selected={chosen === null} width={width} onPress={() => choose(null)} testID="background-follow">
+                <IconFace name="retry" />
+              </Tile>
+            ) : null}
+            {wallpapers.map((wallpaper) => {
+              const background = presetBackground(wallpaper.id);
+              const selected = same(chosen, background) || (!channelId && wallpaper.id === 'doodle' && chosen?.kind === 'default');
+              return (
+                <Tile key={wallpaper.id} label={t(wallpaper.nameKey)} selected={selected} width={width} onPress={() => choose(background)} testID={`background-preset-${wallpaper.id}`}>
+                  <Wallpaper id={wallpaper.id} />
+                </Tile>
+              );
+            })}
+            {plainColors.map((value) => (
+              <Tile key={value} label={t('appearance.color', { value })} selected={same(chosen, { kind: 'color', value })} width={width} onPress={() => choose({ kind: 'color', value })} testID={`background-color-${value}`}>
+                <View style={[StyleSheet.absoluteFill, { backgroundColor: value }]} />
+              </Tile>
+            ))}
+            <Tile label={t('appearance.devicePhoto')} selected={chosen?.kind === 'device'} width={width} onPress={chooseDevice} testID="background-device">
+              {devicePhoto ? <Image source={{ uri: devicePhoto }} resizeMethod="resize" style={StyleSheet.absoluteFill} /> : <IconFace name="image" />}
             </Tile>
-          );
-        })}
-        {plainColors.map((value) => (
-          <Tile key={value} label={t('appearance.color', { value })} selected={same(chosen, { kind: 'color', value })} onPress={() => choose({ kind: 'color', value })} testID={`background-color-${value}`}>
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: value }]} />
-          </Tile>
-        ))}
-        <Tile label={t('appearance.devicePhoto')} selected={chosen?.kind === 'device'} onPress={chooseDevice} testID="background-device">
-          {devicePhoto ? <Image source={{ uri: devicePhoto }} resizeMethod="resize" style={StyleSheet.absoluteFill} /> : <IconFace name="image" />}
-        </Tile>
+          </>
+        ) : null}
       </View>
       {failed ? (
         <Text variant="footnote" tone="dangerInk" accessibilityLiveRegion="polite">
@@ -146,7 +160,7 @@ const styles = StyleSheet.create({
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: radius.sm },
   dim: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  tile: { width: 96, height: 128, borderRadius: radius.md, overflow: 'hidden' },
+  tile: { borderRadius: radius.md, overflow: 'hidden' },
   tick: { position: 'absolute', right: space.xs, top: space.xs, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   iconFace: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });
