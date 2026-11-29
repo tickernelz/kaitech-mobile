@@ -7,6 +7,7 @@ import { touchTarget } from '../src/ui/touch';
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('react-native-reanimated', () => ({ Easing: { bezier: () => () => 0 }, useReducedMotion: () => false }));
 jest.mock('../src/features/call/call', () => ({ callState: () => ({ phase: 'idle' }), startCall: jest.fn() }));
 jest.mock('../src/features/chat/chat', () => ({ conversationById: () => null, getChat: () => null }));
 jest.mock('../src/features/chat/ui/MediaControls', () => ({ UploadProgress: () => null }));
