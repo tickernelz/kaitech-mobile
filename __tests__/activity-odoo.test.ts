@@ -32,6 +32,7 @@ jest.mock('../src/api/odoo', () => ({
     mockCalls.push({ kind: 'route', target: path, kwargs: params });
     return Promise.resolve(mockAnswers.shift());
   },
+  serverLanguage: () => 'id_ID',
 }));
 
 const account = { id: 'a', origin: 'https://lab0.test', db: 'lab0', userId: 9, partnerId: 7, deviceId: 1, name: 'Budi', login: 'budi', signedInAt: 0 } as Account;
@@ -198,7 +199,7 @@ describe('server calls', () => {
   it('reads only the signed-in user\'s activities and the web systray groups', async () => {
     mockAnswers.push({ Store: { activityGroups: [{ model: 'crm.lead', name: 'Lead', overdue_count: 1 }] } }, [row()]);
     const result = await overview(account);
-    expect(mockCalls[0]).toMatchObject({ kind: 'route', target: '/mail/data', kwargs: { fetch_params: ['systray_get_activities'] } });
+    expect(mockCalls[0]).toMatchObject({ kind: 'route', target: '/mail/data', kwargs: { fetch_params: ['systray_get_activities'], context: { lang: 'id_ID' } } });
     expect(mockCalls[1]).toMatchObject({ kind: 'rpc', target: 'mail.activity', method: 'search_read', args: [[['user_id', '=', 9]]] });
     expect(result.groups).toHaveLength(1);
     expect(result.activities.map((activity) => activity.id)).toEqual([1]);
