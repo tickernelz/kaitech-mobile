@@ -9,6 +9,8 @@ import { useSession } from '../../auth/session';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { fabClearance } from '../../ui/fabSpace';
 import { Refresh } from '../../ui/Refresh';
@@ -47,6 +49,7 @@ export function OdooActivities({
   const counts = useMemo(() => tally(activities), [activities]);
   const sections = useMemo(() => byModel(filtered(activities, filter), items.data?.groups ?? []), [activities, filter, items.data]);
   const meetings = items.data?.meetings ?? [];
+  const arrive = useArrival(!items.data);
 
   const changed = () => {
     setSelected(null);
@@ -136,7 +139,7 @@ export function OdooActivities({
           const title = item.summary || item.typeName;
           const subtitle = item.resName ? `${when} · ${item.resName}` : when;
           return (
-            <View style={styles.spaced}>
+            <Appear animate={arrive} style={styles.spaced}>
               <RowActions
                 title={title}
                 subtitle={subtitle}
@@ -172,7 +175,7 @@ export function OdooActivities({
                   </Pressable>
                 )}
               </RowActions>
-            </View>
+            </Appear>
           );
         }}
         ListFooterComponent={

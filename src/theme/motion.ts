@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { defineAnimation, Easing, useReducedMotion, type Animation, type AnimationCallback } from 'react-native-reanimated';
 
 export const duration = { quick: 120, base: 180, slow: 240, hero: 320, axis: 300 } as const;
@@ -27,6 +28,17 @@ export const stagger = 60;
 
 export function useMotion<T>(animation: T): T | undefined {
   return useReducedMotion() ? undefined : animation;
+}
+
+export function useArrival(waiting: boolean): boolean {
+  const [armed, setArmed] = useState(waiting);
+  if (waiting && !armed) setArmed(true);
+  useEffect(() => {
+    if (waiting || !armed) return;
+    const settled = setTimeout(() => setArmed(false), duration.slow);
+    return () => clearTimeout(settled);
+  }, [waiting, armed]);
+  return armed;
 }
 
 const longestStepMs = 34;

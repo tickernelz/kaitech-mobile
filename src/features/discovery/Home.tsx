@@ -14,6 +14,8 @@ import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { Section } from '../../ui/List';
 import { RowActions, type RowBind } from '../../ui/RowActions';
 import { RowIcon } from '../../ui/RowIcon';
@@ -220,6 +222,8 @@ export function DiscoveryHome() {
     refresh,
   });
 
+  const arrive = useArrival(!programmePanel.data);
+
   const home = (
     <View style={styles.fill}>
       <TopAppBar title={t('tabs.discovery')} actions={<HeaderActions />} />
@@ -228,7 +232,7 @@ export function DiscoveryHome() {
         refreshControl={<Refresh onRefresh={refresh} />}
         showsVerticalScrollIndicator={false}
         testID="discovery-home">
-        <ConnectionBanner notice={connection.notice} onRetry={refresh} testID="discovery-connection" />
+        <ConnectionBanner notice={connection.notice} onRetry={refresh} parentGap={space.lg} testID="discovery-connection" />
         {current ? (
           <Pressable
             accessibilityRole="button"
@@ -252,7 +256,7 @@ export function DiscoveryHome() {
             testID="discovery-programmes"
           />
         ) : programmePanel.data ? (
-          <>
+          <Appear animate={arrive} style={styles.stack}>
             <Summary data={programmePanel.data} programme={programme} />
             <AskBar name={current.name} onPress={() => openCoworker(true)} />
             {programmePanel.data.packets.length || programmePanel.data.needs_you.length ? (
@@ -312,7 +316,7 @@ export function DiscoveryHome() {
                 })}
               </Section>
             ) : null}
-          </>
+          </Appear>
         ) : (
           <StateView
             offline={!connection.online}
@@ -359,6 +363,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   strong: { fontWeight: '600' },
   content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  stack: { gap: space.lg },
   switch: {
     flexDirection: 'row',
     alignItems: 'center',

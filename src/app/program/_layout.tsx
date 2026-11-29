@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
+import { useStackOptions } from '../../layout/stackOptions';
 import { TeamOnly } from '../../screens/Gate';
-import { useTheme } from '../../theme';
 
 export default function ProgramLayout() {
-  const { colors } = useTheme();
+  const stackOptions = useStackOptions();
   return (
     <TeamOnly>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }} />
+      <Stack screenOptions={stackOptions} />
     </TeamOnly>
   );
 }

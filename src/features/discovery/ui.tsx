@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { ApiError } from '../../api/odoo';
 import { AppError } from '../../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../../theme';
+import { Appear } from '../../ui/Appear';
 import { ChipChoices } from '../../ui/Chips';
 import { Button } from '../../ui/Button';
 import { Icon, type IconName } from '../../ui/icons';
@@ -91,7 +92,7 @@ export function StateView({
   const errorText = useErrorText();
   if (offline) {
     return (
-      <View style={styles.state} testID={testID ? `${testID}-offline` : undefined}>
+      <Appear key="offline" style={styles.state} testID={testID ? `${testID}-offline` : undefined}>
         <Icon name="cloudOff" size={48} color={colors.inkFaint} />
         <Text variant="headline" style={styles.center} accessibilityRole="alert">
           {t('network.offlineTitle')}
@@ -99,29 +100,29 @@ export function StateView({
         <Text variant="callout" tone="inkSoft" style={styles.center}>
           {t('network.offlineBody')}
         </Text>
-      </View>
+      </Appear>
     );
   }
   if (loading) {
     return (
-      <View style={styles.state} testID={testID ? `${testID}-loading` : undefined}>
+      <Appear key="loading" style={styles.state} testID={testID ? `${testID}-loading` : undefined}>
         <ActivityIndicator accessibilityLabel={t('discovery.loading')} />
-      </View>
+      </Appear>
     );
   }
   if (error) {
     return (
-      <View style={styles.state} testID={testID ? `${testID}-error` : undefined}>
+      <Appear key="error" style={styles.state} testID={testID ? `${testID}-error` : undefined}>
         <Text variant="headline" style={styles.center} accessibilityRole="alert">
           {errorText(error)}
         </Text>
         {onRetry ? <Button kind="secondary" label={t('discovery.retry')} onPress={onRetry} /> : null}
-      </View>
+      </Appear>
     );
   }
   if (empty) {
     return (
-      <View style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
+      <Appear key="empty" style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
         <Icon name={empty.icon} size={48} color={colors.inkFaint} />
         <Text variant="headline" style={styles.center}>
           {empty.title}
@@ -131,7 +132,7 @@ export function StateView({
             {empty.body}
           </Text>
         ) : null}
-      </View>
+      </Appear>
     );
   }
   return null;

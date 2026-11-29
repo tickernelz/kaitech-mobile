@@ -16,6 +16,8 @@ import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { space, useTheme } from '../../theme';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
@@ -73,6 +75,7 @@ export function MomHome() {
 
   const rows = meetings.data?.meetings ?? [];
   const days = groupByDay(rows);
+  const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
   const connection = useConnection({ shown: rows.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
   const dayTitle = (day: string) => {
@@ -98,7 +101,7 @@ export function MomHome() {
         refreshControl={<Refresh onRefresh={meetings.refresh} testID="mom-refresh" />}
         showsVerticalScrollIndicator={false}
         testID="mom-home">
-        <ConnectionBanner notice={connection.notice} onRetry={refreshMeetings} testID="mom-connection" />
+        <ConnectionBanner notice={connection.notice} onRetry={refreshMeetings} parentGap={space.lg} testID="mom-connection" />
         <StatusRow onOpenMeeting={open} />
         {ownRecording ? (
           <RecordingCard recording={ownRecording} onOpen={() => router.push('/mom/record')} />
@@ -109,46 +112,48 @@ export function MomHome() {
           <UploadCard key={upload.key} upload={upload} />
         ))}
         {rows.length ? (
-          days.map(([day, group]) => (
-            <Section key={day} title={dayTitle(day)}>
-              {group.map((row) => {
-                const programme = row.programme.id === current?.id ? undefined : row.programme.name;
-                const status = statusLabel(row);
-                const summary = [row.name, `${format.day(row.day)} · ${row.programme.name}`, status].filter(Boolean).join('\n');
-                return (
-                  <RowActions
-                    key={row.id}
-                    title={row.name}
-                    subtitle={row.programme.name}
-                    actions={[
-                      { key: 'open', icon: 'forward', label: t('row.open'), onPress: () => open(row.id) },
-                      ...textActions(t, summary),
-                      ...(row.recordings
-                        ? [{ key: 'remove', icon: 'trash' as const, label: t('mom.remove.action'), tone: 'danger' as const, onPress: () => setRemoving({ meeting: row.id, title: row.name }) }]
-                        : []),
-                    ]}
-                    start={['share']}
-                    end={row.recordings ? ['remove', 'more'] : ['more']}
-                    testID={`meeting-${row.id}`}>
-                    {(bind) => (
-                  <Line
-                    bind={bind}
-                    icon={row.generatedAt ? 'minutes' : 'wave'}
-                    title={row.name}
-                    detail={programme}
-                    trailing={needsAction(row) ? <MeetingChip row={row} /> : undefined}
-                    end={needsAction(row) ? undefined : <MeetingStatusIcon row={row} />}
-                    label={[row.name, programme, status].filter(Boolean).join(', ')}
-                    selected={expanded ? selected === row.id : undefined}
-                    onPress={() => open(row.id)}
-                    testID={`meeting-${row.id}`}
-                  />
-                    )}
-                  </RowActions>
-                );
-              })}
-            </Section>
-          ))
+          <Appear animate={arrive} style={styles.stack}>
+            {days.map(([day, group]) => (
+              <Section key={day} title={dayTitle(day)}>
+                {group.map((row) => {
+                  const programme = row.programme.id === current?.id ? undefined : row.programme.name;
+                  const status = statusLabel(row);
+                  const summary = [row.name, `${format.day(row.day)} · ${row.programme.name}`, status].filter(Boolean).join('\n');
+                  return (
+                    <RowActions
+                      key={row.id}
+                      title={row.name}
+                      subtitle={row.programme.name}
+                      actions={[
+                        { key: 'open', icon: 'forward', label: t('row.open'), onPress: () => open(row.id) },
+                        ...textActions(t, summary),
+                        ...(row.recordings
+                          ? [{ key: 'remove', icon: 'trash' as const, label: t('mom.remove.action'), tone: 'danger' as const, onPress: () => setRemoving({ meeting: row.id, title: row.name }) }]
+                          : []),
+                      ]}
+                      start={['share']}
+                      end={row.recordings ? ['remove', 'more'] : ['more']}
+                      testID={`meeting-${row.id}`}>
+                      {(bind) => (
+                    <Line
+                      bind={bind}
+                      icon={row.generatedAt ? 'minutes' : 'wave'}
+                      title={row.name}
+                      detail={programme}
+                      trailing={needsAction(row) ? <MeetingChip row={row} /> : undefined}
+                      end={needsAction(row) ? undefined : <MeetingStatusIcon row={row} />}
+                      label={[row.name, programme, status].filter(Boolean).join(', ')}
+                      selected={expanded ? selected === row.id : undefined}
+                      onPress={() => open(row.id)}
+                      testID={`meeting-${row.id}`}
+                    />
+                      )}
+                    </RowActions>
+                  );
+                })}
+              </Section>
+            ))}
+          </Appear>
         ) : (
           <StateView
             offline={!connection.online}
@@ -256,4 +261,5 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
   centerText: { textAlign: 'center', maxWidth: readableWidth },
   content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  stack: { gap: space.lg },
 });

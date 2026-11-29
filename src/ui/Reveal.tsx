@@ -4,7 +4,19 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { scheduleOnRN } from 'react-native-worklets';
 import { duration, easing, useMotion, withSteadyTiming } from '../theme/motion';
 
-export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; gap?: number; testID?: string; children: ReactNode }) {
+export function Reveal({
+  shown,
+  gap = 0,
+  parentGap = 0,
+  testID,
+  children,
+}: {
+  shown: boolean;
+  gap?: number;
+  parentGap?: number;
+  testID?: string;
+  children: ReactNode;
+}) {
   const time = useMotion(duration.base) ?? 0;
   const [mounted, setMounted] = useState(shown);
   const [kept, setKept] = useState<ReactNode>(children);
@@ -65,8 +77,8 @@ export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; g
     progress.set(withSteadyTiming(1, time, easing.resize));
   };
   return (
-    <Animated.View style={[styles.clip, frame]} testID={testID}>
-      <Animated.View style={[styles.content, { paddingTop: gap }, float]} onLayout={measure}>
+    <Animated.View style={[styles.clip, parentGap ? { marginBottom: -parentGap } : null, frame]} testID={testID}>
+      <Animated.View style={[styles.content, { paddingTop: gap, paddingBottom: parentGap }, float]} onLayout={measure}>
         {content}
       </Animated.View>
     </Animated.View>

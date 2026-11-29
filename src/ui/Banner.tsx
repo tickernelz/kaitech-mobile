@@ -4,6 +4,7 @@ import type { Notice } from '../api/network';
 import { radius, space, useTheme } from '../theme';
 import { Icon, type IconName } from './icons';
 import { Pressable } from './Pressable';
+import { Reveal } from './Reveal';
 import { Text } from './Text';
 
 const tones = { warn: { band: 'warnBand', ink: 'warnInk' }, info: { band: 'infoBand', ink: 'infoInk' } } as const;
@@ -40,21 +41,22 @@ export function Banner({
   );
 }
 
-export function ConnectionBanner({ notice, onRetry, testID }: { notice: Notice; onRetry: () => void; testID: string }) {
+export function ConnectionBanner({ notice, onRetry, parentGap, testID }: { notice: Notice; onRetry: () => void; parentGap: number; testID: string }) {
   const { t } = useTranslation();
-  if (notice === 'offline') return <Banner tone="warn" icon="cloudOff" text={t('network.offlineCached')} testID={`${testID}-offline`} />;
-  if (notice === 'failed') {
-    return (
-      <Banner
-        tone="warn"
-        icon="cloudOff"
-        text={t('network.refreshFailed')}
-        action={{ label: t('discovery.retry'), onPress: onRetry, testID: `${testID}-retry` }}
-        testID={`${testID}-failed`}
-      />
-    );
-  }
-  return null;
+  return (
+    <Reveal shown={notice !== null} parentGap={parentGap}>
+      {notice === 'offline' ? <Banner tone="warn" icon="cloudOff" text={t('network.offlineCached')} testID={`${testID}-offline`} /> : null}
+      {notice === 'failed' ? (
+        <Banner
+          tone="warn"
+          icon="cloudOff"
+          text={t('network.refreshFailed')}
+          action={{ label: t('discovery.retry'), onPress: onRetry, testID: `${testID}-retry` }}
+          testID={`${testID}-failed`}
+        />
+      ) : null}
+    </Reveal>
+  );
 }
 
 const styles = StyleSheet.create({

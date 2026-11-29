@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
-import { useTheme } from '../../theme';
+import { useStackOptions } from '../../layout/stackOptions';
 import { DialogLayer } from '../../ui/Dialog';
 
 export default function SettingsLayout() {
-  const { colors } = useTheme();
+  const stackOptions = useStackOptions();
   return (
     <>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }} />
+      <Stack screenOptions={stackOptions} />
       <DialogLayer />
     </>
   );

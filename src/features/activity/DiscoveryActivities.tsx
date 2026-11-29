@@ -9,6 +9,8 @@ import { useFormatters } from '../../i18n';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { ToggleRow } from '../../ui/List';
 import { Refresh } from '../../ui/Refresh';
@@ -53,6 +55,7 @@ export function DiscoveryActivities({
   const [failed, setFailed] = useState<string | null>(null);
   const shown = (items.data?.items ?? []).filter((item) => filter === 'all' || waitingKinds.has(item.kind));
   const daily = items.data ? offersDaily(items.data.daily) : null;
+  const arrive = useArrival(!items.data);
 
   const open = (item: BriefingItem) => {
     if (!active) return;
@@ -111,6 +114,7 @@ export function DiscoveryActivities({
       renderItem={({ item, index }) => {
         const since = parseServerDate(item.since);
         return (
+          <Appear animate={arrive}>
           <RowActions
             title={item.headline}
             subtitle={item.engagement}
@@ -153,6 +157,7 @@ export function DiscoveryActivities({
               </Pressable>
             )}
           </RowActions>
+          </Appear>
         );
       }}
       ListEmptyComponent={
