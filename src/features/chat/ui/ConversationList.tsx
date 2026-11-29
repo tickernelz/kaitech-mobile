@@ -71,8 +71,9 @@ function useRowMotion(filter: Filter, archive: boolean) {
       archived = now.archived;
       const next = idsOf(shownOf(conversations, archived, filter, archive));
       if (next === ids) return;
+      const appended = next.startsWith(`${ids},`);
       ids = next;
-      animate();
+      if (!appended) animate();
     });
   }, [filter, archive, animate]);
   return { list, animate };
