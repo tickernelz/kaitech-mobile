@@ -370,6 +370,7 @@ export function ConversationList({
       <FlashList
         ref={list}
         data={shown}
+        showsVerticalScrollIndicator={false}
         keyExtractor={keyOf}
         renderItem={renderRow}
         extraData={`${selectedId}|${pending.length}|${archive}`}

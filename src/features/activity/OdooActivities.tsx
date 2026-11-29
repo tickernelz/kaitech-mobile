@@ -78,6 +78,7 @@ export function OdooActivities({
         contentContainerStyle={[styles.list, { paddingBottom: tabSpace + (short ? space.lg : fabClearance) }]}
         stickySectionHeadersEnabled={false}
         refreshControl={<Refresh onRefresh={items.refresh} />}
+        showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.head}>
             <ChipRow inset={space.lg} testID="activities-filter">

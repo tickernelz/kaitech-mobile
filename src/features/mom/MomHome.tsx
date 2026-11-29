@@ -96,6 +96,7 @@ export function MomHome() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
         refreshControl={<Refresh onRefresh={meetings.refresh} testID="mom-refresh" />}
+        showsVerticalScrollIndicator={false}
         testID="mom-home">
         <ConnectionBanner notice={connection.notice} onRetry={refreshMeetings} testID="mom-connection" />
         <StatusRow onOpenMeeting={open} />

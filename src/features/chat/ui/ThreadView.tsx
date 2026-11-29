@@ -531,6 +531,7 @@ export function ThreadView({
             onLoad={listMoved}
             onContentSizeChange={listMoved}
             initialScrollIndex={initialIndex}
+            showsVerticalScrollIndicator={false}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
             onScrollBeginDrag={() => {
               userScrolled.current = true;
