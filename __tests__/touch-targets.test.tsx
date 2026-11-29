@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 
 const { ToggleRow } = require('../src/ui/List') as typeof import('../src/ui/List');
 const { reach, reachBelow, shortfall, touchTarget } = require('../src/ui/touch') as typeof import('../src/ui/touch');
 const { wrappableName } = require('../src/features/chat/media/kind') as typeof import('../src/features/chat/media/kind');
+const { ChipRow, FilterChip } = require('../src/ui/Chips') as typeof import('../src/ui/Chips');
 
 describe('a settings switch row', () => {
   test('a tap anywhere on the row flips the switch', async () => {
@@ -57,6 +59,24 @@ describe('touch reach', () => {
   test('a control already 44 dp or larger gets no extra reach', () => {
     expect(reach(44)).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
     expect(reach(60, 120)).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+  });
+});
+
+describe('a chip strip with the Android reach', () => {
+  test('the GIF category strip stays 48 dp tall without reaching into the grid below', async () => {
+    await render(
+      <ChipRow reach={48} role="tablist" style={{ marginVertical: 0 }} testID="strip">
+        <FilterChip reach={48} label="Trending" selected onPress={() => undefined} testID="chip" />
+      </ChipRow>,
+    );
+    const strip = screen.getByTestId('strip');
+    const padding = StyleSheet.flatten(strip.props.contentContainerStyle).paddingVertical;
+    const chip = screen.getByTestId('chip');
+    const height = StyleSheet.flatten(chip.props.style).minHeight;
+    expect(StyleSheet.flatten(strip.props.style).marginVertical).toBe(0);
+    expect(chip.props.hitSlop.top).toBe(padding);
+    expect(chip.props.hitSlop.bottom).toBe(padding);
+    expect(height + 2 * padding).toBe(48);
   });
 });
 
