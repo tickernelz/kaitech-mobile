@@ -103,15 +103,16 @@ export function ClientOrgScreen() {
           <StateView empty={{ title: t('mom.clientOrg.noClient'), icon: 'people' }} />
         ) : (
           <>
-            <Segmented options={tabs} value={tab} onChange={setTab} testID="client-org-tab" />
+            <Segmented options={tabs} value={tab} onChange={setTab} inset={space.lg} testID="client-org-tab" />
             {tab === 'departments' ? <Departments data={data} onEdit={(item) => setEditing({ kind: 'department', item })} /> : null}
             {tab === 'employees' ? (
               <>
-                <ChoiceRow options={statuses.map((value) => ({ value, label: t(`mom.clientOrg.status.${value}`) }))} value={status} onChange={setStatus} testID="client-org-status" />
+                <ChoiceRow options={statuses.map((value) => ({ value, label: t(`mom.clientOrg.status.${value}`) }))} value={status} onChange={setStatus} inset={space.lg} testID="client-org-status" />
                 <ChoiceRow
                   options={[{ value: 0, label: t('mom.clientOrg.anyDepartment') }, ...data.departments.map((one) => ({ value: one.id, label: one.name }))]}
                   value={department}
                   onChange={setDepartment}
+                  inset={space.lg}
                   testID="client-org-department"
                 />
                 <SearchField label={t('mom.records.search')} value={typed} onChangeText={setTyped} autoCorrect={false} testID="client-org-search" />
@@ -311,6 +312,7 @@ function EditSheet({ editing, data, client, onClose }: { editing: NonNullable<Ed
                     options={[{ value: 0, label: t('mom.clientOrg.noDepartment') }, ...data.departments.filter((one) => one.active).map((one) => ({ value: one.id, label: one.name }))]}
                     value={belongs || 0}
                     onChange={(value) => setBelongs(value || false)}
+                    inset={space.lg}
                     testID="client-org-belongs"
                   />
                   <TextField label={t('mom.clientOrg.aliases')} hint={t('mom.clientOrg.aliasesHint')} value={aliases} onChangeText={setAliases} multiline />

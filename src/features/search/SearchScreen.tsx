@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { readableWidth } from '../../layout/windowClass';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { radius, space, useTheme } from '../../theme';
 import { RowActions } from '../../ui/RowActions';
 import { SearchField } from '../../ui/SearchField';
 import { Text } from '../../ui/Text';
@@ -17,11 +17,28 @@ import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
 import { StateView } from '../discovery/ui';
 import { joinChannel, preview, searchDirectory, type DirectoryHits } from './people';
-import { chipHeight, chipSlop, shortfall, touchTarget } from '../../ui/touch';
-import { choiceLook } from '../../ui/pill';
+import { ChipRow, FilterChip } from '../../ui/Chips';
+import { RowIcon } from '../../ui/RowIcon';
+import { useChat } from '../chat/chat';
+import type { Conversation } from '../chat/types';
+import { Avatar } from '../chat/ui/Avatar';
+import { chatRow } from '../chat/ui/chatRow';
+import type { Photo } from '../people/photo';
 
 type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people';
-type Hit = { key: string; icon: IconName; title: string; detail: string; open: () => void; more?: boolean };
+type Face = { name: string; seed: number; icon?: IconName; partnerId?: number; photo?: Photo | null };
+type Hit = { key: string; icon: IconName; face?: Face; title: string; detail: string; open: () => void; more?: boolean };
+
+function faceOf(conversation: Conversation): Face {
+  const chat = conversation.type === 'chat';
+  return {
+    name: conversation.name,
+    seed: conversation.partnerId ?? conversation.id,
+    icon: conversation.type === 'channel' ? 'hash' : conversation.type === 'group' ? 'people' : undefined,
+    partnerId: chat ? (conversation.partnerId ?? undefined) : undefined,
+    photo: chat ? undefined : (conversation.photo ?? null),
+  };
+}
 
 const filters: Filter[] = ['all', 'people', 'chat', 'discovery', 'mom'];
 
@@ -41,6 +58,12 @@ export function SearchScreen() {
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const words = q.trim();
+  const conversations = useChat((state) => state.conversations);
+  const known = useMemo(() => new Map(conversations.map((conversation) => [conversation.id, conversation])), [conversations]);
+  const faceFor = (id: number, name: string, icon?: IconName): Face => {
+    const conversation = known.get(id);
+    return conversation ? faceOf(conversation) : { name, seed: id, icon, photo: null };
+  };
 
   useEffect(() => {
     if (!active || !words) return;
@@ -86,6 +109,7 @@ export function SearchScreen() {
             ...(shownPeople?.people ?? []).map<Hit>((person) => ({
               key: `person-${person.partnerId}`,
               icon: 'people',
+              face: { name: person.name, seed: person.partnerId, partnerId: person.partnerId },
               title: person.name,
               detail: person.email || t('search.kind.person'),
               open: () => router.push({ pathname: '/person/[id]', params: { id: String(person.partnerId), name: person.name } }),
@@ -93,6 +117,7 @@ export function SearchScreen() {
             ...(shownPeople?.channels ?? []).map<Hit>((channel) => ({
               key: `channel-${channel.id}`,
               icon: channel.type === 'group' ? 'people' : 'hash',
+              face: faceFor(channel.id, channel.name, channel.type === 'group' ? 'people' : 'hash'),
               title: channel.name,
               detail: channel.member ? t('search.kind.channel') : t('search.kind.channelJoin'),
               open: () => void openChannel(channel),
@@ -105,6 +130,7 @@ export function SearchScreen() {
           data: shownHits.chat.map<Hit>((hit) => ({
             key: `chat-${hit.message_id}`,
             icon: 'chat',
+            face: faceFor(hit.channel_id, hit.channel_name),
             title: hit.channel_name,
             detail: hit.author ? `${hit.author}: ${hit.text}` : hit.text,
             open: () => router.navigate({ pathname: '/', params: { channel: String(hit.channel_id), message: String(hit.message_id) } }),
@@ -175,25 +201,17 @@ export function SearchScreen() {
         <IconButton icon="close" label={t('search.close')} onPress={() => router.back()} testID="search-close" />
       </View>
       <View style={styles.filters}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.chips} accessibilityRole="tablist" testID="search-filter" keyboardShouldPersistTaps="handled">
-          {filters.map((value) => {
-            const on = value === filter;
-            return (
-              <Pressable
-                key={value}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                onPress={() => setFilter(value)}
-                hitSlop={chipSlop}
-                style={[styles.chip, choiceLook(on, colors, { fill: colors.surface, paddingHorizontal: space.md })]}
-                testID={`search-filter-${value}`}>
-                <Text variant="footnote" style={{ color: on ? colors.selectInk : colors.ink }}>
-                  {value === 'all' ? t('search.all') : t('search.filter', { name: t(`search.groups.${value}`), count: counts[value] })}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <ChipRow inset={space.lg} role="tablist" testID="search-filter">
+          {filters.map((value) => (
+            <FilterChip
+              key={value}
+              label={value === 'all' ? t('search.all') : t('search.filter', { name: t(`search.groups.${value}`), count: counts[value] })}
+              selected={value === filter}
+              onPress={() => setFilter(value)}
+              testID={`search-filter-${value}`}
+            />
+          ))}
+        </ChipRow>
       </View>
       <SectionList
         sections={sections}
@@ -241,15 +259,19 @@ export function SearchScreen() {
             accessibilityRole="button"
             onPress={item.open}
             testID={`search-hit-${item.key}`}
-            style={({ pressed }) => [styles.hit, { backgroundColor: pressed ? colors.surface2 : colors.canvas }]}>
-            <View style={[styles.hitIcon, { backgroundColor: colors.surface2 }]}>
-              <Icon name={item.icon} size={20} color={colors.selectInk} />
-            </View>
-            <View style={styles.fill}>
-              <Text variant="callout" numberOfLines={2}>
+            style={({ pressed }) => [chatRow.row, { backgroundColor: pressed ? colors.surface2 : colors.canvas }]}>
+            {item.face ? (
+              <Avatar name={item.face.name} seed={item.face.seed} icon={item.face.icon} partnerId={item.face.partnerId} photo={item.face.photo} />
+            ) : (
+              <View style={styles.lead}>
+                <RowIcon name={item.icon} />
+              </View>
+            )}
+            <View style={[chatRow.body, { borderBottomColor: colors.line }]}>
+              <Text variant="headline" numberOfLines={1}>
                 {item.title}
               </Text>
-              <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
+              <Text variant="callout" tone="inkSoft" numberOfLines={2}>
                 {item.detail}
               </Text>
             </View>
@@ -263,7 +285,7 @@ export function SearchScreen() {
             <StateView
               loading={loading && !shownHits}
               error={error}
-              empty={shownHits ? { title: t('search.noneTitle'), body: t('search.noneBody') } : undefined}
+              empty={shownHits ? { title: t('search.noneTitle'), body: t('search.noneBody'), icon: 'search' } : undefined}
               testID="search-results"
             />
           ) : (
@@ -278,14 +300,10 @@ export function SearchScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  filters: { paddingTop: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  chipBar: { marginTop: -shortfall(chipHeight) },
-  chips: { flexDirection: 'row', gap: space.xs, paddingHorizontal: space.lg, paddingVertical: shortfall(chipHeight) },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  list: { padding: space.lg, paddingTop: space.lg - shortfall(chipHeight), gap: space.xs, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.lg, borderRadius: radius.pill, marginBottom: space.md, overflow: 'hidden' },
-  section: { paddingTop: space.md, paddingBottom: space.xs },
-  hit: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingVertical: space.sm, borderRadius: radius.md, overflow: 'hidden' },
-  more: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.md, overflow: 'hidden' },
-  hitIcon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  filters: { paddingTop: space.sm, paddingHorizontal: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  list: { paddingTop: space.md, paddingBottom: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, marginHorizontal: space.lg, paddingHorizontal: space.lg, borderRadius: radius.pill, marginBottom: space.md, overflow: 'hidden' },
+  section: { paddingTop: space.md, paddingBottom: space.xs, paddingHorizontal: space.lg },
+  more: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.lg },
+  lead: { width: 48, alignItems: 'center' },
 });

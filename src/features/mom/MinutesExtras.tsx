@@ -130,12 +130,13 @@ export function ItemFilters({ items, filter, type, onFilter, onType }: { items: 
   const types = itemTypes(items);
   return (
     <View style={styles.filters}>
-      <ChoiceRow options={itemFilters.map((value) => ({ value, label: t(`mom.itemFilters.${value}`) }))} value={filter} onChange={onFilter} testID="items-filter" />
+      <ChoiceRow options={itemFilters.map((value) => ({ value, label: t(`mom.itemFilters.${value}`) }))} value={filter} onChange={onFilter} inset={space.lg} testID="items-filter" />
       {types.length > 1 ? (
         <ChoiceRow
           options={[{ value: '', label: t('mom.itemFilters.anyType') }, ...types.map((one) => ({ value: one.type, label: `${one.label} ${one.count}` }))]}
           value={type}
           onChange={onType}
+          inset={space.lg}
           testID="items-type"
         />
       ) : null}

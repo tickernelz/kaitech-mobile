@@ -98,7 +98,7 @@ export function FollowupsScreen() {
           {t('mom.followups.scanning', { count: scanning })}
         </Text>
       ) : null}
-      <Segmented options={views} value={view} onChange={setView} testID="followups-view" />
+      <Segmented options={views} value={view} onChange={setView} inset={space.lg} testID="followups-view" />
       {view === 'list' ? (
         <>
           <ChoiceRow
@@ -108,6 +108,7 @@ export function FollowupsScreen() {
               setStatus(next);
               setLimit(pageSize);
             }}
+            inset={space.lg}
             testID="followups-status"
           />
           <SearchField label={t('mom.records.search')} value={typed} onChangeText={setTyped} returnKeyType="search" autoCorrect={false} testID="followups-search" />

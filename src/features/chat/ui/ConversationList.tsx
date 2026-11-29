@@ -1,12 +1,12 @@
 import { FlashList } from '@shopify/flash-list';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../../../ui/Pressable';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
 import { HeaderActions } from '../../../screens/HeaderActions';
-import { useLargeText, useWindowClass } from '../../../layout/windowClass';
+import { useWindowClass } from '../../../layout/windowClass';
 import { Banner } from '../../../ui/Banner';
 import { Fab } from '../../../ui/Fab';
 import { radius, space, stroke, useTheme } from '../../../theme';
@@ -31,8 +31,9 @@ import { refreshStarred } from '../starred';
 import { StarredSheet } from './thread/ListSheets';
 import { TicketsSheet } from './coworker/Tickets';
 import { ChatShortcuts } from './ChatShortcuts';
-import { chipBand, chipHeight, chipSlop, touchTarget } from '../../../ui/touch';
-import { choiceLook } from '../../../ui/pill';
+import { chatRow } from './chatRow';
+import { ChipRow, FilterChip } from '../../../ui/Chips';
+import { StateView } from '../../discovery/ui';
 
 function usePreview() {
   const { t } = useTranslation('chat');
@@ -95,7 +96,7 @@ const Row = memo(function Row({
       onPress={() => onOpen(conversation.id)}
       testID={`conversation-${conversation.id}`}
       style={({ pressed }) => [
-        styles.row,
+        chatRow.row,
         { backgroundColor: selected ? colors.select : pressed ? colors.surface2 : colors.canvas },
       ]}>
       <Avatar
@@ -105,8 +106,8 @@ const Row = memo(function Row({
         partnerId={conversation.type === 'chat' ? conversation.partnerId : undefined}
         photo={conversation.type === 'chat' ? undefined : (conversation.photo ?? null)}
       />
-      <View style={[styles.rowBody, { borderBottomColor: colors.line }]}>
-        <View style={styles.rowTop}>
+      <View style={[chatRow.body, { borderBottomColor: colors.line }]}>
+        <View style={chatRow.top}>
           <Text variant="headline" numberOfLines={1} style={styles.flex}>
             {conversation.name}
           </Text>
@@ -115,7 +116,7 @@ const Row = memo(function Row({
             {listTime(conversation.last?.date ?? conversation.activityAt)}
           </Text>
         </View>
-        <View style={styles.rowTop}>
+        <View style={chatRow.top}>
           {conversation.last?.call ? <Icon name="phone" size={16} color={colors.inkSoft} /> : null}
           <Text variant="callout" tone="inkSoft" numberOfLines={2} style={styles.flex}>
             {pending ? (
@@ -159,7 +160,6 @@ export function ConversationList({
   const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
   const { short } = useWindowClass();
-  const largeText = useLargeText();
   const conversations = useChat((state) => state.conversations);
   const loading = useChat((state) => state.listLoading);
   const loaded = useChat((state) => state.listLoaded);
@@ -228,18 +228,13 @@ export function ConversationList({
   const chips = filters.map((name) => {
     const on = filter === name;
     return (
-      <Pressable
+      <FilterChip
         key={name}
-        accessibilityRole="tab"
-        accessibilityState={{ selected: on }}
+        label={t(`list.filter.${name}`)}
+        selected={on}
         accessibilityLabel={name === 'unread' && unreadTotal ? `${t('list.filter.unread')}, ${unreadTotal}` : undefined}
         onPress={() => setFilter(name)}
-        hitSlop={chipSlop}
-        testID={`chat-filter-${name}`}
-        style={[styles.chip, choiceLook(on, colors, { fill: colors.surface, paddingHorizontal: space.md })]}>
-        <Text variant="callout" style={{ color: on ? colors.selectInk : colors.ink }}>
-          {t(`list.filter.${name}`)}
-        </Text>
+        testID={`chat-filter-${name}`}>
         {name === 'unread' && unreadTotal ? (
           <View style={[styles.count, { backgroundColor: colors.primary }]}>
             <Text variant="label" style={{ color: colors.onPrimary }}>
@@ -247,21 +242,15 @@ export function ConversationList({
             </Text>
           </View>
         ) : null}
-      </Pressable>
+      </FilterChip>
     );
   });
 
   const header = (
     <View style={styles.header}>
-      {largeText ? (
-        <View style={[styles.chips, styles.wrap, styles.chipBar]} accessibilityRole="tablist">
-          {chips}
-        </View>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.chips} accessibilityRole="tablist">
-          {chips}
-        </ScrollView>
-      )}
+      <ChipRow inset={space.lg} role="tablist">
+        {chips}
+      </ChipRow>
       {!online ? (
         <Banner tone="warn" icon="cloudOff" text={pending.length ? t('list.offlineQueued', { count: pending.length }) : t('list.offline')} testID="chat-offline" />
       ) : null}
@@ -271,21 +260,19 @@ export function ConversationList({
     </View>
   );
 
-  const empty = (
-    <View style={styles.empty}>
-      <Text variant="headline" style={styles.center}>
-        {inArchive
-          ? archived === null
-            ? t('list.loading')
-            : t('rowActions.archivedEmpty')
-          : error && !conversations.length
-            ? t(`errors.${error === 'network' ? 'network' : 'load'}`)
-            : loaded || !loading
-              ? t(`list.empty.${filter}`)
-              : t('list.loading')}
-      </Text>
-    </View>
-  );
+  const failed = !inArchive && !!error && !conversations.length;
+  const empty =
+    (inArchive && archived === null) || (!inArchive && !failed && !loaded && loading) ? (
+      <StateView loading testID="chat-list" />
+    ) : (
+      <StateView
+        empty={{
+          title: inArchive ? t('rowActions.archivedEmpty') : failed ? t(`errors.${error === 'network' ? 'network' : 'load'}`) : t(`list.empty.${filter}`),
+          icon: inArchive ? 'archive' : failed ? (error === 'network' ? 'cloudOff' : 'alert') : 'chat',
+        }}
+        testID="chat-list"
+      />
+    );
 
   return (
     <View style={styles.flex} testID="chat-list">
@@ -343,18 +330,9 @@ const fabClearance = 56 + space.lg * 2;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
   archiveEntry: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: stroke.thin },
   strong: { fontWeight: '600' },
   header: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, gap: space.md },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  chips: { gap: space.sm, paddingHorizontal: space.xs, paddingVertical: chipBand.paddingVertical },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  count: { minWidth: 18, minHeight: 18, borderRadius: radius.pill, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg, minHeight: 76 },
-  rowBody: { flex: 1, paddingVertical: space.md, paddingRight: space.lg, gap: 2, borderBottomWidth: stroke.hairline },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
-  empty: { padding: space.xxl, alignItems: 'center' },
+  count: { minWidth: 18, minHeight: 18, borderRadius: radius.pill, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
+  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
 });

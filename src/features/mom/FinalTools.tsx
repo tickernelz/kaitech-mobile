@@ -238,7 +238,7 @@ function Rewrite({ view, section, index }: { view: FinalView; section?: string; 
     );
     if (edit) setResult(edit);
   };
-  if (!bulk && !item) return <Frame tool="rewrite" problem=""><StateView empty={{ title: t('mom.finalTools.gone') }} /></Frame>;
+  if (!bulk && !item) return <Frame tool="rewrite" problem=""><StateView empty={{ title: t('mom.finalTools.gone'), icon: 'doc' }} /></Frame>;
   return (
     <Frame
       tool="rewrite"
@@ -271,6 +271,7 @@ function Rewrite({ view, section, index }: { view: FinalView; section?: string; 
               ]}
               value={mode}
               onChange={setMode}
+              inset={space.xl}
               testID="final-mode"
             />
           )}

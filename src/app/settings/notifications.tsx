@@ -8,7 +8,8 @@ import { pictureInPictureSupported } from '../../features/call/call';
 import { setPictureInPictureAllowed, usePictureInPictureAllowed } from '../../features/call/pipSetting';
 import { useErrorText } from '../../features/discovery/ui';
 import { teamOnly } from '../../screens/Gate';
-import { RowIcon, SettingsPage } from '../../screens/SettingsPage';
+import { SettingsPage } from '../../screens/SettingsPage';
+import { RowIcon } from '../../ui/RowIcon';
 import { Check, Row, Section, ToggleRow } from '../../ui/List';
 import { Text } from '../../ui/Text';
 

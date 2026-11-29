@@ -102,8 +102,8 @@ function Form({ item, owners, meetings }: { item: FollowupItem | null; owners: {
         </>
       )}
       <PickRow label={t('mom.followups.owner')} value={ownerName} placeholder={t('mom.setup.choose')} onPress={() => setPicking('owner')} testID="followup-owner" />
-      <DueField value={deadline} onChange={setDeadline} />
-      <UrgencyChoice value={urgency} onChange={setUrgency} />
+      <DueField value={deadline} onChange={setDeadline} inset={space.xl} />
+      <UrgencyChoice value={urgency} onChange={setUrgency} inset={space.xl} />
       {item ? <TextField label={t('mom.followups.topic')} value={topic} onChangeText={setTopic} testID="followup-topic" /> : null}
       <TextField label={t('mom.followups.detail')} value={detail} onChangeText={setDetail} multiline testID="followup-detail" />
       {picking ? (

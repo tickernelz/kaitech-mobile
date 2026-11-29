@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOnline } from '../../api/network';
 import { ApiError } from '../../api/odoo';
@@ -9,7 +9,7 @@ import { useResource } from '../../api/resource';
 import { roles, type Role } from '../../auth/access';
 import { useSession } from '../../auth/session';
 import { useAccess } from '../../auth/useAccess';
-import { readableWidth, useLargeText } from '../../layout/windowClass';
+import { readableWidth } from '../../layout/windowClass';
 import { PushHeader } from '../../ui/PushHeader';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
@@ -20,7 +20,7 @@ import { SearchField } from '../../ui/SearchField';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { chipBand, chipHeight, chipSlop, touchTarget } from '../../ui/touch';
+import { ChipRow, FilterChip } from '../../ui/Chips';
 import { Avatar } from '../chat/ui/Avatar';
 import { StateView, useErrorText } from '../discovery/ui';
 import { findByEmail, invite, overview, pageSize } from './api';
@@ -142,7 +142,6 @@ export function UsersScreen() {
   const router = useRouter();
   const access = useAccess();
   const online = useOnline();
-  const largeText = useLargeText();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -176,33 +175,16 @@ export function UsersScreen() {
   const chips = filters.map((name) => {
     const selected = name === filter;
     return (
-      <Pressable
-        key={name}
-        accessibilityRole="tab"
-        accessibilityState={{ selected }}
-        onPress={() => pickFilter(name)}
-        hitSlop={chipSlop}
-        style={[styles.filter, { borderColor: selected ? colors.focus : colors.line, backgroundColor: selected ? colors.select : colors.surface }]}
-        testID={`users-filter-${name}`}>
-        <Text variant="label" tone={selected ? 'selectInk' : 'ink'}>
-          {t(`users.filter.${name}`)}
-        </Text>
-      </Pressable>
+      <FilterChip key={name} label={t(`users.filter.${name}`)} selected={selected} onPress={() => pickFilter(name)} testID={`users-filter-${name}`} />
     );
   });
 
   const header = (
     <View style={styles.head}>
       <SearchField label={t('users.search')} value={query} onChangeText={setQuery} autoCapitalize="none" autoCorrect={false} returnKeyType="search" testID="users-search" />
-      {largeText ? (
-        <View style={[styles.filters, styles.wrap, styles.chipBar]} accessibilityRole="tablist">
-          {chips}
-        </View>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.chipBar, styles.bleed]} contentContainerStyle={[styles.filters, styles.bleedContent]} accessibilityRole="tablist">
-          {chips}
-        </ScrollView>
-      )}
+      <ChipRow inset={space.xl} role="tablist">
+        {chips}
+      </ChipRow>
     </View>
   );
 
@@ -258,12 +240,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   head: { gap: space.md, paddingBottom: space.sm },
   list: { paddingHorizontal: space.xl, paddingBottom: space.xxxl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  chipBar: { marginVertical: chipBand.marginVertical },
-  filters: { gap: space.xs, paddingVertical: chipBand.paddingVertical },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap' },
-  bleed: { marginHorizontal: -space.xl },
-  bleedContent: { paddingHorizontal: space.xl },
-  filter: { minHeight: chipHeight, minWidth: touchTarget, borderRadius: radius.pill, borderWidth: stroke.thin, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   rowText: { flex: 1, gap: 2 },
   separator: { height: stroke.hairline, marginLeft: space.xxxl + space.md },

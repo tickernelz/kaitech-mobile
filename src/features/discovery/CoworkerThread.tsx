@@ -403,7 +403,7 @@ export function CoworkerThread({
     <KeyboardAvoidingView key={width} behavior="padding" automaticOffset style={styles.fill} testID={testID}>
       <View style={styles.fill} collapsable={false} importantForAccessibility={hideWhen(sheet)}>
       {empty ? (
-        <StateView empty={{ title: t('discovery.thread.emptyTitle'), body: t('discovery.thread.emptyBody') }} testID={testID} />
+        <StateView empty={{ title: t('discovery.thread.emptyTitle'), body: t('discovery.thread.emptyBody'), icon: 'sparkle' }} testID={testID} />
       ) : thread.loading && !thread.items.length ? (
         <StateView loading testID={testID} />
       ) : thread.error && !thread.items.length ? (
@@ -526,5 +526,5 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderTopWidth: stroke.hairline,
   },
-  input: { flex: 1, minHeight: 44, maxHeight: 160, borderRadius: radius.field, borderWidth: stroke.thin, paddingHorizontal: space.lg, paddingTop: 11, paddingBottom: 11 },
+  input: { flex: 1, minHeight: 44, maxHeight: 160, borderRadius: radius.field, borderWidth: stroke.thin, paddingHorizontal: space.lg, paddingVertical: space.md },
 });

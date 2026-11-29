@@ -15,6 +15,8 @@ import { useChatFormat } from '../format';
 import { useOpenAttachment } from '../useOpenAttachment';
 import { failureText } from '../actions/failure';
 import { confirm } from '../../../../ui/dialog';
+import type { IconName } from '../../../../ui/icons';
+import { StateView } from '../../../discovery/ui';
 
 function useLoad<T>(load: (channelId: number) => Promise<Result<T>>, channelId: number) {
   const [result, setResult] = useState<Result<T> | null>(null);
@@ -30,15 +32,11 @@ function useLoad<T>(load: (channelId: number) => Promise<Result<T>>, channelId: 
 
 const loadFiles = (channelId: number) => channelFiles(channelId, null);
 
-function MessageRows({ messages, onOpen, empty, place }: { messages: Message[]; onOpen: (message: Message) => void; empty: string; place?: (message: Message) => string | undefined }) {
+function MessageRows({ messages, onOpen, empty, place }: { messages: Message[]; onOpen: (message: Message) => void; empty: { title: string; icon: IconName }; place?: (message: Message) => string | undefined }) {
   const { t } = useTranslation('chat');
   const { dayLabel, clock } = useChatFormat();
   if (!messages.length) {
-    return (
-      <Text variant="callout" tone="inkSoft" style={styles.pad}>
-        {empty}
-      </Text>
-    );
+    return <StateView empty={empty} testID="found" />;
   }
   return messages.map((message) => (
     <SheetItem
@@ -70,7 +68,7 @@ export function PinnedSheet({ channelId, onClose, onOpen }: { channelId: number;
   const result = useLoad(pinnedMessages, channelId);
   return (
     <Sheet title={t('threadActions.pinned')} onClose={onClose} testID="pinned-sheet">
-      <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={t('threadActions.noPinned')} />}</Loading>
+      <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={{ title: t('threadActions.noPinned'), icon: 'pin' }} />}</Loading>
     </Sheet>
   );
 }
@@ -106,7 +104,7 @@ export function StarredSheet({ onClose, onOpen }: { onClose: () => void; onOpen:
       onClose={onClose}
       testID="starred-sheet"
       footer={any ? <Button label={t('starredList.clear')} kind="danger" busy={busy} onPress={clear} testID="starred-clear" /> : undefined}>
-      <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={t('starredList.empty')} place={(message) => names.get(message.channelId)} />}</Loading>
+      <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={{ title: t('starredList.empty'), icon: 'star' }} place={(message) => names.get(message.channelId)} />}</Loading>
       {failure ? (
         <Text variant="callout" tone="danger" style={styles.pad}>
           {failure}
@@ -143,7 +141,7 @@ export function SearchSheet({ channelId, onClose, onOpen }: { channelId: number;
         style={[styles.input, { backgroundColor: colors.surface2, color: colors.ink }]}
         testID="search-input"
       />
-      {term.length >= 2 ? <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={t('threadActions.noResults')} />}</Loading> : null}
+      {term.length >= 2 ? <Loading result={result}>{(messages) => <MessageRows messages={messages} onOpen={onOpen} empty={{ title: t('threadActions.noResults'), icon: 'search' }} />}</Loading> : null}
     </Sheet>
   );
 }

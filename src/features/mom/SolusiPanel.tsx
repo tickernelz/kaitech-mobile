@@ -286,10 +286,10 @@ function ItemSheet({ item, data, meeting, older, onClose }: { item: SolusiItem; 
         <>
           <TextField label={t('mom.assist.solusi.fields.title')} value={draft.title} onChangeText={set('title')} testID="solusi-field-title" />
           <TextField label={t('mom.assist.solusi.fields.need')} value={draft.need} onChangeText={set('need')} multiline />
-          <ChoiceRow options={approaches.map((value) => ({ value, label: t(`mom.assist.solusi.approach.${value}`) }))} value={draft.approach as (typeof approaches)[number]} onChange={set('approach')} testID="solusi-field-approach" />
+          <ChoiceRow options={approaches.map((value) => ({ value, label: t(`mom.assist.solusi.approach.${value}`) }))} value={draft.approach as (typeof approaches)[number]} onChange={set('approach')} inset={space.lg} testID="solusi-field-approach" />
           <TextField label={t('mom.assist.solusi.fields.modules')} value={draft.modules} onChangeText={set('modules')} autoCapitalize="none" />
           <TextField label={t('mom.assist.solusi.fields.steps')} value={draft.steps} onChangeText={set('steps')} multiline />
-          <ChoiceRow options={efforts.map((value) => ({ value, label: t(`mom.assist.solusi.effort.${value}`) }))} value={draft.effort as (typeof efforts)[number]} onChange={set('effort')} testID="solusi-field-effort" />
+          <ChoiceRow options={efforts.map((value) => ({ value, label: t(`mom.assist.solusi.effort.${value}`) }))} value={draft.effort as (typeof efforts)[number]} onChange={set('effort')} inset={space.lg} testID="solusi-field-effort" />
           <TextField label={t('mom.assist.solusi.fields.reason')} value={draft.reason} onChangeText={set('reason')} multiline />
           <TextField label={t('mom.assist.solusi.fields.notes')} value={draft.notes} onChangeText={set('notes')} multiline />
           <TextField label={t('mom.assist.solusi.fields.touchpoint')} value={draft.touchpoint} onChangeText={set('touchpoint')} autoCapitalize="none" />
@@ -298,6 +298,7 @@ function ItemSheet({ item, data, meeting, older, onClose }: { item: SolusiItem; 
               options={[{ value: 0, label: t('mom.assist.solusi.noRequirement') }, ...data.requirements.map((one) => ({ value: one.id, label: one.ref || one.text }))]}
               value={draft.requirement || 0}
               onChange={(value) => setDraft((current) => ({ ...current, requirement: value || false }))}
+              inset={space.lg}
               testID="solusi-field-requirement"
             />
           ) : null}

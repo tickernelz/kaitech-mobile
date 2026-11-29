@@ -99,6 +99,7 @@ export function DiscoveryActivities({
         <View style={styles.head}>
           {header}
           <Segmented
+            inset={space.lg}
             testID="activity-filter"
             value={filter}
             onChange={setFilter}

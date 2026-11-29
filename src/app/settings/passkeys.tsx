@@ -89,7 +89,7 @@ export default function PasskeySettings() {
         <StateView loading={list.loading} error={list.error} empty={{ title: t('security.passkeys.none'), icon: 'sign' }} onRetry={() => void list.refresh()} testID="passkeys" />
       )}
       {canCreatePasskey() ? (
-        <Button label={t('security.passkeys.add')} kind="secondary" busy={busy && !open} onPress={() => setAdding(Device.deviceName ?? Device.modelName ?? 'Kaitech')} testID="passkeys-add" />
+        <Button label={t('security.passkeys.add')} busy={busy && !open} onPress={() => setAdding(Device.deviceName ?? Device.modelName ?? 'Kaitech')} testID="passkeys-add" />
       ) : (
         <Text variant="footnote" tone="inkSoft" testID="passkeys-add-hint">
           {t('security.passkeys.addOnWeb')}

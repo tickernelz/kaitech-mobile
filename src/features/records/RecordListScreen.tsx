@@ -2,7 +2,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
@@ -24,6 +24,7 @@ import { actionScope, type ListStash, type RecordStash } from './useRunAction';
 import { compileList, compileSearch, titleColumn, type ListSpec, type SearchSpec } from './views';
 import { Refresh } from '../../ui/Refresh';
 import { touchTarget } from '../../ui/touch';
+import { ChipRow } from '../../ui/Chips';
 
 const page = 40;
 
@@ -232,7 +233,7 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
           {query ? <IconButton icon="close" label={t('records.clear')} onPress={() => setQuery('')} testID="list-search-clear" /> : null}
         </View>
         {chosen.length || (linked && !onlyProgramme) || grouping ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBar} contentContainerStyle={styles.chips}>
+          <ChipRow inset={space.lg} style={styles.chipBar}>
             {linked && !onlyProgramme ? (
               <Pressable accessibilityRole="button" onPress={() => setOnlyProgramme(true)} style={styles.chipTarget} testID="list-chip-all">
                 <Chip tone="select" label={t('records.allProgrammes')} />
@@ -253,7 +254,7 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
                 <Chip tone="select" label={filter.string} />
               </Pressable>
             ))}
-          </ScrollView>
+          </ChipRow>
         ) : null}
       </View>
       {grouping && !picked && loaded ? (
@@ -330,7 +331,6 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.xs },
   search: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: space.sm, width: '100%', maxWidth: 720, alignSelf: 'center' },
   chipBar: { marginVertical: -space.sm },
-  chips: { gap: space.sm },
   chipTarget: { minHeight: touchTarget, justifyContent: 'center' },
   listContent: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingVertical: space.md, paddingHorizontal: space.sm, borderBottomWidth: stroke.hairline },

@@ -58,6 +58,7 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
                   setState(next);
                   setLimit(pageSize);
                 }}
+                inset={space.lg}
                 testID="mom-records-state"
               />
             ) : null}

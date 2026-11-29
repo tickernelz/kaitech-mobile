@@ -4,9 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import { Overlay } from './Overlay';
 import { Pressable } from './Pressable';
 import { radius, space, useTheme } from '../theme';
-import { Icon, type IconName } from './icons';
+import type { IconName } from './icons';
 import { IconButton } from './IconButton';
 import { NativeSheet, useSheetPresentation } from './NativeSheet';
+import { SheetItem } from './Sheet';
 import { Text } from './Text';
 import { useBottomInset } from './insets';
 
@@ -65,19 +66,15 @@ export function ActionSheet({
         </View>
       </View>
       {shown.map((action) => (
-        <Pressable
+        <SheetItem
           key={action.key}
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
+          icon={action.icon}
+          label={action.label}
+          danger={action.tone === 'danger'}
+          next={!!action.choices}
           onPress={() => choose(action)}
-          style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.surface2 }]}
-          testID={`row-action-${action.key}`}>
-          <Icon name={action.icon} color={action.tone === 'danger' ? colors.dangerInk : colors.ink} />
-          <Text variant="body" tone={action.tone === 'danger' ? 'dangerInk' : 'ink'} style={styles.flex}>
-            {action.label}
-          </Text>
-          {action.choices ? <Icon name="forward" size={20} color={colors.inkFaint} /> : null}
-        </Pressable>
+          testID={`row-action-${action.key}`}
+        />
       ))}
     </>
   );
@@ -109,5 +106,4 @@ const styles = StyleSheet.create({
   sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.xs },
   native: { paddingHorizontal: space.lg, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.sm, paddingBottom: space.sm, minHeight: 44 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.sm, borderRadius: radius.md },
 });

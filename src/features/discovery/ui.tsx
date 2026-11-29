@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
-import { Pressable } from '../../ui/Pressable';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { ApiError } from '../../api/odoo';
 import { AppError } from '../../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../../theme';
-import { choiceLook } from '../../ui/pill';
+import { ChipChoices } from '../../ui/Chips';
 import { Button } from '../../ui/Button';
 import { Icon, type IconName } from '../../ui/icons';
 import { Text } from '../../ui/Text';
@@ -37,37 +36,16 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  inset,
   testID,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (next: T) => void;
+  inset?: number;
   testID?: string;
 }) {
-  const { colors } = useTheme();
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.segments} accessibilityRole="tablist">
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.value)}
-            testID={testID ? `${testID}-${option.value}` : undefined}
-            style={[
-              styles.segment,
-              choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.lg }),
-            ]}>
-            <Text variant="callout" style={{ color: selected ? colors.selectInk : colors.ink }}>
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
+  return <ChipChoices role="tab" options={options} value={value} onChange={onChange} inset={inset} testID={testID} />;
 }
 
 export function Card({ children, style, testID }: { children: ReactNode; style?: object; testID?: string }) {
@@ -104,7 +82,7 @@ export function StateView({
   offline?: boolean;
   loading?: boolean;
   error?: unknown;
-  empty?: { title: string; body?: string; icon?: IconName };
+  empty?: { title: string; body?: string; icon: IconName };
   onRetry?: () => void;
   testID?: string;
 }) {
@@ -118,7 +96,7 @@ export function StateView({
         <Text variant="headline" style={styles.center} accessibilityRole="alert">
           {t('network.offlineTitle')}
         </Text>
-        <Text tone="inkSoft" style={styles.center}>
+        <Text variant="callout" tone="inkSoft" style={styles.center}>
           {t('network.offlineBody')}
         </Text>
       </View>
@@ -144,12 +122,12 @@ export function StateView({
   if (empty) {
     return (
       <View style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
-        {empty.icon ? <Icon name={empty.icon} size={48} color={colors.inkFaint} /> : null}
+        <Icon name={empty.icon} size={48} color={colors.inkFaint} />
         <Text variant="headline" style={styles.center}>
           {empty.title}
         </Text>
         {empty.body ? (
-          <Text tone="inkSoft" style={styles.center}>
+          <Text variant="callout" tone="inkSoft" style={styles.center}>
             {empty.body}
           </Text>
         ) : null}
@@ -160,10 +138,8 @@ export function StateView({
 }
 
 export const styles = StyleSheet.create({
-  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 3 },
-  segments: { gap: space.sm, paddingVertical: space.xs },
-  segment: { minHeight: 44, borderRadius: radius.pill, borderWidth: stroke.thin, paddingHorizontal: space.lg, justifyContent: 'center' },
+  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 2 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
-  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl },
+  state: { alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, paddingTop: space.xxl, paddingBottom: space.xl },
   center: { textAlign: 'center' },
 });

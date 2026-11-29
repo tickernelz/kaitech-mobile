@@ -108,6 +108,7 @@ function SettingsForm({ data, onRefresh }: { data: Settings; onRefresh: () => Pr
           options={(['auto', 'preserve_source', 'speech_optimized'] as const).map((value) => ({ value, label: t(`mom.admin.settings.audio.${value}`) }))}
           value={form.audioMode}
           onChange={(audioMode) => setForm((current) => ({ ...current, audioMode }))}
+          inset={space.lg}
           testID="settings-audio"
         />
         <Section>

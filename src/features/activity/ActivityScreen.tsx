@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResource } from '../../api/resource';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar, useScrolledUnder } from '../../ui/AppBar';
-import { useTheme } from '../../theme';
+import { space, useTheme } from '../../theme';
 import { briefing } from '../discovery/api';
 import { Segmented } from '../discovery/ui';
 import { DiscoveryActivities } from './DiscoveryActivities';
@@ -23,6 +23,7 @@ export function ActivityScreen() {
   const bar = useScrolledUnder();
   const header = (
     <Segmented
+      inset={space.lg}
       testID="activity-source"
       value={source}
       onChange={setSource}

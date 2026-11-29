@@ -203,7 +203,7 @@ function TaskCard({ task, data, meeting }: { task: DraftTask; data: TasksOvervie
       {editable ? (
         <>
           <PickRow label={t('mom.followups.owner')} value={task.owner} placeholder={t('mom.setup.choose')} onPress={() => setPicking(true)} testID={`task-owner-${task.id}`} />
-          <DueField value={deadline} onChange={setDeadline} />
+          <DueField value={deadline} onChange={setDeadline} inset={space.lg} />
           {deadline !== (task.deadline || '') && (!deadline || isDay(deadline)) ? (
             <SmallButton label={t('mom.assist.tasks.saveDue')} onPress={() => void action.run('due', (account) => setTask(account, task.id, { deadline: deadline || false }))} testID={`task-due-save-${task.id}`} />
           ) : null}

@@ -168,7 +168,7 @@ export function SetupScreen() {
         <StateView
           loading={list.loading && !list.data}
           error={list.data ? undefined : list.error}
-          empty={{ title: t('mom.setup.noProgramme') }}
+          empty={{ title: t('mom.setup.noProgramme'), icon: 'compass' }}
           onRetry={() => void list.refresh()}
         />
       </Screen>
@@ -238,6 +238,7 @@ export function SetupScreen() {
             { value: 'new', label: t('mom.setup.newMeeting') },
             { value: 'held', label: t('mom.setup.heldMeeting') },
           ]}
+          inset={space.xl}
           testID="setup-mode"
         />
       </View>
