@@ -5,11 +5,13 @@ let mockReduce = false;
 const mockOptions: { animation?: string }[] = [];
 
 jest.mock('expo-router', () => {
-  const Stack = ({ screenOptions, children }: { screenOptions: { animation?: string }; children?: ReactNode }) => {
+  function Stack({ screenOptions, children }: { screenOptions: { animation?: string }; children?: ReactNode }) {
     mockOptions.push(screenOptions);
     return children ?? null;
+  }
+  Stack.Screen = function Screen() {
+    return null;
   };
-  Stack.Screen = () => null;
   return { Stack };
 });
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduce }));

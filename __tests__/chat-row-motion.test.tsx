@@ -1,5 +1,5 @@
-import { act, render } from '@testing-library/react-native';
-import { LayoutAnimation } from 'react-native';
+import { act, render, screen } from '@testing-library/react-native';
+import { LayoutAnimation, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Conversation } from '../src/features/chat/types';
 
@@ -8,6 +8,7 @@ const mockListeners = new Set<() => void>();
 const mockFocus = { value: true };
 const mockPrepared = jest.fn();
 
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-reanimated', () => {
   const { View: Plain } = require('react-native');
   const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });
@@ -26,8 +27,8 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: (style: () => object) => style(),
     useReducedMotion: () => false,
     FadeIn: chain(),
-    defineAnimation: (toValue: unknown) => toValue,
     withTiming: (value: unknown) => value,
+    defineAnimation: (value: unknown) => value,
   };
 });
 jest.mock('expo-haptics', () => ({ selectionAsync: async () => undefined, performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
@@ -165,6 +166,27 @@ test('in two panes, a reorder while a conversation is open beside the list does 
   await render(list(2));
   await reorder([conversation(3), conversation(1), conversation(2)]);
   expect(configured).not.toHaveBeenCalled();
+});
+
+function collapsed(testID: string): boolean {
+  let node = screen.getByTestId(testID).parent;
+  while (node) {
+    const style = StyleSheet.flatten(node.props.style) ?? {};
+    if (style.overflow === 'hidden' && 'height' in style) return style.height !== 'auto';
+    node = node.parent;
+  }
+  return false;
+}
+
+test('a cold start shows the cached Archived row and shortcuts at full height with the first rows', async () => {
+  mockState = { conversations: [], archived: null, archivedSummary: null, listLoading: false, listLoaded: false, listError: null, online: true, pending: [], features: noFeatures, starred: 0, accountId: null, partnerId: 0 };
+  await render(list(null));
+  await act(async () => {
+    mockState = { ...mockState, accountId: 'u1_a', partnerId: 3, conversations: [conversation(1), conversation(2)], archivedSummary: { count: 1, unread: 0 }, starred: 30 };
+    mockListeners.forEach((listener) => listener());
+  });
+  expect(collapsed('chat-archive-open')).toBe(false);
+  expect(collapsed('chat-starred-open')).toBe(false);
 });
 
 test('a page added at the end of the list does not animate', async () => {

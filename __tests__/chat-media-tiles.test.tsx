@@ -9,6 +9,9 @@ const mockCancel = jest.fn();
 const mockPush = jest.fn();
 const mockPreview = jest.fn();
 const mockMeasured = new Map<number, { width?: number; height?: number; durationMs?: number }>();
+let mockReduced = false;
+
+jest.mock('react-native-reanimated', () => ({ Easing: { bezier: () => () => 0 }, useReducedMotion: () => mockReduced }));
 
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
@@ -64,9 +67,25 @@ describe('a photo in the chat', () => {
     expect(viewerSession()).toMatchObject({ accountId: 'A', index: 1, items: [before, photo] });
   });
 
+  it('draws the server placeholder in the true shape until the picture fades in', async () => {
+    await show(attachment(7, 'wide.jpg', 'image/jpeg', { media: { width: 1920, height: 1080, thumbhash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' } }));
+    expect(screen.getByTestId('media-photo')).toHaveStyle({ width: 260, height: 146 });
+    expect(JSON.stringify(screen.getByTestId('media-photo-image').props.placeholder)).toContain('thumbhash:/1QcSHQRnh493V4dIh4eXh1h4kJUI');
+    expect(JSON.stringify(screen.getByTestId('media-photo-image').props.transition)).toContain('120');
+  });
+
+  it('keeps the same tile without a placeholder from an older server, and does not fade under Reduce Motion', async () => {
+    mockReduced = true;
+    await show(attachment(8, 'old.jpg', 'image/jpeg', { media: { width: 1920, height: 1080 } }));
+    expect(screen.getByTestId('media-photo')).toHaveStyle({ width: 260, height: 146 });
+    expect(JSON.stringify(screen.getByTestId('media-photo-image').props.placeholder ?? null)).not.toContain('thumbhash');
+    expect(screen.getByTestId('media-photo-image').props.transition ?? null).toBeNull();
+    mockReduced = false;
+  });
+
   it('asks to try again when the picture cannot load, as offline, instead of opening an empty viewer', async () => {
     await show(attachment(3, 'a.jpg', 'image/jpeg'));
-    await fireEvent(screen.getByTestId('media-photo-image'), 'error');
+    await fireEvent(screen.getByTestId('media-photo-image'), 'error', { nativeEvent: { error: 'offline' } });
     expect(screen.getByTestId('media-photo-failed')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('media-photo'));
     expect(mockPush).not.toHaveBeenCalled();

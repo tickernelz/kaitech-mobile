@@ -2,6 +2,22 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.23.1 - 2026-11-29
+
+### Fixed
+
+- After a force close, the Archived row and the Starred and Tickets shortcuts no longer pop in a moment after the chat list and push every conversation down in one frame: what the phone already knows is on screen together with the first conversations. The offline banner and these rows now grow and shrink smoothly even while the list is still loading, instead of finishing in one frame; with Reduce Motion they appear and disappear at once. Recorded on the Mblu 21: after a cold start 0.23.0 moved the rows by the height of the shortcuts in one frame, this version does not move them; the offline banner opens and closes over 11 to 13 frames. Scrolling the chat list stays at 6.7% janky frames against 6.9% before, three rounds each (#235, ZHA-8252).
+
+The reference screens are unchanged: they show screens after loading.
+
+## 0.23.0 - 2026-11-29
+
+### Changed
+
+- A photo in a chat shows a blurred preview of itself at its final size while the picture loads, then fades the picture in (no fade with Reduce Motion), instead of an empty grey tile. The server sends the preview, a ThumbHash of about 28 characters, with each picture; older servers without it leave the tile as before. Recorded on the Mblu 21 with the network held to 40 KB/s: the grey tiles of 0.22.0 stayed empty for 1.5-3 s, the previews show from the first frame after the thread opens. Scrolling the same photo thread: 8.1% janky frames against 12.9% before, one run each (#233, ZHA-8240).
+
+The reference screens are unchanged: they show screens after loading.
+
 ## 0.22.0 - 2026-11-30
 
 ### Changed

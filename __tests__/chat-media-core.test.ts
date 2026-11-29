@@ -161,12 +161,12 @@ describe('media details sent by the server', () => {
     const [plain, video, pdf] = attachmentFromStore({
       'ir.attachment': [
         { id: 1, name: 'a.jpg', mimetype: 'image/jpeg', file_size: 10 },
-        { id: 2, name: 'b.jpg', mimetype: 'image/jpeg', kaitech_mobile_width: 1920, kaitech_mobile_height: 1080, kaitech_mobile_pages: 0 },
-        { id: 3, name: 'c.pdf', mimetype: 'application/pdf', kaitech_mobile_pages: 4, has_thumbnail: true, thumbnail_access_token: 'tok' },
+        { id: 2, name: 'b.jpg', mimetype: 'image/jpeg', kaitech_mobile_width: 1920, kaitech_mobile_height: 1080, kaitech_mobile_pages: 0, kaitech_mobile_thumbhash: 'WwcGLZBzh3dweIh3eIeHeIWASfh4' },
+        { id: 3, name: 'c.pdf', mimetype: 'application/pdf', kaitech_mobile_pages: 4, has_thumbnail: true, thumbnail_access_token: 'tok', kaitech_mobile_thumbhash: false },
       ],
     }).sort((a, b) => a.id - b.id);
     expect(plain.media).toBeUndefined();
-    expect(video.media).toEqual({ width: 1920, height: 1080 });
+    expect(video.media).toEqual({ width: 1920, height: 1080, thumbhash: 'WwcGLZBzh3dweIh3eIeHeIWASfh4' });
     expect(pdf.media).toEqual({ pages: 4, thumbnail: { token: 'tok' } });
   });
 });
