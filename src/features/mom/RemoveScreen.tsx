@@ -57,6 +57,7 @@ export function RemoveScreen({ recording, meeting }: { recording: number; meetin
       edges={['top', 'bottom', 'left', 'right']}
       contentStyle={styles.body}
       testID="mom-remove"
+      header={<PushHeader title={t('mom.removeScreen.title')} />}
       footer={
         <>
           {problem ? (
@@ -68,7 +69,6 @@ export function RemoveScreen({ recording, meeting }: { recording: number; meetin
           <Button label={t('mom.removeScreen.keep')} kind="secondary" onPress={() => router.back()} testID="mom-remove-keep" />
         </>
       }>
-      <PushHeader title={t('mom.removeScreen.title')} />
       {loading ? (
         <StateView loading={!preview.error && !board.error} error={preview.error ?? board.error} onRetry={() => void (preview.error ? preview.refresh() : board.refresh())} testID="mom-remove" />
       ) : card ? (

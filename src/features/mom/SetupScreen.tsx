@@ -163,8 +163,7 @@ export function SetupScreen() {
 
   if (!current) {
     return (
-      <Screen testID="mom-setup">
-        <PushHeader title={t('mom.setup.title')} />
+      <Screen testID="mom-setup" header={<PushHeader title={t('mom.setup.title')} />}>
         <StateView
           loading={list.loading && !list.data}
           error={list.data ? undefined : list.error}
@@ -179,6 +178,7 @@ export function SetupScreen() {
     <Screen
       scroll
       testID="mom-setup"
+      header={<PushHeader title={t('mom.setup.title')} />}
       footer={
         <>
           {outcome && outcome !== 'started' ? (
@@ -207,7 +207,6 @@ export function SetupScreen() {
           )}
         </>
       }>
-      <PushHeader title={t('mom.setup.title')} />
       <View style={styles.group}>
         <Text variant="label" tone="inkSoft">
           {t('mom.setup.programme')}

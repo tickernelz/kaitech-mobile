@@ -52,6 +52,7 @@ export function SignScreen({ programme, meeting }: { programme: number; meeting:
       edges={['top', 'bottom', 'left', 'right']}
       contentStyle={styles.sheet}
       testID="mom-sign"
+      header={<PushHeader title={t('mom.final.signTitle')} />}
       footer={
         <>
           {failure ? (
@@ -68,7 +69,6 @@ export function SignScreen({ programme, meeting }: { programme: number; meeting:
           />
         </>
       }>
-      <PushHeader title={t('mom.final.signTitle')} />
       <Text tone="inkSoft">{t('mom.final.signBody')}</Text>
       {view ? (
         <>
