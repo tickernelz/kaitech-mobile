@@ -2,6 +2,15 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.11 - 2026-11-29
+
+### Changed
+
+- Activity has one scrolling chip row: Mine, Discovery, a divider, then the filters of the chosen source. It replaces the source segment, the filter chips (which wrapped onto two rows) and the full-width "Add a to-do" button. The first item now starts 116 dp higher, and 160 dp higher with the system font at 2.0. Every source and filter choice from before is still there. For a screen reader, the sources and the filters are two separate tab lists (#216, ZHA-8189).
+- "Add a to-do" is a floating glass button on Mine, like New chat in Chat, and sits in the app bar on short windows (#216, ZHA-8189).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
+
 ## 0.20.10 - 2026-11-29
 
 ### Fixed
