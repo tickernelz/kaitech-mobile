@@ -1,15 +1,16 @@
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { useMemo, useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import type { Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth } from '../../layout/windowClass';
+import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { Button } from '../../ui/Button';
+import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
+import { fabClearance } from '../../ui/fabSpace';
 import { Refresh } from '../../ui/Refresh';
 import { RowActions } from '../../ui/RowActions';
 import { textActions } from '../../ui/textActions';
@@ -22,23 +23,22 @@ import { useDueLabel } from './due';
 import { iconOfActivity } from './icons';
 import { byModel, filtered, overviewLimit, tally, type Activity, type Filter, type Meeting, type Overview } from './odoo';
 import { ScheduleSheet, type ScheduleMode } from './ScheduleSheet';
-import { chipBand, chipHeight, chipRowGap, chipSlop, touchTarget } from '../../ui/touch';
-import { choiceLook } from '../../ui/pill';
 
 const filters: Filter[] = ['all', 'overdue', 'today', 'planned'];
 
 export function OdooActivities({
   items,
-  header,
+  sources,
   onScroll,
 }: {
   items: Resource<Overview>;
-  header: ReactElement;
+  sources: ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
+  const { short } = useWindowClass();
   const router = useRouter();
   const { active } = useSession();
   const due = useDueLabel();
@@ -77,34 +77,29 @@ export function OdooActivities({
       <SectionList
         sections={sections}
         keyExtractor={(activity) => String(activity.id)}
-        contentContainerStyle={[styles.list, { paddingBottom: space.lg + tabSpace }]}
+        contentContainerStyle={[styles.list, { paddingBottom: tabSpace + (short ? space.lg : fabClearance) }]}
         stickySectionHeadersEnabled={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
         refreshControl={<Refresh onRefresh={items.refresh} />}
         ListHeaderComponent={
           <View style={styles.head}>
-            {header}
-            <View style={styles.filters} accessibilityRole="tablist" testID="activities-filter">
-              {filters.map((key) => {
-                const on = key === filter;
-                return (
-                  <Pressable
+            <ChipRow inset={space.lg} testID="activities-filter">
+              <ChipGroup testID="activity-sources">{sources}</ChipGroup>
+              <ChipSeparator />
+              <ChipGroup testID="activities-filters">
+                {filters.map((key) => (
+                  <FilterChip
                     key={key}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: on }}
+                    label={t(`activities.filter.${key}`, { count: counts[key] })}
+                    selected={key === filter}
                     onPress={() => setFilter(key)}
-                    hitSlop={chipSlop}
-                    style={[styles.chip, choiceLook(on, colors, { fill: colors.surface, paddingHorizontal: space.md })]}
-                    testID={`activities-filter-${key}`}>
-                    <Text variant="footnote" style={{ color: on ? colors.selectInk : key === 'overdue' && counts.overdue ? colors.dangerInk : colors.ink }}>
-                      {t(`activities.filter.${key}`, { count: counts[key] })}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Button kind="secondary" label={t('activities.addTodo')} onPress={() => setForm({ kind: 'todo' })} testID="activities-add-todo" />
+                    tone={key === 'overdue' && counts.overdue ? 'danger' : undefined}
+                    testID={`activities-filter-${key}`}
+                  />
+                ))}
+              </ChipGroup>
+            </ChipRow>
             {meetings.length ? (
               <View style={styles.block} testID="activities-meetings">
                 <Text variant="callout" tone="inkSoft" accessibilityRole="header">
@@ -226,8 +221,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   list: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
   head: { gap: space.md, paddingBottom: space.sm },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xs, rowGap: chipRowGap, ...chipBand },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
   block: { gap: space.sm },
   footer: { paddingTop: space.md, textAlign: 'center' },
   section: { paddingTop: space.md, paddingBottom: space.xs, paddingHorizontal: space.xs },

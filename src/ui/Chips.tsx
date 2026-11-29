@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { radius, space, stroke, useTheme } from '../theme';
 import { choiceLook } from './pill';
 import { Pressable } from './Pressable';
@@ -38,6 +38,7 @@ export function FilterChip({
   selected,
   onPress,
   role = 'tab',
+  tone,
   accessibilityLabel,
   testID,
   children,
@@ -46,6 +47,7 @@ export function FilterChip({
   selected: boolean;
   onPress: () => void;
   role?: 'tab' | 'radio';
+  tone?: 'danger';
   accessibilityLabel?: string;
   testID?: string;
   children?: ReactNode;
@@ -60,12 +62,25 @@ export function FilterChip({
       hitSlop={chipSlop}
       testID={testID}
       style={[styles.chip, choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.md })]}>
-      <Text variant="callout" style={{ color: selected ? colors.selectInk : colors.ink }}>
+      <Text variant="callout" style={{ color: selected ? colors.selectInk : tone === 'danger' ? colors.dangerInk : colors.ink }}>
         {label}
       </Text>
       {children}
     </Pressable>
   );
+}
+
+export function ChipGroup({ testID, children }: { testID?: string; children: ReactNode }) {
+  return (
+    <View accessibilityRole="tablist" style={styles.group} testID={testID}>
+      {children}
+    </View>
+  );
+}
+
+export function ChipSeparator() {
+  const { colors } = useTheme();
+  return <View style={[styles.separator, { backgroundColor: colors.line }]} />;
 }
 
 export function ChipChoices<T extends string | number>({
@@ -102,5 +117,7 @@ export function ChipChoices<T extends string | number>({
 const styles = StyleSheet.create({
   bar: { flexGrow: 0, marginVertical: chipBand.marginVertical },
   chips: { gap: space.sm, paddingVertical: chipBand.paddingVertical },
+  group: { flexDirection: 'row', gap: space.sm },
+  separator: { width: stroke.thin, alignSelf: 'stretch', marginVertical: space.sm, marginHorizontal: space.xs },
   chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin },
 });

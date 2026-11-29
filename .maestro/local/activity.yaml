@@ -1,0 +1,9 @@
+appId: io.kaitech.mobile
+name: Activity on a phone that is already signed in to a team account - the same journey as signed-in/activity.yaml without signing in
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-chat
+    timeout: 30000
+- runFlow: ../shared/activity-journey.yaml

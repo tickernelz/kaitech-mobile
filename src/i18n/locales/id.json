@@ -1342,6 +1342,7 @@
   },
   "activities": {
     "mine": "Aktivitas saya",
+    "mineShort": "Saya",
     "discovery": "Discovery",
     "pending": "{{count}} aktivitas jatuh tempo",
     "filter": {
