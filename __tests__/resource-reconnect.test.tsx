@@ -68,3 +68,29 @@ it('does not load a failed resource that is no longer on screen', async () => {
   await online();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it('does not load a resource the server refused when the connection returns', async () => {
+  await offline();
+  const fetcher = jest.fn<Promise<string>, []>().mockRejectedValue(Object.assign(new Error('Forbidden'), { code: 'forbidden' }));
+  const { result } = await renderHook(() => useResource('record.42', fetcher));
+  await waitFor(() => expect(result.current.error).toBeDefined());
+  await online();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('loads once more when a request still running at reconnect fails afterwards', async () => {
+  await offline();
+  let fail: (error: unknown) => void = () => undefined;
+  const fetcher = jest
+    .fn<Promise<string>, []>()
+    .mockImplementationOnce(() => new Promise((_, reject) => { fail = reject; }))
+    .mockResolvedValue('meeting');
+  const { result } = await renderHook(() => useResource('mom.meeting.12', fetcher));
+  await waitFor(() => expect(result.current.loading).toBe(true));
+  await online();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await act(async () => fail(new TypeError('Network request failed')));
+  await waitFor(() => expect(result.current.data).toBe('meeting'));
+  expect(result.current.error).toBeUndefined();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

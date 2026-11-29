@@ -152,12 +152,18 @@ function subscribe(key: string, listener: () => void) {
 const shown = new Map<string, Set<() => Promise<void>>>();
 let watchingNetwork = false;
 
+function reloadIfFailed(key: string) {
+  const entry = entries.get(key);
+  const refresh = shown.get(key)?.values().next().value;
+  if (!refresh || entry?.error === undefined || entry.loading || revoked(entry.error)) return;
+  void refresh();
+}
+
 function reloadFailed() {
-  for (const [key, refreshes] of shown) {
-    const entry = entries.get(key);
-    if (entry?.error === undefined || entry.loading) continue;
-    const [refresh] = refreshes;
-    void refresh();
+  for (const key of shown.keys()) {
+    const running = inFlight.get(key)?.run;
+    if (running) void running.then(() => reloadIfFailed(key), () => reloadIfFailed(key));
+    else reloadIfFailed(key);
   }
 }
 
