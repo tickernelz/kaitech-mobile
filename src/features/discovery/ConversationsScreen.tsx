@@ -99,7 +99,7 @@ export function ConversationsScreen({ programme }: { programme: number }) {
           <StateView
             loading={list.loading}
             error={list.error}
-            empty={{ title: t('discovery.thread.emptyTitle') }}
+            empty={{ title: t('discovery.thread.emptyTitle'), icon: 'sparkle' }}
             onRetry={() => void list.refresh()}
           />
         }

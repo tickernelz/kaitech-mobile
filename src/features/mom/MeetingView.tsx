@@ -106,14 +106,14 @@ function Items({ items: all, team, onPlay }: { items: Item[]; team: boolean; onP
   const { colors } = useTheme();
   const [filter, setFilter] = useState<ItemFilter>('all');
   const [type, setType] = useState('');
-  if (!all.length) return <Text tone="inkSoft">{t('mom.detail.noItems')}</Text>;
+  if (!all.length) return <StateView empty={{ title: t('mom.detail.noItems'), icon: 'task' }} testID="meeting-items" />;
   const items = filterItems(all, filter, type);
   const hearable = !!onPlay && items.some((item) => secondsOf(item.at ?? '') !== null);
   return (
     <>
       <Banner text={hearable ? `${t('mom.detail.unverified')} ${t('mom.detail.tapToHear')}` : t('mom.detail.unverified')} />
       <ItemFilters items={all} filter={filter} type={type} onFilter={setFilter} onType={setType} />
-      {items.length ? null : <Text tone="inkSoft">{t('mom.itemFilters.none')}</Text>}
+      {items.length ? null : <StateView empty={{ title: t('mom.itemFilters.none'), icon: 'filter' }} testID="meeting-items-filtered" />}
       {items.map((item) => {
         const seconds = secondsOf(item.at ?? '');
         const playable = onPlay && seconds !== null;
@@ -175,7 +175,7 @@ function Transcript({ recording, onPlay, header }: { recording: number; onPlay: 
           />
         </>
       }
-      ListEmptyComponent={<Text tone="inkSoft">{t('mom.detail.noTranscript')}</Text>}
+      ListEmptyComponent={<StateView empty={{ title: t('mom.detail.noTranscript'), icon: 'minutes' }} testID="meeting-transcript" />}
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
@@ -219,7 +219,7 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
       <View style={styles.fill} testID="mom-meeting">
         <PushHeader title={data?.meeting ?? ''} back={back} />
         {data?.closed ? (
-          <StateView empty={{ title: t('mom.detail.closedTitle'), body: t('mom.detail.closedBody') }} />
+          <StateView empty={{ title: t('mom.detail.closedTitle'), body: t('mom.detail.closedBody'), icon: 'lock' }} />
         ) : (
           <StateView loading={detail.loading || !detail.error} error={detail.error} onRetry={() => void detail.refresh()} testID="meeting" />
         )}

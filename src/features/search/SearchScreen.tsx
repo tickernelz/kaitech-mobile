@@ -263,7 +263,7 @@ export function SearchScreen() {
             <StateView
               loading={loading && !shownHits}
               error={error}
-              empty={shownHits ? { title: t('search.noneTitle'), body: t('search.noneBody') } : undefined}
+              empty={shownHits ? { title: t('search.noneTitle'), body: t('search.noneBody'), icon: 'search' } : undefined}
               testID="search-results"
             />
           ) : (

@@ -82,7 +82,7 @@ export function StateView({
   offline?: boolean;
   loading?: boolean;
   error?: unknown;
-  empty?: { title: string; body?: string; icon?: IconName };
+  empty?: { title: string; body?: string; icon: IconName };
   onRetry?: () => void;
   testID?: string;
 }) {
@@ -96,7 +96,7 @@ export function StateView({
         <Text variant="headline" style={styles.center} accessibilityRole="alert">
           {t('network.offlineTitle')}
         </Text>
-        <Text tone="inkSoft" style={styles.center}>
+        <Text variant="callout" tone="inkSoft" style={styles.center}>
           {t('network.offlineBody')}
         </Text>
       </View>
@@ -122,12 +122,12 @@ export function StateView({
   if (empty) {
     return (
       <View style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
-        {empty.icon ? <Icon name={empty.icon} size={48} color={colors.inkFaint} /> : null}
+        <Icon name={empty.icon} size={48} color={colors.inkFaint} />
         <Text variant="headline" style={styles.center}>
           {empty.title}
         </Text>
         {empty.body ? (
-          <Text tone="inkSoft" style={styles.center}>
+          <Text variant="callout" tone="inkSoft" style={styles.center}>
             {empty.body}
           </Text>
         ) : null}
@@ -142,6 +142,6 @@ export const styles = StyleSheet.create({
   segments: { gap: space.sm, paddingVertical: space.xs },
   segment: { minHeight: 44, borderRadius: radius.pill, borderWidth: stroke.thin, paddingHorizontal: space.lg, justifyContent: 'center' },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
-  state: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl },
+  state: { alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, paddingTop: space.xxl, paddingBottom: space.xl },
   center: { textAlign: 'center' },
 });

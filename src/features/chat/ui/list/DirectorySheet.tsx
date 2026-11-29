@@ -10,6 +10,7 @@ import type { DirectoryPerson } from '../../directory';
 import { loadDirectory, openChatWith } from '../../newConversation';
 import { failureText } from '../actions/failure';
 import { Avatar } from '../Avatar';
+import { StateView } from '../../../discovery/ui';
 
 export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpen: (id: number) => void }) {
   const { t } = useTranslation('chat');
@@ -51,9 +52,7 @@ export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpe
       ) : null}
       {!people && !error ? <ActivityIndicator color={colors.primary} style={styles.state} accessibilityLabel={t('directory.loading')} /> : null}
       {people && !people.length ? (
-        <Text variant="callout" tone="inkSoft" style={styles.state} testID="directory-empty">
-          {t('directory.empty')}
-        </Text>
+        <StateView empty={{ title: t('directory.empty'), icon: 'people' }} testID="directory" />
       ) : null}
       {people?.map((person) => (
         <Pressable

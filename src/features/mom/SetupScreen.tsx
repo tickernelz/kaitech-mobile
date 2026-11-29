@@ -168,7 +168,7 @@ export function SetupScreen() {
         <StateView
           loading={list.loading && !list.data}
           error={list.data ? undefined : list.error}
-          empty={{ title: t('mom.setup.noProgramme') }}
+          empty={{ title: t('mom.setup.noProgramme'), icon: 'compass' }}
           onRetry={() => void list.refresh()}
         />
       </Screen>

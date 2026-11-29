@@ -260,21 +260,19 @@ export function ConversationList({
     </View>
   );
 
-  const empty = (
-    <View style={styles.empty}>
-      <Text variant="headline" style={styles.center}>
-        {inArchive
-          ? archived === null
-            ? t('list.loading')
-            : t('rowActions.archivedEmpty')
-          : error && !conversations.length
-            ? t(`errors.${error === 'network' ? 'network' : 'load'}`)
-            : loaded || !loading
-              ? t(`list.empty.${filter}`)
-              : t('list.loading')}
-      </Text>
-    </View>
-  );
+  const failed = !inArchive && !!error && !conversations.length;
+  const empty =
+    (inArchive && archived === null) || (!inArchive && !failed && !loaded && loading) ? (
+      <StateView loading testID="chat-list" />
+    ) : (
+      <StateView
+        empty={{
+          title: inArchive ? t('rowActions.archivedEmpty') : failed ? t(`errors.${error === 'network' ? 'network' : 'load'}`) : t(`list.empty.${filter}`),
+          icon: inArchive ? 'archive' : failed ? (error === 'network' ? 'cloudOff' : 'alert') : 'chat',
+        }}
+        testID="chat-list"
+      />
+    );
 
   return (
     <View style={styles.flex} testID="chat-list">
@@ -332,7 +330,6 @@ const fabClearance = 56 + space.lg * 2;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
   archiveEntry: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: stroke.thin },
   strong: { fontWeight: '600' },
   header: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm, gap: space.md },
