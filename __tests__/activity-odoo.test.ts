@@ -1,5 +1,6 @@
 import type { Account } from '../src/auth/oauth';
 import { dueOf } from '../src/features/activity/due';
+import { iconOfActivity, iconOfCategory } from '../src/features/activity/icons';
 import { monthCells, offersDaily, orderedTypes } from '../src/features/activity/rules';
 import {
   activityFrom,
@@ -74,6 +75,15 @@ describe('activity rows', () => {
     expect(noteHtml('a < b & c\n\nnext')).toBe('<p>a &lt; b &amp; c</p><p><br></p><p>next</p>');
     expect(plainNote(noteHtml('a < b & c'))).toBe('a < b & c');
     expect(noteHtml('   ')).toBe('');
+  });
+});
+
+describe('row icons', () => {
+  it('never marks an unknown or late activity with a done check', () => {
+    expect(iconOfCategory('default')).toBe('task');
+    expect(iconOfActivity('phonecall', 'today')).toBe('phone');
+    expect(iconOfActivity('default', 'overdue')).toBe('alert');
+    expect(iconOfActivity('phonecall', 'overdue')).toBe('alert');
   });
 });
 
