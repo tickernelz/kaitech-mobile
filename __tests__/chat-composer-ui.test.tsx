@@ -284,7 +284,7 @@ describe('adaptive composer', () => {
     expect(screen.getByLabelText('Show keyboard')).toBeTruthy();
   });
 
-  it('opens the panel as tall as the keyboard plus the format bar it replaces, so the row does not drop', async () => {
+  it('opens the panel as tall as the keyboard plus the format bar and composer gap it replaces, so the row does not drop', async () => {
     mockKeyboard.isVisible = true;
     mockKeyboard.height = 320;
     await show();
@@ -295,7 +295,7 @@ describe('adaptive composer', () => {
     await fireEvent(bar, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 48.8 } } });
     await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
     const box = screen.getByTestId('composer-panel-box', hidden);
-    expect(StyleSheet.flatten(box.props.style).height).toBeCloseTo(320 + 48.8 + 4);
+    expect(StyleSheet.flatten(box.props.style).height).toBeCloseTo(320 + 48.8 + 4 + 8);
   });
 
   it('does not count a format bar that is no longer on screen when the panel opens', async () => {
@@ -309,7 +309,17 @@ describe('adaptive composer', () => {
     await fireEvent(screen.getByTestId('composer-input'), 'selectionChange', { nativeEvent: { selection: { start: 4, end: 4 } } });
     expect(screen.queryByTestId('format-bar')).toBeNull();
     await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
-    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320);
+    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320 + 8);
+  });
+
+  it('hands the bottom inset to the open panel instead of leaving a strip under it', async () => {
+    mockInsetBottom = 24;
+    await show();
+    const padding = () => StyleSheet.flatten(screen.getByTestId('composer').props.style).paddingBottom;
+    expect(padding()).toBe(24 + 8);
+    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    expect(padding()).toBe(0);
+    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(300 + 8);
   });
 
   it('keeps the closed panel mounted but out of reach, so opening it again does not rebuild the emoji grid', async () => {

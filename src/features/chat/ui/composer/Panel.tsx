@@ -6,6 +6,7 @@ import { radius, space, stroke, useTheme } from '../../../../theme';
 import { duration, useMotion } from '../../../../theme/motion';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
+import { useBottomInset } from '../../../../ui/insets';
 import { stickerShelf, type StickerShelf } from '../../composerExtras';
 import type { Result } from '../../messageActions';
 import type { GifMedia, Sticker } from '../../types';
@@ -90,6 +91,7 @@ export function ComposerPanel({
     onResponderTerminate: () => setDrag(null),
   };
   const stickers = shelf?.ok ? shelf.value.packs.flatMap((pack) => pack.stickers) : [];
+  const bottom = useBottomInset(space.sm);
   return (
     <PanelShown.Provider value={shown}>
     <View style={[styles.panel, { backgroundColor: colors.canvas }]} testID="composer-panel">
@@ -128,7 +130,7 @@ export function ComposerPanel({
         )}
       </Animated.View>
       {searching ? null : (
-        <View style={[styles.tabs, { borderTopColor: colors.line }]} accessibilityRole="tablist">
+        <View style={[styles.tabs, { borderTopColor: colors.line, paddingBottom: bottom }]} accessibilityRole="tablist" testID="panel-tabs">
           {panelTabs.map((key) => {
             const selected = key === tab;
             return (
@@ -160,6 +162,6 @@ const styles = StyleSheet.create({
   handleArea: { height: 16, alignItems: 'center', justifyContent: 'center' },
   handle: { width: 32, height: 4, borderRadius: radius.pill },
   content: { flex: 1, paddingHorizontal: space.sm, gap: space.xs },
-  tabs: { flexDirection: 'row', justifyContent: 'center', gap: space.lg, borderTopWidth: stroke.hairline, paddingVertical: space.xs },
+  tabs: { flexDirection: 'row', justifyContent: 'center', gap: space.lg, borderTopWidth: stroke.hairline, paddingTop: space.xs },
   tab: { minWidth: tabWidth, height: tabHeight, borderRadius: tabHeight / 2, alignItems: 'center', justifyContent: 'center' },
 });

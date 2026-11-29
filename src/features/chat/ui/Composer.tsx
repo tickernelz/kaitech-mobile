@@ -429,7 +429,7 @@ export const Composer = forwardRef<
     return () => back.remove();
   }, [closePanel, panel]);
   const panelStyle = useAnimatedStyle(() => ({
-    height: open.get() * (searching ? grown.get() : Math.max(0, grown.get() + keyboard.height.get())),
+    height: open.get() * ((searching ? grown.get() : Math.max(0, grown.get() + keyboard.height.get())) + space.sm),
   }));
   const backspace = () => {
     const next = deleteBefore(text, cursor);
@@ -440,7 +440,8 @@ export const Composer = forwardRef<
   const voiceIn = useMotion(FadeIn.duration(duration.quick));
   const composeIn = useMotion(FadeIn.duration(duration.quick).delay(discarding ? 680 : 0));
   const groupOut = useMotion(FadeOut.duration(duration.quick));
-  const bottom = useBottomInset(space.sm, keyboardVisible || panel);
+  const bottom = useBottomInset(space.sm, keyboardVisible);
+  const liftStyle = useAnimatedStyle(() => ({ paddingBottom: bottom * (1 - open.get()) }));
   const resting = useBottomInset(space.sm);
   const [floatHeight, setFloatHeight] = useState(0);
   useEffect(() => {
@@ -449,7 +450,7 @@ export const Composer = forwardRef<
   const solidCapsule = useSolidCapsule();
 
   return (
-    <View pointerEvents="box-none" style={[styles.container, { paddingBottom: bottom }]} testID="composer">
+    <Animated.View pointerEvents="box-none" style={[styles.container, liftStyle]} testID="composer">
       {queryText !== null && suggestions.length ? (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="mention-suggestions">
           {suggestions.map((person) => (
@@ -617,7 +618,7 @@ export const Composer = forwardRef<
           accessibilityElementsHidden={!panel}
           style={[styles.panelClip, panelStyle]}
           testID="composer-panel-clip">
-          <View style={{ height: target }} testID={panel ? 'composer-panel-box' : undefined}>
+          <View style={{ height: target + space.sm }} testID={panel ? 'composer-panel-box' : undefined}>
             <ComposerPanel
               shown={panel}
               origin={origin}
@@ -651,7 +652,7 @@ export const Composer = forwardRef<
       {extra === 'poll' ? <PollSheet onClose={() => setExtra(null)} onSend={(poll) => { setExtra(null); sendRich({ poll }); }} /> : null}
       {extra === 'location' ? <LocationPicker onClose={() => setExtra(null)} onSend={(location) => { setExtra(null); sendRich({ location }); }} /> : null}
       {extra === 'later' ? <SendLaterSheet busy={laterBusy} onClose={() => setExtra(null)} onPick={(when) => void scheduleAt(when)} /> : null}
-    </View>
+    </Animated.View>
   );
 });
 
