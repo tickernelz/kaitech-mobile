@@ -21,7 +21,7 @@ import { ConnectionBanner } from '../../ui/Banner';
 import { textActions } from '../../ui/textActions';
 import { counts, findings, panel, programmes, type Panel, type Programme } from './api';
 import { CoworkerThread } from './CoworkerThread';
-import { Header } from './Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, rememberProgramme, useLastProgramme, useOpenConversation } from './store';
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
@@ -331,7 +331,7 @@ export function DiscoveryHome() {
   const detail = current ? (
     <View style={styles.fill}>
       <Behind>
-      <Header
+      <PushHeader
         back={false}
         title={t('discovery.thread.title')}
         subtitle={current.name}

@@ -11,7 +11,7 @@ import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Chip, StateView, useErrorText } from '../discovery/ui';
 import { signOff } from './api';
 import { useFinal } from './FinalPanel';
@@ -52,6 +52,7 @@ export function SignScreen({ programme, meeting }: { programme: number; meeting:
       edges={['top', 'bottom', 'left', 'right']}
       contentStyle={styles.sheet}
       testID="mom-sign"
+      header={<PushHeader title={t('mom.final.signTitle')} />}
       footer={
         <>
           {failure ? (
@@ -68,7 +69,6 @@ export function SignScreen({ programme, meeting }: { programme: number; meeting:
           />
         </>
       }>
-      <Header title={t('mom.final.signTitle')} />
       <Text tone="inkSoft">{t('mom.final.signBody')}</Text>
       {view ? (
         <>

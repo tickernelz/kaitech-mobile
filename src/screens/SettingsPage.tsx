@@ -5,29 +5,17 @@ import { StyleSheet, View } from 'react-native';
 import { radius, space, useTheme } from '../theme';
 import { Icon, type IconName } from '../ui/icons';
 import { IconButton } from '../ui/IconButton';
+import { PushHeader } from '../ui/PushHeader';
 import { Screen } from '../ui/Screen';
-import { Text } from '../ui/Text';
 
 export function SettingsPage({ title, children, testID, root = false }: { title: string; children: ReactNode; testID: string; root?: boolean }) {
-  return (
-    <Screen scroll testID={testID} contentStyle={styles.content}>
-      <SettingsHeader title={title} root={root} />
-      {children}
-    </Screen>
-  );
-}
-
-export function SettingsHeader({ title, root = false, trailing }: { title: string; root?: boolean; trailing?: ReactNode }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const close = root ? <IconButton icon="close" label={t('settings.close')} onPress={() => router.back()} testID="settings-close" /> : undefined;
   return (
-    <View style={styles.header}>
-      {root ? null : <IconButton icon="back" label={t('settings.back')} onPress={() => router.back()} testID="settings-back" />}
-      <Text variant="title" accessibilityRole="header" style={styles.title} numberOfLines={1}>
-        {title}
-      </Text>
-      {root ? <IconButton icon="close" label={t('settings.close')} onPress={() => router.back()} testID="settings-close" /> : trailing}
-    </View>
+    <Screen scroll testID={testID} contentStyle={styles.content} header={<PushHeader title={title} back={!root} actions={close} />}>
+      {children}
+    </Screen>
   );
 }
 
@@ -42,7 +30,5 @@ export function RowIcon({ name }: { name: IconName }) {
 
 const styles = StyleSheet.create({
   content: { paddingBottom: space.xxxl, gap: space.xl },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  title: { flex: 1 },
   icon: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

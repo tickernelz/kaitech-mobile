@@ -14,7 +14,7 @@ name: Switch to a named account and sign it out of this phone
     text: ${NAME}
     index: 0
 - tapOn:
-    id: settings-back
+    id: header-back
 - extendedWaitUntil:
     visible:
       id: settings-profile

@@ -11,7 +11,7 @@ import { IconButton } from '../../ui/IconButton';
 import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { StateView } from '../discovery/ui';
 import { useSession } from '../../auth/session';
 import { loadAction, sectionGroups, type SectionGroup, type SectionLink } from './api';
@@ -62,7 +62,7 @@ export function SectionsScreen({ programme, name }: { programme: number; name?: 
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="sections-screen">
-      <Header title={t('records.sections')} subtitle={name} />
+      <PushHeader title={t('records.sections')} subtitle={name} />
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"

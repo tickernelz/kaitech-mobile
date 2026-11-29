@@ -14,7 +14,7 @@ import { Screen } from '../../ui/Screen';
 import { Switch } from '../../ui/Switch';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { useCurrentProgramme } from '../discovery/Home';
 import { Icon } from '../../ui/icons';
 import { Segmented, StateView, useErrorText } from '../discovery/ui';
@@ -164,8 +164,7 @@ export function SetupScreen() {
 
   if (!current) {
     return (
-      <Screen testID="mom-setup">
-        <Header title={t('mom.setup.title')} />
+      <Screen testID="mom-setup" header={<PushHeader title={t('mom.setup.title')} />}>
         <StateView
           loading={list.loading && !list.data}
           error={list.data ? undefined : list.error}
@@ -180,6 +179,7 @@ export function SetupScreen() {
     <Screen
       scroll
       testID="mom-setup"
+      header={<PushHeader title={t('mom.setup.title')} />}
       footer={
         <>
           {outcome && outcome !== 'started' ? (
@@ -208,7 +208,6 @@ export function SetupScreen() {
           )}
         </>
       }>
-      <Header title={t('mom.setup.title')} />
       <View style={styles.group}>
         <Text variant="label" tone="inkSoft">
           {t('mom.setup.programme')}

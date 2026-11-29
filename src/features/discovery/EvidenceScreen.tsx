@@ -17,7 +17,7 @@ import { textActions } from '../../ui/textActions';
 import { evidencePage, evidence as readEvidence, findings as readFindings, programmes, type Evidence, type EvidenceKind, type Finding } from './api';
 import { parseServerDate } from './dates';
 import { findingTone, FindingView } from './FindingView';
-import { Header } from './Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { sourceIcon, sourceLabelKey } from './sources';
 import { Icon } from '../../ui/icons';
 import { Chip, Segmented, StateView } from './ui';
@@ -221,7 +221,7 @@ export function EvidenceScreen({ programme, initial = 'findings' }: { programme:
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="evidence-screen">
-      <Header title={t('discovery.home.evidenceAndFindings')} subtitle={name} />
+      <PushHeader title={t('discovery.home.evidenceAndFindings')} subtitle={name} />
       <View style={styles.fill}>
         {view === 'findings' ? <Panes list={list} detail={detail} /> : list}
       </View>

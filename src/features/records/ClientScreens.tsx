@@ -13,7 +13,7 @@ import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { parseServerDate } from '../discovery/dates';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { KtBlockView } from '../discovery/KtBlockView';
 import { KtDiagram } from '../discovery/kt/Diagram';
 import { Chip, StateView } from '../discovery/ui';
@@ -27,7 +27,7 @@ function Shell({ title, subtitle, children, testID }: { title: string; subtitle?
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
-      <Header title={title} subtitle={subtitle} />
+      <PushHeader title={title} subtitle={subtitle} />
       {children}
     </SafeAreaView>
   );
@@ -250,7 +250,7 @@ export function WatchScreen({ id }: { id: number }) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xxl, gap: space.md, width: '100%', maxWidth: 720, alignSelf: 'center' },
-  passage: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: 4 },
+  passage: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs },
   summary: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

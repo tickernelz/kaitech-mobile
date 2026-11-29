@@ -49,7 +49,7 @@ onFlowStart:
     env:
       SCREEN: n2-restored
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-language
 - scrollUntilVisible:

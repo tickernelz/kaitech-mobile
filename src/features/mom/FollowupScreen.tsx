@@ -13,7 +13,7 @@ import { Row, Section } from '../../ui/List';
 import { Slider } from '../../ui/Slider';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, StateView, useErrorText } from '../discovery/ui';
 import { StatusChip, useDueLabel } from './followupParts';
 import { agree, archive, canWork, followupItem, markDone, recordProgress, type FollowupItem } from './followups';
@@ -54,7 +54,7 @@ export function FollowupScreen({ id }: { id: number }) {
   if (!data) {
     return (
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followup">
-        <Header title={t('mom.followups.title')} />
+        <PushHeader title={t('mom.followups.title')} />
         <StateView loading={!item.error} error={item.error} onRetry={() => void item.refresh()} testID="followup" />
       </SafeAreaView>
     );
@@ -79,7 +79,7 @@ export function FollowupScreen({ id }: { id: number }) {
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followup">
-      <Header
+      <PushHeader
         title={data.code || t('mom.followups.title')}
         subtitle={data.meeting ? data.meeting.name : undefined}
         actions={<IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="followup-more" />}

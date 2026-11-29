@@ -11,7 +11,7 @@ import { Button } from '../../ui/Button';
 import { IconButton } from '../../ui/IconButton';
 import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Chip, StateView } from '../discovery/ui';
 import {
   callButton,
@@ -285,7 +285,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
   if (!loaded || !record) {
     return (
       <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]}>
-        <Header title={holder.title ?? ''} />
+        <PushHeader title={holder.title ?? ''} />
         <StateView loading={!error} error={error} onRetry={() => (setError(null), void reload())} testID="record" />
       </SafeAreaView>
     );
@@ -351,7 +351,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="record-screen">
-      <Header
+      <PushHeader
         title={titleText || t('records.new')}
         subtitle={status || undefined}
         actions={!editing && moreItems.length ? <IconButton icon="more" label={t('records.more')} onPress={() => setMore(true)} testID="record-more" /> : undefined}

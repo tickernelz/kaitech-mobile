@@ -27,7 +27,7 @@ name: External account - every Settings screen a client sees opens without a ref
     id: profile-error
 - takeScreenshot: es1-profile
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-account
 - extendedWaitUntil:
@@ -38,7 +38,7 @@ name: External account - every Settings screen a client sees opens without a ref
     id: settings-account-error
 - takeScreenshot: es2-account
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-appearance
 - extendedWaitUntil:
@@ -47,7 +47,7 @@ name: External account - every Settings screen a client sees opens without a ref
     timeout: 20000
 - takeScreenshot: es3-appearance
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-language
 - extendedWaitUntil:
@@ -56,7 +56,7 @@ name: External account - every Settings screen a client sees opens without a ref
     timeout: 20000
 - takeScreenshot: es4-language
 - tapOn:
-    id: settings-back
+    id: header-back
 - scrollUntilVisible:
     element:
       id: settings-security
@@ -81,7 +81,7 @@ name: External account - every Settings screen a client sees opens without a ref
     id: totp-error
 - takeScreenshot: es6-two-step
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: security-passkeys
 - extendedWaitUntil:
@@ -92,7 +92,7 @@ name: External account - every Settings screen a client sees opens without a ref
     id: passkeys-error
 - takeScreenshot: es7-passkeys
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: security-devices
 - extendedWaitUntil:
@@ -105,6 +105,6 @@ name: External account - every Settings screen a client sees opens without a ref
     id: devices-error
 - takeScreenshot: es8-devices
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
-    id: settings-back
+    id: header-back

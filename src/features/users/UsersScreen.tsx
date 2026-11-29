@@ -10,7 +10,7 @@ import { roles, type Role } from '../../auth/access';
 import { useSession } from '../../auth/session';
 import { useAccess } from '../../auth/useAccess';
 import { readableWidth, useLargeText } from '../../layout/windowClass';
-import { SettingsHeader } from '../../screens/SettingsPage';
+import { PushHeader } from '../../ui/PushHeader';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { choose, notify } from '../../ui/dialog';
@@ -208,9 +208,7 @@ export function UsersScreen() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="users-screen">
-      <View style={styles.bar}>
-        <SettingsHeader title={t('users.title')} trailing={<Button kind="secondary" label={t('users.invite.open')} onPress={() => setInviting(true)} testID="users-invite" />} />
-      </View>
+      <PushHeader title={t('users.title')} actions={<Button kind="secondary" label={t('users.invite.open')} onPress={() => setInviting(true)} testID="users-invite" />} />
       <FlatList
         data={error || (!people.length && loading) ? [] : people}
         keyExtractor={(person) => String(person.id)}
@@ -258,7 +256,6 @@ export function UsersScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  bar: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   head: { gap: space.md, paddingBottom: space.sm },
   list: { paddingHorizontal: space.xl, paddingBottom: space.xxxl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   chipBar: { marginVertical: chipBand.marginVertical },

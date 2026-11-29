@@ -97,7 +97,7 @@ onFlowStart:
 - tapOn:
     id: language-system
 - tapOn:
-    id: settings-back
+    id: header-back
 - scrollUntilVisible:
     element:
       id: settings-sign-out

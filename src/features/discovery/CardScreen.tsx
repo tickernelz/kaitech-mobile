@@ -12,7 +12,7 @@ import { Button } from '../../ui/Button';
 import { Row } from '../../ui/List';
 import { card as readCard, openCards, type Card } from './api';
 import { DecisionCard } from './DecisionCard';
-import { Header } from './Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { openConversation } from './store';
 import { StateView } from './ui';
 
@@ -68,7 +68,7 @@ export function CardScreen({ id, programme, conversation }: { id: number; progra
   );
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="card-screen">
-      <Header title={t('discovery.card.title')} />
+      <PushHeader title={t('discovery.card.title')} />
       <View style={styles.fill}>
         <Panes list={windowClass === 'expanded' ? list : <CardDetail id={selected} programme={programme} conversation={conversation} />} detail={<CardDetail key={selected} id={selected} programme={programme} conversation={selected === id ? conversation : undefined} />} />
       </View>

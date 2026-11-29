@@ -12,7 +12,7 @@ import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { useCurrentProgramme } from '../discovery/Home';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { Card, Segmented, StateView, useErrorText } from '../discovery/ui';
 import { ChoiceRow, FollowupLine } from './followupParts';
 import { followupBoard, followupStatuses, rescan, type FeedEntry, type FollowupBoard, type FollowupMeeting, type FollowupStatus } from './followups';
@@ -153,7 +153,7 @@ export function FollowupsScreen() {
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followups">
-      <Header
+      <PushHeader
         title={t('mom.followups.title')}
         subtitle={current?.name}
         actions={programme ? <IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="followups-more" /> : undefined}

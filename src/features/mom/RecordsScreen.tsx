@@ -7,7 +7,7 @@ import { useResource } from '../../api/resource';
 import { readableWidth } from '../../layout/windowClass';
 import { space, useTheme } from '../../theme';
 import { SearchField } from '../../ui/SearchField';
-import { Header } from '../discovery/Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { StateView } from '../discovery/ui';
 import { ChoiceRow } from './followupParts';
 import { Line, SmallButton } from './parts';
@@ -40,7 +40,7 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`mom-records-${kind}`}>
-      <Header title={t(`mom.records.${kind}`)} subtitle={page.data ? t('mom.records.count', { count: page.data.total }) : undefined} />
+      <PushHeader title={t(`mom.records.${kind}`)} subtitle={page.data ? t('mom.records.count', { count: page.data.total }) : undefined} />
       <FlatList
         data={lines}
         keyExtractor={(line) => String(line.id)}

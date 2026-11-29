@@ -50,7 +50,7 @@ onFlowStart:
 - assertVisible:
     text: .*Asia/Jakarta.*
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-notifications
 - extendedWaitUntil:
@@ -62,7 +62,7 @@ onFlowStart:
     env:
       SCREEN: p3-notifications
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-language
 - scrollUntilVisible:
@@ -74,7 +74,7 @@ onFlowStart:
     env:
       SCREEN: p4-language
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: settings-security
 - extendedWaitUntil:
@@ -98,7 +98,7 @@ onFlowStart:
 - assertVisible:
     id: devices-revoke-all
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: security-totp
 - extendedWaitUntil:
@@ -106,7 +106,7 @@ onFlowStart:
       id: (totp-start|totp-disable)
     timeout: 30000
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: security-passkeys
 - extendedWaitUntil:
@@ -126,7 +126,7 @@ onFlowStart:
 - assertNotVisible:
     id: passkey-add-sheet
 - tapOn:
-    id: settings-back
+    id: header-back
 - tapOn:
     id: security-api-keys
 - extendedWaitUntil:

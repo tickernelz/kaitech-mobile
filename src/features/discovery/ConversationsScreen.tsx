@@ -15,7 +15,7 @@ import { RowActions } from '../../ui/RowActions';
 import { deferUndoable } from '../../ui/undo';
 import { putAwayConversation, renameConversation, type Conversation } from './api';
 import { parseServerDate } from './dates';
-import { Header } from './Header';
+import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, useOpenConversation } from './store';
 import { StateView } from './ui';
 import { useLatestConversation } from './useLatestConversation';
@@ -59,7 +59,7 @@ export function ConversationsScreen({ programme }: { programme: number }) {
   };
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="conversations">
-      <Header title={t('discovery.home.conversations')} />
+      <PushHeader title={t('discovery.home.conversations')} />
       <View style={styles.action}>
         <Button kind="secondary" label={t('discovery.thread.new')} onPress={() => choose(null)} testID="conversation-new" />
       </View>
