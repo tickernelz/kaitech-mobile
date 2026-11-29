@@ -14,7 +14,7 @@ import { intlLocale } from '../../i18n/language';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { TopAppBar, useScrolledUnder } from '../../ui/AppBar';
+import { TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { notify, prompt } from '../../ui/dialog';
@@ -277,7 +277,6 @@ export function ClientHome() {
   const { colors } = useTheme();
   const { active } = useSession();
   const tabSpace = useTabBarSpace();
-  const bar = useScrolledUnder();
   const errorText = useErrorText();
   const home = useResource('client.home', clientHome, 30_000);
   const [busy, setBusy] = useState<string | null>(null);
@@ -299,11 +298,9 @@ export function ClientHome() {
   };
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-home">
-      <TopAppBar title={t('tabs.home')} scrolled={bar.scrolled} actions={<HeaderActions />} />
+      <TopAppBar title={t('tabs.home')} actions={<HeaderActions />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.lg + tabSpace }]}
-        onScroll={bar.onScroll}
-        scrollEventThrottle={16}
         refreshControl={<Refresh onRefresh={home.refresh} />}>
         <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} testID="home-connection" />
         {active && blocks.length ? (

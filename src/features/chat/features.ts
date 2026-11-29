@@ -80,6 +80,27 @@ export function featuresFromSession(info: unknown): ChatFeatures {
   };
 }
 
+export function featuresFromCache(value: unknown): ChatFeatures {
+  if (!isRecord(value)) return noFeatures;
+  const pick = <K extends keyof ChatFeatures>(key: K, valid: (item: unknown) => boolean): ChatFeatures[K] => (valid(value[key]) ? (value[key] as ChatFeatures[K]) : noFeatures[key]);
+  const flag = (item: unknown) => typeof item === 'boolean';
+  const count = (item: unknown) => item === null || (typeof item === 'number' && Number.isFinite(item));
+  return {
+    on: Array.isArray(value.on) ? value.on.filter((item): item is string => typeof item === 'string') : [],
+    isAdmin: pick('isAdmin', flag),
+    canMakeTask: pick('canMakeTask', flag),
+    readByAdmin: pick('readByAdmin', flag),
+    channelAdmin: pick('channelAdmin', flag),
+    agentPartnerIds: pick('agentPartnerIds', (item) => Array.isArray(item) && item.every((id) => typeof id === 'number')),
+    coworkerPartnerId: pick('coworkerPartnerId', count),
+    translateAuto: pick('translateAuto', flag),
+    translateLanguage: pick('translateLanguage', (item) => item === null || typeof item === 'string'),
+    urgentQuota: pick('urgentQuota', count),
+    urgentLeft: pick('urgentLeft', count),
+    internalGroupId: pick('internalGroupId', count),
+  };
+}
+
 export function urgentLeftFrom(storeData: unknown): number | null {
   const globals = isRecord(storeData) && isRecord(storeData.Store) ? storeData.Store : null;
   return globals ? numberOr(globals.kaitech_chat_urgent_left) : null;

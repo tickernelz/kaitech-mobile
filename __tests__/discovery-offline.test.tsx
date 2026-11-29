@@ -2,25 +2,12 @@ import { act, render, screen, waitFor } from '@testing-library/react-native';
 import type { NetworkState } from 'expo-network';
 
 require('../src/i18n');
+const network = require('./fixtures/network') as typeof import('./fixtures/network');
 
 const mockAccount = { id: 'u2_disc', origin: 'https://odoo.test', db: 'lab0', userId: 2, partnerId: 3, deviceId: 4, name: 'T', login: 't', signedInAt: 0 };
-const mockNetwork: { state: Partial<NetworkState>; listeners: Set<() => void> } = { state: { isConnected: true, isInternetReachable: true }, listeners: new Set() };
 const mockApi = { programmes: jest.fn(), panel: jest.fn(), findings: jest.fn(), counts: jest.fn() };
 
-jest.mock('expo-network', () => {
-  const { useSyncExternalStore } = require('react');
-  return {
-    useNetworkState: () =>
-      useSyncExternalStore(
-        (listener: () => void) => {
-          mockNetwork.listeners.add(listener);
-          return () => mockNetwork.listeners.delete(listener);
-        },
-        () => mockNetwork.state,
-      ),
-    addNetworkStateListener: () => ({ remove: () => undefined }),
-  };
-});
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
@@ -69,10 +56,7 @@ const panelData = {
 };
 
 async function setNetwork(state: Partial<NetworkState>) {
-  await act(() => {
-    mockNetwork.state = state;
-    mockNetwork.listeners.forEach((listener) => listener());
-  });
+  await act(() => network.setNetwork(state));
 }
 
 it('shows a failed reload of an empty programme list as an error, not as empty', async () => {

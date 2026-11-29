@@ -28,6 +28,8 @@ jest.mock('../src/auth/session', () => ({
 }));
 jest.mock('../src/api/odoo', () => ({ bearer: jest.fn(), route: jest.fn(), sessionCookie: jest.fn(), onSessionOpened: jest.fn(), ApiError: class extends Error {} }));
 jest.mock('../src/features/chat/db', () => ({
+  cachedSummary: () => null,
+  storeSummary: jest.fn(),
   allPendingFileUris: () => [],
   cachedConversations: () => [],
   cachedMessages: () => [],

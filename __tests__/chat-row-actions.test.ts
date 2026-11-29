@@ -21,6 +21,8 @@ jest.mock('../src/features/call/native', () => ({ callNative: () => ({ isInPictu
 jest.mock('../src/features/people/photos', () => ({ notePhotos: jest.fn(), notePhotoList: jest.fn() }));
 jest.mock('../src/auth/session', () => ({ onAccountForgotten: () => () => undefined, markExpired: jest.fn(), tokenFor: jest.fn(async () => null) }));
 jest.mock('../src/features/chat/db', () => ({
+  cachedSummary: () => null,
+  storeSummary: jest.fn(),
   allPendingFileUris: () => [],
   cachedConversations: () => [],
   cachedMessages: () => [],

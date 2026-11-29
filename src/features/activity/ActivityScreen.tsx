@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResource } from '../../api/resource';
 import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
-import { TopAppBar, useScrolledUnder } from '../../ui/AppBar';
+import { TopAppBar } from '../../ui/AppBar';
 import { FilterChip } from '../../ui/Chips';
 import { Fab } from '../../ui/Fab';
 import { IconButton } from '../../ui/IconButton';
@@ -26,7 +26,6 @@ export function ActivityScreen() {
   const [adding, setAdding] = useState(false);
   const odoo = useActivityOverview();
   const discovery = useResource('activity.discovery', briefing, 30_000);
-  const bar = useScrolledUnder();
   const mine = source === 'odoo';
   const sources = (
     <>
@@ -45,7 +44,6 @@ export function ActivityScreen() {
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-activity">
       <TopAppBar
         title={t('tabs.activity')}
-        scrolled={bar.scrolled}
         actions={
           <>
             {mine && short ? <IconButton icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
@@ -54,9 +52,9 @@ export function ActivityScreen() {
         }
       />
       {mine ? (
-        <OdooActivities items={odoo} sources={sources} onScroll={bar.onScroll} />
+        <OdooActivities items={odoo} sources={sources} />
       ) : (
-        <DiscoveryActivities items={discovery} sources={sources} onScroll={bar.onScroll} />
+        <DiscoveryActivities items={discovery} sources={sources} />
       )}
       {mine && !short ? <Fab icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
       {adding ? (

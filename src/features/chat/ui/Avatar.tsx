@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
+import { StyleSheet, View } from 'react-native';
 import { avatarFill, useTheme } from '../../../theme';
 import { initials } from '../../../screens/initials';
 import { Text } from '../../../ui/Text';
@@ -49,8 +50,17 @@ export const Avatar = memo(function Avatar({
           {initials(name)}
         </Text>
       )}
-      {small ? <Image source={small} fadeDuration={0} style={[StyleSheet.absoluteFill, round]} testID="avatar-small" /> : null}
-      {medium ? <Image source={medium} fadeDuration={0} style={[StyleSheet.absoluteFill, round]} testID="avatar-medium" /> : null}
+      {small ? (
+        <Image
+          source={medium ?? small}
+          placeholder={medium ? small : undefined}
+          recyclingKey={(medium ?? small).uri}
+          cachePolicy="memory-disk"
+          transition={0}
+          style={[StyleSheet.absoluteFill, round]}
+          testID="avatar-image"
+        />
+      ) : null}
     </View>
   );
 });

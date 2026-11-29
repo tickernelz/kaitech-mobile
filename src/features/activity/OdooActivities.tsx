@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SectionList, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import type { Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -29,11 +29,9 @@ const filters: Filter[] = ['all', 'overdue', 'today', 'planned'];
 export function OdooActivities({
   items,
   sources,
-  onScroll,
 }: {
   items: Resource<Overview>;
   sources: ReactNode;
-  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -79,8 +77,6 @@ export function OdooActivities({
         keyExtractor={(activity) => String(activity.id)}
         contentContainerStyle={[styles.list, { paddingBottom: tabSpace + (short ? space.lg : fabClearance) }]}
         stickySectionHeadersEnabled={false}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
         refreshControl={<Refresh onRefresh={items.refresh} />}
         ListHeaderComponent={
           <View style={styles.head}>

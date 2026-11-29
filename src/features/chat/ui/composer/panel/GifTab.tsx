@@ -1,12 +1,12 @@
 import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
-import { useNetworkState } from 'expo-network';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, TextInput, View, type LayoutChangeEvent } from 'react-native';
 import { radius, space, useTheme } from '../../../../../theme';
 import { ChipRow, FilterChip } from '../../../../../ui/Chips';
 import { Text } from '../../../../../ui/Text';
+import { useOnline } from '../../../../../api/network';
 import { useChat } from '../../../chat';
 import { gifCategories, gifPage, type GifCategory } from '../../../composerExtras';
 import type { GifMedia } from '../../../types';
@@ -30,7 +30,6 @@ export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: st
   const search = query.trim() || category?.query || '';
   const page = usePaged(gifPage, search, 'gif');
   const visible = useVisiblePlaying();
-  const network = useNetworkState();
   const problem = problemOf(page.failure);
   useEffect(() => {
     let live = true;
@@ -39,7 +38,7 @@ export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: st
       live = false;
     };
   }, []);
-  const online = network.isConnected !== false;
+  const online = useOnline();
   const [wasOnline, setWasOnline] = useState(online);
   if (online !== wasOnline) {
     setWasOnline(online);
