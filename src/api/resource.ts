@@ -3,6 +3,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { Account } from '../auth/oauth';
 import { onAccountForgotten, useSession } from '../auth/session';
+import { onNetworkChange } from './network';
 
 type Entry = { data?: unknown; error?: unknown; at: number; loading: boolean };
 
@@ -148,6 +149,34 @@ function subscribe(key: string, listener: () => void) {
   };
 }
 
+const shown = new Map<string, Set<() => Promise<void>>>();
+let watchingNetwork = false;
+
+function reloadFailed() {
+  for (const [key, refreshes] of shown) {
+    const entry = entries.get(key);
+    if (entry?.error === undefined || entry.loading) continue;
+    const [refresh] = refreshes;
+    void refresh();
+  }
+}
+
+function show(key: string, refresh: () => Promise<void>) {
+  if (!watchingNetwork) {
+    watchingNetwork = true;
+    onNetworkChange((online) => {
+      if (online) reloadFailed();
+    });
+  }
+  let refreshes = shown.get(key);
+  if (!refreshes) shown.set(key, (refreshes = new Set()));
+  refreshes.add(refresh);
+  return () => {
+    refreshes.delete(refresh);
+    if (refreshes.size === 0) shown.delete(key);
+  };
+}
+
 export type Resource<T> = {
   data: T | undefined;
   error: unknown;
@@ -180,5 +209,6 @@ export function useResource<T>(
   }, [key, staleMs, refresh]);
   useEffect(refreshIfStale, [refreshIfStale, entry.at]);
   useFocusEffect(refreshIfStale);
+  useEffect(() => (key ? show(key, refresh) : undefined), [key, refresh]);
   return { data: entry.data as T | undefined, error: entry.error, loading: entry.loading, refresh, key };
 }

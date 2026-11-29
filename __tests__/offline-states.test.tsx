@@ -153,6 +153,24 @@ describe('MomHome connection states', () => {
     await view.unmount();
   });
 
+  it('reloads a failed list once when the connection returns', async () => {
+    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    const view = await render(<MomHome />);
+    await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
+    await setNetwork({ isConnected: false });
+    mockBoard.mockRejectedValue(new TypeError('Network request failed'));
+    await act(async () => {
+      await resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+    });
+    const before = mockBoard.mock.calls.length;
+    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    await setNetwork({ isConnected: true, isInternetReachable: true });
+    await waitFor(() => expect(screen.queryByTestId('mom-connection-failed')).toBeNull());
+    await act(async () => undefined);
+    expect(mockBoard.mock.calls.length - before).toBe(1);
+    await view.unmount();
+  });
+
   it('shows a failed reload of an empty list as an error, not as empty', async () => {
     mockBoard.mockResolvedValue({ meetings: [], total: 0 });
     const view = await render(<MomHome />);
