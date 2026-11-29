@@ -11,6 +11,8 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: { View, createAnimatedComponent: (component: unknown) => component },
     Easing: chain(),
+    FadeIn: chain(),
+    FadeOut: chain(),
     useReducedMotion: () => true,
     useSharedValue: (value: unknown) => {
       const { useRef } = jest.requireActual('react');

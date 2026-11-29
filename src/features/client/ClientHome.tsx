@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { bearerHeaders } from '../../api/odoo';
 import { useConnection } from '../../api/network';
@@ -14,6 +15,7 @@ import { intlLocale } from '../../i18n/language';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { duration, useArrival, useMotion } from '../../theme/motion';
 import { TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
@@ -28,6 +30,9 @@ import { askCorrection, clientHome, handOver, interviewUrl, minutesFilePath, rep
 import { dayLabel, documentWaits, isQuiet, todoWaits, type Minutes, type ProgrammeBlock } from './home';
 
 type Act = (key: string, work: () => Promise<boolean | void>, done?: string) => Promise<void>;
+
+const contentIn = FadeIn.duration(duration.base);
+const skeletonOut = FadeOut.duration(duration.quick);
 
 function openMinutes(account: Account, item: Minutes) {
   openPdf({
@@ -258,8 +263,14 @@ function Programme({ block, account, busy, act }: { block: ProgrammeBlock; accou
 
 function Skeleton() {
   const { colors } = useTheme();
+  const leave = useMotion(skeletonOut);
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="home-skeleton">
+    <Animated.View
+      exiting={leave}
+      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      testID="home-skeleton">
       {[0.6, 0.8, 0.7].map((width, index) => (
         <View key={index} style={styles.line}>
           <View style={styles.lineText}>
@@ -268,7 +279,7 @@ function Skeleton() {
           </View>
         </View>
       ))}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -281,6 +292,7 @@ export function ClientHome() {
   const home = useResource('client.home', clientHome, 30_000);
   const [busy, setBusy] = useState<string | null>(null);
   const blocks = home.data ?? [];
+  const arrive = useArrival(!home.data, contentIn);
   const connection = useConnection({ shown: blocks.length > 0, failed: home.error !== undefined, refresh: () => void home.refresh() });
   const act: Act = async (key, work, done) => {
     if (busy) return;
@@ -302,9 +314,11 @@ export function ClientHome() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.lg + tabSpace }]}
         refreshControl={<Refresh onRefresh={home.refresh} />}>
-        <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} testID="home-connection" />
+        <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} parentGap={space.lg} testID="home-connection" />
         {active && blocks.length ? (
-          blocks.map((block) => <Programme key={block.engagementId} block={block} account={active} busy={busy} act={act} />)
+          <Animated.View entering={arrive} style={styles.stack}>
+            {blocks.map((block) => <Programme key={block.engagementId} block={block} account={active} busy={busy} act={act} />)}
+          </Animated.View>
         ) : home.loading && !home.data && connection.online ? (
           <Skeleton />
         ) : (
@@ -325,6 +339,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg },
+  stack: { gap: space.lg },
   card: { borderRadius: radius.card, borderWidth: 1, overflow: 'hidden', paddingVertical: space.sm },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
   quiet: { paddingHorizontal: space.lg, paddingBottom: space.sm },

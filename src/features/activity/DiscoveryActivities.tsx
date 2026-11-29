@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../ui/Pressable';
 import { update, type Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -9,6 +10,7 @@ import { useFormatters } from '../../i18n';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { duration, useArrival } from '../../theme/motion';
 import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { ToggleRow } from '../../ui/List';
 import { Refresh } from '../../ui/Refresh';
@@ -25,6 +27,8 @@ import { offersDaily } from './rules';
 type Filter = 'waiting' | 'all';
 
 const filters: Filter[] = ['waiting', 'all'];
+
+const rowIn = FadeIn.duration(duration.base);
 
 const waitingKinds = new Set(['card', 'coworker_asks', 'answer', 'chase']);
 
@@ -53,6 +57,7 @@ export function DiscoveryActivities({
   const [failed, setFailed] = useState<string | null>(null);
   const shown = (items.data?.items ?? []).filter((item) => filter === 'all' || waitingKinds.has(item.kind));
   const daily = items.data ? offersDaily(items.data.daily) : null;
+  const arrive = useArrival(!items.data, rowIn);
 
   const open = (item: BriefingItem) => {
     if (!active) return;
@@ -110,6 +115,7 @@ export function DiscoveryActivities({
       renderItem={({ item, index }) => {
         const since = parseServerDate(item.since);
         return (
+          <Animated.View entering={arrive}>
           <RowActions
             title={item.headline}
             subtitle={item.engagement}
@@ -152,6 +158,7 @@ export function DiscoveryActivities({
               </Pressable>
             )}
           </RowActions>
+          </Animated.View>
         );
       }}
       ListEmptyComponent={

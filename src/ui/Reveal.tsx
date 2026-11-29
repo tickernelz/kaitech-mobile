@@ -3,13 +3,26 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing, useMotion } from '../theme/motion';
 
-export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; gap?: number; testID?: string; children: ReactNode }) {
+export function Reveal({
+  shown,
+  gap = 0,
+  parentGap = 0,
+  testID,
+  children,
+}: {
+  shown: boolean;
+  gap?: number;
+  parentGap?: number;
+  testID?: string;
+  children: ReactNode;
+}) {
   const time = useMotion(duration.base) ?? 0;
   const [mounted, setMounted] = useState(shown);
   const [kept, setKept] = useState<ReactNode>(children);
   const progress = useSharedValue(shown ? 1 : 0);
   const height = useSharedValue(0);
   if (shown && !mounted) setMounted(true);
+  if (!shown && mounted && time === 0) setMounted(false);
   if (shown && kept !== children) setKept(children);
   useEffect(() => {
     progress.set(withTiming(shown ? 1 : 0, { duration: time, easing: easing.standard }));
@@ -24,8 +37,8 @@ export function Reveal({ shown, gap = 0, testID, children }: { shown: boolean; g
   });
   if (!mounted) return null;
   return (
-    <Animated.View style={[styles.clip, style]} testID={testID}>
-      <View style={{ paddingTop: gap }} onLayout={(event: LayoutChangeEvent) => height.set(event.nativeEvent.layout.height)}>
+    <Animated.View style={[styles.clip, parentGap ? { marginBottom: -parentGap } : null, style]} testID={testID}>
+      <View style={{ paddingTop: gap, paddingBottom: parentGap }} onLayout={(event: LayoutChangeEvent) => height.set(event.nativeEvent.layout.height)}>
         {shown ? children : kept}
       </View>
     </Animated.View>

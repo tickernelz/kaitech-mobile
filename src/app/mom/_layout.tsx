@@ -1,12 +1,12 @@
 import { Stack } from 'expo-router';
+import { useStackOptions } from '../../layout/stackOptions';
 import { TeamOnly } from '../../screens/Gate';
-import { useTheme } from '../../theme';
 
 export default function MomLayout() {
-  const { colors } = useTheme();
+  const stackOptions = useStackOptions();
   return (
     <TeamOnly>
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+    <Stack screenOptions={stackOptions}>
       <Stack.Screen name="[meeting]" />
       <Stack.Screen name="new" />
       <Stack.Screen name="record" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />

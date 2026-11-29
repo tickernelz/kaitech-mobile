@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
@@ -14,6 +15,7 @@ import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { radius, space, stroke, useTheme } from '../../theme';
+import { duration, useArrival } from '../../theme/motion';
 import { Section } from '../../ui/List';
 import { RowActions, type RowBind } from '../../ui/RowActions';
 import { RowIcon } from '../../ui/RowIcon';
@@ -30,6 +32,8 @@ import { Behind } from '../../ui/cover';
 import { Card, Chip, StateView } from './ui';
 import { useLatestConversation } from './useLatestConversation';
 import { Refresh } from '../../ui/Refresh';
+
+const contentIn = FadeIn.duration(duration.base);
 
 export function useCurrentProgramme(): { list: ReturnType<typeof useResource<Programme[]>>; current: Programme | null } {
   const { active } = useSession();
@@ -219,6 +223,8 @@ export function DiscoveryHome() {
     refresh,
   });
 
+  const arrive = useArrival(!programmePanel.data, contentIn);
+
   const home = (
     <View style={styles.fill}>
       <TopAppBar title={t('tabs.discovery')} actions={<HeaderActions />} />
@@ -226,7 +232,7 @@ export function DiscoveryHome() {
         contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
         refreshControl={<Refresh onRefresh={refresh} />}
         testID="discovery-home">
-        <ConnectionBanner notice={connection.notice} onRetry={refresh} testID="discovery-connection" />
+        <ConnectionBanner notice={connection.notice} onRetry={refresh} parentGap={space.lg} testID="discovery-connection" />
         {current ? (
           <Pressable
             accessibilityRole="button"
@@ -250,7 +256,7 @@ export function DiscoveryHome() {
             testID="discovery-programmes"
           />
         ) : programmePanel.data ? (
-          <>
+          <Animated.View entering={arrive} style={styles.stack}>
             <Summary data={programmePanel.data} programme={programme} />
             <AskBar name={current.name} onPress={() => openCoworker(true)} />
             {programmePanel.data.packets.length || programmePanel.data.needs_you.length ? (
@@ -310,7 +316,7 @@ export function DiscoveryHome() {
                 })}
               </Section>
             ) : null}
-          </>
+          </Animated.View>
         ) : (
           <StateView
             offline={!connection.online}
@@ -357,6 +363,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   strong: { fontWeight: '600' },
   content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  stack: { gap: space.lg },
   switch: {
     flexDirection: 'row',
     alignItems: 'center',

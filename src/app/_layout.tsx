@@ -11,6 +11,7 @@ import { CallRuntime, CallStrip } from '../features/call/CallRuntime';
 import { setLocked } from '../features/call/call';
 import { ChatRuntime } from '../features/chat/ChatRuntime';
 import { LockScreen } from '../lock/LockScreen';
+import { useStackOptions } from '../layout/stackOptions';
 import { useLock } from '../lock/lock';
 import { useRecentsGuard } from '../lock/useRecentsGuard';
 import { useTheme } from '../theme';
@@ -35,6 +36,7 @@ export default function RootLayout() {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const fade = reduceMotion ? 'none' : 'fade';
+  const stackOptions = useStackOptions();
   const { width, height } = useWindowDimensions();
   const session = useSession();
   const lock = useLock();
@@ -67,7 +69,7 @@ export default function RootLayout() {
       <View style={{ width, height }} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'} pointerEvents={locked ? 'none' : 'auto'}>
         {signedIn && session.onboarded ? <CallStrip /> : null}
         <SafeAreaProvider style={styles.fill}>
-        <Stack screenLayout={ScreenLayout} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, ...(reduceMotion ? { animation: 'none' } : {}) }}>
+        <Stack screenLayout={ScreenLayout} screenOptions={stackOptions}>
           <Stack.Protected guard={signedIn && session.onboarded} redirectTo={home}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="chat/[id]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
