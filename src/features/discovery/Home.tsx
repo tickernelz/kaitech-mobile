@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
@@ -15,7 +14,8 @@ import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { duration, useArrival } from '../../theme/motion';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { Section } from '../../ui/List';
 import { RowActions, type RowBind } from '../../ui/RowActions';
 import { RowIcon } from '../../ui/RowIcon';
@@ -32,8 +32,6 @@ import { Behind } from '../../ui/cover';
 import { Card, Chip, StateView } from './ui';
 import { useLatestConversation } from './useLatestConversation';
 import { Refresh } from '../../ui/Refresh';
-
-const contentIn = FadeIn.duration(duration.base);
 
 export function useCurrentProgramme(): { list: ReturnType<typeof useResource<Programme[]>>; current: Programme | null } {
   const { active } = useSession();
@@ -223,7 +221,7 @@ export function DiscoveryHome() {
     refresh,
   });
 
-  const arrive = useArrival(!programmePanel.data, contentIn);
+  const arrive = useArrival(!programmePanel.data);
 
   const home = (
     <View style={styles.fill}>
@@ -257,7 +255,7 @@ export function DiscoveryHome() {
             testID="discovery-programmes"
           />
         ) : programmePanel.data ? (
-          <Animated.View entering={arrive} style={styles.stack}>
+          <Appear animate={arrive} style={styles.stack}>
             <Summary data={programmePanel.data} programme={programme} />
             <AskBar name={current.name} onPress={() => openCoworker(true)} />
             {programmePanel.data.packets.length || programmePanel.data.needs_you.length ? (
@@ -317,7 +315,7 @@ export function DiscoveryHome() {
                 })}
               </Section>
             ) : null}
-          </Animated.View>
+          </Appear>
         ) : (
           <StateView
             offline={!connection.online}

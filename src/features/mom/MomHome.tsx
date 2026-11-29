@@ -6,7 +6,6 @@ import { useCan } from '../../auth/useAccess';
 import { MoreSheet } from './MoreSheet';
 import { StatusRow } from './StatusRow';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
 import { useResource } from '../../api/resource';
@@ -17,7 +16,8 @@ import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { space, useTheme } from '../../theme';
-import { duration, useArrival } from '../../theme/motion';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { Button } from '../../ui/Button';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
@@ -36,7 +36,6 @@ import { useUploads } from './uploads';
 import { Refresh } from '../../ui/Refresh';
 
 const pageSize = 40;
-const contentIn = FadeIn.duration(duration.base);
 
 export function MomHome() {
   const { t } = useTranslation();
@@ -78,7 +77,7 @@ export function MomHome() {
 
   const rows = meetings.data?.meetings ?? [];
   const days = groupByDay(rows);
-  const arrive = useArrival(!meetings.data, contentIn);
+  const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
   const connection = useConnection({ shown: rows.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
   const dayTitle = (day: string) => {
@@ -115,7 +114,7 @@ export function MomHome() {
           <UploadCard key={upload.key} upload={upload} />
         ))}
         {rows.length ? (
-          <Animated.View entering={arrive} style={styles.stack}>
+          <Appear animate={arrive} style={styles.stack}>
           {days.map(([day, group]) => (
             <Section key={day} title={dayTitle(day)}>
               {group.map((row) => {
@@ -156,7 +155,7 @@ export function MomHome() {
               })}
             </Section>
           ))}
-          </Animated.View>
+          </Appear>
         ) : (
           <StateView
             offline={!connection.online}

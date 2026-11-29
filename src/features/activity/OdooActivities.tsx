@@ -3,14 +3,14 @@ import * as Linking from 'expo-linking';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../ui/Pressable';
 import type { Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { duration, useArrival } from '../../theme/motion';
+import { useArrival } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { ChipGroup, ChipRow, ChipSeparator, FilterChip } from '../../ui/Chips';
 import { fabClearance } from '../../ui/fabSpace';
 import { Refresh } from '../../ui/Refresh';
@@ -27,8 +27,6 @@ import { byModel, filtered, overviewLimit, tally, type Activity, type Filter, ty
 import { ScheduleSheet, type ScheduleMode } from './ScheduleSheet';
 
 const filters: Filter[] = ['all', 'overdue', 'today', 'planned'];
-
-const rowIn = FadeIn.duration(duration.base);
 
 export function OdooActivities({
   items,
@@ -51,7 +49,7 @@ export function OdooActivities({
   const counts = useMemo(() => tally(activities), [activities]);
   const sections = useMemo(() => byModel(filtered(activities, filter), items.data?.groups ?? []), [activities, filter, items.data]);
   const meetings = items.data?.meetings ?? [];
-  const arrive = useArrival(!items.data, rowIn);
+  const arrive = useArrival(!items.data);
 
   const changed = () => {
     setSelected(null);
@@ -141,7 +139,7 @@ export function OdooActivities({
           const title = item.summary || item.typeName;
           const subtitle = item.resName ? `${when} · ${item.resName}` : when;
           return (
-            <Animated.View entering={arrive} style={styles.spaced}>
+            <Appear animate={arrive} style={styles.spaced}>
               <RowActions
                 title={title}
                 subtitle={subtitle}
@@ -177,7 +175,7 @@ export function OdooActivities({
                   </Pressable>
                 )}
               </RowActions>
-            </Animated.View>
+            </Appear>
           );
         }}
         ListFooterComponent={

@@ -29,8 +29,7 @@ export function useMotion<T>(animation: T): T | undefined {
   return useReducedMotion() ? undefined : animation;
 }
 
-export function useArrival<T>(waiting: boolean, animation: T): T | undefined {
-  const motion = useMotion(animation);
+export function useArrival(waiting: boolean): boolean {
   const [armed, setArmed] = useState(waiting);
   if (waiting && !armed) setArmed(true);
   useEffect(() => {
@@ -38,5 +37,5 @@ export function useArrival<T>(waiting: boolean, animation: T): T | undefined {
     const settled = setTimeout(() => setArmed(false), duration.slow);
     return () => clearTimeout(settled);
   }, [waiting, armed]);
-  return armed ? motion : undefined;
+  return armed;
 }

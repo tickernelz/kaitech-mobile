@@ -1,18 +1,14 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { ApiError } from '../../api/odoo';
 import { AppError } from '../../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../../theme';
-import { duration, useMotion } from '../../theme/motion';
+import { Appear } from '../../ui/Appear';
 import { ChipChoices } from '../../ui/Chips';
 import { Button } from '../../ui/Button';
 import { Icon, type IconName } from '../../ui/icons';
 import { Text } from '../../ui/Text';
-
-const stateIn = FadeIn.duration(duration.base);
-const stateOut = FadeOut.duration(duration.quick);
 
 type Tone = 'neutral' | 'select' | 'ok' | 'warn' | 'danger' | 'info';
 
@@ -94,11 +90,9 @@ export function StateView({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const errorText = useErrorText();
-  const enter = useMotion(stateIn);
-  const leave = useMotion(stateOut);
   if (offline) {
     return (
-      <Animated.View key="offline" entering={enter} exiting={leave} style={styles.state} testID={testID ? `${testID}-offline` : undefined}>
+      <Appear key="offline" style={styles.state} testID={testID ? `${testID}-offline` : undefined}>
         <Icon name="cloudOff" size={48} color={colors.inkFaint} />
         <Text variant="headline" style={styles.center} accessibilityRole="alert">
           {t('network.offlineTitle')}
@@ -106,29 +100,29 @@ export function StateView({
         <Text variant="callout" tone="inkSoft" style={styles.center}>
           {t('network.offlineBody')}
         </Text>
-      </Animated.View>
+      </Appear>
     );
   }
   if (loading) {
     return (
-      <Animated.View key="loading" entering={enter} exiting={leave} style={styles.state} testID={testID ? `${testID}-loading` : undefined}>
+      <Appear key="loading" style={styles.state} testID={testID ? `${testID}-loading` : undefined}>
         <ActivityIndicator accessibilityLabel={t('discovery.loading')} />
-      </Animated.View>
+      </Appear>
     );
   }
   if (error) {
     return (
-      <Animated.View key="error" entering={enter} exiting={leave} style={styles.state} testID={testID ? `${testID}-error` : undefined}>
+      <Appear key="error" style={styles.state} testID={testID ? `${testID}-error` : undefined}>
         <Text variant="headline" style={styles.center} accessibilityRole="alert">
           {errorText(error)}
         </Text>
         {onRetry ? <Button kind="secondary" label={t('discovery.retry')} onPress={onRetry} /> : null}
-      </Animated.View>
+      </Appear>
     );
   }
   if (empty) {
     return (
-      <Animated.View key="empty" entering={enter} exiting={leave} style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
+      <Appear key="empty" style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
         <Icon name={empty.icon} size={48} color={colors.inkFaint} />
         <Text variant="headline" style={styles.center}>
           {empty.title}
@@ -138,7 +132,7 @@ export function StateView({
             {empty.body}
           </Text>
         ) : null}
-      </Animated.View>
+      </Appear>
     );
   }
   return null;

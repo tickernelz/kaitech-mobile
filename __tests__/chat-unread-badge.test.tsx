@@ -25,7 +25,6 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: (style: () => object) => style(),
     useReducedMotion: () => true,
     FadeIn: chain(),
-    FadeOut: chain(),
     withSpring: (value: unknown) => value,
     withTiming: (value: unknown) => value,
     interpolateColor: (_: number, __: number[], colors: string[]) => colors[1],
