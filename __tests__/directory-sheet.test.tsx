@@ -9,7 +9,7 @@ jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemS
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
   const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });
-  return { __esModule: true, default: { View }, Easing: chain(), useReducedMotion: () => true, useSharedValue: (value: unknown) => ({ get: () => value, set: () => undefined }), useAnimatedStyle: (style: () => object) => style(), withTiming: (value: unknown) => value };
+  return { __esModule: true, default: { View }, Easing: chain(), FadeIn: chain(), FadeOut: chain(), useReducedMotion: () => true, useSharedValue: (value: unknown) => ({ get: () => value, set: () => undefined }), useAnimatedStyle: (style: () => object) => style(), withTiming: (value: unknown) => value };
 });
 jest.mock('../src/ui/Sheet', () => {
   const { View } = jest.requireActual('react-native');
