@@ -34,6 +34,7 @@ describe('design guard', () => {
     ['Pressable from react-native', "import { Pressable as Raw } from 'react-native';\nexport const A = () => <Raw />;", 'no-restricted-imports'],
     ['bottom inset read from useSafeAreaInsets', 'export const A = () => { const insets = useSafeAreaInsets(); return <Raw style={{ paddingBottom: insets.bottom + space.md }} />; };', 'design/bottom-inset'],
     ['bottom inset destructured from useSafeAreaInsets', 'export const A = () => { const { bottom } = useSafeAreaInsets(); return <Raw style={{ bottom }} />; };', 'design/bottom-inset'],
+    ['bottom inset destructured from an alias of the insets', 'export const A = () => { const insets = useSafeAreaInsets(); const { bottom } = insets; return <Raw style={{ bottom }} />; };', 'design/bottom-inset'],
     ['bottom inset read off the hook call', 'export const A = () => <Raw style={{ bottom: space.lg + useSafeAreaInsets().bottom }} />;', 'design/bottom-inset'],
   ])('%s fails lint', (_name, code, rule) => {
     const messages = flagged(code);

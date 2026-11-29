@@ -250,9 +250,10 @@ const rules = {
       if (fileOf(context) === insetsFile) return {};
       const insets = new Set();
       const isInsets = (node) => node?.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'useSafeAreaInsets';
+      const isInsetsValue = (node) => isInsets(node) || (node?.type === 'Identifier' && insets.has(node.name));
       return {
         VariableDeclarator(declarator) {
-          if (!isInsets(declarator.init)) return;
+          if (!isInsetsValue(declarator.init)) return;
           if (declarator.id.type === 'Identifier') insets.add(declarator.id.name);
           if (declarator.id.type !== 'ObjectPattern') return;
           for (const property of declarator.id.properties) if (property.type === 'Property' && keyOf(property) === 'bottom') report(property, 'direct', 'bottom');
@@ -260,7 +261,7 @@ const rules = {
         MemberExpression(member) {
           const name = member.computed ? stringOf(member.property) : member.property.name;
           if (name !== 'bottom') return;
-          if (isInsets(member.object) || (member.object.type === 'Identifier' && insets.has(member.object.name))) report(member, 'direct', 'bottom');
+          if (isInsetsValue(member.object)) report(member, 'direct', 'bottom');
         },
       };
     },
