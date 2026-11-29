@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.21.1 - 2026-11-29
+
+### Fixed
+
+- Going back from a conversation to the chat list, and opening a conversation, no longer flashes a scroll bar at the right edge. Android wakes a list's scroll bar each time the list becomes visible again; measured on the Mblu 21 over three rounds of opening a conversation and going back, 0.21.0 showed the bar in 87 of 306 recorded frames and this version in none. The lists of Chat, Archived, Discovery, MoM, Activity and the client Home, and the message list of a conversation, no longer show a scroll bar, like WhatsApp (#229, ZHA-8247).
+
+The reference screens are unchanged: the scroll bar shows only in motion.
+
 ## 0.21.0 - 2026-11-29
 
 ### Added
