@@ -1,7 +1,4 @@
 module.exports = {
-  'src/app/settings/background.tsx': {
-    'icon-size': [28],
-  },
   'src/app/settings/two-step.tsx': {
     colour: ['#ffffff'],
   },
