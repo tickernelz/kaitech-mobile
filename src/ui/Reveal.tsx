@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { duration, useMotion, withSteadyTiming } from '../theme/motion';
 
 export function Reveal({
@@ -25,10 +25,15 @@ export function Reveal({
   if (!shown && mounted && time === 0) setMounted(false);
   if (shown && kept !== children) setKept(children);
   useEffect(() => {
-    progress.set(time ? withSteadyTiming(shown ? 1 : 0, time) : shown ? 1 : 0);
-    if (shown) return;
-    const gone = setTimeout(() => setMounted(false), time);
-    return () => clearTimeout(gone);
+    if (!time) {
+      progress.set(shown ? 1 : 0);
+      return;
+    }
+    const closed = (finished?: boolean) => {
+      'worklet';
+      if (finished && !shown) runOnJS(setMounted)(false);
+    };
+    progress.set(withSteadyTiming(shown ? 1 : 0, time, closed));
   }, [shown, time, progress]);
   const style = useAnimatedStyle(() => {
     const open = progress.get();

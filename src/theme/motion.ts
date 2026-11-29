@@ -29,7 +29,7 @@ const longestStepMs = 34;
 
 type Steady = Animation<Steady> & { current: number; toValue: number; from: number; elapsed: number; last: number; ease: EasingFunction };
 
-export function withSteadyTiming(toValue: number, time: number): number {
+export function withSteadyTiming(toValue: number, time: number, callback?: (finished?: boolean) => void): number {
   'worklet';
   return defineAnimation<Steady, Steady>(toValue, () => {
     'worklet';
@@ -50,7 +50,7 @@ export function withSteadyTiming(toValue: number, time: number): number {
       animation.current = animation.from + (toValue - animation.from) * animation.ease(animation.elapsed / time);
       return false;
     };
-    return { onStart, onFrame, current: toValue, toValue, from: 0, elapsed: 0, last: 0, ease: (value: number) => value, reduceMotion: false } as Steady;
+    return { onStart, onFrame, current: toValue, toValue, from: 0, elapsed: 0, last: 0, ease: (value: number) => value, reduceMotion: false, callback } as Steady;
   }) as unknown as number;
 }
 
