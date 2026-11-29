@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
-jest.mock('react-native-reanimated', () => ({ Easing: { bezier: () => () => 0 }, useReducedMotion: () => true }));
+jest.mock('react-native-reanimated', () => ({ Easing: { bezier: () => () => 0 } }));
 
 let mockChanged: ((reduced: boolean) => void) | undefined;
 
@@ -14,8 +14,10 @@ beforeAll(() => {
 });
 
 const { useMotion } = require('../src/theme/motion') as typeof import('../src/theme/motion');
+const { seedReduceMotion } = require('../src/theme/reduceMotion') as typeof import('../src/theme/reduceMotion');
 
 it('follows Reduce Motion turned off and on again while the app runs', async () => {
+  seedReduceMotion(true);
   const { result } = await renderHook(() => useMotion('fade'));
   expect(result.current).toBeUndefined();
   await waitFor(() => expect(mockChanged).toBeDefined());
