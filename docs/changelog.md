@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.13 - 2026-11-29
+
+### Changed
+
+- The chip rows of the schedule and edit activity sheet, "Make an activity" and "Schedule a meeting" in a chat, the day and time picker (also in "Make a task" and "Send later") and the GIF categories use the shared chip row of the chat list and Activity: they run to the sheet edge, chips are 36 dp with the same text and fill, and a screen reader hears each row as one choice group. Before, these rows stopped at the sheet padding and used smaller chips of their own. The deadline chips of the activity sheet still wrap so all four stay visible at font 2.0. The GIF category chips keep their 48 dp reach on Android. Measured on the Mblu 21, the emoji panel on the GIF tab stays under the 7% janky frame budget (base 6.7% and 4.7%, after 6.5% and 4.4%) (#219, ZHA-8211).
+
+The reference screens (chat list, thread, Discovery, MoM, Settings) are unchanged.
+
 ## 0.20.12 - 2026-11-29
 
 ### Fixed
