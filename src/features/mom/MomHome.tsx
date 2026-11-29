@@ -51,7 +51,7 @@ export function MomHome() {
   const momAdmin = useCan('mom.admin');
   const [removing, setRemoving] = useState<{ meeting: number; title: string } | null>(null);
   const selected = selection && selection.account === active?.id ? selection.meeting : null;
-  const meetings = useResource(`mom.board.${limit}`, (account) => board(account, limit), undefined, true);
+  const meetings = useResource(`mom.board.${limit}`, (account) => board(account, limit), undefined, limit === boardPageSize);
   const uploads = useUploads(active?.id ?? null);
   const recording = useRecording();
   const ownRecording = recording && recording.account === active?.id ? recording : null;

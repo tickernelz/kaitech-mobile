@@ -16,7 +16,11 @@ jest.mock('../src/auth/session', () => ({
   useSession: () => ({ active: mockActive }),
 }));
 
+const mockProgrammes = jest.fn();
+jest.mock('../src/features/discovery/api', () => ({ programmes: () => mockProgrammes() }));
+
 const { useResource } = require('../src/api/resource') as typeof import('../src/api/resource');
+const { readProgrammes } = require('../src/features/discovery/programmes') as typeof import('../src/features/discovery/programmes');
 
 class ApiError extends Error {
   constructor(readonly code: string) {
@@ -67,4 +71,23 @@ it('drops a kept answer the server no longer lets this account read', async () =
   );
   await waitFor(() => expect(result.current.data).toBeUndefined());
   expect(mockStore.has('resource:u1_a:discovery.panel.9')).toBe(false);
+});
+
+it('drops what it kept of a programme once the list of programmes no longer holds it', async () => {
+  mockStore.set('resource:u1_a:discovery.panel.12', saved('panel of a programme Budi left'));
+  mockStore.set('resource:u1_a:discovery.conversations.12', saved('conversations of that programme'));
+  mockStore.set('resource:u1_a:discovery.panel.4', saved('panel of a programme Budi still reads'));
+  mockStore.set('resource:u2_a:discovery.panel.12', saved('panel Sari still reads'));
+  const shown = await renderHook(() => useResource<string>('discovery.panel.12', () => new Promise<string>(() => undefined), 30_000, true));
+  expect(shown.result.current.data).toBe('panel of a programme Budi left');
+
+  mockProgrammes.mockResolvedValue([{ id: 4 }]);
+  const list = await renderHook(() => useResource('discovery.programmes', readProgrammes, 60_000, true));
+  await waitFor(() => expect(list.result.current.data).toEqual([{ id: 4 }]));
+
+  expect(mockStore.has('resource:u1_a:discovery.panel.12')).toBe(false);
+  expect(mockStore.has('resource:u1_a:discovery.conversations.12')).toBe(false);
+  expect(mockStore.has('resource:u1_a:discovery.panel.4')).toBe(true);
+  expect(mockStore.has('resource:u2_a:discovery.panel.12')).toBe(true);
+  await waitFor(() => expect(shown.result.current.data).toBeUndefined());
 });

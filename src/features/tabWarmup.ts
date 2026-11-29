@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { peek, warm } from '../api/resource';
 import { useSession } from '../auth/session';
 import { useCan } from '../auth/useAccess';
-import { panel, programmes, type Programme } from './discovery/api';
+import { panel, type Programme } from './discovery/api';
+import { readProgrammes } from './discovery/programmes';
 import { lastProgramme } from './discovery/store';
 import { board, boardPageSize } from './mom/api';
 
@@ -18,7 +19,7 @@ export function useTabWarmup() {
     const timer = setTimeout(() => {
       idle = requestIdleCallback(async () => {
         void warm(active, `mom.board.${boardPageSize}`, (account) => board(account, boardPageSize));
-        await warm(active, 'discovery.programmes', programmes, 60_000);
+        await warm(active, 'discovery.programmes', readProgrammes, 60_000);
         if (cancelled) return;
         const rows = peek<Programme[]>(active, 'discovery.programmes') ?? [];
         const remembered = lastProgramme(active.id);

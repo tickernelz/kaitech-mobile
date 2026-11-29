@@ -14,7 +14,8 @@ import { Refresh } from '../../ui/Refresh';
 import { RowActions } from '../../ui/RowActions';
 import { Text } from '../../ui/Text';
 import { textActions } from '../../ui/textActions';
-import { evidencePage, evidence as readEvidence, findings as readFindings, programmes, type Evidence, type EvidenceKind, type Finding } from './api';
+import { readProgrammes } from './programmes';
+import { evidencePage, evidence as readEvidence, findings as readFindings, type Evidence, type EvidenceKind, type Finding } from './api';
 import { parseServerDate } from './dates';
 import { findingTone, FindingView } from './FindingView';
 import { PushHeader } from '../../ui/PushHeader';
@@ -137,7 +138,7 @@ export function EvidenceScreen({ programme, initial = 'findings' }: { programme:
   const [view, setView] = useState<View_>(initial);
   const [kind, setKind] = useState<EvidenceKind>('all');
   const [selected, setSelected] = useState<number | null>(null);
-  const names = useResource('discovery.programmes', programmes, 60_000);
+  const names = useResource('discovery.programmes', readProgrammes, 60_000);
   const name = names.data?.find((row) => row.id === programme)?.name ?? '';
   const found = useResource(`discovery.findings.${programme}`, (account) => readFindings(account, programme));
   const paged = usePagedEvidence(programme, kind);

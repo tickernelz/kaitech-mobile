@@ -116,6 +116,20 @@ export function invalidate(prefix: string) {
   }
 }
 
+export function dropKept(accountId: string, gone: (path: string) => boolean) {
+  const prefix = `${accountId}:`;
+  const dropped = (key: string) => key.startsWith(prefix) && gone(key.slice(prefix.length));
+  for (const stored of Storage.getAllKeysSync()) {
+    if (stored.startsWith(storedPrefix) && dropped(stored.slice(storedPrefix.length))) Storage.removeItemSync(stored);
+  }
+  for (const key of [...entries.keys()]) {
+    if (!dropped(key)) continue;
+    entries.delete(key);
+    hydrated.delete(key);
+    notify(key);
+  }
+}
+
 onAccountForgotten((accountId) => {
   generations.set(accountId, (generations.get(accountId) ?? 0) + 1);
   for (const key of [...entries.keys()]) if (key.startsWith(`${accountId}:`)) entries.delete(key);

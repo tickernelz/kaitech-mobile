@@ -20,7 +20,8 @@ import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
 import { textActions } from '../../ui/textActions';
-import { counts, findings, panel, programmes, type Panel, type Programme } from './api';
+import { counts, findings, panel, type Panel, type Programme } from './api';
+import { readProgrammes } from './programmes';
 import { CoworkerThread } from './CoworkerThread';
 import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, rememberProgramme, useLastProgramme, useOpenConversation } from './store';
@@ -33,7 +34,7 @@ import { Refresh } from '../../ui/Refresh';
 
 export function useCurrentProgramme(): { list: ReturnType<typeof useResource<Programme[]>>; current: Programme | null } {
   const { active } = useSession();
-  const list = useResource('discovery.programmes', programmes, 60_000, true);
+  const list = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);
   const rows = list.data ?? [];
   const current = rows.find((row) => row.id === last) ?? rows[0] ?? null;
