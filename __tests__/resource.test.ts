@@ -4,6 +4,7 @@ const mockForgotten: ((id: string) => void)[] = [];
 const mockActive = { id: 'u1_a' };
 
 jest.mock('expo-router', () => ({ useFocusEffect: jest.fn() }));
+jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] }));
 jest.mock('../src/auth/session', () => ({
   onAccountForgotten: (listener: (id: string) => void) => mockForgotten.push(listener),
   useSession: () => ({ active: mockActive }),

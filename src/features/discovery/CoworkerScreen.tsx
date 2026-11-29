@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useTheme } from '../../theme';
-import { programmes } from './api';
+import { readProgrammes } from './programmes';
 import { CoworkerThread } from './CoworkerThread';
 import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, useOpenConversation } from './store';
@@ -33,7 +33,7 @@ export function CoworkerScreen({
   const router = useRouter();
   const { active } = useSession();
   const account = active?.id ?? '';
-  const list = useResource('discovery.programmes', programmes, 60_000);
+  const list = useResource('discovery.programmes', readProgrammes, 60_000);
   const name = list.data?.find((row) => row.id === programme)?.name ?? '';
   const open = useOpenConversation(account, programme);
   const { height } = useWindowDimensions();

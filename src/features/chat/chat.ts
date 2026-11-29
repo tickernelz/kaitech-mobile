@@ -712,12 +712,30 @@ export function conversationById(current: ChatState, channelId: number): Convers
   return current.conversations.find((conversation) => conversation.id === channelId) ?? null;
 }
 
-export function openThread(channelId: number): () => void {
+const firstBatch = 20;
+
+export function primeThread(channelId: number, everything: boolean): Thread {
+  const known = state.threads[channelId];
+  if (known) return everything ? known : { ...known, messages: known.messages.slice(-firstBatch) };
+  if (!state.accountId) return emptyThread;
+  return { ...emptyThread, messages: cachedMessages(state.accountId, channelId, everything ? Infinity : firstBatch) };
+}
+
+export function fillThreadFromCache(channelId: number) {
+  const account = state.accountId;
+  const thread = state.threads[channelId];
+  if (!account || !thread) return;
+  const cached = cachedMessages(account, channelId);
+  const oldest = thread.messages[0]?.id;
+  if (!cached.length || (oldest !== undefined && cached[cached.length - 1].id < oldest)) return;
+  const known = new Set(thread.messages.map((message) => message.id));
+  if (cached.every((message) => known.has(message.id))) return;
+  patchThread(channelId, (latest) => ({ messages: mergeMessages(cached, latest.messages) }));
+}
+
+export function openThread(channelId: number, primed?: Message[]): () => void {
   set({ openChannels: [...state.openChannels, channelId] });
-  if (!state.threads[channelId] && state.accountId) {
-    const cached = cachedMessages(state.accountId, channelId);
-    patchThread(channelId, { messages: cached });
-  }
+  if (!state.threads[channelId] && state.accountId) patchThread(channelId, { messages: primed ?? cachedMessages(state.accountId, channelId) });
   void loadLatest(channelId);
   scheduleRead(channelId);
   return () => {

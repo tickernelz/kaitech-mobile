@@ -13,7 +13,7 @@ async function overviewAndBadge(account: Account) {
 }
 
 export function useActivityOverview() {
-  return useResource('activity.odoo', overviewAndBadge, 60_000);
+  return useResource('activity.odoo', overviewAndBadge, 60_000, true);
 }
 
 export function usePendingActivities(): number {

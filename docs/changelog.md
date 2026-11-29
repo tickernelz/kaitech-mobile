@@ -2,6 +2,26 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.22.0 - 2026-11-30
+
+### Changed
+
+- Discovery, MoM and Activity keep their last answer on the phone across launches, per account, and refresh it in the background; Discovery and MoM also load in the background shortly after the app starts. On the Mblu 21, MoM first opened after a launch shows its meetings at once instead of after 2.6 s, and Discovery after 0.5 s instead of 1.8 s. A kept answer is deleted when its account signs out, when the server refuses that account access, and when the programme leaves the account's list of programmes (#227, ZHA-8236).
+
+### Fixed
+
+- Opening a conversation no longer jumps. The thread drew its 200 newest messages with guessed heights and corrected the scroll position about 1.1 s after the tap; it now draws the newest messages first and fades them in where they stand, and older messages appear only when you scroll up to them. Recorded on the Mblu 21 over four openings: no frame changes later than 0.55 s after the tap. Without messages on the phone the thread shows "Loading messages" instead of empty bubbles. Thread scrolling stays at 5.6% janky frames against 5.7% before (#227, ZHA-8236).
+
+The reference screens are unchanged: they show screens after loading.
+
+## 0.21.1 - 2026-11-29
+
+### Fixed
+
+- Going back from a conversation to the chat list, and opening a conversation, no longer flashes a scroll bar at the right edge. Android wakes a list's scroll bar each time the list becomes visible again; measured on the Mblu 21 over three rounds of opening a conversation and going back, 0.21.0 showed the bar in 87 of 306 recorded frames and this version in none. The lists of Chat, Archived, Discovery, MoM, Activity and the client Home, and the message list of a conversation, no longer show a scroll bar, like WhatsApp (#229, ZHA-8247).
+
+The reference screens are unchanged: the scroll bar shows only in motion.
+
 ## 0.21.0 - 2026-11-29
 
 ### Added
