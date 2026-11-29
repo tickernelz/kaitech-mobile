@@ -14,13 +14,13 @@ import type { Sticker } from '../../../types';
 import { StickerCell } from './StickerCell';
 import { emojiColumns, emojiRows, sectionAt, type EmojiRow, type EmojiSection } from './logic';
 import { useWhenPanelShows } from './paging';
-import { reachBelow, touchTarget } from '../../../../../ui/touch';
+import { platformReach, reachBelow, touchTarget } from '../../../../../ui/touch';
 
 const toneLabels = ['panel.tone0', 'panel.tone1', 'panel.tone2', 'panel.tone3', 'panel.tone4', 'panel.tone5'] as const;
 const cellSize = 46;
 const categoryWidth = 36;
 const categoryHeight = 32;
-const categorySlop = reachBelow(categoryHeight, space.xs);
+const categorySlop = reachBelow(categoryHeight, space.xs, platformReach);
 const headerHeight = 32;
 const holdMs = 420;
 
@@ -251,10 +251,10 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / emojiColumns}%`, height: cellSize, alignItems: 'center', justifyContent: 'center' },
-  glyph: { fontSize: 30, lineHeight: 36 },
+  glyph: { fontSize: 32, lineHeight: 40 },
   skinMark: { position: 'absolute', right: 6, bottom: 6, width: 0, height: 0, borderLeftWidth: 4, borderLeftColor: 'transparent', borderBottomWidth: 4 },
   preview: { position: 'absolute', bottom: cellSize, width: 76, height: 76, borderRadius: radius.card, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
-  previewGlyph: { fontSize: 64, lineHeight: 72 },
+  previewGlyph: { fontSize: 64, lineHeight: 76 },
   none: { padding: space.lg, textAlign: 'center' },
   stickerRow: { flexDirection: 'row', gap: space.xs },
   gifRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingHorizontal: space.xs },

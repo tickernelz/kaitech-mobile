@@ -63,10 +63,6 @@ module.exports = {
     'icon-size': [18],
     spacing: [4],
   },
-  'src/features/chat/ui/composer/panel/EmojiTab.tsx': {
-    'font-size': [30],
-    'line-height': [72],
-  },
   'src/features/chat/ui/composer/panel/StickerCell.tsx': {
     spacing: [6],
   },

@@ -268,7 +268,7 @@ White on `danger` is 4.23 light and 3.15 dark, so it stays behind icons only (ca
 | Search field | 48 | Z2 WhatsApp 48 dp |
 | FAB | 56, circle | Z1 WhatsApp 55 dp; ours 56 (Z3); shape in [Shape](#shape) |
 
-`touchTarget` in `src/ui/touch.ts` is 44 on both platforms, so `reach()` stops at 44 on Android. That is a token-rooted gap against the 48 dp Android rule; the audit measures which controls end below 48 before the value changes.
+`touchTarget` in `src/ui/touch.ts` is 44 on both platforms, so `reach()` stops at 44 on Android. That is a token-rooted gap against the 48 dp Android rule; the audit measures which controls end below 48 before the value changes. `platformReach` (48 on Android, 44 on iOS) is the reach of the controls already moved to the rule: the emoji, sticker and GIF tabs, the emoji category tabs and the GIF category chips of the composer panel take it as the last argument of `reach()` or `reachBelow()` (ZHA-8171).
 
 ## Measured today
 
