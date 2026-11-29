@@ -462,6 +462,7 @@ export function ThreadView({
             getItemType={rowType}
             renderItem={renderItem}
             initialScrollIndex={initialIndex}
+            showsVerticalScrollIndicator={false}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
             onScrollBeginDrag={() => {
               userScrolled.current = true;
