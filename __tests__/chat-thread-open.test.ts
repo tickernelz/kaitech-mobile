@@ -80,6 +80,14 @@ describe('opening a thread from the cache', () => {
     expect(chat.getChat().threads[12].messages.map((message) => message.id)).toEqual(mockCached.map((message) => message.id));
   });
 
+  it('draws only the newest messages again when a thread already in memory is reopened', async () => {
+    const chat = startedChat();
+    chat.openThread(12, chat.primeThread(12, true).messages);
+    await flush();
+    expect(chat.primeThread(12, false).messages.map((message) => message.id)).toEqual(mockCached.slice(-20).map((message) => message.id));
+    expect(chat.primeThread(12, true).messages).toHaveLength(120);
+  });
+
   it('reads the whole cache at once when a saved position or a linked message needs older messages', () => {
     const chat = startedChat();
     expect(chat.primeThread(12, true).messages).toHaveLength(120);

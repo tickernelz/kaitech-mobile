@@ -655,7 +655,8 @@ const firstBatch = 20;
 
 export function primeThread(channelId: number, everything: boolean): Thread {
   const known = state.threads[channelId];
-  if (known || !state.accountId) return known ?? emptyThread;
+  if (known) return everything ? known : { ...known, messages: known.messages.slice(-firstBatch) };
+  if (!state.accountId) return emptyThread;
   return { ...emptyThread, messages: cachedMessages(state.accountId, channelId, everything ? Infinity : firstBatch) };
 }
 
