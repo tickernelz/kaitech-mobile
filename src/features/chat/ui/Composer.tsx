@@ -368,12 +368,13 @@ export const Composer = forwardRef<
   };
 
   const reduceMotion = useReducedMotion();
+  const navInset = useBottomInset(0);
   const keyboard = useReanimatedKeyboardAnimation();
   const open = useSharedValue(0);
   const reopening = useRef(false);
   const formatBarSpace = useRef(0);
   const openPanel = () => {
-    setPanelHeight(halfPanelHeight(keyboardHeight) + (markup.showBar ? formatBarSpace.current : 0));
+    setPanelHeight(halfPanelHeight(keyboardHeight, navInset) + (markup.showBar ? formatBarSpace.current : 0));
     setFull(false);
     reopening.current = false;
     setPanel(true);
@@ -403,7 +404,7 @@ export const Composer = forwardRef<
     },
     [closePanel],
   );
-  const fullHeight = Math.max(halfPanelHeight(keyboardHeight) + 80, Math.round(windowHeight * 0.6));
+  const fullHeight = Math.max(halfPanelHeight(keyboardHeight, navInset) + 80, Math.round(windowHeight * 0.6));
   const target = searching ? searchPanelHeight : full ? fullHeight : panelHeight;
   const grown = useSharedValue(target);
   useEffect(() => {

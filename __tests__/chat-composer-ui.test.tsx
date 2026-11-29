@@ -312,14 +312,14 @@ describe('adaptive composer', () => {
     expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320 + 8);
   });
 
-  it('hands the bottom inset to the open panel instead of leaving a strip under it', async () => {
+  it('hands the bottom inset to the open panel, which grows by it like a keyboard, instead of leaving a strip under it', async () => {
     mockInsetBottom = 24;
     await show();
     const padding = () => StyleSheet.flatten(screen.getByTestId('composer').props.style).paddingBottom;
     expect(padding()).toBe(24 + 8);
     await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
     expect(padding()).toBe(0);
-    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(300 + 8);
+    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(300 + 24 + 8);
   });
 
   it('keeps the closed panel mounted but out of reach, so opening it again does not rebuild the emoji grid', async () => {
