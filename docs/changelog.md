@@ -2,6 +2,34 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.20.9 - 2026-11-29
+
+### Fixed
+
+- The emoji, sticker and GIF tabs of the composer panel end 8 dp above the gesture pill or the navigation buttons. Before, the open panel dropped the composer's bottom gap and the tabs sat inside the navigation area: 12.6 dp into the gesture pill on the Mblu 21, and 36.6 dp into the three-button bar, where tapping Stickers pressed Home (#212, ZHA-8184).
+- Before the keyboard has opened once, the panel is 300 dp plus the navigation inset, like a keyboard, so it still shows two full rows of emoji above the lifted tabs (#212, ZHA-8184).
+- The last row of the location picker ends 8 dp above the gesture pill instead of 4 dp (#212, ZHA-8184).
+
+### Changed
+
+- Every control at the bottom of the screen (tab bar, new-chat button, undo bar, navigation rail, call screens, media and PDF viewers) takes the navigation inset from one helper, and `npm run lint` fails on any other read of the bottom inset; their positions are unchanged. The reference screens in `docs/screens` show the composer closed and are unchanged (#212, ZHA-8184).
+
+## 0.20.8 - 2026-11-29
+
+### Added
+
+- Reference screenshots of the chat list, a conversation, Discovery, MoM and Settings in light and dark, taken on the test phone, in `docs/screens`; cutting a release now refreshes them when it changes one of those screens (#210, ZHA-8171).
+
+### Fixed
+
+- Icons say what they mean: phones and computers in Devices show a phone and a laptop instead of a handset and a table, the email row of a profile shows an envelope instead of the send arrow, and "Pinned messages" in the conversation menu has its own icon instead of the pin used by "Pin conversation" (#210, ZHA-8171).
+- The emoji, sticker and GIF tabs, the emoji category tabs and the GIF category chips of the composer panel can be tapped up to 48 dp around them on Android, the Android touch size; before, a tap just below a 32 dp chip landed on the first GIF and sent it (#210, ZHA-8171).
+- Chat backgrounds fill three columns across the screen at 3:4 instead of fixed 96 dp tiles that left a gap on the right (#210, ZHA-8171).
+
+### Known gaps
+
+- The GIF and sticker search fields still read "Search KLIPY" in Indonesian: KLIPY's attribution rules require that placeholder (#210, ZHA-8171).
+
 ## 0.20.7 - 2026-11-29
 
 ### Fixed

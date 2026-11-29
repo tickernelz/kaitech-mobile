@@ -123,6 +123,8 @@ describe('panel', () => {
 
   it('opens at the last keyboard height, kept within 260 to 360 dp, and 300 dp without one', () => {
     expect(halfPanelHeight(0)).toBe(300);
+    expect(halfPanelHeight(0, 48)).toBe(348);
+    expect(halfPanelHeight(300, 48)).toBe(300);
     expect(halfPanelHeight(300)).toBe(300);
     expect(halfPanelHeight(200)).toBe(260);
     expect(halfPanelHeight(420)).toBe(360);

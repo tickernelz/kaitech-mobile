@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../ui/insets';
 import { radius, space, stroke, useTheme } from '../theme';
 import { duration, easing } from '../theme/motion';
 import { useReduceMotion } from '../theme/reduceMotion';
@@ -45,11 +46,12 @@ function RailItem({ name, count }: { name: TabName; count: number }) {
 export function NavRail() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const bottom = useBottomInset(space.lg);
   const counts = useTabCounts();
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.rail, { backgroundColor: colors.surface, borderColor: colors.line, width: railWidth + insets.left, paddingLeft: insets.left, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg }]}
+      style={[styles.rail, { backgroundColor: colors.surface, borderColor: colors.line, width: railWidth + insets.left, paddingLeft: insets.left, paddingTop: insets.top + space.xl, paddingBottom: bottom }]}
       testID="navigation-rail">
       {tabsFor(useAccess()).map((name) => (
         <RailItem key={name} name={name} count={counts[name]} />

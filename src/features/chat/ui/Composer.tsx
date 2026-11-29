@@ -368,12 +368,13 @@ export const Composer = forwardRef<
   };
 
   const reduceMotion = useReducedMotion();
+  const navInset = useBottomInset(0);
   const keyboard = useReanimatedKeyboardAnimation();
   const open = useSharedValue(0);
   const reopening = useRef(false);
   const formatBarSpace = useRef(0);
   const openPanel = () => {
-    setPanelHeight(halfPanelHeight(keyboardHeight) + (markup.showBar ? formatBarSpace.current : 0));
+    setPanelHeight(halfPanelHeight(keyboardHeight, navInset) + (markup.showBar ? formatBarSpace.current : 0));
     setFull(false);
     reopening.current = false;
     setPanel(true);
@@ -403,7 +404,7 @@ export const Composer = forwardRef<
     },
     [closePanel],
   );
-  const fullHeight = Math.max(halfPanelHeight(keyboardHeight) + 80, Math.round(windowHeight * 0.6));
+  const fullHeight = Math.max(halfPanelHeight(keyboardHeight, navInset) + 80, Math.round(windowHeight * 0.6));
   const target = searching ? searchPanelHeight : full ? fullHeight : panelHeight;
   const grown = useSharedValue(target);
   useEffect(() => {
@@ -429,7 +430,7 @@ export const Composer = forwardRef<
     return () => back.remove();
   }, [closePanel, panel]);
   const panelStyle = useAnimatedStyle(() => ({
-    height: open.get() * (searching ? grown.get() : Math.max(0, grown.get() + keyboard.height.get())),
+    height: open.get() * ((searching ? grown.get() : Math.max(0, grown.get() + keyboard.height.get())) + space.sm),
   }));
   const backspace = () => {
     const next = deleteBefore(text, cursor);
@@ -440,7 +441,8 @@ export const Composer = forwardRef<
   const voiceIn = useMotion(FadeIn.duration(duration.quick));
   const composeIn = useMotion(FadeIn.duration(duration.quick).delay(discarding ? 680 : 0));
   const groupOut = useMotion(FadeOut.duration(duration.quick));
-  const bottom = useBottomInset(space.sm, keyboardVisible || panel);
+  const bottom = useBottomInset(space.sm, keyboardVisible);
+  const liftStyle = useAnimatedStyle(() => ({ paddingBottom: bottom * (1 - open.get()) }));
   const resting = useBottomInset(space.sm);
   const [floatHeight, setFloatHeight] = useState(0);
   useEffect(() => {
@@ -449,7 +451,8 @@ export const Composer = forwardRef<
   const solidCapsule = useSolidCapsule();
 
   return (
-    <View pointerEvents="box-none" style={[styles.container, { paddingBottom: bottom }]} testID="composer">
+    <>
+    <Animated.View pointerEvents="box-none" style={[styles.container, liftStyle]} testID="composer">
       {queryText !== null && suggestions.length ? (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="mention-suggestions">
           {suggestions.map((person) => (
@@ -617,7 +620,7 @@ export const Composer = forwardRef<
           accessibilityElementsHidden={!panel}
           style={[styles.panelClip, panelStyle]}
           testID="composer-panel-clip">
-          <View style={{ height: target }} testID={panel ? 'composer-panel-box' : undefined}>
+          <View style={{ height: target + space.sm }} testID={panel ? 'composer-panel-box' : undefined}>
             <ComposerPanel
               shown={panel}
               origin={origin}
@@ -633,6 +636,7 @@ export const Composer = forwardRef<
           </View>
         </Animated.View>
       ) : null}
+    </Animated.View>
       <AttachSheet
         visible={sheet}
         onClose={() => setSheet(false)}
@@ -651,7 +655,7 @@ export const Composer = forwardRef<
       {extra === 'poll' ? <PollSheet onClose={() => setExtra(null)} onSend={(poll) => { setExtra(null); sendRich({ poll }); }} /> : null}
       {extra === 'location' ? <LocationPicker onClose={() => setExtra(null)} onSend={(location) => { setExtra(null); sendRich({ location }); }} /> : null}
       {extra === 'later' ? <SendLaterSheet busy={laterBusy} onClose={() => setExtra(null)} onPick={(when) => void scheduleAt(when)} /> : null}
-    </View>
+    </>
   );
 });
 

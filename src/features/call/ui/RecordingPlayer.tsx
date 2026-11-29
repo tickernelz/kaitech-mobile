@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../../ui/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '../../../theme';
+import { useBottomInset } from '../../../ui/insets';
 import { Text } from '../../../ui/Text';
 import { chatClient } from '../../chat/chat';
 import { Icon } from '../../../ui/icons';
@@ -23,6 +24,7 @@ export function RecordingPlayer({ id }: { id: number }) {
   const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const bottom = useBottomInset(space.sm);
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function RecordingPlayer({ id }: { id: number }) {
   const audioOnly = loaded.status === 'ready' && loaded.playback.recording.audioOnly;
 
   return (
-    <View style={[styles.fill, { backgroundColor: colors.stage, paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="recording-player">
+    <View style={[styles.fill, { backgroundColor: colors.stage, paddingTop: insets.top, paddingBottom: bottom }]} testID="recording-player">
       <View style={styles.top}>
         <Text variant="title" numberOfLines={1} style={[styles.title, { color: colors.onStage }]}>
           {t('player.title')}

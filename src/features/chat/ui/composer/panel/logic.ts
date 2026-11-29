@@ -24,8 +24,8 @@ export type StickerSection = { key: string; title: string; stickers: Sticker[] }
 export type StickerRow = { type: 'header'; section: string; title: string } | { type: 'row'; section: string; stickers: Sticker[] };
 export type PanelProblem = 'offline' | 'unavailable' | 'server' | 'emptySearch' | 'noStickers';
 
-export function halfPanelHeight(keyboard: number): number {
-  return keyboard > 0 ? Math.min(panelMax, Math.max(panelMin, keyboard)) : defaultPanelHeight;
+export function halfPanelHeight(keyboard: number, bottomInset = 0): number {
+  return keyboard > 0 ? Math.min(panelMax, Math.max(panelMin, keyboard)) : defaultPanelHeight + bottomInset;
 }
 
 export function handleOutcome(dy: number, vy: number, full: boolean): 'full' | 'half' | 'close' | 'stay' {

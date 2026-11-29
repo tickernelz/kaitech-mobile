@@ -2,8 +2,8 @@ import { TabList, TabSlot, TabTrigger, Tabs, defaultTabsSlotRender } from 'expo-
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
+import { useBottomInset } from '../ui/insets';
 import { duration, easing } from '../theme/motion';
 import { useReduceMotion } from '../theme/reduceMotion';
 import { NavRail } from './NavRail';
@@ -32,7 +32,7 @@ function TabScene({ focused, started, children }: { focused: boolean; started: R
 
 export function PillTabs() {
   const { material } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(0);
   const { windowClass } = useWindowClass();
   const rail = windowClass !== 'compact';
   const started = useRef(false);
@@ -56,7 +56,7 @@ export function PillTabs() {
     [],
   );
   return (
-    <TabBarSpace value={rail ? 0 : pillCover(insets.bottom)}>
+    <TabBarSpace value={rail ? 0 : pillCover(bottomInset)}>
       <Tabs style={[styles.fill, styles.row, { backgroundColor: material.background }]}>
         <TabList style={styles.hidden}>
           {allTabs.map((name) => (

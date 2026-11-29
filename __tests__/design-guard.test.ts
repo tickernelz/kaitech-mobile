@@ -32,6 +32,10 @@ describe('design guard', () => {
       'design/ripple',
     ],
     ['Pressable from react-native', "import { Pressable as Raw } from 'react-native';\nexport const A = () => <Raw />;", 'no-restricted-imports'],
+    ['bottom inset read from useSafeAreaInsets', 'export const A = () => { const insets = useSafeAreaInsets(); return <Raw style={{ paddingBottom: insets.bottom + space.md }} />; };', 'design/bottom-inset'],
+    ['bottom inset destructured from useSafeAreaInsets', 'export const A = () => { const { bottom } = useSafeAreaInsets(); return <Raw style={{ bottom }} />; };', 'design/bottom-inset'],
+    ['bottom inset destructured from an alias of the insets', 'export const A = () => { const insets = useSafeAreaInsets(); const { bottom } = insets; return <Raw style={{ bottom }} />; };', 'design/bottom-inset'],
+    ['bottom inset read off the hook call', 'export const A = () => <Raw style={{ bottom: space.lg + useSafeAreaInsets().bottom }} />;', 'design/bottom-inset'],
   ])('%s fails lint', (_name, code, rule) => {
     const messages = flagged(code);
     expect(messages).toHaveLength(1);
@@ -60,6 +64,12 @@ describe('design guard', () => {
     expect(flagged('export const s = StyleSheet.create({ a: { padding: 5 } });', 'src/features/probe.tsx')).toEqual([
       'design/colour The exception #123456 for design/colour no longer matches this file: remove it from lint/design-exceptions.js.',
     ]);
+  });
+
+  test('the shared inset hook, the other insets and a style bottom pass, and only src/ui/insets.ts reads the bottom inset', () => {
+    const code = 'export const A = () => { const insets = useSafeAreaInsets(); const bottom = useBottomInset(space.md); return <Raw style={[s.a, { paddingTop: insets.top, paddingLeft: insets.left, paddingBottom: bottom }]} />; };\nconst s = StyleSheet.create({ a: { bottom: 0 } });';
+    expect(flagged(code)).toEqual([]);
+    expect(flagged('export function useBottomInset(gap: number) { return useSafeAreaInsets().bottom + gap; }', 'src/ui/insets.ts')).toEqual([]);
   });
 
   test('the theme and wallpaper content keep their literals', () => {

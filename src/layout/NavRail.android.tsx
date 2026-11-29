@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '../ui/insets';
 import { radius, space, useTheme } from '../theme';
 import { Icon } from '../ui/icons';
 import { Pressable } from '../ui/Pressable';
@@ -58,13 +59,14 @@ function RailItem({ name, count }: { name: TabName; count: number }) {
 export function NavRail() {
   const { material } = useTheme();
   const insets = useSafeAreaInsets();
+  const bottom = useBottomInset(space.lg);
   const covered = useCovered();
   const counts = useTabCounts();
   return (
     <View
       accessibilityRole="tablist"
       importantForAccessibility={hideWhen(covered)}
-      style={[styles.rail, { backgroundColor: material.surface, width: railWidth + insets.left, paddingLeft: insets.left, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg }]} testID="navigation-rail">
+      style={[styles.rail, { backgroundColor: material.surface, width: railWidth + insets.left, paddingLeft: insets.left, paddingTop: insets.top + space.xl, paddingBottom: bottom }]} testID="navigation-rail">
       {tabsFor(useAccess()).map((name) => (
         <RailItem key={name} name={name} count={counts[name]} />
       ))}

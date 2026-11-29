@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import '../src/i18n';
 import type { StickerShelf } from '../src/features/chat/composerExtras';
 import type { Result } from '../src/features/chat/messageActions';
@@ -13,6 +14,8 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('@shopify/flash-list', () => ({ FlashList: jest.requireActual('react-native').FlatList }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: jest.fn(), removeItemSync: jest.fn() } }));
 jest.mock('../src/auth/session', () => ({ getSession: () => ({ activeId: 'a' }), onAccountForgotten: jest.fn() }));
+let mockInsetBottom = 0;
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: mockInsetBottom, left: 0, right: 0 }) }));
 const mockShelves: Result<StickerShelf>[] = [];
 const mockStickerShelf = jest.fn(async () => mockShelves.shift() ?? { ok: true as const, value: { packs: [], recent: [], favorites: [] } });
 jest.mock('../src/features/chat/composerExtras', () => ({ stickerShelf: () => mockStickerShelf() }));
@@ -58,6 +61,15 @@ beforeEach(() => {
   mockShelves.length = 0;
   mockSeen.length = 0;
   mockStickerShelf.mockClear();
+});
+
+describe('tab row above the gesture pill', () => {
+  test.each([24, 48])('ends the bottom inset plus 8 dp above the screen edge with a %i dp navigation inset', async (inset) => {
+    mockInsetBottom = inset;
+    await render(panel(true));
+    await flush();
+    expect(StyleSheet.flatten(screen.getByTestId('panel-tabs').props.style).paddingBottom).toBe(inset + 8);
+  });
 });
 
 describe('emoji panel kept mounted while closed', () => {

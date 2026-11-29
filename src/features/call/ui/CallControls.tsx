@@ -4,8 +4,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, View, type ViewStyle } from 
 import { Overlay } from '../../../ui/Overlay';
 import { Pressable } from '../../../ui/Pressable';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '../../../theme';
+import { useBottomInset } from '../../../ui/insets';
 import { GlassCapsule } from '../../../ui/GlassCapsule';
 import { glassEdge, pill as pillSize } from '../../../ui/pill';
 import { useSeeThrough, useSurface } from '../../../ui/glass';
@@ -180,12 +180,12 @@ export function MoreSheet({
   const [tuning, setTuning] = useState<string | null>(null);
   const { t } = useTranslation('call');
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bottom = useBottomInset(space.md);
   const look = useLook();
   return (
     <Overlay visible={view !== null} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={onClose} style={[styles.backdrop, { backgroundColor: colors.scrim }]} testID="call-sheet-backdrop" />
-      <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: insets.bottom + space.md }]} testID={`call-sheet-${view ?? 'closed'}`}>
+      <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottom }]} testID={`call-sheet-${view ?? 'closed'}`}>
         <View style={[styles.grabber, { backgroundColor: colors.lineStrong }]} />
         {view === 'people' ? (
           <ScrollView style={styles.peopleList}>
