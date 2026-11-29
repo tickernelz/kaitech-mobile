@@ -2,7 +2,7 @@
 
 How the main screens look on the test phone at the latest release that changed one of them. A reviewer compares a visual change against these pictures, and [Design quality](../design-quality.md) gives the rules behind them.
 
-Phone: Meizu Mblu 21 (Android 17, 720 by 1640 px, 1.75 px per dp), system font size, signed in as the lab0 test account `zha7238_phone`. Release: v0.20.8, taken 29 November 2026 with its JavaScript repacked onto versionCode 1315 (the thread pictures from `c8629d8`, the others from the same screens one commit earlier). MoM shows the test account's failed-upload banner; it is the account's real state, not a layout defect. The next release that changes one of these screens replaces them from its published APK.
+Phone: Meizu Mblu 21 (Android 17, 720 by 1640 px, 1.75 px per dp), system font size, signed in as the lab0 test account `zha7238_phone`. Release: v0.20.10, taken 29 November 2026 with its JavaScript repacked onto versionCode 1315 (chat list, Discovery, MoM and Settings from `ea907fa`; the thread pictures from `c8629d8`, unchanged since v0.20.8). MoM shows the test account's failed-upload banner; it is the account's real state, not a layout defect. The next release that changes one of these screens replaces them from its published APK.
 
 | Screen | Light | Dark |
 |---|---|---|
