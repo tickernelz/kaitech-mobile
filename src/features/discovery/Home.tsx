@@ -225,6 +225,7 @@ export function DiscoveryHome() {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
         refreshControl={<Refresh onRefresh={refresh} />}
+        showsVerticalScrollIndicator={false}
         testID="discovery-home">
         <ConnectionBanner notice={connection.notice} onRetry={refresh} testID="discovery-connection" />
         {current ? (
