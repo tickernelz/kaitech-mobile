@@ -6,8 +6,8 @@ import { space } from '../../../theme';
 import { useReduceMotion } from '../../../theme/reduceMotion';
 import { Pressable } from '../../../ui/Pressable';
 import { Text } from '../../../ui/Text';
-import { FoldContext, FoldScrollContext, type FoldProbe } from './foldProbe';
-import { LIST_SHARE, SLACK, foldLines, holdBottom, knownCut, textKey, mayFold, pickCut, rememberCut, setFolded, setFoldOpen, shouldFold, useFoldOpen } from '../fold';
+import { FoldContext, FoldLinesContext, FoldScrollContext, type FoldLines, type FoldProbe } from './foldProbe';
+import { LIST_SHARE, SLACK, foldLines, holdBottom, knownCut, knownLines, textKey, mayFold, pickCut, rememberCut, setFolded, setFoldOpen, shouldFold, useFoldOpen } from '../fold';
 
 const REVEAL_MS = 160;
 const TOGGLE_LINE = 20;
@@ -88,8 +88,10 @@ export function Fold({
     }
     const top = topOf(box.current);
     const candidates: number[] = [];
-    probe.texts.forEach(({ node, lines: shown }) => {
+    const placed: [string, number, Line[]][] = [];
+    probe.texts.forEach(({ node, lines: shown }, key) => {
       const offset = topOf(node) - top;
+      placed.push([key, offset, shown]);
       for (const one of shown) candidates.push(offset + one.y + one.height);
     });
     probe.atoms.forEach(({ node, height: tall }) => {
@@ -98,7 +100,8 @@ export function Fold({
     });
     const limit = lines * lineHeight;
     const cut = shouldFold(Math.max(...candidates), lines, lineHeight) ? (pickCut(candidates, limit) ?? Math.floor(limit / lineHeight) * lineHeight) : null;
-    rememberCut(signature, cut);
+    const kept = cut === null ? undefined : new Map(placed.map(([key, offset, shown]) => [key, shown.filter((one) => offset + one.y < cut).length + 1]));
+    rememberCut(signature, cut, kept);
     setFolded(foldKey, cut !== null);
     redraw();
   }, [foldKey, lineHeight, lines, signature]);
@@ -139,11 +142,15 @@ export function Fold({
     };
   }, [current]);
 
+  const kept = known === null || known === undefined ? undefined : knownLines(signature);
+  const keep = useMemo<FoldLines | null>(() => (kept ? (key) => kept.get(key) : null), [kept]);
+
   const revealed = useCallback(() => setRevealing(null), []);
 
   const toggle = useCallback(() => {
     const opening = !open;
     const before = topOf(box.current);
+    scroll?.holdEnd();
     holdBottom();
     setFoldOpen(foldKey, opening);
     if (opening) {
@@ -171,7 +178,9 @@ export function Fold({
   return (
     <>
       <View ref={box} style={clip} collapsable={false} testID={`fold-box-${foldKey}`}>
-        <FoldContext.Provider value={measuring ? probe : null}>{children}</FoldContext.Provider>
+        <FoldContext.Provider value={measuring ? probe : null}>
+          <FoldLinesContext.Provider value={shut && !measuring ? keep : null}>{children}</FoldLinesContext.Provider>
+        </FoldContext.Provider>
         {revealing === foldKey && cut !== null && open ? <Reveal top={cut} fill={fill} onDone={revealed} /> : null}
       </View>
       {cut !== null && !measuring ? (

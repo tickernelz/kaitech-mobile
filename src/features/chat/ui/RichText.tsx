@@ -5,7 +5,7 @@ import { radius, space, stroke, type as typography, useTheme, type Colors } from
 import { Pressable } from '../../../ui/Pressable';
 import type { Span } from '../html';
 import { isFlatList, type MdBlock } from '../markdown';
-import { useFoldProbe } from './foldProbe';
+import { useFoldLines, useFoldProbe } from './foldProbe';
 
 const mono = Platform.select({ ios: 'Menlo', default: 'monospace' });
 const CHAR_WIDTH = 9;
@@ -75,6 +75,7 @@ function listNodes(block: ListBlock, depth: number, paint: Paint, key: string, o
 
 function Flow({ blocks, paint, at }: { blocks: MdBlock[]; paint: Paint; at: string }) {
   const probe = useFoldProbe();
+  const lines = useFoldLines();
   const children: ReactNode[] = [];
   blocks.forEach((block, index) => {
     if (index) children.push('\n', <NativeText key={`gap${index}`} style={styles.gap}>{'\n'}</NativeText>);
@@ -86,7 +87,7 @@ function Flow({ blocks, paint, at }: { blocks: MdBlock[]; paint: Paint; at: stri
     }
   });
   return (
-    <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]} onTextLayout={probe?.text(at)}>
+    <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]} numberOfLines={lines?.(at)} onTextLayout={probe?.text(at)}>
       {children}
     </NativeText>
   );
@@ -190,11 +191,12 @@ function Table({ block, paint, at }: { block: TableBlock; paint: Paint; at: stri
 
 function ListItems({ block, paint, at }: { block: ListBlock; paint: Paint; at: string }) {
   const probe = useFoldProbe();
+  const lines = useFoldLines();
   return (
     <View style={styles.list}>
       {block.items.map((item, position) => (
         <View key={position} style={styles.item}>
-          <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]} onTextLayout={probe?.text(`${at}.${position}`)}>
+          <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]} numberOfLines={lines?.(`${at}.${position}`)} onTextLayout={probe?.text(`${at}.${position}`)}>
             <NativeText style={{ color: paint.colors.inkSoft }}>{(block.ordered ? `${block.start + position}.` : BULLET) + MARKER_GAP}</NativeText>
             {spanNodes(item.spans, paint, `i${position}`)}
           </NativeText>
@@ -211,6 +213,7 @@ function ListItems({ block, paint, at }: { block: ListBlock; paint: Paint; at: s
 
 function Blocks({ blocks, paint, at = '' }: { blocks: MdBlock[]; paint: Paint; at?: string }) {
   const probe = useFoldProbe();
+  const lines = useFoldLines();
   const out: ReactNode[] = [];
   let run: MdBlock[] = [];
   const close = () => {
@@ -233,7 +236,7 @@ function Blocks({ blocks, paint, at = '' }: { blocks: MdBlock[]; paint: Paint; a
     } else if (block.kind === 'code') {
       out.push(
         <View key={index} style={[styles.codeBlock, { backgroundColor: paint.tint }]}>
-          <NativeText selectable={paint.selectable} style={[styles.codeText, { color: paint.color }]} onTextLayout={probe?.text(`${at}c${index}`)}>
+          <NativeText selectable={paint.selectable} style={[styles.codeText, { color: paint.color }]} numberOfLines={lines?.(`${at}c${index}`)} onTextLayout={probe?.text(`${at}c${index}`)}>
             {block.text}
           </NativeText>
         </View>,

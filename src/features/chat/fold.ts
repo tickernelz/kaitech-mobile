@@ -43,6 +43,7 @@ export function holdEnd(instance: EndScroller) {
 const opened = new Set<string>();
 const folded = new Set<string>();
 const cuts = new Map<string, number | null>();
+const kept = new Map<string, ReadonlyMap<string, number>>();
 const listeners = new Map<string, Set<() => void>>();
 
 function notify(key: string) {
@@ -106,8 +107,14 @@ export function knownCut(signature: string): number | null | undefined {
   return cuts.get(signature);
 }
 
-export function rememberCut(signature: string, cut: number | null) {
+export function knownLines(signature: string): ReadonlyMap<string, number> | undefined {
+  return kept.get(signature);
+}
+
+export function rememberCut(signature: string, cut: number | null, lines?: ReadonlyMap<string, number>) {
   cuts.set(signature, cut);
+  if (lines) kept.set(signature, lines);
+  else kept.delete(signature);
 }
 
 export function resetFolds() {
@@ -115,6 +122,7 @@ export function resetFolds() {
   opened.clear();
   folded.clear();
   cuts.clear();
+  kept.clear();
   keys.forEach(notify);
 }
 

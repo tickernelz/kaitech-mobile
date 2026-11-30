@@ -21,15 +21,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { PixelRatio, Text } from 'react-native';
 import { foldLines, holdBottom, holdEnd, isFoldOpen, mayFold, pickCut, resetFolds, setFoldOpen, shouldFold } from '../src/features/chat/fold';
 import { Fold } from '../src/features/chat/ui/Fold';
-import { useFoldProbe } from '../src/features/chat/ui/foldProbe';
+import { useFoldLines, useFoldProbe } from '../src/features/chat/ui/foldProbe';
 
 const line = 24;
 const long = 'Selisih stok bulan lalu datang dari penerimaan yang dicatat sebelum QC. '.repeat(12);
 
 function Body({ testID }: { testID: string }) {
   const probe = useFoldProbe();
+  const lines = useFoldLines();
   return (
-    <Text testID={testID} onTextLayout={probe?.text('body')}>
+    <Text testID={testID} numberOfLines={lines?.('body')} onTextLayout={probe?.text('body')}>
       {long}
     </Text>
   );
@@ -189,6 +190,15 @@ describe('Fold', () => {
     scroller.scrollToEnd({ animated: false });
     expect(second).toHaveBeenCalledWith({ animated: false });
     expect(first).not.toHaveBeenCalled();
+  });
+
+  test('a folded text lays out only the lines it shows plus one hidden line, and all of them once opened', async () => {
+    await render(fold('m13'));
+    expect(screen.getByTestId('text-m13').props.numberOfLines).toBeUndefined();
+    await laidOut('text-m13', 40);
+    expect(screen.getByTestId('text-m13').props.numberOfLines).toBe(14);
+    await fireEvent.press(screen.getByTestId('fold-m13'));
+    expect(screen.getByTestId('text-m13').props.numberOfLines).toBeUndefined();
   });
 
   test('signing out forgets every opened message', () => {

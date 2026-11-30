@@ -1,8 +1,8 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Animated as NativeAnimated, Linking, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { ThreadLoading } from './thread/ThreadLoading';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -72,28 +72,6 @@ let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
 
-const scrollRefs = new WeakMap<object, (instance: EndScroller | null) => void>();
-
-function holdingEnd(forward: Ref<unknown> | undefined): (instance: EndScroller | null) => void {
-  const key = (forward ?? holdingEnd) as object;
-  let attach = scrollRefs.get(key);
-  if (!attach) {
-    attach = (instance) => {
-      if (instance) holdEnd(instance);
-      if (typeof forward === 'function') forward(instance);
-      else if (forward) (forward as { current: unknown }).current = instance;
-    };
-    scrollRefs.set(key, attach);
-  }
-  return attach;
-}
-
-function ThreadScroller({ ref, ...props }: ScrollViewProps & { ref?: Ref<unknown> }) {
-  return <NativeAnimated.ScrollView {...props} ref={holdingEnd(ref) as never} />;
-}
-
-const renderThreadScroller = (props: ScrollViewProps) => <ThreadScroller {...props} />;
-
 type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers';
 
 export function ThreadView({
@@ -151,6 +129,10 @@ export function ThreadView({
       scrollBy: (delta) => {
         const current = list.current;
         if (current) current.scrollToOffset({ offset: Math.max(0, current.getAbsoluteLastScrollOffset() + delta), animated: false });
+      },
+      holdEnd: () => {
+        const scroller = list.current?.getNativeScrollRef() as EndScroller | null | undefined;
+        if (scroller) holdEnd(scroller);
       },
     }),
     [],
@@ -568,7 +550,6 @@ export function ThreadView({
             onLoad={listMoved}
             onContentSizeChange={listMoved}
             initialScrollIndex={initialIndex}
-            renderScrollComponent={renderThreadScroller}
             showsVerticalScrollIndicator={false}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
             onScrollBeginDrag={() => {

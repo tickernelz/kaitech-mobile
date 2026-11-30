@@ -32,7 +32,7 @@ import { conversationById, getChat } from '../chat';
 import { Avatar } from './Avatar';
 import { AgentSaid } from './coworker/Cards';
 import { Fold } from './Fold';
-import { useFoldProbe } from './foldProbe';
+import { useFoldLines, useFoldProbe } from './foldProbe';
 import { CAPTION_LESS, PHONE_LINES, setFoldOpen, useFoldState, type FoldState } from '../fold';
 import type { AgentCard, CardStore } from '../coworker';
 import { reachBelow, touchTarget } from '../../../ui/touch';
@@ -61,8 +61,9 @@ function remember(message: Message, key: string, parts: (string | null | undefin
 function CaptionText({ text, mine, testID }: { text: string; mine: boolean; testID: string }) {
   const { colors } = useTheme();
   const probe = useFoldProbe();
+  const lines = useFoldLines();
   return (
-    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID} onTextLayout={probe?.text('caption')}>
+    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID} numberOfLines={lines?.('caption')} onTextLayout={probe?.text('caption')}>
       {text}
     </Text>
   );
