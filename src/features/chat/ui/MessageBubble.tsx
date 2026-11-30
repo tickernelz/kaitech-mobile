@@ -54,30 +54,36 @@ function remember(message: Message, key: string, parts: (string | null | undefin
   return label;
 }
 
-function AttachmentView({ attachment, attachments, origin, mine, meta }: { attachment: Attachment; attachments: Attachment[]; origin: string; mine: boolean; meta?: VoiceMeta }) {
+function FileCaption({ text, mine, testID }: { text: string; mine: boolean; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID}>
+      {text}
+    </Text>
+  );
+}
+
+function attachmentView(attachment: Attachment, attachments: Attachment[], origin: string, mine: boolean, meta: VoiceMeta | undefined, key?: number) {
   const recordingId = recordingIdOf(attachment.url);
-  if (recordingId !== null) return <RecordingCard recordingId={recordingId} mine={mine} />;
+  if (recordingId !== null) return <RecordingCard key={key} recordingId={recordingId} mine={mine} />;
   if (attachment.voice || attachment.mimetype.startsWith('audio/')) {
-    return <VoiceNote id={`a${attachment.id}`} uri={attachmentUrl(origin, attachment)} mine={mine} seed={attachment.id} meta={meta} />;
+    return <VoiceNote key={key} id={`a${attachment.id}`} uri={attachmentUrl(origin, attachment)} mine={mine} seed={attachment.id} meta={meta} />;
   }
-  return <MediaAttachment attachment={attachment} origin={origin} mine={mine} siblings={attachments} width={mediaWidth} />;
+  return <MediaAttachment key={key} attachment={attachment} origin={origin} mine={mine} siblings={attachments} width={mediaWidth} />;
 }
 
 export function Attachments({ attachments, origin, mine, meta }: { attachments: Attachment[]; origin: string; mine: boolean; meta?: VoiceMeta }) {
-  const { colors } = useTheme();
   if (!attachments.length) return null;
   return (
     <View style={styles.attachments}>
       {attachments.map((attachment) =>
         attachment.caption ? (
           <View key={attachment.id} style={styles.captioned}>
-            <AttachmentView attachment={attachment} attachments={attachments} origin={origin} mine={mine} meta={meta} />
-            <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={`caption-${attachment.id}`}>
-              {attachment.caption}
-            </Text>
+            {attachmentView(attachment, attachments, origin, mine, meta)}
+            <FileCaption text={attachment.caption} mine={mine} testID={`caption-${attachment.id}`} />
           </View>
         ) : (
-          <AttachmentView key={attachment.id} attachment={attachment} attachments={attachments} origin={origin} mine={mine} meta={meta} />
+          attachmentView(attachment, attachments, origin, mine, meta, attachment.id)
         ),
       )}
     </View>
@@ -304,7 +310,7 @@ export const MessageBubble = memo(function MessageBubble({
           mine ? t('thread.you') : message.author,
           removed ? t('thread.removed') : text,
           message.attachments.length ? t('list.files', { count: message.attachments.length }) : '',
-          ...message.attachments.map((attachment) => attachment.caption),
+          message.attachments.some((attachment) => attachment.caption) && message.attachments.map((attachment) => attachment.caption).filter(Boolean).join(', '),
           message.edited && !removed ? t('thread.edited') : '',
           message.urgent ? t('thread.urgent') : '',
           message.pinnedAt ? t('thread.pinned') : '',
@@ -458,9 +464,7 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   return (
     <View style={styles.captioned}>
       {row}
-      <Text variant="callout" style={[styles.caption, { color: colors.selectInk }]} testID="pending-caption">
-        {file.caption}
-      </Text>
+      <FileCaption text={file.caption} mine testID="pending-caption" />
     </View>
   );
 }
