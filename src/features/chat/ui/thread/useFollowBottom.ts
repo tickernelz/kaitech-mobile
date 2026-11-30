@@ -28,6 +28,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const lastNewest = useRef(newest);
   const [away, setAway] = useState(!startsAtBottom);
   const [far, setFar] = useState(false);
+  const farNow = useRef(false);
 
   const setAt = useCallback(
     (at: boolean) => {
@@ -81,7 +82,11 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
       const gap = contentSize.height - layoutMeasurement.height - contentOffset.y;
       measured.current = true;
-      setFar((was) => (was === gap > layoutMeasurement.height ? was : !was));
+      const isFar = gap > layoutMeasurement.height;
+      if (isFar !== farNow.current) {
+        farNow.current = isFar;
+        setFar(isFar);
+      }
       if (gliding.current) {
         if (gap <= 1) {
           stopGlide();

@@ -764,7 +764,7 @@ function readingNow(channelId: number): boolean {
   return active && state.openChannels.includes(channelId) && !awayFromBottom.has(channelId);
 }
 
-async function loadLatest(channelId: number) {
+export async function loadLatest(channelId: number) {
   const current = client;
   if (!current || threadOf(state, channelId).loading) return;
   patchThread(channelId, { loading: true, error: null });

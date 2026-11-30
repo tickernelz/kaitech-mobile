@@ -13,7 +13,7 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
-import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
+import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadLatest, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
 import { bodyPreview, preparseBodies } from '../markdown';
@@ -23,7 +23,7 @@ import { nextVoiceAfter, voiceIdOf } from '../voice/next';
 import { useCookie } from './useCookie';
 import { VoiceMiniBar } from './VoiceNote';
 import { buildRows, rowType, type Row } from '../rows';
-import { newMessageLine, unseenSince } from '../bottom';
+import { newMessageLine, seenSince, unseenSince } from '../bottom';
 import { JumpToLatest } from './thread/JumpToLatest';
 import { useFollowBottom } from './thread/useFollowBottom';
 import type { Message } from '../types';
@@ -350,12 +350,13 @@ export function ThreadView({
     setSeenUpTo(mySeen);
   }
   if (!follow.away && seenUpTo !== null && newestId > seenUpTo) setSeenUpTo(newestId);
-  const unseen = useMemo(() => (seenUpTo === null ? { count: 0, mentioned: false } : unseenSince(thread.messages, seenUpTo, partnerId)), [thread.messages, seenUpTo, partnerId]);
+  const seenFrom = seenUpTo === null ? null : seenSince(seenUpTo, mySeen);
+  const unseen = useMemo(() => (seenFrom === null ? { count: 0, mentioned: false } : unseenSince(thread.messages, seenFrom, partnerId)), [thread.messages, seenFrom, partnerId]);
   const looked = useRef(false);
   const followJump = follow.jump;
   const jumpLatest = useCallback(async () => {
+    if (threadOf(getChat(), channelId).hasNewer) await loadLatest(channelId);
     followJump();
-    for (let page = 0; page < 5 && threadOf(getChat(), channelId).hasNewer; page++) await fetchNewer(channelId);
   }, [channelId, followJump]);
   const [shownList, setRevealed] = useState(false);
   const listShown = useSharedValue(0);
@@ -387,9 +388,9 @@ export function ThreadView({
     return () => clearTimeout(timer);
   }, [revealed]);
   useEffect(() => {
-    if (!thread.loaded || initialIndex !== undefined || focusMessage || userScrolled.current) return;
+    if (!thread.loaded || !startsAtBottom || initialIndex !== undefined || focusMessage || userScrolled.current) return;
     requestAnimationFrame(() => void list.current?.scrollToEnd({ animated: false }));
-  }, [thread.loaded, initialIndex, focusMessage]);
+  }, [thread.loaded, startsAtBottom, initialIndex, focusMessage]);
   const onSent = follow.jump;
 
   useEffect(() => {

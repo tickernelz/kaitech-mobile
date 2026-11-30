@@ -13,6 +13,10 @@ function countsAsUnseen(message: Message, seenUpTo: number, partnerId: number): 
   return message.id > seenUpTo && message.authorId !== partnerId && !systemTypes.has(message.type);
 }
 
+export function seenSince(seenHere: number, seenAnywhere: number): number {
+  return Math.max(seenHere, seenAnywhere);
+}
+
 export function unseenSince(messages: Message[], seenUpTo: number, partnerId: number): { count: number; mentioned: boolean } {
   let count = 0;
   let mentioned = false;

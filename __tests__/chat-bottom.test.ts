@@ -1,4 +1,4 @@
-import { atBottomAfter, enterBottom, leaveBottom, newMessageLine, unseenSince } from '../src/features/chat/bottom';
+import { atBottomAfter, enterBottom, leaveBottom, newMessageLine, seenSince, unseenSince } from '../src/features/chat/bottom';
 import type { Message } from '../src/features/chat/types';
 
 const me = 3;
@@ -24,6 +24,12 @@ describe('counting new messages for the way back', () => {
 
   it('marks a mention only when a counted message mentions me', () => {
     expect(unseenSince([message(20, 4), message(21, me, { mentionsMe: true })], 19, me)).toEqual({ count: 1, mentioned: false });
+  });
+
+  it('drops the count when another device reads the chat while this one is scrolled up', () => {
+    const seenHereWhenLeaving = 10;
+    expect(unseenSince(messages, seenSince(seenHereWhenLeaving, 10), me).count).toBe(2);
+    expect(unseenSince(messages, seenSince(seenHereWhenLeaving, 15), me).count).toBe(0);
   });
 
   it('puts the new-message line on the first counted message after what was seen', () => {
