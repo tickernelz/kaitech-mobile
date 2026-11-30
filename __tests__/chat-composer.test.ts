@@ -1,13 +1,15 @@
 import { ChatClient } from '../src/features/chat/api';
-import { deleteBefore, pageOf, shelfOf } from '../src/features/chat/composerExtras';
+import { deleteBefore, pageOf, sendLater, shelfOf } from '../src/features/chat/composerExtras';
 import { messagePatches, messagesFromStore } from '../src/features/chat/odoo';
 import { gifFrom, mediaSource, richOf, richPostData, stickerFrom } from '../src/features/chat/rich';
 import { dragFrom, dragTo, releaseOf, sendModeOf, tooShort } from '../src/features/chat/ui/composer/gesture';
 
 const mockRoute = jest.fn();
+const mockRpc = jest.fn();
+let mockClient: unknown = null;
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
-jest.mock('../src/api/odoo', () => ({ route: (...args: unknown[]) => mockRoute(...args), rpc: jest.fn(), bearer: jest.fn(), sessionCookie: jest.fn(), ApiError: class extends Error {} }));
-jest.mock('../src/features/chat/chat', () => ({ chatClient: () => null, newKey: () => 'key' }));
+jest.mock('../src/api/odoo', () => ({ route: (...args: unknown[]) => mockRoute(...args), rpc: (...args: unknown[]) => mockRpc(...args), bearer: jest.fn(), sessionCookie: jest.fn(), ApiError: class extends Error {} }));
+jest.mock('../src/features/chat/chat', () => ({ chatClient: () => mockClient, newKey: () => 'key' }));
 
 const packSticker = { source: 'pack', id: 5, pack_id: 1, alt: 'Thumbs up', animated: true, width: 512, height: 512, url: '/kaitech_chat/sticker/5/image?unique=9f', poster: '/kaitech_chat/sticker/5/poster?unique=9f' };
 const providerSticker = { source: 'provider', id: 'kl-77', pack_id: false, alt: 'Cat', animated: true, width: 200, height: 180, url: 'https://static.klipy.com/s.webp', poster: 'https://static.klipy.com/s.png' };
@@ -167,3 +169,34 @@ describe('media sources', () => {
     expect(mediaSource('https://lab0.kaitech.io', undefined, cookie)).toBeNull();
   });
 });
+
+describe('file captions on the wire', () => {
+  const photo = (name: string, caption?: string) => ({ uri: `file:///${name}`, name, mimetype: 'image/jpeg', size: 3, voice: false, durationMs: null, ...(caption ? { caption } : {}) });
+
+  it('posts each caption under the id of its own file and leaves the key out when no file has one', async () => {
+    mockRoute.mockReset();
+    mockRoute.mockResolvedValue({ message_id: 9, store_data: {} });
+    const client = new ChatClient({ id: 'a' } as never);
+    const files = [{ attachmentId: 41, ownershipToken: 't41' }, { attachmentId: 42, ownershipToken: 't42' }];
+    await client.post({ key: 'k2', channelId: 12, body: '<p>Semua</p>', parentId: null, partnerIds: [], mentionTokens: {}, files, captions: { '42': 'Rak belakang' } });
+    await client.post({ key: 'k3', channelId: 12, body: '<p>Semua</p>', parentId: null, partnerIds: [], mentionTokens: {}, files, captions: null });
+    expect(mockRoute.mock.calls[0][2].post_data).toMatchObject({ attachment_ids: [41, 42], attachment_tokens: ['t41', 't42'], attachment_captions: { '42': 'Rak belakang' } });
+    expect('attachment_captions' in mockRoute.mock.calls[1][2].post_data).toBe(false);
+  });
+
+  it('schedules each caption under the id its upload returned', async () => {
+    let next = 50;
+    mockClient = { account: { id: 'a' }, upload: jest.fn(async () => ({ attachmentId: ++next, ownershipToken: `t${next}` })) };
+    mockRpc.mockReset();
+    mockRpc.mockResolvedValue({});
+    try {
+      const result = await sendLater({ channelId: 12, text: 'Semua', mentions: [], files: [photo('a.jpg', 'Depan'), photo('b.jpg')], when: Date.UTC(2026, 11, 1, 1) });
+      expect(result.ok).toBe(true);
+      expect(mockRpc.mock.calls[0][2]).toBe('kaitech_chat_send_later');
+      expect(mockRpc.mock.calls[0][3][1]).toMatchObject({ attachment_ids: [51, 52], attachment_captions: { '51': 'Depan' } });
+    } finally {
+      mockClient = null;
+    }
+  });
+});
+
