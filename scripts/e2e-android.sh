@@ -183,6 +183,21 @@ fi
 
 hold_server "${GITHUB_RUN_ID:-local} android $cell"
 
+if [ -n "${E2E_LOGIN:-}" ]; then
+  link_host="${E2E_SERVER#https://}"
+  link_state() { adb shell pm get-app-links io.kaitech.mobile | tr -d '\r' | awk -v host="$link_host:" '$1 == host { print $2 }'; }
+  if [ "$(link_state)" != verified ]; then
+    echo "app link $link_host is '$(link_state)' after install; verifying again now that the server answers" | tee -a "$out/display.txt"
+    adb shell pm verify-app-links --re-verify io.kaitech.mobile
+    for _ in $(seq 1 60); do
+      [ "$(link_state)" = verified ] && break
+      sleep 2
+    done
+  fi
+  echo "app link $link_host: $(link_state)" | tee -a "$out/display.txt"
+  [ "$(link_state)" = verified ] || { echo "::error::app link $link_host is not verified, so sign-in cannot return to the app" >&2; release_server; exit 1; }
+fi
+
 peer_state="$(mktemp -d)/call-peer.json"
 peers_dir="$(mktemp -d)"
 many_peers() {
