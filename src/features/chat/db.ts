@@ -95,8 +95,17 @@ export function allPendingFileUris(): string[] {
   return parse<Pending>(db().getAllSync<{ json: string }>('SELECT json FROM outbox')).flatMap((item) => item.files.map((file) => file.uri));
 }
 
-export async function savePending(item: Pending) {
-  await write((database) => database.runAsync('INSERT OR REPLACE INTO outbox (key, account, created, json) VALUES (?, ?, ?, ?)', [item.key, item.accountId, item.createdAt, JSON.stringify(toCache(item))]));
+export async function savePendings(items: Pending[]) {
+  if (!items.length) return;
+  const rows = items.map((item) => [item.key, item.accountId, item.createdAt, JSON.stringify(toCache(item))]);
+  const insert = 'INSERT OR REPLACE INTO outbox (key, account, created, json) VALUES (?, ?, ?, ?)';
+  await write(async (database) => {
+    if (rows.length === 1) await database.runAsync(insert, rows[0]);
+    else
+      await database.withTransactionAsync(async () => {
+        for (const row of rows) await database.runAsync(insert, row);
+      });
+  });
 }
 
 export async function removePending(key: string) {

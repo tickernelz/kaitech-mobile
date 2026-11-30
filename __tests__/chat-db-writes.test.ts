@@ -1,4 +1,4 @@
-import { pendingFor, removePending, savePending, storeMessages } from '../src/features/chat/db';
+import { pendingFor, removePending, savePendings, storeMessages } from '../src/features/chat/db';
 import type { Message, Pending } from '../src/features/chat/types';
 
 const mockSql = { committed: new Map<string, string>(), open: null as null | Map<string, string | null>, begins: 0 };
@@ -61,7 +61,7 @@ function message(id: number): Message {
 
 describe('the chat cache on the phone', () => {
   it('keeps a sent bubble out of the stored queue while the thread is being cached at the same time', async () => {
-    await Promise.all(['b1', 'b2', 'b3'].map((key) => savePending(pending(key))));
+    await savePendings(['b1', 'b2', 'b3'].map((key) => pending(key)));
     expect(pendingFor('a').map((item) => item.key).sort()).toEqual(['b1', 'b2', 'b3']);
     const writes: Promise<unknown>[] = [];
     for (const [index, key] of ['b1', 'b2', 'b3'].entries()) {

@@ -29,8 +29,8 @@ function memoryStore() {
   return {
     saved,
     store: {
-      save: async (item: Pending) => {
-        saved.set(item.key, item);
+      save: async (items: Pending[]) => {
+        for (const item of items) saved.set(item.key, item);
       },
       remove: async (key: string) => {
         saved.delete(key);

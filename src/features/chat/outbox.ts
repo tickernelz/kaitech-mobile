@@ -11,7 +11,7 @@ export type Transport = {
 };
 
 export type OutboxStore = {
-  save(pending: Pending): Promise<void>;
+  save(pending: Pending[]): Promise<void>;
   remove(key: string): Promise<void>;
 };
 
@@ -62,7 +62,7 @@ export class Outbox {
   async add(...pending: Pending[]): Promise<void> {
     for (const item of pending) this.items.set(item.key, item);
     this.emit();
-    for (const item of pending) await this.store.save(item);
+    await this.store.save(pending);
   }
 
   async retry(key: string): Promise<void> {
@@ -218,20 +218,20 @@ export class Outbox {
     if (!kept.length) return;
     for (const item of kept) this.items.set(item.key, item);
     this.emit();
-    for (const item of kept) await this.store.save(item);
+    await this.store.save(kept);
   }
 
   private async remember(item: Pending) {
     if (!this.items.has(item.key)) return;
     this.items.set(item.key, item);
-    await this.store.save(item);
+    await this.store.save([item]);
   }
 
   private async update(item: Pending) {
     if (!this.items.has(item.key)) return;
     this.items.set(item.key, item);
     this.emit();
-    await this.store.save(item);
+    await this.store.save([item]);
   }
 
   private emit() {

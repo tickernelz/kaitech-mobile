@@ -8,7 +8,7 @@ import { ChatClient, errorCode, sendErrorFrom } from './api';
 import { forgetChatAccount } from './cleanup';
 import { forgetDrafts } from './drafts';
 import { clearOpenedFiles, dropFile, sweepStaging } from './files';
-import { allPendingFileUris, cachedConversations, cachedSummary, storeSummary, dropConversation, cachedMessages, forgetAccount, pendingFor, removePending, savePending, storeConversations, storeMessages } from './db';
+import { allPendingFileUris, cachedConversations, cachedSummary, storeSummary, dropConversation, cachedMessages, forgetAccount, pendingFor, removePending, savePendings, storeConversations, storeMessages } from './db';
 import { composeBody, mentionsInText } from './html';
 import { bodyPreview } from './markdown';
 import {
@@ -633,7 +633,7 @@ export function startChat(account: Account) {
         }
       },
     },
-    { save: savePending, remove: removePending },
+    { save: savePendings, remove: removePending },
     (items) => {
       if (client === current) set({ pending: items });
     },
