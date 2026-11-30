@@ -1,3 +1,4 @@
+import { captionsFor } from '../src/features/chat/captions';
 import { Outbox, SendError, type Transport } from '../src/features/chat/outbox';
 import type { Pending } from '../src/features/chat/types';
 
@@ -100,6 +101,31 @@ describe('Outbox', () => {
     expect(upload).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ key: 'm1' }), [{ attachmentId: 9, ownershipToken: 'tok' }]);
     expect(outbox.list()).toEqual([]);
+  });
+
+  it('keeps each file caption across a failed post and sends it with the attachment it belongs to', async () => {
+    let uploads = 0;
+    const upload = jest.fn(async () => {
+      uploads += 1;
+      return { attachmentId: 40 + uploads, ownershipToken: `t${uploads}` };
+    });
+    const sent: (Record<string, string> | null)[] = [];
+    const post = jest.fn(async (item: Pending, files: { attachmentId: number }[]) => {
+      if (post.mock.calls.length === 1) throw new SendError('network', true);
+      sent.push(captionsFor(item.files, files.map((file) => file.attachmentId)));
+      return { messageId: 78, data: null };
+    });
+    const { store, saved } = memoryStore();
+    const outbox = new Outbox({ upload, post }, store, () => undefined, () => undefined);
+    const file = (key: string, caption?: string) => ({ key, uri: `file:///${key}.jpg`, name: `${key}.jpg`, mimetype: 'image/jpeg', size: 3, voice: false, durationMs: null, attachmentId: null, ownershipToken: null, ...(caption ? { caption } : {}) });
+    await outbox.add(pending('m2', { files: [file('a', 'Depan'), file('b'), file('c', 'Belakang')] }));
+    await outbox.flush();
+    expect(saved.get('m2')?.files.map((item) => item.caption)).toEqual(['Depan', undefined, 'Belakang']);
+    const reloaded = new Outbox({ upload, post }, store, () => undefined, () => undefined);
+    reloaded.load([JSON.parse(JSON.stringify(saved.get('m2')))]);
+    await reloaded.flush();
+    expect(upload).toHaveBeenCalledTimes(3);
+    expect(sent).toEqual([{ '41': 'Depan', '43': 'Belakang' }]);
   });
 
   it('stops at a retryable failure so later messages never overtake earlier ones', async () => {
