@@ -38,10 +38,7 @@ onFlowComplete:
       ACTION: group
       GROUP: ${'Uji baris ' + RUN}
 - evalScript: ${output.row = 'conversation-' + output.peer.group}
-- scrollUntilVisible:
-    element:
-      id: chat-filter-all
-    direction: UP
+- runFlow: ../shared/chat-list-top.yaml
 - swipe:
     from:
       id: chat-filter-all
@@ -188,10 +185,7 @@ onFlowComplete:
     commands:
       - tapOn:
           id: row-action-pin
-      - scrollUntilVisible:
-          element:
-            id: chat-filter-all
-          direction: UP
+      - runFlow: ../shared/chat-list-top.yaml
       - extendedWaitUntil:
           visible:
             id: icon-pin

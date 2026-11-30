@@ -34,10 +34,7 @@ onFlowComplete:
       ACTION: group
       GROUP: ${'Uji thread ' + RUN}
 - evalScript: ${output.row = 'conversation-' + output.peer.group}
-- scrollUntilVisible:
-    element:
-      id: chat-filter-all
-    direction: UP
+- runFlow: ../shared/chat-list-top.yaml
 - swipe:
     from:
       id: chat-filter-all

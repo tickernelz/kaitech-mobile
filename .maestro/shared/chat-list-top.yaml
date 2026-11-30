@@ -1,0 +1,15 @@
+appId: io.kaitech.mobile
+---
+- repeat:
+    while:
+      notVisible:
+        id: chat-filter-all
+    times: 8
+    commands:
+      - swipe:
+          from:
+            id: chat-list
+          direction: DOWN
+          duration: 400
+- assertVisible:
+    id: chat-filter-all

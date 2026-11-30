@@ -341,6 +341,23 @@ function waitFor(id, present = true) {
 
 const shown = (node) => node && node.right - node.left > 1 && node.bottom - node.top > 1;
 
+function imeTop() {
+  const ime = adb('shell', 'dumpsys', 'window', 'displays').match(/type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\][^\n]*visible=true/);
+  return ime ? { top: Number(ime[2]), bottom: Number(ime[4]) } : null;
+}
+
+function aboveKeyboard(state) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const keyboard = imeTop();
+    const tree = dump();
+    const row = find(tree, 'composer-row');
+    if (keyboard && row && row.bottom <= keyboard.top) return tree;
+    sleep(750);
+  }
+  failures.push(`composer ${state}: the composer row never sat above the keyboard`);
+  return dump();
+}
+
 function composerParts(tree) {
   const parts = Object.fromEntries(['composer-row', 'composer-attach', 'composer-field', 'composer-panel-toggle', 'composer-camera', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
   parts['composer-camera'] = shown(parts['composer-camera']) ? parts['composer-camera'] : undefined;
@@ -396,12 +413,11 @@ if (peer) {
       tapNode(input);
       sleep(1500);
       adb('shell', 'input', 'text', 'hai');
-      sleep(1200);
-      const typed = checkComposer('typing', composerParts(dump()));
+      const typed = checkComposer('typing', composerParts(aboveKeyboard('typing')));
       screenshot('composer-typing');
       for (let key = 0; key < 3; key++) adb('shell', 'input', 'keyevent', 'KEYCODE_DEL');
       sleep(1200);
-      const cleared = checkComposer('cleared', composerParts(dump()));
+      const cleared = checkComposer('cleared', composerParts(aboveKeyboard('cleared')));
       if (typed?.camera) failures.push(`composer typing: the camera ${box(typed.camera)} still shows`);
       if (cleared && !cleared.camera) failures.push('composer cleared: the camera did not come back');
       for (const [state, now] of [['typing', typed], ['cleared', cleared]]) {
@@ -409,10 +425,11 @@ if (peer) {
         if (Math.abs(now.row.bottom - now.row.top - (before.row.bottom - before.row.top)) > 1) failures.push(`composer ${state}: row height ${dp(now.row.bottom - now.row.top)}dp, empty was ${dp(before.row.bottom - before.row.top)}dp`);
         if (Math.abs(now.slot.left - before.slot.left) > 1 || Math.abs(now.slot.right - before.slot.right) > 1) failures.push(`composer ${state}: the mic/send slot moved from ${box(before.slot)} to ${box(now.slot)}`);
       }
-      const withKeyboard = find(dump(), 'composer-row');
-      const toggle = withKeyboard && find(dump(), 'composer-panel-toggle');
-      const ime = adb('shell', 'dumpsys', 'window', 'displays').match(/type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\][^\n]*visible=true/);
-      const keyboardDp = ime ? dp(Number(ime[4]) - Number(ime[2])) : null;
+      const keyboardTree = aboveKeyboard('panel');
+      const withKeyboard = find(keyboardTree, 'composer-row');
+      const toggle = withKeyboard && find(keyboardTree, 'composer-panel-toggle');
+      const ime = imeTop();
+      const keyboardDp = ime ? dp(ime.bottom - ime.top) : null;
       const panelDrop = keyboardDp === null ? 0 : Math.round((keyboardDp - Math.min(panelDp.max, Math.max(panelDp.min, keyboardDp))) * 10) / 10;
       if (withKeyboard && keyboardDp === null) failures.push('composer panel: no visible ime frame in dumpsys window displays while typing');
       if (withKeyboard && toggle) {
@@ -454,8 +471,7 @@ if (peer) {
         const back = find(dump(), 'composer-keyboard');
         if (back) {
           tapNode(back);
-          sleep(1500);
-          const again = find(dump(), 'composer-row');
+          const again = find(aboveKeyboard('keyboard back'), 'composer-row');
           if (again) {
             const moved = dp(Math.abs(again.top - withKeyboard.top));
             lines.push(`composer panel: row ${box(again)} after the keyboard came back, moved ${moved}dp`);
