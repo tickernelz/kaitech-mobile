@@ -120,6 +120,23 @@ describe('a video in the chat', () => {
     await fireEvent.press(screen.getByTestId('media-video'));
     expect(viewerSession()).toMatchObject({ items: [clip], index: 0 });
   });
+
+  it('marks the video as MP4 with its name until a frame exists', async () => {
+    mockMeasured.set(12, { width: 1280, height: 720, durationMs: 4000 });
+    await show(attachment(12, 'rapat.mp4', 'video/mp4'));
+    expect(screen.queryByTestId('video-frame')).toBeNull();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('MP4');
+    expect(screen.getByTestId('format-name')).toHaveTextContent('rapat.mp4');
+    expect(screen.getByTestId('video-duration')).toHaveTextContent('0:04');
+  });
+
+  it('marks the video as MP4 again when its frame cannot be drawn', async () => {
+    mockMeasured.set(13, { width: 1280, height: 720, durationMs: 4000, preview: 'A/13/.preview/frame.jpg' } as never);
+    await show(attachment(13, 'rusak.mp4', 'video/mp4'));
+    await fireEvent(screen.getByTestId('video-frame'), 'error', { nativeEvent: { error: 'decode' } });
+    expect(screen.queryByTestId('video-frame')).toBeNull();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('MP4');
+  });
 });
 
 describe('a PDF in the chat', () => {

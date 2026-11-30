@@ -101,6 +101,8 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
   const { meta } = usePreview(attachment, origin, true);
   const size = tileSize(meta, width);
   const preview = meta.preview ? cacheFile(meta.preview).uri : null;
+  const [failed, setFailed] = useState<string | null>(null);
+  const shown = preview && preview !== failed ? preview : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -108,12 +110,18 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
       onPress={onOpen}
       testID="media-video"
       style={[styles.tile, size, { backgroundColor: colors.stage }]}>
-      {preview ? <Image source={{ uri: preview }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-      <View style={styles.center}>
-        <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
-          <Icon name="play" variant="fill" color={colors.onStage} />
-        </View>
-      </View>
+      {shown ? (
+        <>
+          <Image source={{ uri: shown }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(shown)} testID="video-frame" />
+          <View style={styles.center}>
+            <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+              <Icon name="play" variant="fill" color={colors.onStage} />
+            </View>
+          </View>
+        </>
+      ) : (
+        <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" />
+      )}
       <View style={[styles.badge, { backgroundColor: colors.stageScrim }]}>
         <Icon name="video" size={14} color={colors.onStage} />
         <Text variant="label" style={{ color: colors.onStage }} testID="video-duration">
