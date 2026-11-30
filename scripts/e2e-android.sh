@@ -147,7 +147,7 @@ done
 adb shell dumpsys package io.kaitech.mobile | grep -E 'versionCode|versionName' | head -2 | tee "$out/installed.txt"
 
 app_links() { adb shell pm get-app-links --user 0 io.kaitech.mobile | tr -d '\r'; }
-link_state() { app_links | awk -v domain="$1:" '$1 == domain { print $2; exit }'; }
+link_state() { app_links | awk -v domain="$1:" '!found && $1 == domain { print $2; found = 1 }'; }
 link_selected() { app_links | awk -v domain="$1" '/Enabled:/ { on = 1; next } /Disabled:/ { on = 0 } on && $1 == domain { found = 1 } END { exit !found }'; }
 open_sign_in_links() {
   local host="$1" log="$out/app-links.txt" state="" waited=0 pass signatures
@@ -164,7 +164,7 @@ open_sign_in_links() {
   echo "$host ${state:-missing} after ${waited}s" | tee -a "$log"
   app_links >> "$log"
   [ "$state" = verified ] && return
-  signatures="$(app_links | sed -n 's/^ *Signatures: \[\(.*\)\]$/\1/p' | head -1)"
+  signatures="$(app_links | awk '!found && sub(/^ *Signatures: \[/, "") && sub(/\]$/, "") { print; found = 1 }')"
   node scripts/assetlinks-vouch.mjs "$host" io.kaitech.mobile "$signatures" | tee -a "$log"
   adb shell pm set-app-links-user-selection --user 0 --package io.kaitech.mobile true "$host"
   app_links >> "$log"
