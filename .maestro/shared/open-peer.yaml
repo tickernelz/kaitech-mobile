@@ -1,0 +1,25 @@
+appId: io.kaitech.mobile
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: thread-back
+          commands:
+            - tapOn:
+                id: thread-back
+      - extendedWaitUntil:
+          visible:
+            text: ${PEER}
+          timeout: 60000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - tapOn:
+          text: ${PEER}
+      - extendedWaitUntil:
+          visible:
+            id: thread-title
+            text: ${PEER}
+          timeout: 15000

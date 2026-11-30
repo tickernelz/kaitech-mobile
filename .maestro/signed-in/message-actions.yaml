@@ -29,12 +29,7 @@ onFlowComplete:
     env:
       ACTION: group
       GROUP: ${'Uji teruskan ' + RUN}
-- extendedWaitUntil:
-    visible:
-      text: ${PEER}
-    timeout: 60000
-- tapOn:
-    text: ${PEER}
+- runFlow: ../shared/open-peer.yaml
 - extendedWaitUntil:
     visible:
       id: composer-input
