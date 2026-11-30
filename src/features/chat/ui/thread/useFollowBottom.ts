@@ -20,9 +20,8 @@ export type FollowBottom = {
 
 export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListRef<T> | null>, newest: string, reduceMotion: boolean, startsAtBottom: boolean): FollowBottom {
   const atBottom = useRef(startsAtBottom);
-  const held = useRef(false);
+  const held = useRef(!startsAtBottom);
   const gliding = useRef(false);
-  const measured = useRef(false);
   const frame = useRef(0);
   const glide = useRef(false);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,7 +81,6 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
       const gap = contentSize.height - layoutMeasurement.height - contentOffset.y;
-      measured.current = true;
       const isFar = gap > layoutMeasurement.height;
       if (isFar !== farNow.current) {
         farNow.current = isFar;
@@ -121,7 +119,8 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
 
   const onFirstLook = useCallback(
     (lastRowShown: boolean) => {
-      if (!measured.current && lastRowShown) setAt(true);
+      held.current = false;
+      if (lastRowShown) setAt(true);
     },
     [setAt],
   );

@@ -1,4 +1,4 @@
-import { atBottomAfter, enterBottom, leaveBottom, newMessageLine, placeAfterScroll, seenSince, unseenSince } from '../src/features/chat/bottom';
+import { atBottomAfter, enterBottom, leaveBottom, lineKnown, newMessageLine, opensAtLine, placeAfterScroll, seenSince, unseenSince } from '../src/features/chat/bottom';
 import type { Message } from '../src/features/chat/types';
 
 const me = 3;
@@ -17,6 +17,23 @@ describe('being at the bottom of a thread', () => {
     expect(placeAfterScroll(jumping, 0)).toEqual(jumping);
     expect(placeAfterScroll(jumping, leaveBottom + 1)).toEqual({ at: false, held: false });
     expect(placeAfterScroll({ at: false, held: false }, 0)).toEqual({ at: true, held: false });
+  });
+});
+
+describe('opening a chat at its new-message line', () => {
+  it('waits for a window that reaches back to what was seen, or for the newest page from the server', () => {
+    expect(lineKnown(64619, 64613, false)).toBe(false);
+    expect(lineKnown(64400, 64613, false)).toBe(true);
+    expect(lineKnown(64619, 64613, true)).toBe(true);
+    expect(lineKnown(undefined, 64613, false)).toBe(false);
+  });
+
+  it('goes to the line when it is above, below or not yet drawn in the first screen, and stays when it is on it', () => {
+    expect(opensAtLine(1, { first: 20, last: 20 })).toBe(true);
+    expect(opensAtLine(-1, { first: 0, last: 12 })).toBe(true);
+    expect(opensAtLine(30, { first: 0, last: 12 })).toBe(true);
+    expect(opensAtLine(5, { first: 0, last: 12 })).toBe(false);
+    expect(opensAtLine(null, { first: 0, last: 12 })).toBe(false);
   });
 });
 

@@ -9,6 +9,14 @@ export function atBottomAfter(wasAtBottom: boolean, gap: number): boolean {
   return wasAtBottom ? gap <= leaveBottom : gap <= enterBottom;
 }
 
+export function lineKnown(oldestLoaded: number | undefined, seenUpTo: number, freshPage: boolean): boolean {
+  return freshPage || (oldestLoaded !== undefined && oldestLoaded <= seenUpTo);
+}
+
+export function opensAtLine(lineIndex: number | null, view: { first: number; last: number }): boolean {
+  return lineIndex !== null && (lineIndex < view.first || lineIndex > view.last);
+}
+
 export type Place = { at: boolean; held: boolean };
 
 export function placeAfterScroll(place: Place, gap: number): Place {

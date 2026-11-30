@@ -58,6 +58,7 @@ export type Thread = {
   info: ChannelInfo | null;
   subChannels: Record<number, number>;
   works: Work[];
+  loads: number;
 };
 
 export type Delivered = { key: string; messageId: number; pending: Pending };
@@ -88,7 +89,7 @@ export type ChatState = {
   starred: number;
 };
 
-const emptyThread: Thread = { messages: [], loading: false, loaded: false, hasOlder: true, loadingOlder: false, error: null, members: [], typing: [], hasNewer: false, info: null, subChannels: {}, works: [] };
+const emptyThread: Thread = { messages: [], loading: false, loaded: false, hasOlder: true, loadingOlder: false, error: null, members: [], typing: [], hasNewer: false, info: null, subChannels: {}, works: [], loads: 0 };
 const pageSize = 30;
 const typingMs = 6000;
 
@@ -788,13 +789,14 @@ export async function loadLatest(channelId: number) {
         members,
         info: channelInfo,
         hasNewer: false,
+        loads: thread.loads + 1,
       };
     });
     if (channelInfo && channelInfo.type !== 'chat') void loadSubChannels(channelId);
     upsertMessages(channelId, fetched);
     scheduleRead(channelId);
   } catch (error) {
-    if (client === current) patchThread(channelId, { loading: false, error: errorCode(error) });
+    if (client === current) patchThread(channelId, (thread) => ({ loading: false, error: errorCode(error), loads: thread.loads + 1 }));
   }
 }
 
