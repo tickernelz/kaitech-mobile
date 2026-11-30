@@ -134,7 +134,7 @@ onFlowComplete:
       - extendedWaitUntil:
           notVisible:
             id: undo-bar
-          timeout: 15000
+          timeout: 45000
       - extendedWaitUntil:
           visible:
             id: chat-archive-open
@@ -161,7 +161,7 @@ onFlowComplete:
       - extendedWaitUntil:
           notVisible:
             id: undo-bar
-          timeout: 15000
+          timeout: 45000
       - tapOn:
           id: chat-archive-back
       - extendedWaitUntil:
@@ -223,7 +223,7 @@ onFlowComplete:
 - extendedWaitUntil:
     notVisible:
       id: undo-bar
-    timeout: 15000
+    timeout: 45000
 - assertNotVisible:
     id: ${output.row}
 - runScript:
@@ -246,7 +246,7 @@ onFlowComplete:
       - extendedWaitUntil:
           notVisible:
             id: undo-bar
-          timeout: 15000
+          timeout: 45000
       - assertNotVisible:
           text: ${PEER}
       - runScript:

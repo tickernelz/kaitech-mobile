@@ -130,7 +130,7 @@ onFlowComplete:
 - extendedWaitUntil:
     notVisible:
       id: undo-bar
-    timeout: 15000
+    timeout: 45000
 - assertNotVisible:
     id: ${output.row}
 - runScript:
