@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.4 - 2026-11-30
+
+### Changed
+
+- Opening MoM from the bottom bar no longer pauses for about half a second when the app has been open for a while. MoM is prepared in the background after launch, and it used to lay out its whole meeting list while hidden, so the first frame after the tap had to draw every row at once. It now keeps the first rows until you open it and adds the rest right after, and refreshing a screen you switch to waits until that screen is on display. Recorded on the Mblu 21, 12 s after launch (4 rounds): tap to first frame 473 to 214 ms, MoM ready 542 to 351 ms, a return visit to MoM ready 443 to 295 ms (#252, ZHA-8290).
+
+The reference screens are unchanged: they show screens after loading.
+
 ## 0.24.3 - 2026-11-30
 
 ### Fixed
