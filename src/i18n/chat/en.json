@@ -98,6 +98,8 @@
     "starred": "Starred",
     "translatedFrom": "Translated from {{lang}}",
     "translated": "Translated",
+    "readMore": "Read more",
+    "showLess": "Show less",
     "urgent": "Urgent",
     "agentTag": "Agent"
   },
