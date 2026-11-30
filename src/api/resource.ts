@@ -235,9 +235,12 @@ export function useResource<T>(
     useCallback(() => {
       if (!key) return undefined;
       viewers.set(key, (viewers.get(key) ?? 0) + 1);
-      if (entryOf(key)?.unseen) void refresh();
-      else refreshIfStale();
+      const frame = requestAnimationFrame(() => {
+        if (entryOf(key)?.unseen) void refresh();
+        else refreshIfStale();
+      });
       return () => {
+        cancelAnimationFrame(frame);
         const left = (viewers.get(key) ?? 1) - 1;
         if (left > 0) viewers.set(key, left);
         else viewers.delete(key);
