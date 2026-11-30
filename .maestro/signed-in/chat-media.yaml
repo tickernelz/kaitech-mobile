@@ -72,7 +72,7 @@ onFlowStart:
     visible:
       id: media-video
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
     timeout: 60000
@@ -81,7 +81,7 @@ onFlowStart:
       id: video-duration
       text: 0:06
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
     timeout: 60000
@@ -90,14 +90,14 @@ onFlowStart:
     above:
       id: media-video
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
 - scrollUntilVisible:
     element:
       id: pdf-preview
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
     direction: UP
@@ -105,21 +105,21 @@ onFlowStart:
 - assertVisible:
     text: .*2 (pages|halaman).*
     childOf:
-      id: bubble-.*
+      id: bubble-[0-9]+
       containsDescendants:
         - text: ${RUN + ' m1'}
 - scrollUntilVisible:
     element:
       id: media-file
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
     direction: UP
 - assertVisible:
     text: .*DOCX.*
     childOf:
-      id: bubble-.*
+      id: bubble-[0-9]+
       containsDescendants:
         - text: ${RUN + ' m1'}
 - runFlow:
@@ -129,7 +129,7 @@ onFlowStart:
 - tapOn:
     id: file-download
     childOf:
-      id: bubble-.*
+      id: bubble-[0-9]+
       containsDescendants:
         - text: ${RUN + ' m1'}
 - extendedWaitUntil:
@@ -138,7 +138,7 @@ onFlowStart:
       childOf:
         id: media-file
         childOf:
-          id: bubble-.*
+          id: bubble-[0-9]+
           containsDescendants:
             - text: ${RUN + ' m1'}
     timeout: 60000
@@ -146,14 +146,14 @@ onFlowStart:
     element:
       id: media-video
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
     direction: DOWN
 - tapOn:
     id: media-video
     childOf:
-      id: bubble-.*
+      id: bubble-[0-9]+
       containsDescendants:
         - text: ${RUN + ' m1'}
 - extendedWaitUntil:
@@ -177,7 +177,7 @@ onFlowStart:
       above:
         id: media-video
         childOf:
-          id: bubble-.*
+          id: bubble-[0-9]+
           containsDescendants:
             - text: ${RUN + ' m1'}
     direction: UP
@@ -186,7 +186,7 @@ onFlowStart:
     above:
       id: media-video
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
 - extendedWaitUntil:
@@ -224,14 +224,14 @@ onFlowStart:
     element:
       id: media-pdf
       childOf:
-        id: bubble-.*
+        id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
     direction: DOWN
 - tapOn:
     id: media-pdf
     childOf:
-      id: bubble-.*
+      id: bubble-[0-9]+
       containsDescendants:
         - text: ${RUN + ' m1'}
 - extendedWaitUntil:

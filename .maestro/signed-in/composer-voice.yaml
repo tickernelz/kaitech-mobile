@@ -139,3 +139,7 @@ onFlowStart:
     visible:
       id: composer-mic
     timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: undo-bar
+    timeout: 45000

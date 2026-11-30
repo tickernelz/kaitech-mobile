@@ -12,6 +12,7 @@ const tabs = { chat: 'chat-list', discovery: 'tab-discovery', mom: 'tab-mom', ac
 const barDp = { min: 56, max: 64 };
 const contentGapDp = 24;
 const composerGapDp = 8;
+const panelDp = { min: 260, max: 360 };
 const pullDepthsDp = [16, 32, 48, 72, 96, 128];
 const indicatorFromDp = 32;
 const indicatorDepthsNeeded = 4;
@@ -129,7 +130,8 @@ for (const [tab, rootId] of Object.entries(tabs)) {
     lines.push(`${tab}: first content ${box(content)} "${content.text || content.id}", ${gap}dp under the bar${state ? `, inside the centred state view ${state.id}` : ''}`);
     if (gap > contentGapDp && !state) failures.push(`${tab}: ${gap}dp empty between the bar and the first content`);
   }
-  const twin = title?.text && [...walk(screen)].find((node) => inside(node) && node.top >= bar.bottom && node.text === title.text);
+  const navigation = new Set(['tab-bar', 'navigation-rail'].flatMap((id) => { const node = find(screen, id); return node ? [...walk(node)] : []; }));
+  const twin = title?.text && [...walk(screen)].find((node) => inside(node) && !navigation.has(node) && node.top >= bar.bottom && node.text === title.text);
   if (twin) failures.push(`${tab}: a second title ${box(twin)} under the bar`);
   screenshot(`layout-${tab}`);
 
@@ -409,6 +411,10 @@ if (peer) {
       }
       const withKeyboard = find(dump(), 'composer-row');
       const toggle = withKeyboard && find(dump(), 'composer-panel-toggle');
+      const ime = adb('shell', 'dumpsys', 'window', 'displays').match(/type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\][^\n]*visible=true/);
+      const keyboardDp = ime ? dp(Number(ime[4]) - Number(ime[2])) : null;
+      const panelDrop = keyboardDp === null ? 0 : Math.round((keyboardDp - Math.min(panelDp.max, Math.max(panelDp.min, keyboardDp))) * 10) / 10;
+      if (withKeyboard && keyboardDp === null) failures.push('composer panel: no visible ime frame in dumpsys window displays while typing');
       if (withKeyboard && toggle) {
         tapNode(toggle);
         sleep(1500);
@@ -417,9 +423,9 @@ if (peer) {
         const panel = find(panelTree, 'composer-panel');
         if (!panel) failures.push('composer panel: the panel did not open');
         if (withPanel) {
-          const moved = dp(Math.abs(withPanel.top - withKeyboard.top));
-          lines.push(`composer panel: row ${box(withPanel)} with the panel, ${box(withKeyboard)} with the keyboard, moved ${moved}dp`);
-          if (moved > 1) failures.push(`composer panel: the row moved ${moved}dp when the panel replaced the keyboard`);
+          const moved = dp(withPanel.top - withKeyboard.top);
+          lines.push(`composer panel: row ${box(withPanel)} with the panel, ${box(withKeyboard)} with the ${keyboardDp}dp keyboard, moved ${moved}dp down, ${panelDrop}dp expected from the ${panelDp.min}-${panelDp.max}dp panel`);
+          if (Math.abs(moved - panelDrop) > 1) failures.push(`composer panel: the row moved ${moved}dp down when the panel replaced the ${keyboardDp}dp keyboard, not ${panelDrop}dp`);
         }
         screenshot('composer-panel');
         for (const [tab, bar, list] of [

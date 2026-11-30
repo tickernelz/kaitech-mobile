@@ -419,6 +419,19 @@ onFlowComplete:
       id: thread-notice
     timeout: 4000
     optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.android.systemui:id/clipboard_preview
+    commands:
+      - swipe:
+          from:
+            id: com.android.systemui:id/clipboard_preview
+          direction: LEFT
+      - extendedWaitUntil:
+          notVisible:
+            id: com.android.systemui:id/clipboard_preview
+          timeout: 10000
 - tapOn:
     id: composer-input
 - inputText: ${RUN + ' a2'}
