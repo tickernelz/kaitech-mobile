@@ -1,5 +1,6 @@
 import { route, rpc } from '../../api/odoo';
 import { chatClient, newKey } from './chat';
+import { captionsFor } from './captions';
 import { composeBody, mentionsInText } from './html';
 import { run, odooDatetime } from './messageActions';
 import { gifFrom, stickerFrom } from './rich';
@@ -152,6 +153,7 @@ export function sendLater(input: { channelId: number; text: string; mentions: Me
     const uploaded = [];
     for (const file of input.files) uploaded.push(await client.upload(input.channelId, { ...file, key: newKey(), attachmentId: null, ownershipToken: null }));
     const used = mentionsInText(input.text, input.mentions);
+    const captions = captionsFor(input.files, uploaded.map((file) => file.attachmentId));
     await rpc(account, 'discuss.channel', 'kaitech_chat_send_later', [
       [input.channelId],
       {
@@ -159,6 +161,7 @@ export function sendLater(input: { channelId: number; text: string; mentions: Me
         partner_ids: used.map((mention) => mention.id),
         attachment_ids: uploaded.map((file) => file.attachmentId),
         attachment_tokens: uploaded.map((file) => file.ownershipToken),
+        ...(captions ? { attachment_captions: captions } : {}),
       },
       odooDatetime(input.when),
     ]);
