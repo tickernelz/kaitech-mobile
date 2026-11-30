@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.3 - 2026-11-30
+
+### Fixed
+
+- No attachment tile stays blank any more. Photos picked for sending showed empty tiles in the caption strip and the one-file chip since 0.24.0, because the app handed the image view a path it could not open; they now show the picture. A video shows its first frame before sending too, every tile shows a spinner while the picture or frame is being prepared, and a file that cannot be drawn (a document, an archive, an unknown type, or a picture or frame that fails) shows its kind icon, its extension and its name. The same fallback applies in the conversation: a picture that fails to load shows that mark with a tap to try again, a video shows it with its length until its frame is ready, and a PDF whose first page fails keeps its card without an empty page. Recorded on the Mblu 21 with ten file types (JPG, PNG, small and 20 MB MP4, PDF, DOCX, XLSX, TXT, ZIP and an unknown type): every tile showed a picture, a frame or a format mark, and thread scrolling stayed level with 0.24.2 (janky frames 5.9% against 7.2%, p99 38.7 ms against 40.7 ms, three alternating rounds) (#249, ZHA-8315).
+
+The reference screens are unchanged: they show no staged files or failed attachments.
+
 ## 0.24.2 - 2026-11-30
 
 ### Changed
