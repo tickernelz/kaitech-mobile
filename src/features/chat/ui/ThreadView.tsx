@@ -56,7 +56,7 @@ import { NotifySheet } from './NotifySheet';
 import { router } from 'expo-router';
 import { ChatBackground } from '../../appearance/ChatBackground';
 import { usePartnerStatus } from '../../people/statuses';
-import { confirm, inform } from '../../../ui/dialog';
+import { confirm } from '../../../ui/dialog';
 import { touchTarget } from '../../../ui/touch';
 import { Behind } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
@@ -463,11 +463,9 @@ export function ThreadView({
         ? t(`thread.members.${type === 'group' ? 'group' : 'channel'}`, { count: thread.info.memberCount })
         : t(`thread.kind.${type === 'group' ? 'group' : 'channel'}`);
   const shownStatus = !typing.length && twoPeople && status ? status : null;
-  const readStatus = shownStatus ? () => void inform({ title: name, body: shownStatus, testID: 'thread-status-dialog' }) : undefined;
 
   const parentId = thread.info?.parentId ?? null;
   const back = twoPane ? (parentId ? () => onOpenChannel(parentId) : undefined) : onBack;
-  const personId = conversation?.partnerId;
   const header = (
     <ThreadHeader
       channelId={channelId}
@@ -484,8 +482,7 @@ export function ThreadView({
       }}
       call={team && !bubble && (type === 'chat' || type === 'group' || type === 'channel')}
       onBack={back}
-      onPerson={type === 'chat' && personId ? () => router.push({ pathname: '/person/[id]', params: { id: String(personId), name } }) : undefined}
-      onStatus={readStatus}
+      onInfo={bubble ? undefined : () => router.push({ pathname: '/chat-info/[id]', params: { id: String(channelId) } })}
       onMore={() => setThreadMenu(true)}
     />
   );
