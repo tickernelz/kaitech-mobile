@@ -26,6 +26,14 @@ it('reloads, on first sight, an answer fetched while no screen showed it', async
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
+it('fetches a shown screen\'s own first answer once', async () => {
+  const fetcher = jest.fn(async () => ['plan']);
+  const { result } = await renderHook(() => useResource<string[]>('discovery.conversations.7', fetcher));
+  await waitFor(() => expect(result.current.data).toEqual(['plan']));
+  await act(async () => undefined);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
 it('does not reload an answer a shown screen already fetched', async () => {
   const first = jest.fn(async () => ['budget']);
   const shown = await renderHook(() => useResource<string[]>('discovery.conversations.5', first));
@@ -35,4 +43,20 @@ it('does not reload an answer a shown screen already fetched', async () => {
   await act(async () => undefined);
   expect(again.result.current.data).toEqual(['budget']);
   expect(second).not.toHaveBeenCalled();
+});
+
+it('reloads an answer whose hidden fetch was still running when a screen first showed it', async () => {
+  let release!: (value: string[]) => void;
+  const fetcher = jest
+    .fn<Promise<string[]>, []>()
+    .mockImplementationOnce(() => new Promise<string[]>((resolve) => (release = resolve)))
+    .mockImplementation(async () => ['kickoff', 'made on the web while the first fetch ran']);
+  const warming = warm(mockAccount as never, 'discovery.conversations.6', fetcher);
+  const { result } = await renderHook(() => useResource<string[]>('discovery.conversations.6', fetcher));
+  await act(async () => {
+    release(['kickoff']);
+    await warming;
+  });
+  await waitFor(() => expect(result.current.data).toEqual(['kickoff', 'made on the web while the first fetch ran']));
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

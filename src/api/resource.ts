@@ -74,12 +74,13 @@ function sameAnswer(key: string, data: unknown): boolean {
 
 async function fetchOnce<T>(key: string, generation: number, fetcher: () => Promise<T>): Promise<boolean> {
   put(key, { loading: true });
+  const watched = (viewers.get(key) ?? 0) > 0;
   let next: Partial<Entry>;
   let unchanged = false;
   try {
     const data = await fetcher();
     unchanged = generationOf(key) === generation && sameAnswer(key, data);
-    next = { data: unchanged ? entries.get(key)?.data : data, error: undefined, at: Date.now(), loading: false, unseen: !viewers.get(key) };
+    next = { data: unchanged ? entries.get(key)?.data : data, error: undefined, at: Date.now(), loading: false, unseen: !watched };
   } catch (error) {
     next = revoked(error) ? { error, data: undefined, at: 0, loading: false } : { error, loading: false };
   }
@@ -88,7 +89,7 @@ async function fetchOnce<T>(key: string, generation: number, fetcher: () => Prom
   if (next.data === undefined) answered.delete(key);
   put(key, outdated ? { ...next, at: 0 } : next);
   if (!outdated && !unchanged && 'data' in next) keep(key, entries.get(key) ?? idle);
-  return outdated;
+  return outdated || (next.unseen === true && (viewers.get(key) ?? 0) > 0);
 }
 
 export function load<T>(key: string, fetcher: () => Promise<T>): Promise<void> {
@@ -230,7 +231,6 @@ export function useResource<T>(
   const refreshIfStale = useCallback(() => {
     if (key && Date.now() - (entryOf(key)?.at ?? 0) > staleMs) void refresh();
   }, [key, staleMs, refresh]);
-  useEffect(refreshIfStale, [refreshIfStale, entry.at]);
   useFocusEffect(
     useCallback(() => {
       if (!key) return undefined;
@@ -244,6 +244,7 @@ export function useResource<T>(
       };
     }, [key, refresh, refreshIfStale]),
   );
+  useEffect(refreshIfStale, [refreshIfStale, entry.at]);
   useEffect(() => (key ? show(key, refresh) : undefined), [key, refresh]);
   return { data: entry.data as T | undefined, error: entry.error, loading: entry.loading, refresh, key };
 }
