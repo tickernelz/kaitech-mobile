@@ -347,14 +347,16 @@ function imeTop() {
 }
 
 function aboveKeyboard(state) {
+  let keyboard = null;
+  let row = null;
   for (let attempt = 0; attempt < 20; attempt++) {
-    const keyboard = imeTop();
+    keyboard = imeTop();
     const tree = dump();
-    const row = find(tree, 'composer-row');
+    row = find(tree, 'composer-row');
     if (keyboard && row && row.bottom <= keyboard.top) return tree;
     sleep(750);
   }
-  failures.push(`composer ${state}: the composer row never sat above the keyboard`);
+  failures.push(`composer ${state}: the composer row ${row ? box(row) : 'is missing'} never sat above the keyboard ${keyboard ? `[${keyboard.top}..${keyboard.bottom}]` : 'frame, which is not visible'}`);
   return dump();
 }
 
