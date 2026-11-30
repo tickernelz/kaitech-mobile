@@ -19,7 +19,7 @@ jest.mock('../src/auth/session', () => {
 require('../src/i18n');
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { PixelRatio, Text } from 'react-native';
-import { foldLines, isFoldOpen, mayFold, pickCut, resetFolds, setFoldOpen, shouldFold } from '../src/features/chat/fold';
+import { foldLines, holdBottom, holdEnd, isFoldOpen, mayFold, pickCut, resetFolds, setFoldOpen, shouldFold } from '../src/features/chat/fold';
 import { Fold } from '../src/features/chat/ui/Fold';
 import { useFoldProbe } from '../src/features/chat/ui/foldProbe';
 
@@ -173,6 +173,22 @@ describe('Fold', () => {
     });
     expect(clipOf('m12')).toBeUndefined();
     expect(screen.queryByTestId('fold-m12')).toBeNull();
+  });
+
+  test('a scroller whose scrollToEnd is reassigned stays held while a message opens', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    const scroller = { scrollToEnd: first };
+    holdEnd(scroller);
+    holdBottom();
+    Object.assign(scroller, { scrollToEnd: second });
+    scroller.scrollToEnd({ animated: false });
+    expect(first).not.toHaveBeenCalled();
+    expect(second).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1000);
+    scroller.scrollToEnd({ animated: false });
+    expect(second).toHaveBeenCalledWith({ animated: false });
+    expect(first).not.toHaveBeenCalled();
   });
 
   test('signing out forgets every opened message', () => {

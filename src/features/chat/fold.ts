@@ -20,6 +20,26 @@ export function bottomHeld(): boolean {
   return Date.now() < heldUntil;
 }
 
+export type EndScroller = { scrollToEnd: (options?: { animated?: boolean }) => void };
+const heldEnds = new WeakSet<EndScroller>();
+
+export function holdEnd(instance: EndScroller) {
+  if (heldEnds.has(instance)) return;
+  heldEnds.add(instance);
+  let end = instance.scrollToEnd.bind(instance);
+  const held: EndScroller['scrollToEnd'] = (options) => {
+    if (!bottomHeld()) end(options);
+  };
+  Object.defineProperty(instance, 'scrollToEnd', {
+    configurable: true,
+    enumerable: true,
+    get: () => held,
+    set: (next: EndScroller['scrollToEnd']) => {
+      end = next.bind(instance);
+    },
+  });
+}
+
 const opened = new Set<string>();
 const folded = new Set<string>();
 const cuts = new Map<string, number | null>();

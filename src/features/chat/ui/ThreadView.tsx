@@ -29,7 +29,7 @@ import { useChatFormat } from './format';
 import { Icon } from '../../../ui/icons';
 import { MessageActions, type MessageAction } from './MessageActions';
 import { FoldScrollContext, type FoldScroll } from './foldProbe';
-import { bottomHeld, setFoldOpen } from '../fold';
+import { holdEnd, setFoldOpen, type EndScroller } from '../fold';
 import { messageOptions } from '../messageOptions';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
@@ -72,8 +72,6 @@ let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
 
-type EndScroller = { scrollToEnd: (options?: { animated?: boolean }) => void };
-const heldEnds = new WeakSet<EndScroller>();
 const scrollRefs = new WeakMap<object, (instance: EndScroller | null) => void>();
 
 function holdingEnd(forward: Ref<unknown> | undefined): (instance: EndScroller | null) => void {
@@ -81,13 +79,7 @@ function holdingEnd(forward: Ref<unknown> | undefined): (instance: EndScroller |
   let attach = scrollRefs.get(key);
   if (!attach) {
     attach = (instance) => {
-      if (instance && !heldEnds.has(instance)) {
-        const end = instance.scrollToEnd.bind(instance);
-        instance.scrollToEnd = (options) => {
-          if (!bottomHeld()) end(options);
-        };
-        heldEnds.add(instance);
-      }
+      if (instance) holdEnd(instance);
       if (typeof forward === 'function') forward(instance);
       else if (forward) (forward as { current: unknown }).current = instance;
     };
