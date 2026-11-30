@@ -9,6 +9,7 @@ type Entry = { data?: unknown; error?: unknown; at: number; loading: boolean; un
 
 const entries = new Map<string, Entry>();
 const viewers = new Map<string, number>();
+const loads = new Map<string, number>();
 const listeners = new Map<string, Set<() => void>>();
 const idle: Entry = { at: 0, loading: false };
 const generations = new Map<string, number>();
@@ -96,6 +97,7 @@ export function load<T>(key: string, fetcher: () => Promise<T>): Promise<void> {
   const generation = generationOf(key);
   const running = inFlight.get(key);
   if (running && running.generation === generation) return running.run;
+  loads.set(key, (loads.get(key) ?? 0) + 1);
   const run = fetchUntilCurrent(key, generation, fetcher).finally(() => {
     if (inFlight.get(key)?.run === run) inFlight.delete(key);
   });
@@ -152,6 +154,7 @@ onAccountForgotten((accountId) => {
   generations.set(accountId, (generations.get(accountId) ?? 0) + 1);
   for (const key of [...entries.keys()]) if (key.startsWith(`${accountId}:`)) entries.delete(key);
   for (const key of [...answered.keys()]) if (key.startsWith(`${accountId}:`)) answered.delete(key);
+  for (const key of [...loads.keys()]) if (key.startsWith(`${accountId}:`)) loads.delete(key);
   for (const key of [...hydrated]) if (key.startsWith(`${accountId}:`)) hydrated.delete(key);
   for (const key of [...keptKeys]) if (key.startsWith(`${accountId}:`)) keptKeys.delete(key);
   for (const key of Storage.getAllKeysSync()) if (key.startsWith(`${storedPrefix}${accountId}:`)) Storage.removeItemSync(key);
@@ -235,9 +238,14 @@ export function useResource<T>(
     useCallback(() => {
       if (!key) return undefined;
       viewers.set(key, (viewers.get(key) ?? 0) + 1);
-      if (entryOf(key)?.unseen) void refresh();
-      else refreshIfStale();
+      const loadsAtFocus = loads.get(key) ?? 0;
+      const frame = requestAnimationFrame(() => {
+        if ((loads.get(key) ?? 0) !== loadsAtFocus) return;
+        if (entryOf(key)?.unseen) void refresh();
+        else refreshIfStale();
+      });
       return () => {
+        cancelAnimationFrame(frame);
         const left = (viewers.get(key) ?? 1) - 1;
         if (left > 0) viewers.set(key, left);
         else viewers.delete(key);

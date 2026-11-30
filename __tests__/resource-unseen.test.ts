@@ -60,3 +60,22 @@ it('reloads an answer whose hidden fetch was still running when a screen first s
   await waitFor(() => expect(result.current.data).toEqual(['kickoff', 'made on the web while the first fetch ran']));
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it('reloads a background answer only after the screen has drawn a frame', async () => {
+  const frames: FrameRequestCallback[] = [];
+  const raf = jest.spyOn(global, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+  await act(async () => {
+    await warm(mockAccount as never, 'discovery.conversations.8', async () => ['kickoff']);
+  });
+  const fetcher = jest.fn(async () => ['kickoff', 'newer']);
+  const { result } = await renderHook(() => useResource<string[]>('discovery.conversations.8', fetcher));
+  expect(result.current.data).toEqual(['kickoff']);
+  expect(result.current.loading).toBe(false);
+  expect(fetcher).not.toHaveBeenCalled();
+  await act(async () => {
+    frames.splice(0).forEach((frame) => frame(0));
+  });
+  await waitFor(() => expect(result.current.data).toEqual(['kickoff', 'newer']));
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  raf.mockRestore();
+});
