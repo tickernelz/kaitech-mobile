@@ -173,11 +173,11 @@ export class Outbox {
         ready.map((item) => item.files.map((file) => ({ attachmentId: file.attachmentId as number, ownershipToken: file.ownershipToken as string }))),
       );
       for (const [index, item] of ready.entries()) {
-        await this.store.remove(item.key);
         this.items.delete(item.key);
         this.onSent({ pending: item, messageId: posted[index].messageId, data: posted[index].data });
       }
       this.emit();
+      for (const item of ready) await this.store.remove(item.key);
       return false;
     } catch (error) {
       const failure = failureOf(error);
