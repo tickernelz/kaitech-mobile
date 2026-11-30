@@ -13,7 +13,7 @@ export function imageUrl(origin: string, attachment: Attachment, width: number):
   return `${origin}/web/image/${attachment.id}/${size}x0${query({ access_token: attachment.accessToken, unique: attachment.checksum })}`;
 }
 
-export function serverPdfThumbnail(origin: string, attachment: Attachment): string | null {
+export function serverThumbnail(origin: string, attachment: Attachment): string | null {
   const thumbnail = attachment.media?.thumbnail;
   if (!thumbnail) return null;
   return `${origin}/web/image/ir.attachment/${attachment.id}/thumbnail${query({ access_token: thumbnail.token, unique: attachment.checksum })}`;
