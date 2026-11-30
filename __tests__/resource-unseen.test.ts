@@ -1,0 +1,38 @@
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+
+const mockAccount = { id: 'u1_a' };
+
+jest.mock('expo-sqlite/kv-store', () => ({
+  getItemSync: () => null,
+  setItemSync: () => undefined,
+  removeItemSync: () => undefined,
+  getAllKeysSync: () => [],
+}));
+jest.mock('expo-router', () => ({ useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]) }));
+jest.mock('../src/auth/session', () => ({
+  onAccountForgotten: () => undefined,
+  useSession: () => ({ active: mockAccount }),
+}));
+
+const { useResource, warm } = require('../src/api/resource') as typeof import('../src/api/resource');
+
+it('reloads, on first sight, an answer fetched while no screen showed it', async () => {
+  await act(async () => {
+    await warm(mockAccount as never, 'discovery.conversations.4', async () => ['kickoff']);
+  });
+  const fetcher = jest.fn(async () => ['kickoff', 'made on the web a moment later']);
+  const { result } = await renderHook(() => useResource<string[]>('discovery.conversations.4', fetcher));
+  await waitFor(() => expect(result.current.data).toEqual(['kickoff', 'made on the web a moment later']));
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+it('does not reload an answer a shown screen already fetched', async () => {
+  const first = jest.fn(async () => ['budget']);
+  const shown = await renderHook(() => useResource<string[]>('discovery.conversations.5', first));
+  await waitFor(() => expect(shown.result.current.data).toEqual(['budget']));
+  const second = jest.fn(async () => ['budget', 'again']);
+  const again = await renderHook(() => useResource<string[]>('discovery.conversations.5', second));
+  await act(async () => undefined);
+  expect(again.result.current.data).toEqual(['budget']);
+  expect(second).not.toHaveBeenCalled();
+});
