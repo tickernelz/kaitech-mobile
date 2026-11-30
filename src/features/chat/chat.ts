@@ -42,6 +42,7 @@ import { captionsFor, cleanCaption } from './captions';
 import { onPresenceChange, userInApp } from '../call/presence';
 import { notePhotoList, notePhotos } from '../people/photos';
 import { noteStatuses } from '../people/statuses';
+import { resetFolds } from './fold';
 
 export type Typist = { partnerId: number; name: string; until: number };
 
@@ -526,6 +527,7 @@ async function loadFeatures(current: ChatClient) {
 
 export function startChat(account: Account) {
   if (state.accountId === account.id && client) return;
+  if (state.accountId !== account.id) resetFolds();
   stop();
   client = new ChatClient(account);
   const pending = pendingFor(account.id);

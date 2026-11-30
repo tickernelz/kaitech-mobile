@@ -1,0 +1,43 @@
+appId: io.kaitech.mobile
+name: Chat fold - a long message folds, opens in place and folds again (local only)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: (tab-chat|thread-${CHANNEL_ID})
+    timeout: 30000
+- runFlow:
+    when:
+      notVisible:
+        id: thread-${CHANNEL_ID}
+    commands:
+      - tapOn:
+          id: tab-button-chat
+      - tapOn:
+          id: conversation-${CHANNEL_ID}
+- extendedWaitUntil:
+    visible:
+      id: fold-m${MESSAGE_ID}
+    timeout: 30000
+- assertVisible:
+    id: fold-m${MESSAGE_ID}
+    text: (Read more|Baca selengkapnya)
+- takeScreenshot: f1-folded
+- tapOn:
+    id: fold-m${MESSAGE_ID}
+- scrollUntilVisible:
+    element:
+      id: fold-m${MESSAGE_ID}
+    direction: DOWN
+- assertVisible:
+    id: fold-m${MESSAGE_ID}
+    text: (Show less|Lebih sedikit)
+- takeScreenshot: f2-open
+- tapOn:
+    id: fold-m${MESSAGE_ID}
+- assertVisible:
+    id: fold-m${MESSAGE_ID}
+    text: (Read more|Baca selengkapnya)
+- assertVisible:
+    id: bubble-${MESSAGE_ID}
+- takeScreenshot: f3-folded-again

@@ -1,8 +1,8 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated as NativeAnimated, Linking, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { ThreadLoading } from './thread/ThreadLoading';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -28,6 +28,8 @@ import { Composer, type ComposerHandle } from './Composer';
 import { useChatFormat } from './format';
 import { Icon } from '../../../ui/icons';
 import { MessageActions, type MessageAction } from './MessageActions';
+import { FoldScrollContext, type FoldScroll } from './foldProbe';
+import { bottomHeld, setFoldOpen } from '../fold';
 import { messageOptions } from '../messageOptions';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
@@ -69,6 +71,36 @@ const olderStep = 20;
 let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
+
+type EndScroller = { scrollToEnd: (options?: { animated?: boolean }) => void };
+const heldEnds = new WeakSet<EndScroller>();
+const scrollRefs = new WeakMap<object, (instance: EndScroller | null) => void>();
+
+function holdingEnd(forward: Ref<unknown> | undefined): (instance: EndScroller | null) => void {
+  const key = (forward ?? holdingEnd) as object;
+  let attach = scrollRefs.get(key);
+  if (!attach) {
+    attach = (instance) => {
+      if (instance && !heldEnds.has(instance)) {
+        const end = instance.scrollToEnd.bind(instance);
+        instance.scrollToEnd = (options) => {
+          if (!bottomHeld()) end(options);
+        };
+        heldEnds.add(instance);
+      }
+      if (typeof forward === 'function') forward(instance);
+      else if (forward) (forward as { current: unknown }).current = instance;
+    };
+    scrollRefs.set(key, attach);
+  }
+  return attach;
+}
+
+function ThreadScroller({ ref, ...props }: ScrollViewProps & { ref?: Ref<unknown> }) {
+  return <NativeAnimated.ScrollView {...props} ref={holdingEnd(ref) as never} />;
+}
+
+const renderThreadScroller = (props: ScrollViewProps) => <ThreadScroller {...props} />;
 
 type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers';
 
@@ -120,6 +152,17 @@ export function ThreadView({
   const sent = useChat((state) => state.sent);
   const online = useChat((state) => state.online);
   const list = useRef<FlashListRef<Row>>(null);
+  const foldScroll = useMemo<FoldScroll>(
+    () => ({
+      listTop: () => (list.current?.getNativeScrollRef() as { getBoundingClientRect?: () => { top: number } } | null)?.getBoundingClientRect?.().top ?? null,
+      offset: () => list.current?.getAbsoluteLastScrollOffset() ?? 0,
+      scrollBy: (delta) => {
+        const current = list.current;
+        if (current) current.scrollToOffset({ offset: Math.max(0, current.getAbsoluteLastScrollOffset() + delta), animated: false });
+      },
+    }),
+    [],
+  );
   const reduceMotion = useReduceMotion();
   const composer = useRef<ComposerHandle>(null);
   const [acting, setActing] = useState<Message | null>(null);
@@ -202,6 +245,7 @@ export function ThreadView({
 
   const scrollTo = useCallback(
     (messageId: number) => {
+      setFoldOpen(`m${messageId}`, true);
       void loadAround(channelId, messageId).then((found) => {
         if (!found) return;
         if (floorRef.current && messageId < floorRef.current) {
@@ -522,6 +566,7 @@ export function ThreadView({
         <Behind style={styles.flex}>
           <ChatBackground channelId={channelId} />
           <Animated.View style={[styles.flex, listFade]}>
+          <FoldScrollContext.Provider value={foldScroll}>
           <FlashList
             ref={list}
             data={rows}
@@ -531,6 +576,7 @@ export function ThreadView({
             onLoad={listMoved}
             onContentSizeChange={listMoved}
             initialScrollIndex={initialIndex}
+            renderScrollComponent={renderThreadScroller}
             showsVerticalScrollIndicator={false}
             maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
             onScrollBeginDrag={() => {
@@ -557,6 +603,7 @@ export function ThreadView({
             keyboardShouldPersistTaps="handled"
             testID="thread-list"
           />
+          </FoldScrollContext.Provider>
           </Animated.View>
           {!revealed && waitedLong ? <ThreadLoading inset={overlap} /> : null}
         </Behind>
