@@ -180,15 +180,16 @@ export function ThreadView({
   }, [floor]);
   const shownMessages = useMemo(() => (floor ? thread.messages.filter((message) => message.id >= floor) : thread.messages), [thread.messages, floor]);
   const rows = useMemo(() => buildRows(shownMessages, pending, delivered, sameDay, sent), [shownMessages, pending, delivered, sameDay, sent]);
-  const showOlder = useCallback(() => {
+  const revealHidden = useCallback(() => {
     const hidden = floorRef.current ? threadOf(getChat(), channelId).messages.filter((message) => message.id < floorRef.current) : [];
-    if (!hidden.length) {
-      void loadOlder(channelId);
-      return;
-    }
+    if (!hidden.length) return false;
     floorRef.current = hidden[Math.max(0, hidden.length - olderStep)].id;
     setFloor(floorRef.current);
+    return true;
   }, [channelId]);
+  const showOlder = useCallback(() => {
+    if (!revealHidden()) void loadOlder(channelId);
+  }, [channelId, revealHidden]);
   const subThreads = useMemo(
     () => Object.entries(thread.subChannels).map(([messageId, id]) => ({ id, name: bodyPreview(thread.messages.find((message) => message.id === Number(messageId))?.body ?? '') || `#${id}` })),
     [thread.messages, thread.subChannels],
@@ -545,6 +546,7 @@ export function ThreadView({
               const last = viewableItems[viewableItems.length - 1];
               atBottom.current = !last || last.index === null || last.index >= rows.length - 2;
               writeAnchor(accountId, channelId, atBottom.current || !first || first.item?.kind !== 'message' ? null : first.item.message.id);
+              if (viewableItems.some((entry) => entry.index === 0)) revealHidden();
               const shown = viewableItems.flatMap((entry) => (entry.item?.kind === 'message' ? [entry.item.message] : []));
               watchVisible(shown);
               setShownMessages(shown.map((message) => message.id));
