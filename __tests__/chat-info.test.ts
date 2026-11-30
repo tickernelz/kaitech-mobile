@@ -1,5 +1,5 @@
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
-import { awayFrom, byMonth, mediaPageFrom, chatInfoFrom, chatLink, coworkerFrom, memberActions, membersPageFrom, revisionsFrom, undoValues, type ChatCan, type InfoMember } from '../src/features/chat/chatInfo';
+import { awayFrom, byMonth, drawable, mediaPageFrom, chatInfoFrom, chatLink, coworkerFrom, memberActions, membersPageFrom, revisionsFrom, undoValues, type ChatCan, type InfoMember } from '../src/features/chat/chatInfo';
 
 const none: ChatCan = { editInfo: false, addMembers: false, removeMembers: false, setRoles: false, transferOwnership: false, editInstructions: false, editCoworker: false, leave: true };
 const owner: ChatCan = { editInfo: true, addMembers: true, removeMembers: true, setRoles: true, transferOwnership: true, editInstructions: true, editCoworker: true, leave: true };
@@ -127,10 +127,17 @@ describe('Coworker settings', () => {
 describe('media pages', () => {
   it('reads files and links of one page and keeps only web links', () => {
     const files = mediaPageFrom({ total: 812, items: [{ attachment_id: 9001, message_id: 77001, name: 'foto.jpg', mimetype: 'image/jpeg', file_size: 183220, date: '2026-11-29 10:01:00', author: { partner_id: 7, name: 'Sari' } }] });
-    expect(files).toEqual({ total: 812, links: [], items: [{ attachmentId: 9001, messageId: 77001, name: 'foto.jpg', mimetype: 'image/jpeg', size: 183220, date: Date.UTC(2026, 10, 29, 10, 1), author: 'Sari' }] });
+    expect(files).toEqual({ total: 812, links: [], items: [{ attachmentId: 9001, messageId: 77001, name: 'foto.jpg', mimetype: 'image/jpeg', size: 183220, date: Date.UTC(2026, 10, 29, 10, 1), author: 'Sari', still: false }] });
     const links = mediaPageFrom({ total: 2, items: [{ message_id: 5, urls: ['https://lab0.kaitech.io/x', 'javascript:alert(1)'], date: '2026-10-01 00:00:00', author: null }, { message_id: 6, urls: ['ftp://x'] }] });
     expect(links.items).toEqual([]);
     expect(links.links).toEqual([{ messageId: 5, urls: ['https://lab0.kaitech.io/x'], date: Date.UTC(2026, 9, 1), author: null }]);
+  });
+
+  it('draws only pictures the phone can decode and videos the server drew a still for', () => {
+    expect(drawable({ mimetype: 'image/jpeg', still: false })).toBe(true);
+    expect(drawable({ mimetype: 'image/heic', still: false })).toBe(false);
+    expect(drawable({ mimetype: 'video/mp4', still: false })).toBe(false);
+    expect(drawable({ mimetype: 'video/mp4', still: true })).toBe(true);
   });
 
   it('groups rows by month, newest first as the server sends them', () => {

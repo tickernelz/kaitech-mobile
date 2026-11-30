@@ -47,7 +47,7 @@ export type RevisionsPage = { total: number; revisions: Revision[] };
 export type MemberAction = 'message' | 'admin' | 'member' | 'owner' | 'unown' | 'remove';
 
 export type MediaKindTab = 'media' | 'docs' | 'links' | 'audio';
-export type MediaItem = { attachmentId: number; messageId: number; name: string; mimetype: string; size: number; date: number; author: string | null };
+export type MediaItem = { attachmentId: number; messageId: number; name: string; mimetype: string; size: number; date: number; author: string | null; still: boolean };
 export type LinkItem = { messageId: number; urls: string[]; date: number; author: string | null };
 export type MediaPage = { total: number; items: MediaItem[]; links: LinkItem[] };
 export const mediaKinds: MediaKindTab[] = ['media', 'docs', 'links', 'audio'];
@@ -181,7 +181,7 @@ export function mediaPageFrom(value: unknown): MediaPage {
   const items = rows.flatMap((item): MediaItem[] => {
     const attachmentId = num(item.attachment_id);
     if (!attachmentId) return [];
-    return [{ attachmentId, messageId: num(item.message_id) ?? 0, name: str(item.name), mimetype: str(item.mimetype), size: num(item.file_size) ?? 0, date: utc(item.date), author: nameOf(item.author) }];
+    return [{ attachmentId, messageId: num(item.message_id) ?? 0, name: str(item.name), mimetype: str(item.mimetype), size: num(item.file_size) ?? 0, date: utc(item.date), author: nameOf(item.author), still: item.has_thumbnail === true }];
   });
   const links = rows.flatMap((item): LinkItem[] => {
     const messageId = num(item.message_id);
@@ -190,6 +190,13 @@ export function mediaPageFrom(value: unknown): MediaPage {
     return [{ messageId, urls, date: utc(item.date), author: nameOf(item.author) }];
   });
   return { total: num(raw.total) ?? items.length + links.length, items, links };
+}
+
+const drawableImages = ['image/bmp', 'image/gif', 'image/jpeg', 'image/png', 'image/webp'];
+
+export function drawable(item: Pick<MediaItem, 'mimetype' | 'still'>): boolean {
+  const mimetype = item.mimetype.toLowerCase();
+  return mimetype.startsWith('video/') ? item.still : drawableImages.includes(mimetype);
 }
 
 export function monthKey(at: number): string {

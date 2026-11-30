@@ -10,7 +10,7 @@ import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
 import { chipHeight, chipSlop, touchTarget } from '../../../../ui/touch';
 import { getChat } from '../../chat';
-import { byMonth, fetchMedia, mediaKinds, mediaPage, type LinkItem, type MediaItem, type MediaKindTab, type MediaPage } from '../../chatInfo';
+import { byMonth, drawable, fetchMedia, mediaKinds, mediaPage, type LinkItem, type MediaItem, type MediaKindTab, type MediaPage } from '../../chatInfo';
 import { mediaKind } from '../../media/kind';
 import type { Failure } from '../../messageActions';
 import type { Attachment } from '../../types';
@@ -179,7 +179,7 @@ function Tile({ item, side }: { item: MediaItem; side: number }) {
       onPress={() => open(asAttachment(item), origin, [])}
       style={{ width: side, height: side, backgroundColor: colors.surface2 }}
       testID={'chat-info-media-tile-' + item.attachmentId}>
-      {failed || !cookie ? (
+      {failed || !cookie || !drawable(item) ? (
         <FormatMark name={item.name} mimetype={item.mimetype} size="tile" />
       ) : (
         <ExpoImage source={{ uri, headers: cookie }} contentFit="cover" style={StyleSheet.absoluteFill} recyclingKey={String(item.attachmentId)} onError={() => setFailed(true)} accessible={false} />
