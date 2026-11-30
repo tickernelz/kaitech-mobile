@@ -1,5 +1,5 @@
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
-import { awayFrom, chatInfoFrom, chatLink, coworkerFrom, memberActions, membersPageFrom, revisionsFrom, undoValues, type ChatCan, type InfoMember } from '../src/features/chat/chatInfo';
+import { awayFrom, byMonth, mediaPageFrom, chatInfoFrom, chatLink, coworkerFrom, memberActions, membersPageFrom, revisionsFrom, undoValues, type ChatCan, type InfoMember } from '../src/features/chat/chatInfo';
 
 const none: ChatCan = { editInfo: false, addMembers: false, removeMembers: false, setRoles: false, transferOwnership: false, editInstructions: false, editCoworker: false, leave: true };
 const owner: ChatCan = { editInfo: true, addMembers: true, removeMembers: true, setRoles: true, transferOwnership: true, editInstructions: true, editCoworker: true, leave: true };
@@ -121,6 +121,25 @@ describe('Coworker settings', () => {
     expect(awayFrom({ message: 'Rizky switched it off', kaitech_chat_coworker_away: { channel_id: 41, reason: 'off', by: 'Rizky', can_turn_on: true } })).toEqual({ channelId: 41, reason: 'off', by: 'Rizky', canTurnOn: true, message: 'Rizky switched it off' });
     expect(awayFrom({ message: 'x' })).toBeNull();
     expect(awayFrom({ kaitech_chat_coworker_away: { channel_id: 41, reason: 'sleepy' } })).toBeNull();
+  });
+});
+
+describe('media pages', () => {
+  it('reads files and links of one page and keeps only web links', () => {
+    const files = mediaPageFrom({ total: 812, items: [{ attachment_id: 9001, message_id: 77001, name: 'foto.jpg', mimetype: 'image/jpeg', file_size: 183220, date: '2026-11-29 10:01:00', author: { partner_id: 7, name: 'Sari' } }] });
+    expect(files).toEqual({ total: 812, links: [], items: [{ attachmentId: 9001, messageId: 77001, name: 'foto.jpg', mimetype: 'image/jpeg', size: 183220, date: Date.UTC(2026, 10, 29, 10, 1), author: 'Sari' }] });
+    const links = mediaPageFrom({ total: 2, items: [{ message_id: 5, urls: ['https://lab0.kaitech.io/x', 'javascript:alert(1)'], date: '2026-10-01 00:00:00', author: null }, { message_id: 6, urls: ['ftp://x'] }] });
+    expect(links.items).toEqual([]);
+    expect(links.links).toEqual([{ messageId: 5, urls: ['https://lab0.kaitech.io/x'], date: Date.UTC(2026, 9, 1), author: null }]);
+  });
+
+  it('groups rows by month, newest first as the server sends them', () => {
+    const rows = [{ date: Date.UTC(2026, 10, 29) }, { date: Date.UTC(2026, 10, 2) }, { date: Date.UTC(2026, 9, 30) }];
+    expect(byMonth(rows).map((group) => [group.key, group.rows.length])).toEqual([['2026-11', 2], ['2026-10', 1]]);
+  });
+
+  it('reads the media counts of the summary', () => {
+    expect(chatInfoFrom({ id: 1, type: 'chat', media_counts: { media: 4, docs: 1, links: 0, audio: 2 } })?.mediaCounts).toEqual({ media: 4, docs: 1, links: 0, audio: 2 });
   });
 });
 

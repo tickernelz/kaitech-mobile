@@ -925,6 +925,31 @@
       "change": "{{setting}}: {{before}} → {{after}}",
       "nameHint": "{{count}} / {{max}} · leave it empty to use Coworker",
       "nameTooLong": "Shorten it to {{max}} characters to save."
+    },
+    "media": "Media",
+    "mediaTab": {
+      "kind": {
+        "media": "Media",
+        "docs": "Documents",
+        "links": "Links",
+        "audio": "Audio"
+      },
+      "chipLabel": "{{kind}}, {{count}}",
+      "loading": "Loading media",
+      "photo": "Photo {{name}} from {{author}}",
+      "video": "Video {{name}} from {{author}}",
+      "emptyTitle": {
+        "media": "No photos or videos yet",
+        "docs": "No documents yet",
+        "links": "No links yet",
+        "audio": "No audio yet"
+      },
+      "emptyBody": {
+        "media": "Photos and videos sent here gather in this tab, newest first.",
+        "docs": "PDFs, sheets and other files sent here gather in this tab.",
+        "links": "Messages with a web link gather in this tab.",
+        "audio": "Voice notes and audio files sent here gather in this tab."
+      }
     }
   }
 }

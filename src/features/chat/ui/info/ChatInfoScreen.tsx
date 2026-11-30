@@ -52,13 +52,15 @@ import { InviteSheet } from '../thread/MembersSheet';
 import { RenameSheet } from '../thread/RenameSheet';
 import { NotifySheet } from '../NotifySheet';
 import { Avatar } from '../Avatar';
+import { MediaTab } from './MediaTab';
 
-type Tab = 'members' | 'settings';
+type Tab = 'members' | 'media' | 'settings';
 type Panel = 'main' | 'editor' | 'history' | 'coworkerHistory' | 'name';
 type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
 const kept = new Map<number, { info: ChatInfo; at: number }>();
-const tabList: Tab[] = ['members', 'settings'];
+const groupTabs: Tab[] = ['members', 'media', 'settings'];
+const directTabs: Tab[] = ['media', 'settings'];
 
 export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: number; twoPane: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation('chat');
@@ -73,7 +75,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   const [loadedAt, setLoadedAt] = useState<number | null>(cached?.at ?? null);
   const [loading, setLoading] = useState(!cached);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [tab, setTab] = useState<Tab>('members');
+  const [chosenTab, setTab] = useState<Tab | null>(null);
   const [panel, setPanel] = useState<Panel>('main');
   const [sheet, setSheet] = useState<'search' | 'notify' | 'rename' | null>(null);
   const [notice, setShown] = useState<Notice | null>(null);
@@ -86,6 +88,8 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   const kind = info?.kind ?? (conversation?.type === 'chat' ? 'chat' : conversation?.type ?? 'group');
   const direct = kind === 'chat';
   const name = (direct ? conversation?.name : info?.name) || conversation?.name || info?.name || '';
+  const tabList = direct ? directTabs : groupTabs;
+  const tab = chosenTab && tabList.includes(chosenTab) ? chosenTab : tabList[0];
 
   const apply = useCallback(
     (next: Awaited<ReturnType<typeof fetchChatInfo>>) => {
@@ -211,7 +215,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
         testID="chat-info-header"
       />
       {offline ? <Banner tone="warn" icon="cloudOff" text={t('info.offline', { time: time(loadedAt) })} action={{ label: t('info.retry'), onPress: () => void load() }} testID="chat-info-offline" /> : null}
-      <ScrollView contentContainerStyle={styles.scroll} stickyHeaderIndices={direct ? undefined : [1]}>
+      <ScrollView contentContainerStyle={styles.scroll} stickyHeaderIndices={[1]}>
         <View style={styles.width}>
           <View style={styles.hero}>
             <Avatar name={name} seed={conversation?.partnerId ?? channelId} size={104} partnerId={direct ? conversation?.partnerId : undefined} photo={direct ? undefined : (conversation?.photo ?? null)} icon={kind === 'channel' ? 'hash' : kind === 'thread' ? 'thread' : kind === 'group' ? 'people' : undefined} />
@@ -259,26 +263,24 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
             ))}
           </View>
         </View>
-        {direct ? (
-          <View />
-        ) : (
-          <View style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]} accessibilityRole="tablist">
+        <View style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]} accessibilityRole="tablist">
             {tabList.map((item) => (
               <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} style={styles.tab} testID={'chat-info-tab-' + item}>
                 <Text variant="headline" tone={tab === item ? 'primary' : 'inkSoft'}>
-                  {t(item === 'members' ? 'info.members' : 'info.settings')}
+                  {t(`info.${item}`)}
                 </Text>
                 {tab === item ? <View style={[styles.tabLine, { backgroundColor: colors.primary }]} /> : null}
               </Pressable>
             ))}
-          </View>
-        )}
+        </View>
         <View style={styles.width}>
           {failure && !info ? (
             <Problem text={failureText(t, failure)} onRetry={() => void load()} retry={t('info.retry')} />
           ) : !info ? (
             <Skeleton />
-          ) : !direct && tab === 'members' ? (
+          ) : tab === 'media' ? (
+            <MediaTab channelId={channelId} counts={info.mediaCounts} />
+          ) : tab === 'members' ? (
             <MembersTab channelId={channelId} info={info} can={can} team={team} picking={picking} onStopPicking={() => setPicking(false)} onPick={(member) => void (async () => {
               const go = await confirm({ title: t('info.heirTitle', { name: member.name }), body: t('info.heirBody', { name: member.name }), cancel: t('act.cancel'), confirm: t('info.heirConfirm'), danger: true, icon: 'leave', testID: 'chat-info-heir-dialog' });
               if (go) await doLeave(member.memberId);

@@ -925,6 +925,31 @@
       "change": "{{setting}}: {{before}} → {{after}}",
       "nameHint": "{{count}} / {{max}} · kosongkan untuk memakai Coworker",
       "nameTooLong": "Persingkat menjadi {{max}} karakter agar bisa disimpan."
+    },
+    "media": "Media",
+    "mediaTab": {
+      "kind": {
+        "media": "Media",
+        "docs": "Dokumen",
+        "links": "Tautan",
+        "audio": "Audio"
+      },
+      "chipLabel": "{{kind}}, {{count}}",
+      "loading": "Memuat media",
+      "photo": "Foto {{name}} dari {{author}}",
+      "video": "Video {{name}} dari {{author}}",
+      "emptyTitle": {
+        "media": "Belum ada foto atau video",
+        "docs": "Belum ada dokumen",
+        "links": "Belum ada tautan",
+        "audio": "Belum ada audio"
+      },
+      "emptyBody": {
+        "media": "Foto dan video yang dikirim di sini terkumpul di tab ini, terbaru di atas.",
+        "docs": "PDF, lembar kerja, dan berkas lain yang dikirim di sini terkumpul di tab ini.",
+        "links": "Pesan yang berisi tautan web terkumpul di tab ini.",
+        "audio": "Pesan suara dan berkas audio yang dikirim di sini terkumpul di tab ini."
+      }
     }
   }
 }

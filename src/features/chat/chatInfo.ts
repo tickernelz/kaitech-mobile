@@ -38,6 +38,7 @@ export type ChatInfo = {
   nextOwner: Heir | null;
   instructions: Instructions;
   coworker: CoworkerSettings | null;
+  mediaCounts: Record<MediaKindTab, number>;
 };
 export type InfoMember = { memberId: number; partnerId: number; name: string; role: Role | null; isSelf: boolean; isAgent: boolean };
 export type MembersPage = { total: number; members: InfoMember[] };
@@ -45,7 +46,14 @@ export type Revision = { id: number; setting: string; text: string; previous: st
 export type RevisionsPage = { total: number; revisions: Revision[] };
 export type MemberAction = 'message' | 'admin' | 'member' | 'owner' | 'unown' | 'remove';
 
+export type MediaKindTab = 'media' | 'docs' | 'links' | 'audio';
+export type MediaItem = { attachmentId: number; messageId: number; name: string; mimetype: string; size: number; date: number; author: string | null };
+export type LinkItem = { messageId: number; urls: string[]; date: number; author: string | null };
+export type MediaPage = { total: number; items: MediaItem[]; links: LinkItem[] };
+export const mediaKinds: MediaKindTab[] = ['media', 'docs', 'links', 'audio'];
+
 export const membersPage = 50;
+export const mediaPage = 60;
 export const revisionsPage = 20;
 
 type Raw = Record<string, unknown>;
@@ -147,6 +155,7 @@ export function chatInfoFrom(value: unknown): ChatInfo | null {
     nextOwner: heirFrom(value.next_owner),
     instructions: instructionsFrom(value.instructions),
     coworker: coworkerFrom(value.coworker),
+    mediaCounts: countsFrom(value.media_counts),
   };
 }
 
@@ -159,6 +168,49 @@ export function awayFrom(payload: unknown): Away | null {
   const reason = away.reason === 'off' || away.reason === 'muted' || away.reason === 'callers' ? away.reason : null;
   if (!channelId || !reason) return null;
   return { channelId, reason, by: typeof away.by === 'string' ? away.by : nameOf(away.by), canTurnOn: away.can_turn_on === true, message: str(payload.message) };
+}
+
+function countsFrom(value: unknown): Record<MediaKindTab, number> {
+  const raw = isRecord(value) ? value : {};
+  return { media: num(raw.media) ?? 0, docs: num(raw.docs) ?? 0, links: num(raw.links) ?? 0, audio: num(raw.audio) ?? 0 };
+}
+
+export function mediaPageFrom(value: unknown): MediaPage {
+  const raw = isRecord(value) ? value : {};
+  const rows = (Array.isArray(raw.items) ? raw.items : []).filter(isRecord);
+  const items = rows.flatMap((item): MediaItem[] => {
+    const attachmentId = num(item.attachment_id);
+    if (!attachmentId) return [];
+    return [{ attachmentId, messageId: num(item.message_id) ?? 0, name: str(item.name), mimetype: str(item.mimetype), size: num(item.file_size) ?? 0, date: utc(item.date), author: nameOf(item.author) }];
+  });
+  const links = rows.flatMap((item): LinkItem[] => {
+    const messageId = num(item.message_id);
+    const urls = Array.isArray(item.urls) ? item.urls.filter((url): url is string => typeof url === 'string' && /^https?:\/\//i.test(url)) : [];
+    if (!messageId || num(item.attachment_id) || !urls.length) return [];
+    return [{ messageId, urls, date: utc(item.date), author: nameOf(item.author) }];
+  });
+  return { total: num(raw.total) ?? items.length + links.length, items, links };
+}
+
+export function monthKey(at: number): string {
+  if (!at) return '';
+  const date = new Date(at);
+  return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0');
+}
+
+export function byMonth<T extends { date: number }>(rows: T[]): { key: string; rows: T[] }[] {
+  const groups: { key: string; rows: T[] }[] = [];
+  for (const row of rows) {
+    const key = monthKey(row.date);
+    const last = groups[groups.length - 1];
+    if (last?.key === key) last.rows.push(row);
+    else groups.push({ key, rows: [row] });
+  }
+  return groups;
+}
+
+export function fetchMedia(channelId: number, kind: MediaKindTab, offset: number) {
+  return run(async (account) => mediaPageFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_media', [[channelId], kind], { offset, limit: mediaPage })));
 }
 
 export function heirFrom(value: unknown): Heir | null {
