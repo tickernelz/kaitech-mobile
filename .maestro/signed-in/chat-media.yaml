@@ -68,6 +68,11 @@ onFlowStart:
       id: (pending-queued|pending-sending|pending-progress)
     timeout: 180000
 - runFlow: ../shared/dismiss-keyboard.yaml
+- scrollUntilVisible:
+    element:
+      text: ${RUN + ' m1'}
+    direction: DOWN
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: media-video
@@ -84,6 +89,15 @@ onFlowStart:
         id: bubble-[0-9]+
         containsDescendants:
           - text: ${RUN + ' m1'}
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: media-photo
+      childOf:
+        id: bubble-[0-9]+
+        containsDescendants:
+          - text: ${RUN + ' m1'}
+    direction: UP
     timeout: 60000
 - assertVisible:
     id: media-photo
