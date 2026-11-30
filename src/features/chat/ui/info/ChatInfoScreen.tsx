@@ -264,7 +264,8 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
             ))}
           </View>
         </View>
-        <View style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]} accessibilityRole="tablist">
+        <View>
+          <View style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]} accessibilityRole="tablist">
             {tabList.map((item) => (
               <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} style={styles.tab} testID={'chat-info-tab-' + item}>
                 <Text variant="headline" tone={tab === item ? 'primary' : 'inkSoft'}>
@@ -273,6 +274,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
                 {tab === item ? <View style={[styles.tabLine, { backgroundColor: colors.primary }]} /> : null}
               </Pressable>
             ))}
+          </View>
         </View>
         <View style={styles.width}>
           {failure && !info ? (
