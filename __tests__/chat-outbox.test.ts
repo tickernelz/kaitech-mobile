@@ -368,7 +368,7 @@ describe('Files sent together', () => {
     expect(outbox.list()).toEqual([]);
   });
 
-  it('hands every bubble of an answered send to the thread before it clears the stored queue', async () => {
+  it('hands every bubble of an answered send to the thread at once, before it clears the stored queue', async () => {
     const events: string[] = [];
     const transport: Transport = {
       upload: async (_item, file) => ({ attachmentId: file.key.charCodeAt(0), ownershipToken: 't' }),
@@ -381,10 +381,10 @@ describe('Files sent together', () => {
         events.push(`removed ${key}`);
       },
     };
-    const outbox = new Outbox(transport, store, () => undefined, ({ pending: item }) => events.push(`sent ${item.key}`));
+    const outbox = new Outbox(transport, store, () => undefined, noBatch, (sent) => events.push(`sent ${sent.map(({ pending: item }) => item.key).join(' ')}`));
     await outbox.add(bubble('b1', 'batch-6', [photo('a', 'Nota')]), bubble('b2', 'batch-6', [photo('b', 'Surat')]));
     await outbox.flush();
-    expect(events).toEqual(['sent b1', 'sent b2', 'removed b1', 'removed b2']);
+    expect(events).toEqual(['sent b1 b2', 'removed b1', 'removed b2']);
   });
 
   it('a refused batch marks every bubble failed and one Try again sends them all once', async () => {

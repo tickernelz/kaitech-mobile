@@ -47,6 +47,7 @@ export class Outbox {
     private readonly store: OutboxStore,
     private readonly onChange: (items: Pending[]) => void,
     private readonly onSent: (sent: Sent) => void,
+    private readonly onSentTogether: (sent: Sent[]) => void = (sent) => sent.forEach(onSent),
   ) {}
 
   load(items: Pending[]) {
@@ -172,10 +173,8 @@ export class Outbox {
         ready,
         ready.map((item) => item.files.map((file) => ({ attachmentId: file.attachmentId as number, ownershipToken: file.ownershipToken as string }))),
       );
-      for (const [index, item] of ready.entries()) {
-        this.items.delete(item.key);
-        this.onSent({ pending: item, messageId: posted[index].messageId, data: posted[index].data });
-      }
+      for (const item of ready) this.items.delete(item.key);
+      this.onSentTogether(ready.map((item, index) => ({ pending: item, messageId: posted[index].messageId, data: posted[index].data })));
       this.emit();
       for (const item of ready) await this.store.remove(item.key);
       return false;

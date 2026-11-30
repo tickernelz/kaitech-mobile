@@ -220,22 +220,44 @@ export function onDelivered(listener: (sent: Sent) => void): () => void {
 }
 
 function delivered(sent: Sent) {
-  const { pending } = sent;
-  stampSend(pending.key, 'delivered');
-  deliveredListeners.forEach((listener) => listener(sent));
-  notePeople(sent.data);
-  const urgentLeft = urgentLeftFrom(sent.data);
-  if (urgentLeft !== null) setFeatures({ urgentLeft });
-  pending.files.forEach((file) => dropFile(file.uri));
-  if (state.sent[sent.messageId] !== pending.key) set({ sent: { ...state.sent, [sent.messageId]: pending.key } });
-  const message = messagesFromStore(sent.data, state.partnerId).find((item) => item.id === sent.messageId);
-  if (message) {
-    upsertMessages(pending.channelId, [message]);
-    touchConversation(pending.channelId, message);
-    return;
+  deliveredTogether([sent]);
+}
+
+function deliveredTogether(sents: Sent[]) {
+  if (!sents.length) return;
+  const channelId = sents[0].pending.channelId;
+  const parsed = new Map<unknown, Message[]>();
+  const keys = { ...state.sent };
+  const found: Message[] = [];
+  const waiting: Delivered[] = [];
+  for (const sent of sents) {
+    const { pending } = sent;
+    stampSend(pending.key, 'delivered');
+    deliveredListeners.forEach((listener) => listener(sent));
+    pending.files.forEach((file) => dropFile(file.uri));
+    keys[sent.messageId] = pending.key;
+    let messages = parsed.get(sent.data);
+    if (!messages) {
+      notePeople(sent.data);
+      const urgentLeft = urgentLeftFrom(sent.data);
+      if (urgentLeft !== null) setFeatures({ urgentLeft });
+      messages = messagesFromStore(sent.data, state.partnerId);
+      parsed.set(sent.data, messages);
+    }
+    const message = messages.find((item) => item.id === sent.messageId);
+    if (message) found.push(message);
+    else waiting.push({ key: pending.key, messageId: sent.messageId, pending });
   }
-  set({ delivered: [...state.delivered.filter((item) => item.key !== pending.key), { key: pending.key, messageId: sent.messageId, pending }] });
-  void fetchNewer(pending.channelId);
+  if (sents.some((sent) => state.sent[sent.messageId] !== sent.pending.key)) set({ sent: keys });
+  if (found.length) {
+    upsertMessages(channelId, found);
+    touchConversation(channelId, found.reduce((last, message) => (message.id > last.id ? message : last)));
+  }
+  if (waiting.length) {
+    const gone = new Set(waiting.map((item) => item.key));
+    set({ delivered: [...state.delivered.filter((item) => !gone.has(item.key)), ...waiting] });
+    void fetchNewer(channelId);
+  }
 }
 
 function takeWorks(channelId: number, incoming: Work[]) {
@@ -616,6 +638,7 @@ export function startChat(account: Account) {
       if (client === current) set({ pending: items });
     },
     delivered,
+    deliveredTogether,
   );
   outbox.load(pending);
   active = userInApp(AppState.currentState);
