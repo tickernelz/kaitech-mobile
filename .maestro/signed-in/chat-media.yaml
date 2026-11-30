@@ -78,8 +78,7 @@ onFlowStart:
     timeout: 60000
 - extendedWaitUntil:
     visible:
-      id: video-duration
-      text: 0:06
+      id: video-frame
       childOf:
         id: bubble-.*
         containsDescendants:

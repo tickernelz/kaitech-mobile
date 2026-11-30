@@ -12,7 +12,7 @@ import { cancelFile, useFileStatus, type FileStatus } from '../../media/download
 import { clock, extensionOf, fileFamily, mediaKind, tileSize, wrappableName } from '../../media/kind';
 import { cacheFile, rememberMeta, useMediaMeta } from '../../media/meta';
 import { wantPreview } from '../../media/preview';
-import { imageUrl, serverPdfThumbnail } from '../../media/urls';
+import { imageUrl, serverThumbnail } from '../../media/urls';
 import type { Attachment } from '../../types';
 import { useChatFormat } from '../format';
 import { useCookie } from '../useCookie';
@@ -98,11 +98,13 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const { size: bytes } = useChatFormat();
-  const { meta } = usePreview(attachment, origin, true);
+  const accountId = useChat((state) => state.accountId);
+  const cookie = useCookie();
+  const meta = useMediaMeta(accountId, attachment);
   const size = tileSize(meta, width);
-  const preview = meta.preview ? cacheFile(meta.preview).uri : null;
-  const [failed, setFailed] = useState<string | null>(null);
-  const shown = preview && preview !== failed ? preview : null;
+  const still = serverThumbnail(origin, attachment);
+  const [outcome, setOutcome] = useState<{ for: string; state: 'shown' | 'failed' } | null>(null);
+  const state = still && outcome?.for === still ? outcome.state : still ? 'loading' : 'failed';
   return (
     <Pressable
       accessibilityRole="button"
@@ -110,18 +112,38 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
       onPress={onOpen}
       testID="media-video"
       style={[styles.tile, size, { backgroundColor: colors.stage }]}>
-      {shown ? (
-        <>
-          <Image source={{ uri: shown }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setFailed(shown)} testID="video-frame" />
-          <View style={styles.center}>
-            <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
-              <Icon name="play" variant="fill" color={colors.onStage} />
-            </View>
+      {state === 'shown' ? null : <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" />}
+      {state === 'loading' ? (
+        <ActivityIndicator
+          style={styles.corner}
+          color={colors.inkSoft}
+          accessibilityLabel={t('media.preparing', { name: attachment.name })}
+          testID="video-frame-loading"
+        />
+      ) : null}
+      {still && state !== 'failed' ? (
+        <ExpoImage
+          source={{ uri: still, ...(cookie ? { headers: cookie } : {}) }}
+          contentFit="cover"
+          recyclingKey={`${attachment.id}-${attachment.checksum}`}
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+          onError={() => setOutcome({ for: still, state: 'failed' })}
+          onLoad={(event) => {
+            setOutcome({ for: still, state: 'shown' });
+            const source = event.source;
+            if (accountId && !meta.width && source?.width && source.height) rememberMeta(accountId, attachment, { width: source.width, height: source.height });
+          }}
+          testID="video-frame"
+        />
+      ) : null}
+      {state === 'shown' ? (
+        <View style={styles.center}>
+          <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+            <Icon name="play" variant="fill" color={colors.onStage} />
           </View>
-        </>
-      ) : (
-        <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" />
-      )}
+        </View>
+      ) : null}
       <View style={[styles.badge, { backgroundColor: colors.stageScrim }]}>
         <Icon name="video" size={14} color={colors.onStage} />
         <Text variant="label" style={{ color: colors.onStage }} testID="video-duration">
@@ -208,7 +230,7 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
   const { cookie, meta } = usePreview(attachment, origin, true);
   const actions = useFileActions(attachment);
   const local = meta.preview ? cacheFile(meta.preview).uri : null;
-  const remote = local ? null : serverPdfThumbnail(origin, attachment);
+  const remote = local ? null : serverThumbnail(origin, attachment);
   const [pageFailed, setPageFailed] = useState<string | null>(null);
   const preview = local ?? remote;
   const look = fileLooks.pdf;
@@ -296,6 +318,7 @@ export function MediaAttachment({ attachment, origin, mine, siblings, width }: {
 const styles = StyleSheet.create({
   tile: { borderRadius: radius.md, overflow: 'hidden' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.md },
+  corner: { position: 'absolute', top: space.sm, right: space.sm },
   play: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', left: space.sm, bottom: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
   card: { borderRadius: radius.md, overflow: 'hidden', borderWidth: stroke.thin },
