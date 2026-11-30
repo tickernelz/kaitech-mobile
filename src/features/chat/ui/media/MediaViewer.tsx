@@ -142,6 +142,7 @@ export function MediaViewer() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const noticeBottom = useBottomInset(space.xl);
+  const captionBottom = useBottomInset(space.md);
   const { width, height } = useWindowDimensions();
   const [session] = useState(viewerSession);
   const [index, setIndex] = useState(session?.index ?? 0);
@@ -251,6 +252,13 @@ export function MediaViewer() {
           <Bar icon="download" label={t('media.save')} onPress={save} testID="viewer-save" busy={busy === 'save'} />
         </View>
       ) : null}
+      {chrome && !isVideo && current.caption ? (
+        <View style={[styles.caption, { paddingBottom: captionBottom, backgroundColor: colors.stageScrim }]} pointerEvents="none" testID="viewer-caption">
+          <Text variant="body" style={{ color: colors.onStage }}>
+            {current.caption}
+          </Text>
+        </View>
+      ) : null}
       {notice ? (
         <View style={[styles.notice, { bottom: noticeBottom, backgroundColor: colors.surface }]} accessibilityLiveRegion="polite" testID="viewer-notice">
           <Text variant="callout">{notice}</Text>
@@ -264,6 +272,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingBottom: space.sm },
   title: { flex: 1, minWidth: 0 },
+  caption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: space.md },
   barButton: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   play: { position: 'absolute', width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   pageNotice: { position: 'absolute', alignSelf: 'center', padding: space.md, borderRadius: radius.md },

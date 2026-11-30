@@ -42,6 +42,19 @@ describe('messagesFromStore', () => {
     });
     expect(messages[1].body).toBe('<p>Halo</p>');
   });
+
+  it('reads each attachment caption and leaves attachments from older servers without one', () => {
+    const captioned = {
+      'mail.message': [{ id: 20, body: '<p>Semua</p>', date: '2026-11-30 03:00:00', author_id: 7, attachment_ids: [41, 42], message_type: 'comment', model: 'discuss.channel', res_id: 4 }],
+      'ir.attachment': [
+        { id: 41, name: 'a.jpg', mimetype: 'image/jpeg', caption: '  Gudang depan  ' },
+        { id: 42, name: 'b.jpg', mimetype: 'image/jpeg', caption: '' },
+      ],
+    };
+    const [message] = messagesFromStore(captioned, 9);
+    expect(message.attachments.map((attachment) => attachment.caption)).toEqual(['Gudang depan', undefined]);
+    expect('caption' in messagesFromStore(store, 9)[1].attachments[0]).toBe(false);
+  });
 });
 
 describe('call history on call notices', () => {
