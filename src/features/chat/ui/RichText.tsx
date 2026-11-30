@@ -1,10 +1,11 @@
-import { memo, useState, type ReactNode } from 'react';
+import { memo, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, PixelRatio, Platform, ScrollView, StyleSheet, Text as NativeText, View, type TextLayoutEvent, type TextStyle } from 'react-native';
 import { radius, space, stroke, type as typography, useTheme, type Colors } from '../../../theme';
 import { Pressable } from '../../../ui/Pressable';
 import type { Span } from '../html';
 import { isFlatList, type MdBlock } from '../markdown';
+import { useFoldLines, useFoldProbe } from './foldProbe';
 
 const mono = Platform.select({ ios: 'Menlo', default: 'monospace' });
 const CHAR_WIDTH = 9;
@@ -72,7 +73,9 @@ function listNodes(block: ListBlock, depth: number, paint: Paint, key: string, o
   });
 }
 
-function Flow({ blocks, paint }: { blocks: MdBlock[]; paint: Paint }) {
+function Flow({ blocks, paint, at }: { blocks: MdBlock[]; paint: Paint; at: string }) {
+  const probe = useFoldProbe();
+  const lines = useFoldLines();
   const children: ReactNode[] = [];
   blocks.forEach((block, index) => {
     if (index) children.push('\n', <NativeText key={`gap${index}`} style={styles.gap}>{'\n'}</NativeText>);
@@ -84,7 +87,7 @@ function Flow({ blocks, paint }: { blocks: MdBlock[]; paint: Paint }) {
     }
   });
   return (
-    <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]}>
+    <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]} numberOfLines={lines?.(at)} onTextLayout={probe?.text(at)}>
       {children}
     </NativeText>
   );
@@ -116,15 +119,18 @@ export function fitsColumns(rows: Span[][][]): boolean {
   );
 }
 
-function Table({ block, paint }: { block: TableBlock; paint: Paint }) {
+function Table({ block, paint, at }: { block: TableBlock; paint: Paint; at: string }) {
   const { t } = useTranslation('chat');
+  const probe = useFoldProbe();
   const { colors, color, tint } = paint;
   const [wrapped, setWrapped] = useState<TableBlock | null>(null);
   const all = block.head ? [block.head, ...block.rows] : block.rows;
   if (!all.length) return null;
   const lines = all.length;
+  const rowsLaid = probe?.text(`${at}r`);
   const measure = (event: TextLayoutEvent) => {
     if (event.nativeEvent.lines.length !== lines) setWrapped(block);
+    else rowsLaid?.(event);
   };
   const widths = columnWidths(all);
   const cellStyle = (column: number, header: boolean) => [
@@ -134,7 +140,7 @@ function Table({ block, paint }: { block: TableBlock; paint: Paint }) {
     header && styles.bold,
   ];
   const row = (cells: Span[][], header: boolean, key: number, divided: boolean) => (
-    <View key={key} style={[styles.row, header && { backgroundColor: tint }, divided && [styles.divider, { borderColor: colors.line }]]}>
+    <View key={key} onLayout={probe?.atom(`${at}.${key}`)} style={[styles.row, header && { backgroundColor: tint }, divided && [styles.divider, { borderColor: colors.line }]]}>
       {cells.map((cell, column) => (
         <NativeText key={column} style={cellStyle(column, header)}>
           {spanNodes(cell, paint, `c${key}.${column}`)}
@@ -163,6 +169,7 @@ function Table({ block, paint }: { block: TableBlock; paint: Paint }) {
   return (
     <ScrollView
       horizontal
+      onLayout={probe?.atom(at)}
       style={styles.scroller}
       contentContainerStyle={styles.scrolled}
       nestedScrollEnabled
@@ -182,18 +189,20 @@ function Table({ block, paint }: { block: TableBlock; paint: Paint }) {
   );
 }
 
-function ListItems({ block, paint }: { block: ListBlock; paint: Paint }) {
+function ListItems({ block, paint, at }: { block: ListBlock; paint: Paint; at: string }) {
+  const probe = useFoldProbe();
+  const lines = useFoldLines();
   return (
     <View style={styles.list}>
       {block.items.map((item, position) => (
         <View key={position} style={styles.item}>
-          <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]}>
+          <NativeText selectable={paint.selectable} style={[typography.body, { color: paint.color }]} numberOfLines={lines?.(`${at}.${position}`)} onTextLayout={probe?.text(`${at}.${position}`)}>
             <NativeText style={{ color: paint.colors.inkSoft }}>{(block.ordered ? `${block.start + position}.` : BULLET) + MARKER_GAP}</NativeText>
             {spanNodes(item.spans, paint, `i${position}`)}
           </NativeText>
           {item.sub.length ? (
             <View style={styles.sub}>
-              <Blocks blocks={item.sub} paint={paint} />
+              <Blocks blocks={item.sub} paint={paint} at={`${at}.${position}s`} />
             </View>
           ) : null}
         </View>
@@ -202,11 +211,13 @@ function ListItems({ block, paint }: { block: ListBlock; paint: Paint }) {
   );
 }
 
-function Blocks({ blocks, paint }: { blocks: MdBlock[]; paint: Paint }) {
+function Blocks({ blocks, paint, at = '' }: { blocks: MdBlock[]; paint: Paint; at?: string }) {
+  const probe = useFoldProbe();
+  const lines = useFoldLines();
   const out: ReactNode[] = [];
   let run: MdBlock[] = [];
   const close = () => {
-    if (run.length) out.push(<Flow key={`f${out.length}`} blocks={run} paint={paint} />);
+    if (run.length) out.push(<Flow key={`f${out.length}`} blocks={run} paint={paint} at={`${at}f${out.length}`} />);
     run = [];
   };
   blocks.forEach((block, index) => {
@@ -215,23 +226,23 @@ function Blocks({ blocks, paint }: { blocks: MdBlock[]; paint: Paint }) {
       return;
     }
     close();
-    if (block.kind === 'list') out.push(<ListItems key={index} block={block} paint={paint} />);
+    if (block.kind === 'list') out.push(<ListItems key={index} block={block} paint={paint} at={`${at}l${index}`} />);
     else if (block.kind === 'quote') {
       out.push(
         <View key={index} style={[styles.quote, { backgroundColor: paint.tint }]}>
-          <Blocks blocks={block.blocks} paint={{ ...paint, tint: paint.colors.surface }} />
+          <Blocks blocks={block.blocks} paint={{ ...paint, tint: paint.colors.surface }} at={`${at}q${index}`} />
         </View>,
       );
     } else if (block.kind === 'code') {
       out.push(
         <View key={index} style={[styles.codeBlock, { backgroundColor: paint.tint }]}>
-          <NativeText selectable={paint.selectable} style={[styles.codeText, { color: paint.color }]}>
+          <NativeText selectable={paint.selectable} style={[styles.codeText, { color: paint.color }]} numberOfLines={lines?.(`${at}c${index}`)} onTextLayout={probe?.text(`${at}c${index}`)}>
             {block.text}
           </NativeText>
         </View>,
       );
     } else if (block.kind === 'rule') out.push(<View key={index} style={[styles.rule, { backgroundColor: paint.colors.line }]} />);
-    else if (block.kind === 'table') out.push(<Table key={index} block={block} paint={paint} />);
+    else if (block.kind === 'table') out.push(<Table key={index} block={block} paint={paint} at={`${at}t${index}`} />);
   });
   close();
   return <>{out}</>;
@@ -251,9 +262,11 @@ export const RichText = memo(function RichText({
   onLongPress?: () => void;
 }) {
   const { colors } = useTheme();
+  const probe = useFoldProbe();
+  const at = useId();
   return (
-    <View style={styles.wrap}>
-      <Blocks blocks={blocks} paint={{ color: color ?? colors.ink, tint: tint ?? colors.surface2, selectable, colors, onLongPress }} />
+    <View style={styles.wrap} onLayout={probe?.atom(at)}>
+      <Blocks blocks={blocks} paint={{ color: color ?? colors.ink, tint: tint ?? colors.surface2, selectable, colors, onLongPress }} at={at} />
     </View>
   );
 });

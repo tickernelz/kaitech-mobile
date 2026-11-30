@@ -2,6 +2,42 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.7 - 2026-11-30
+
+### Added
+
+- A long message folds, as in WhatsApp. Text longer than 13 lines (8 for a file caption, at most half the screen, at least six lines, and only when four or more lines would hide) stops at the end of a whole line with "Read more" ("Baca selengkapnya") on its own line under it; a tap opens the rest in place without moving the lines you were reading, and "Show less" ("Lebih sedikit") folds it again and brings the start of the message back on screen. The open state is kept per message until you sign out. Copy always takes the whole text, and jumping to a message from search, a quote or a link opens it. TalkBack reads the whole message and offers the fold as an action with its expanded state; under Reduce Motion the newly shown lines appear without fading. Recorded on the Mblu 21 against 0.24.5 in alternating rounds: opening a thread, janky frames 9.9% against 10.2% and p99 77 to 150 ms against 150 ms; scrolling a thread, 6.6% against 7.1% (#259, ZHA-8351, ZHA-8434).
+
+### Known gaps
+
+- The Coworker screen of Discovery does not fold long replies yet.
+
+The reference screens are unchanged: the thread they show holds no message long enough to fold.
+
+## 0.24.6 - 2026-11-30
+
+### Changed
+
+- Several files sent at once with captions of their own now arrive as separate bubbles, in strip order, instead of one bubble: a file with its own caption stands alone, neighbouring files without one stay together as one gallery, and the words typed in the message field go as a message right after the files. Mentions and the reply ride the first bubble only, so a mention or `@everyone` notifies each person once. The bubbles show at once with their own state; one Try again sends a refused send again without posting anything twice, and a file whose upload fails is sent on its own later without holding back the others. Files without captions, or all with the same caption, still go as one message as before. Recorded on the Mblu 21, alternating 0.24.5 and this build over 5 rounds, from the tap on Send until the last bubble shows: 5 files 2.34 to 2.18 s, 10 files 3.83 to 4.34 s, the cost of posting ten bubbles instead of one message; a receiving phone gets 2 notifications for 3 captioned files instead of 6 when they were sent one by one (#258, ZHA-8348, ZHA-8433).
+
+### Fixed
+
+- A message that had been sent could come back as waiting and be sent again, when the phone was saving the conversation at the same moment; the second send was refused and the bubble stayed marked as not sent. Saving to the phone now happens one write at a time (#258, ZHA-8433).
+
+The reference screens are unchanged: the thread they show holds only text.
+
+## 0.24.5 - 2026-11-30
+
+### Changed
+
+- A received video in a chat bubble now shows the still the server drew when the video was stored, instead of the phone streaming the video to grab its first frame. A 20 MB MP4 no longer sits as a black tile while it decodes, and opening a chat with videos no longer reads them over the network. While the still loads the tile shows the file's kind, extension and name with a small spinner; a video without a still keeps that mark. Recorded on the Mblu 21 on a chat with three videos (20 MB, 28 KB, 20 MB), alternating 0.24.4 and this build: bytes read on first open 30.4 to 34.4 MB (7 requests) down to 27,836 B (3 stills), first frame 5.4 s (all frames 8.8 s) down to 3.7 to 4.5 s with all three at once (#255, ZHA-8338).
+
+### Known gaps
+
+- The badge on a received video shows its file size, not its length, unless an earlier version of the app on that phone already measured it: the server does not send a video's length yet.
+
+The reference screens are unchanged: the thread they show holds only text.
+
 ## 0.24.4 - 2026-11-30
 
 ### Changed

@@ -13,7 +13,7 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
-import { onRealtimeNotifications, chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
+import { onRealtimeNotifications, chatClient, loadWorks, refreshConversations, conversationById, discardSend, stampSendShown, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
 import { bodyPreview, preparseBodies } from '../markdown';
@@ -28,6 +28,8 @@ import { Composer, type ComposerHandle } from './Composer';
 import { useChatFormat } from './format';
 import { Icon } from '../../../ui/icons';
 import { MessageActions, type MessageAction } from './MessageActions';
+import { FoldScrollContext, type FoldScroll } from './foldProbe';
+import { holdEnd, setFoldOpen, type EndScroller } from '../fold';
 import { messageOptions } from '../messageOptions';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
@@ -131,6 +133,21 @@ export function ThreadView({
   const sent = useChat((state) => state.sent);
   const online = useChat((state) => state.online);
   const list = useRef<FlashListRef<Row>>(null);
+  const foldScroll = useMemo<FoldScroll>(
+    () => ({
+      listTop: () => (list.current?.getNativeScrollRef() as { getBoundingClientRect?: () => { top: number } } | null)?.getBoundingClientRect?.().top ?? null,
+      offset: () => list.current?.getAbsoluteLastScrollOffset() ?? 0,
+      scrollBy: (delta) => {
+        const current = list.current;
+        if (current) current.scrollToOffset({ offset: Math.max(0, current.getAbsoluteLastScrollOffset() + delta), animated: false });
+      },
+      holdEnd: () => {
+        const scroller = list.current?.getNativeScrollRef() as EndScroller | null | undefined;
+        if (scroller) holdEnd(scroller);
+      },
+    }),
+    [],
+  );
   const reduceMotion = useReduceMotion();
   const composer = useRef<ComposerHandle>(null);
   const [acting, setActing] = useState<Message | null>(null);
@@ -214,6 +231,7 @@ export function ThreadView({
 
   const scrollTo = useCallback(
     (messageId: number) => {
+      setFoldOpen(`m${messageId}`, true);
       void loadAround(channelId, messageId).then((found) => {
         if (!found) return;
         if (floorRef.current && messageId < floorRef.current) {
@@ -388,6 +406,15 @@ export function ThreadView({
   }, [reduceMotion]);
 
   useEffect(() => {
+    for (const row of rows) {
+      if (row.kind === 'message' && row.key.startsWith('p-')) {
+        const key = row.key.slice(2);
+        requestAnimationFrame(() => stampSendShown(key));
+      }
+    }
+  }, [rows]);
+
+  useEffect(() => {
     for (const item of pending) {
       const started = takeSendStart(item.key);
       if (started === undefined) continue;
@@ -552,6 +579,7 @@ export function ThreadView({
         <Behind style={styles.flex}>
           <ChatBackground channelId={channelId} />
           <Animated.View style={[styles.flex, listFade]}>
+          <FoldScrollContext.Provider value={foldScroll}>
           <FlashList
             ref={list}
             data={rows}
@@ -587,6 +615,7 @@ export function ThreadView({
             keyboardShouldPersistTaps="handled"
             testID="thread-list"
           />
+          </FoldScrollContext.Provider>
           </Animated.View>
           {!revealed && waitedLong ? <ThreadLoading inset={overlap} /> : null}
         </Behind>
