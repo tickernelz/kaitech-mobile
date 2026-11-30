@@ -372,7 +372,7 @@ function checkComposer(state, parts) {
 }
 
 const peer = process.env.E2E_PEER;
-adb('shell', 'monkey', '-p', 'io.kaitech.mobile', '-c', 'android.intent.category.LAUNCHER', '1');
+adb('shell', 'am', 'start', '-W', '-n', adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', 'io.kaitech.mobile').trim().split(/\s+/).at(-1));
 sleep(3000);
 const screenWidthAll = dump().children[0].right;
 if (peer) {
