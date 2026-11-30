@@ -1,0 +1,47 @@
+appId: io.kaitech.mobile
+name: Switch between the bottom-bar tabs and come back to MoM where it was left
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-chat
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- assertVisible:
+    id: tab-discovery
+- takeScreenshot: tab-switch-1-discovery
+- tapOn:
+    id: tab-button-mom
+- extendedWaitUntil:
+    visible:
+      id: mom-record
+    timeout: 5000
+- takeScreenshot: tab-switch-2-mom
+- tapOn:
+    id: tab-button-activity
+- assertVisible:
+    id: tab-activity
+- takeScreenshot: tab-switch-3-activity
+- tapOn:
+    id: tab-button-chat
+- assertVisible:
+    id: tab-chat
+- tapOn:
+    id: tab-button-mom
+- assertVisible:
+    id: mom-record
+- scroll
+- scroll
+- assertNotVisible:
+    id: mom-record
+- takeScreenshot: tab-switch-4-mom-scrolled
+- tapOn:
+    id: tab-button-discovery
+- assertVisible:
+    id: tab-discovery
+- tapOn:
+    id: tab-button-mom
+- assertNotVisible:
+    id: mom-record
+- takeScreenshot: tab-switch-5-mom-kept-position
