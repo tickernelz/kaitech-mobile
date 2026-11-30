@@ -5,9 +5,10 @@ import type { Account } from '../auth/oauth';
 import { onAccountForgotten, useSession } from '../auth/session';
 import { onNetworkChange } from './network';
 
-type Entry = { data?: unknown; error?: unknown; at: number; loading: boolean };
+type Entry = { data?: unknown; error?: unknown; at: number; loading: boolean; unseen?: boolean };
 
 const entries = new Map<string, Entry>();
+const viewers = new Map<string, number>();
 const listeners = new Map<string, Set<() => void>>();
 const idle: Entry = { at: 0, loading: false };
 const generations = new Map<string, number>();
@@ -73,12 +74,13 @@ function sameAnswer(key: string, data: unknown): boolean {
 
 async function fetchOnce<T>(key: string, generation: number, fetcher: () => Promise<T>): Promise<boolean> {
   put(key, { loading: true });
+  const watched = (viewers.get(key) ?? 0) > 0;
   let next: Partial<Entry>;
   let unchanged = false;
   try {
     const data = await fetcher();
     unchanged = generationOf(key) === generation && sameAnswer(key, data);
-    next = { data: unchanged ? entries.get(key)?.data : data, error: undefined, at: Date.now(), loading: false };
+    next = { data: unchanged ? entries.get(key)?.data : data, error: undefined, at: Date.now(), loading: false, unseen: !watched };
   } catch (error) {
     next = revoked(error) ? { error, data: undefined, at: 0, loading: false } : { error, loading: false };
   }
@@ -87,7 +89,7 @@ async function fetchOnce<T>(key: string, generation: number, fetcher: () => Prom
   if (next.data === undefined) answered.delete(key);
   put(key, outdated ? { ...next, at: 0 } : next);
   if (!outdated && !unchanged && 'data' in next) keep(key, entries.get(key) ?? idle);
-  return outdated;
+  return outdated || (next.unseen === true && (viewers.get(key) ?? 0) > 0);
 }
 
 export function load<T>(key: string, fetcher: () => Promise<T>): Promise<void> {
@@ -229,8 +231,20 @@ export function useResource<T>(
   const refreshIfStale = useCallback(() => {
     if (key && Date.now() - (entryOf(key)?.at ?? 0) > staleMs) void refresh();
   }, [key, staleMs, refresh]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!key) return undefined;
+      viewers.set(key, (viewers.get(key) ?? 0) + 1);
+      if (entryOf(key)?.unseen) void refresh();
+      else refreshIfStale();
+      return () => {
+        const left = (viewers.get(key) ?? 1) - 1;
+        if (left > 0) viewers.set(key, left);
+        else viewers.delete(key);
+      };
+    }, [key, refresh, refreshIfStale]),
+  );
   useEffect(refreshIfStale, [refreshIfStale, entry.at]);
-  useFocusEffect(refreshIfStale);
   useEffect(() => (key ? show(key, refresh) : undefined), [key, refresh]);
   return { data: entry.data as T | undefined, error: entry.error, loading: entry.loading, refresh, key };
 }
