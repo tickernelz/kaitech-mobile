@@ -53,7 +53,7 @@ export function CaptionStrip({
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={file.caption ? t('composer.captionOf', { position: index + 1, count: files.length, name: file.name, caption: file.caption }) : t('composer.addCaption', { position: index + 1, count: files.length, name: file.name })}
                 onPress={() => onSelect(active ? null : file.uri)}
-                style={({ pressed }) => [styles.tile, { borderColor: active ? colors.primary : colors.line, opacity: pressed ? 0.8 : 1 }, active && styles.tileActive]}
+                style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface2, borderColor: active ? colors.primary : colors.line, opacity: pressed ? 0.8 : 1 }, active && styles.tileActive]}
                 testID={`caption-tile-${index}`}>
                 <Thumb file={file} />
               </Pressable>
