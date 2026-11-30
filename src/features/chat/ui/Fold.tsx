@@ -7,12 +7,12 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import { Pressable } from '../../../ui/Pressable';
 import { Text } from '../../../ui/Text';
 import { FoldContext, FoldScrollContext, type FoldProbe } from './foldProbe';
-import { LIST_SHARE, SLACK, foldLines, holdBottom, knownCut, mayFold, pickCut, rememberCut, setFolded, setFoldOpen, shouldFold, useFoldOpen } from '../fold';
+import { LIST_SHARE, SLACK, foldLines, holdBottom, knownCut, textKey, mayFold, pickCut, rememberCut, setFolded, setFoldOpen, shouldFold, useFoldOpen } from '../fold';
 
 const REVEAL_MS = 160;
 const TOGGLE_LINE = 20;
 const TOGGLE_REACH = 12;
-const WAIT_FRAMES = 3;
+const WAIT_FRAMES = 10;
 
 type Measured = { getBoundingClientRect?: () => { top: number } } | null;
 type Line = { y: number; height: number };
@@ -51,9 +51,11 @@ export function Fold({
   const scale = PixelRatio.getFontScale();
   const lineHeight = line * scale;
   const lines = foldLines(lineHeight, height * LIST_SHARE, base);
-  const signature = `${foldKey}|${Math.round(width)}|${scale}|${text.length}|${text.slice(-32)}`;
+  const textSignature = useMemo(() => textKey(text), [text]);
+  const signature = `${Math.round(width)}|${scale}|${base}|${line}|${textSignature}`;
   const known = candidate ? knownCut(signature) : null;
-  const measuring = known === undefined;
+  const [gaveUp, setGaveUp] = useState<string | null>(null);
+  const measuring = known === undefined && gaveUp !== signature;
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const [revealing, setRevealing] = useState<string | null>(null);
   const box = useRef<ComponentRef<typeof View>>(null);
@@ -80,6 +82,10 @@ export function Fold({
       probe.frame = requestAnimationFrame(() => settleLater.current());
       return;
     }
+    if (!probe.texts.size && !probe.atoms.size) {
+      setGaveUp(signature);
+      return;
+    }
     const top = topOf(box.current);
     const candidates: number[] = [];
     probe.texts.forEach(({ node, lines: shown }) => {
@@ -90,7 +96,6 @@ export function Fold({
       const offset = topOf(node) - top;
       candidates.push(offset, offset + tall);
     });
-    if (!candidates.length) return;
     const limit = lines * lineHeight;
     const cut = shouldFold(Math.max(...candidates), lines, lineHeight) ? (pickCut(candidates, limit) ?? Math.floor(limit / lineHeight) * lineHeight) : null;
     rememberCut(signature, cut);
@@ -109,6 +114,12 @@ export function Fold({
     }
     return probes.current;
   }, [signature]);
+
+  useLayoutEffect(() => {
+    if (!candidate || !measuring) return;
+    const probe = current();
+    if (!probe.frame) probe.frame = requestAnimationFrame(() => settleLater.current());
+  }, [candidate, current, measuring]);
 
   const probe = useMemo<FoldProbe>(() => {
     const later = (probe: Probes) => {

@@ -157,6 +157,24 @@ describe('Fold', () => {
     expect(clipOf('m7').maxHeight).toBe(Math.ceil(13 * line * 1.3));
   });
 
+  test('a recycled row showing the same long text folds without measuring again', async () => {
+    const view = await render(fold('m10'));
+    await laidOut('text-m10', 40);
+    await view.rerender(fold('m11'));
+    expect(screen.getByTestId('fold-m11').props.accessibilityState).toEqual({ expanded: false });
+    expect(clipOf('m11')).toEqual({ maxHeight: 13 * line, overflow: 'hidden' });
+  });
+
+  test('a long text whose layout never reports shows whole instead of staying clipped', async () => {
+    await render(fold('m12', long + ' Satu kalimat lagi.'));
+    expect(clipOf('m12')?.overflow).toBe('hidden');
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(clipOf('m12')).toBeUndefined();
+    expect(screen.queryByTestId('fold-m12')).toBeNull();
+  });
+
   test('signing out forgets every opened message', () => {
     setFoldOpen('m8', true);
     const { forgotten } = jest.requireMock('../src/auth/session') as { forgotten: ((id: string) => void)[] };
