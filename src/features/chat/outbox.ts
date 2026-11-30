@@ -25,6 +25,8 @@ export class SendError extends Error {
   }
 }
 
+const uploadLanes = 3;
+
 function failureOf(error: unknown): SendError {
   return error instanceof SendError ? error : new SendError('network', true);
 }
@@ -56,10 +58,10 @@ export class Outbox {
     return [...this.items.values()].sort((a, b) => a.createdAt - b.createdAt);
   }
 
-  async add(pending: Pending): Promise<void> {
-    this.items.set(pending.key, pending);
+  async add(...pending: Pending[]): Promise<void> {
+    for (const item of pending) this.items.set(item.key, item);
     this.emit();
-    await this.store.save(pending);
+    for (const item of pending) await this.store.save(item);
   }
 
   async retry(key: string): Promise<void> {
@@ -133,30 +135,44 @@ export class Outbox {
     const bubbles = this.list()
       .filter((item) => item.batch?.key === batchKey && item.state === 'queued')
       .map((item): Pending => ({ ...item, state: 'sending', attempts: item.attempts + 1 }));
-    for (const bubble of bubbles) await this.update(bubble);
-    const outcomes = await Promise.all(
-      bubbles.map(async (bubble) => {
+    await this.updateAll(bubbles);
+    const failures = new Map<string, SendError>();
+    const jobs = bubbles.flatMap((bubble) => bubble.files.map((file, index) => ({ key: bubble.key, file, index })).filter(({ file }) => !file.attachmentId || !file.ownershipToken));
+    let next = 0;
+    const lane = async () => {
+      while (next < jobs.length) {
+        const { key, file, index } = jobs[next++];
+        if (failures.has(key)) continue;
         try {
-          return { ...(await this.uploadFiles(bubble)), failure: null };
+          const done = await this.transport.upload(this.items.get(key) ?? bubbles.find((bubble) => bubble.key === key) ?? bubbles[0], file);
+          const current = this.items.get(key);
+          if (!current) continue;
+          const files = current.files.slice();
+          files[index] = { ...files[index], attachmentId: done.attachmentId, ownershipToken: done.ownershipToken };
+          await this.remember({ ...current, files });
         } catch (error) {
-          return { item: this.items.get(bubble.key) ?? bubble, uploaded: [], failure: failureOf(error) };
+          failures.set(key, failureOf(error));
         }
-      }),
-    );
-    const ready = outcomes.filter((outcome) => !outcome.failure);
-    for (const { item, failure } of outcomes) {
-      if (!failure) continue;
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(uploadLanes, jobs.length) }, lane));
+    const settled = bubbles.map((bubble) => this.items.get(bubble.key)).filter((item): item is Pending => item !== undefined);
+    const ready = settled.filter((item) => !failures.has(item.key));
+    const parked = settled.flatMap((item) => {
+      const failure = failures.get(item.key);
+      if (!failure) return [];
       const alone = ready.length ? { batch: { key: item.key } } : {};
-      await this.update({ ...item, ...alone, state: failure.retry ? 'queued' : 'failed', error: failure.code });
-    }
-    if (!ready.length) return outcomes.some(({ failure }) => failure?.retry);
+      return [{ ...item, ...alone, state: failure.retry ? ('queued' as const) : ('failed' as const), error: failure.code }];
+    });
+    await this.updateAll(parked);
+    if (!ready.length) return [...failures.values()].some((failure) => failure.retry);
     try {
       const posted = await this.transport.postBatch(
         batchKey,
-        ready.map(({ item }) => item),
-        ready.map(({ uploaded }) => uploaded),
+        ready,
+        ready.map((item) => item.files.map((file) => ({ attachmentId: file.attachmentId as number, ownershipToken: file.ownershipToken as string }))),
       );
-      for (const [index, { item }] of ready.entries()) {
+      for (const [index, item] of ready.entries()) {
         await this.store.remove(item.key);
         this.items.delete(item.key);
         this.onSent({ pending: item, messageId: posted[index].messageId, data: posted[index].data });
@@ -165,7 +181,7 @@ export class Outbox {
       return false;
     } catch (error) {
       const failure = failureOf(error);
-      for (const { item } of ready) await this.update({ ...item, state: failure.retry ? 'queued' : 'failed', error: failure.code });
+      await this.updateAll(ready.map((item) => ({ ...item, state: failure.retry ? ('queued' as const) : ('failed' as const), error: failure.code })));
       return failure.retry;
     }
   }
@@ -187,6 +203,20 @@ export class Outbox {
       await this.update({ ...(this.items.get(item.key) ?? item), state: failure.retry ? 'queued' : 'failed', error: failure.code });
       return failure.retry;
     }
+  }
+
+  private async updateAll(items: Pending[]) {
+    const kept = items.filter((item) => this.items.has(item.key));
+    if (!kept.length) return;
+    for (const item of kept) this.items.set(item.key, item);
+    this.emit();
+    for (const item of kept) await this.store.save(item);
+  }
+
+  private async remember(item: Pending) {
+    if (!this.items.has(item.key)) return;
+    this.items.set(item.key, item);
+    await this.store.save(item);
   }
 
   private async update(item: Pending) {

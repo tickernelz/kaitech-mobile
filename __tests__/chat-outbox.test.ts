@@ -343,6 +343,31 @@ describe('Files sent together', () => {
     expect(saved.size).toBe(0);
   });
 
+  it('uploads at most three files at a time and shows the send to the screen once before the uploads', async () => {
+    let running = 0;
+    let peak = 0;
+    const transport: Transport = {
+      upload: async (_item, file) => {
+        running += 1;
+        peak = Math.max(peak, running);
+        await new Promise((resolve) => setImmediate(resolve));
+        running -= 1;
+        return { attachmentId: file.key.charCodeAt(0), ownershipToken: 't' };
+      },
+      post: noBatch,
+      postBatch: async (_key, items) => items.map((_item, index) => ({ messageId: index + 1, data: null })),
+    };
+    let renders = 0;
+    const outbox = new Outbox(transport, memoryStore().store, () => (renders += 1), () => undefined);
+    const items = 'abcdefghij'.split('').map((name, index) => bubble(`b${index}`, 'batch-5', [photo(name, `c${index}`)]));
+    await outbox.add(...items);
+    expect(renders).toBe(1);
+    await outbox.flush();
+    expect(peak).toBe(3);
+    expect(renders).toBe(3);
+    expect(outbox.list()).toEqual([]);
+  });
+
   it('a refused batch marks every bubble failed and one Try again sends them all once', async () => {
     let refuse = true;
     const calls: string[][] = [];

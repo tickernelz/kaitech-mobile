@@ -950,7 +950,7 @@ export async function send(outgoing: Outgoing, startedAt?: number): Promise<stri
   if (items) {
     const last = items[items.length - 1].key;
     if (startedAt !== undefined) sendStarts.set(last, startedAt);
-    const adding = Promise.all(items.map((item) => outbox?.add(item)));
+    const adding = outbox.add(...items);
     void adding.then(() => flush());
     return last;
   }
