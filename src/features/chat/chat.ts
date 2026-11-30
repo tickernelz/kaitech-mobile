@@ -598,6 +598,7 @@ export function startChat(account: Account) {
             channelId: first.channelId,
             parentId: first.parentId,
             partnerIds: first.mentions.map((mention) => mention.id),
+            mentionTokens: Object.fromEntries(first.mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
             files: bubbles.flatMap((bubble, index) => files[index].map((file, at) => ({ ...file, caption: cleanCaption(bubble.files[at]?.caption) }))),
           });
           return files.map((uploaded) => {

@@ -131,13 +131,14 @@ export class ChatClient {
     return { messageId, data: result?.store_data ?? null };
   }
 
-  async postBatch(input: { batchKey: string; channelId: number; parentId: number | null; partnerIds: number[]; files: (Uploaded & { caption: string })[] }): Promise<{ bubbles: { messageId: number; attachmentIds: number[] }[]; data: unknown }> {
+  async postBatch(input: { batchKey: string; channelId: number; parentId: number | null; partnerIds: number[]; mentionTokens: Record<string, string>; files: (Uploaded & { caption: string })[] }): Promise<{ bubbles: { messageId: number; attachmentIds: number[] }[]; data: unknown }> {
     const result = await route<Record<string, unknown> | null>(this.account, '/kaitech_chat/message/post_batch', {
       thread_id: input.channelId,
       batch_key: input.batchKey,
       files: input.files.map((file) => ({ id: file.attachmentId, access_token: file.ownershipToken, ...(file.caption ? { caption: file.caption } : {}) })),
       ...(input.parentId ? { parent_id: input.parentId } : {}),
       ...(input.partnerIds.length ? { partner_ids: input.partnerIds } : {}),
+      ...(Object.keys(input.mentionTokens).length ? { partner_ids_mention_token: input.mentionTokens } : {}),
     });
     const bubbles = Array.isArray(result?.bubbles) ? result.bubbles : [];
     const read = bubbles.flatMap((bubble: unknown) => {
