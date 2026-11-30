@@ -14,8 +14,8 @@ import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
 import { DownloadCancelled, useFileStatus } from '../../media/download';
 import { mediaKind, tileMax, tileSize } from '../../media/kind';
-import { cacheFile, useMediaMeta } from '../../media/meta';
-import { streamUrl, imageUrl } from '../../media/urls';
+import { useMediaMeta } from '../../media/meta';
+import { imageUrl, serverThumbnail, streamUrl } from '../../media/urls';
 import { viewerSession, type ViewerSession } from '../../media/viewer';
 import type { Attachment } from '../../types';
 import { useCookie } from '../useCookie';
@@ -69,12 +69,13 @@ function PhotoPage({ item, accountId, origin, width, height, onZoomChange, onTap
   );
 }
 
-function VideoPreview({ item, width, height, accountId }: { item: Attachment; width: number; height: number; accountId: string }) {
+function VideoPreview({ item, width, height, origin }: { item: Attachment; width: number; height: number; origin: string }) {
   const { colors } = useTheme();
-  const meta = useMediaMeta(accountId, item);
+  const cookie = useCookie();
+  const still = serverThumbnail(origin, item);
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      {meta.preview ? <Image source={{ uri: cacheFile(meta.preview).uri }} style={{ width, height }} resizeMode="contain" /> : null}
+      {still ? <Image source={{ uri: still, ...(cookie ? { headers: cookie } : {}) }} style={{ width, height }} resizeMode="contain" /> : null}
       <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
         <Icon name="play" variant="fill" color={colors.onStage} />
       </View>
@@ -225,7 +226,7 @@ export function MediaViewer() {
             at === index ? (
               <VideoPage item={item} session={session} width={width} height={height} muted={muted} />
             ) : (
-              <VideoPreview item={item} width={width} height={height} accountId={session.accountId} />
+              <VideoPreview item={item} width={width} height={height} origin={session.origin} />
             )
           ) : (
             <PhotoPage item={item} accountId={session.accountId} origin={session.origin} width={width} height={height} onZoomChange={setZoomed} onTap={toggleChrome} />

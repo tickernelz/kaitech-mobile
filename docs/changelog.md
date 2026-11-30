@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.5 - 2026-11-30
+
+### Changed
+
+- A received video in a chat bubble now shows the still the server drew when the video was stored, instead of the phone streaming the video to grab its first frame. A 20 MB MP4 no longer sits as a black tile while it decodes, and opening a chat with videos no longer reads them over the network. While the still loads the tile shows the file's kind, extension and name with a small spinner; a video without a still keeps that mark. Recorded on the Mblu 21 on a chat with three videos (20 MB, 28 KB, 20 MB), alternating 0.24.4 and this build: bytes read on first open 30.4 to 34.4 MB (7 requests) down to 27,836 B (3 stills), first frame 5.4 s (all frames 8.8 s) down to 3.7 to 4.5 s with all three at once (#255, ZHA-8338).
+
+### Known gaps
+
+- The badge on a received video shows its file size, not its length, unless an earlier version of the app on that phone already measured it: the server does not send a video's length yet.
+
+The reference screens are unchanged: the thread they show holds only text.
+
 ## 0.24.4 - 2026-11-30
 
 ### Changed
