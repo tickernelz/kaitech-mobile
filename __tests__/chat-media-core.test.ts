@@ -251,62 +251,67 @@ describe('remembered media details', () => {
 describe('making previews', () => {
   const context = { accountId: 'A', origin: 'https://lab0', headers: { Cookie: 'session_id=a' } };
 
-  it('makes a video preview once, streaming the frame with the session cookie', async () => {
-    const video = attachment(8, 'clip.mp4', 'video/mp4');
-    wantPreview(context, video);
+  const settleDownloads = () => mockTasks.forEach((task) => task.settle('ok'));
+
+  it('never reads a received video to draw its frame, since the server sends a still', async () => {
+    const video = attachment(8, 'clip.mp4', 'video/mp4', { size: 20 * 1024 * 1024 });
+    expect(previewWanted(video, 'o')).toBeNull();
     wantPreview(context, video);
     await flush();
-    expect(mockNative.videoFrame).toHaveBeenCalledTimes(1);
-    expect(mockNative.videoFrame.mock.calls[0]).toEqual(['https://lab0/web/content/8?filename=clip.mp4&unique=c8', { Cookie: 'session_id=a' }, 480, 'file:///cache/chat-opened/A/8-c8/.preview/frame.jpg']);
-    await flush();
-    expect(cachedMeta('A', video)).toMatchObject({ width: 480, height: 270, durationMs: 83000 });
+    expect(mockNative.videoFrame).not.toHaveBeenCalled();
+    expect(mockTasks).toEqual([]);
   });
 
-  it('asks again after a failed frame read, as when the network dropped, but stops after the second failure', async () => {
-    const video = attachment(13, 'drop.mp4', 'video/mp4');
-    mockNative.videoFrame.mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('offline'));
-    wantPreview(context, video);
-    await flush();
-    wantPreview(context, video);
-    await flush();
-    wantPreview(context, video);
-    await flush();
-    expect(mockNative.videoFrame).toHaveBeenCalledTimes(2);
-    expect(cachedMeta('A', video)).toBeUndefined();
+  it('asks again after a failed page draw, as when the file was cut short, but stops after the second failure', async () => {
+    const pdf = attachment(13, 'drop.pdf', 'application/pdf');
+    mockNative.renderPdfPage.mockRejectedValueOnce(new Error('damaged')).mockRejectedValueOnce(new Error('damaged'));
+    for (let round = 0; round < 3; round += 1) {
+      wantPreview(context, pdf);
+      await flush();
+      settleDownloads();
+      await flush();
+      await flush();
+    }
+    expect(mockNative.renderPdfPage).toHaveBeenCalledTimes(2);
+    expect(cachedMeta('A', pdf)).toBeUndefined();
   });
 
-  it('leaves no file behind for an account forgotten while its frame was being read', async () => {
-    const video = attachment(14, 'late.mp4', 'video/mp4');
+  it('leaves no file behind for an account forgotten while its first page was being drawn', async () => {
+    const pdf = attachment(14, 'late.pdf', 'application/pdf');
     let finish: () => void = () => undefined;
-    mockNative.videoFrame.mockImplementationOnce(
+    mockNative.renderPdfPage.mockImplementationOnce(
       (...args: unknown[]) =>
         new Promise((resolve) => {
           finish = () => {
             mockFiles.set(String(args[3]).replace(/^file:\/+/, ''), 'jpeg');
-            resolve({ width: 480, height: 270, durationMs: 1000 });
+            resolve({ width: 480, height: 679, pages: 3 });
           };
         }),
     );
-    wantPreview(context, video);
+    wantPreview(context, pdf);
     await flush();
-    expect(mockNative.videoFrame).toHaveBeenCalledTimes(1);
+    settleDownloads();
+    await flush();
+    await flush();
+    expect(mockNative.renderPdfPage).toHaveBeenCalledTimes(1);
     forgetFiles('A');
     finish();
     await flush();
-    expect(cachedMeta('A', video)).toBeUndefined();
+    expect(cachedMeta('A', pdf)).toBeUndefined();
     expect([...mockFiles.keys()].filter((path) => path.startsWith('cache/chat-opened/A/'))).toEqual([]);
   });
 
   it('reads the remembered previews of an account from disk without making them again', async () => {
-    const video = attachment(15, 'seen.mp4', 'video/mp4');
+    const pdf = attachment(15, 'seen.pdf', 'application/pdf');
     forgetMeta('A');
-    mockFiles.set('cache/chat-opened/A/15-c15/.preview/frame.jpg', 'jpeg');
-    mockFiles.set('cache/chat-opened/A/media.json', JSON.stringify({ '15-c15': { width: 320, height: 180, durationMs: 5000, preview: 'A/15-c15/.preview/frame.jpg' } }));
-    wantPreview(context, video);
+    mockFiles.set('cache/chat-opened/A/15-c15/.preview/page-1.jpg', 'jpeg');
+    mockFiles.set('cache/chat-opened/A/media.json', JSON.stringify({ '15-c15': { width: 320, height: 452, pages: 5, preview: 'A/15-c15/.preview/page-1.jpg' } }));
+    wantPreview(context, pdf);
     await flush();
     await flush();
-    expect(mockNative.videoFrame).not.toHaveBeenCalled();
-    expect(cachedMeta('A', video)).toMatchObject({ durationMs: 5000 });
+    expect(mockTasks).toEqual([]);
+    expect(mockNative.renderPdfPage).not.toHaveBeenCalled();
+    expect(cachedMeta('A', pdf)).toMatchObject({ pages: 5 });
   });
 
   it('downloads a small PDF to draw its first page and count pages, but never a large one or one the server already drew', async () => {
