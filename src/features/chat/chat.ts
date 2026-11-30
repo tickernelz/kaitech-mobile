@@ -8,7 +8,7 @@ import { ChatClient, errorCode, sendErrorFrom } from './api';
 import { forgetChatAccount } from './cleanup';
 import { forgetDrafts } from './drafts';
 import { clearOpenedFiles, dropFile, sweepStaging } from './files';
-import { allPendingFileUris, cachedConversations, cachedSummary, storeSummary, dropConversation, cachedMessages, forgetAccount, pendingFor, removePending, savePending, storeConversations, storeMessages } from './db';
+import { allPendingFileUris, cachedConversations, cachedSummary, storeSummary, dropConversation, cachedMessages, forgetAccount, pendingFor, removePending, savePendings, storeConversations, storeMessages } from './db';
 import { composeBody, mentionsInText } from './html';
 import { bodyPreview } from './markdown';
 import {
@@ -36,8 +36,9 @@ import { noticeTicket } from './tickets';
 import { featuresFromCache, featuresFromSession, noFeatures, urgentLeftFrom, type ChatFeatures } from './features';
 import { Outbox, retryDelay, type Sent } from './outbox';
 import { Realtime, type Notification, type RealtimeState } from './realtime';
-import type { Conversation, Member, Mention, Message, Pending, PendingFile, Reaction, Rich } from './types';
+import type { Conversation, Member, Message, Pending, PendingFile, Reaction } from './types';
 import { setUploadProgress } from './progress';
+import { bubblePendings, type BatchSend } from './batch';
 import { captionsFor, cleanCaption } from './captions';
 import { onPresenceChange, userInApp } from '../call/presence';
 import { notePhotoList, notePhotos } from '../people/photos';
@@ -220,21 +221,44 @@ export function onDelivered(listener: (sent: Sent) => void): () => void {
 }
 
 function delivered(sent: Sent) {
-  const { pending } = sent;
-  deliveredListeners.forEach((listener) => listener(sent));
-  notePeople(sent.data);
-  const urgentLeft = urgentLeftFrom(sent.data);
-  if (urgentLeft !== null) setFeatures({ urgentLeft });
-  pending.files.forEach((file) => dropFile(file.uri));
-  if (state.sent[sent.messageId] !== pending.key) set({ sent: { ...state.sent, [sent.messageId]: pending.key } });
-  const message = messagesFromStore(sent.data, state.partnerId).find((item) => item.id === sent.messageId);
-  if (message) {
-    upsertMessages(pending.channelId, [message]);
-    touchConversation(pending.channelId, message);
-    return;
+  deliveredTogether([sent]);
+}
+
+function deliveredTogether(sents: Sent[]) {
+  if (!sents.length) return;
+  const channelId = sents[0].pending.channelId;
+  const parsed = new Map<unknown, Message[]>();
+  const keys = { ...state.sent };
+  const found: Message[] = [];
+  const waiting: Delivered[] = [];
+  for (const sent of sents) {
+    const { pending } = sent;
+    stampSend(pending.key, 'delivered');
+    deliveredListeners.forEach((listener) => listener(sent));
+    pending.files.forEach((file) => dropFile(file.uri));
+    keys[sent.messageId] = pending.key;
+    let messages = parsed.get(sent.data);
+    if (!messages) {
+      notePeople(sent.data);
+      const urgentLeft = urgentLeftFrom(sent.data);
+      if (urgentLeft !== null) setFeatures({ urgentLeft });
+      messages = messagesFromStore(sent.data, state.partnerId);
+      parsed.set(sent.data, messages);
+    }
+    const message = messages.find((item) => item.id === sent.messageId);
+    if (message) found.push(message);
+    else waiting.push({ key: pending.key, messageId: sent.messageId, pending });
   }
-  set({ delivered: [...state.delivered.filter((item) => item.key !== pending.key), { key: pending.key, messageId: sent.messageId, pending }] });
-  void fetchNewer(pending.channelId);
+  if (sents.some((sent) => state.sent[sent.messageId] !== sent.pending.key)) set({ sent: keys });
+  if (found.length) {
+    upsertMessages(channelId, found);
+    touchConversation(channelId, found.reduce((last, message) => (message.id > last.id ? message : last)));
+  }
+  if (waiting.length) {
+    const gone = new Set(waiting.map((item) => item.key));
+    set({ delivered: [...state.delivered.filter((item) => !gone.has(item.key)), ...waiting] });
+    void fetchNewer(channelId);
+  }
 }
 
 function takeWorks(channelId: number, incoming: Work[]) {
@@ -563,6 +587,7 @@ export function startChat(account: Account) {
   outbox = new Outbox(
     {
       upload: async (item: Pending, file: PendingFile) => {
+        stampSend(item.key, 'upload');
         try {
           return await current.upload(item.channelId, file, (fraction) => setUploadProgress(file.key, fraction));
         } catch (error) {
@@ -579,8 +604,8 @@ export function startChat(account: Account) {
             channelId: item.channelId,
             body: composeBody(item.text, mentions),
             parentId: item.parentId,
-            partnerIds: mentions.map((mention) => mention.id),
-            mentionTokens: Object.fromEntries(mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
+            partnerIds: item.quietMentions ? [] : mentions.map((mention) => mention.id),
+            mentionTokens: item.quietMentions ? {} : Object.fromEntries(mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
             files,
             captions: captionsFor(item.files, files.map((file) => file.attachmentId)),
             urgent: item.urgent === true,
@@ -590,12 +615,32 @@ export function startChat(account: Account) {
           throw sendErrorFrom(error);
         }
       },
+      postBatch: async (batchKey: string, bubbles: Pending[], files) => {
+        const [first] = bubbles;
+        try {
+          const posted = await current.postBatch({
+            batchKey,
+            channelId: first.channelId,
+            parentId: first.parentId,
+            partnerIds: first.mentions.map((mention) => mention.id),
+            mentionTokens: Object.fromEntries(first.mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
+            files: bubbles.flatMap((bubble, index) => files[index].map((file, at) => ({ ...file, caption: cleanCaption(bubble.files[at]?.caption) }))),
+          });
+          return files.map((uploaded) => {
+            const bubble = posted.bubbles.find((answer) => answer.attachmentIds.includes(uploaded[0]?.attachmentId)) ?? posted.bubbles[0];
+            return { messageId: bubble.messageId, data: posted.data };
+          });
+        } catch (error) {
+          throw sendErrorFrom(error);
+        }
+      },
     },
-    { save: savePending, remove: removePending },
+    { save: savePendings, remove: removePending },
     (items) => {
       if (client === current) set({ pending: items });
     },
     delivered,
+    deliveredTogether,
   );
   outbox.load(pending);
   active = userInApp(AppState.currentState);
@@ -902,13 +947,15 @@ async function markRead(channelId: number) {
   }
 }
 
-export type Outgoing = { channelId: number; text: string; parentId: number | null; mentions: Mention[]; files: Omit<PendingFile, 'key' | 'attachmentId' | 'ownershipToken'>[]; urgent?: boolean; rich?: Rich };
+export type Outgoing = BatchSend;
 
 export function newKey(): string {
   return randomUUID();
 }
 
 const sendStarts = new Map<string, number>();
+type SendClock = { started: number; last: string; logged: Set<string>; keys: string[] };
+const sendClocks = new Map<string, SendClock>();
 
 export function takeSendStart(key: string): number | undefined {
   const started = sendStarts.get(key);
@@ -916,11 +963,44 @@ export function takeSendStart(key: string): number | undefined {
   return started;
 }
 
+function clockSend(keys: string[], startedAt: number | undefined) {
+  if (startedAt === undefined) return;
+  sendStarts.set(keys[keys.length - 1], startedAt);
+  const clock = { started: startedAt, last: keys[keys.length - 1], logged: new Set<string>(), keys };
+  for (const key of keys) sendClocks.set(key, clock);
+}
+
+function stampSend(key: string, stage: string): SendClock | undefined {
+  const clock = sendClocks.get(key);
+  if (!clock || clock.logged.has(stage)) return clock;
+  clock.logged.add(stage);
+  console.log(`[kaitech-perf] send_${stage}_ms=${(performance.now() - clock.started).toFixed(1)}`);
+  return clock;
+}
+
+export function stampSendShown(key: string) {
+  const clock = sendClocks.get(key);
+  if (!clock || clock.last !== key) return;
+  stampSend(key, 'shown');
+  for (const each of clock.keys) sendClocks.delete(each);
+}
+
 export async function send(outgoing: Outgoing, startedAt?: number): Promise<string | null> {
   if (!outbox || !state.accountId) return null;
   if (!outgoing.rich && !outgoing.text.trim() && !outgoing.files.length) return null;
+  const items = bubblePendings({ ...outgoing, mentions: mentionsInText(outgoing.text, outgoing.mentions) }, state.accountId, Date.now(), newKey);
+  if (items) {
+    const last = items[items.length - 1].key;
+    clockSend(items.map((item) => item.key), startedAt);
+    const adding = outbox.add(...items);
+    void adding.then(() => {
+      stampSend(last, 'queued');
+      return flush();
+    });
+    return last;
+  }
   const key = newKey();
-  if (startedAt !== undefined) sendStarts.set(key, startedAt);
+  clockSend([key], startedAt);
   const item: Pending = {
     key,
     accountId: state.accountId,
@@ -940,7 +1020,10 @@ export async function send(outgoing: Outgoing, startedAt?: number): Promise<stri
     error: null,
   };
   const adding = outbox.add(item);
-  void adding.then(() => flush());
+  void adding.then(() => {
+    stampSend(key, 'queued');
+    return flush();
+  });
   return key;
 }
 

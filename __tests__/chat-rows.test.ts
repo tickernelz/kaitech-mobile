@@ -54,6 +54,16 @@ describe('thread rows across a send', () => {
     expect(arrived).toEqual(delivered);
   });
 
+  it('shows one row for two bubbles of a send the server joined into one message', () => {
+    const one = { key: 'k1', messageId: 12, pending: pending('k1', '', noon) };
+    const two = { key: 'k2', messageId: 12, pending: pending('k2', '', noon + 1) };
+    const waiting = buildRows(history, [], [one, two], sameDay, { 12: 'k2' });
+    expect(waiting.filter((row) => row.kind === 'pending').map((row) => row.key)).toEqual(['p-k1']);
+    const arrived = buildRows([...history, message(12, noon + 1000)], [], [one, two], sameDay, { 12: 'k2' });
+    expect(arrived.filter((row) => row.kind === 'pending')).toHaveLength(0);
+    expect(arrived.filter((row) => row.kind === 'message' && row.message.id === 12)).toHaveLength(1);
+  });
+
   it('keeps message keys of messages that were not sent from this device', () => {
     const rows = buildRows(history, [pending('k1', 'hello', noon)], [], sameDay).filter((row) => row.kind === 'message');
     expect(shape(rows)).toEqual(['m-10:message-plain', 'm-11:message-plain']);
