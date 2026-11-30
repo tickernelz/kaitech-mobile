@@ -2,6 +2,22 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.25.0 - 2026-11-30
+
+### Added
+
+- Chat info, as in WhatsApp. A tap on the photo or the name at the top of a group, thread or direct chat opens one full screen with the photo, name, member count, description and quick actions (Call, Find in chat, Copy link, Mute), and three tabs. Members lists everyone with Owner and Admin badges, server search and 50 at a time; an owner or admin can make or take admin, hand over ownership and remove people from there, as the server allows. Media gathers the photos and videos, documents, links and audio of the chat with their counts and month headers, three photos to a row. Settings holds the extra instructions the Coworker keeps to in this chat, with who changed them and a history to restore from, the Coworker's name, when it answers, who may call it and a temporary mute, then notifications, starred messages, groups in common and leaving. A direct chat has no roles: both people may change its Coworker settings. A thread shows whether it follows its group's Coworker settings or has its own. The screen keeps the last info it loaded for each account, shows it offline with a warning and hides the actions until the connection is back. When someone calls the Coworker while it is off or muted, the chat shows who turned it off, with Turn on for those allowed. Recorded on the Mblu 21: the screen draws its first frame 50 to 97 ms after the tap and is ready in 411 to 502 ms (median of 5, a 191-member and a 2-member group); scrolling a thread, janky frames 2.3% against 4.0% on 0.24.7, opening one 13.6% against 12.3% (3 alternating rounds) (#251, ZHA-8321).
+
+### Fixed
+
+- A photo whose file is empty on the server shows its format and name in Chat info instead of the server's grey camera picture (#251, ZHA-8321).
+
+### Known gaps
+
+- Chat info was checked on Android only; iOS and a large system font are not checked on a device yet.
+
+The reference screens are unchanged: the thread header looks the same until it is pressed, and Chat info is a new screen.
+
 ## 0.24.7 - 2026-11-30
 
 ### Added
