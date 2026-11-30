@@ -536,6 +536,7 @@
     "failed": "Gagal mengunduh. Ketuk untuk coba lagi.",
     "progress": "{{received}} dari {{total}}",
     "imageFailed": "Gambar gagal dimuat. Ketuk untuk coba lagi.",
+    "preparing": "Menyiapkan pratinjau {{name}}",
     "close": "Tutup",
     "counter": "{{index}} dari {{count}}",
     "save": "Simpan ke perangkat",
