@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react-native';
 import { processColor, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import type { Message, Pending } from '../src/features/chat/types';
 import { MessageBubble, PendingBubble, tailReach } from '../src/features/chat/ui/MessageBubble';
-import { colorsFor, stroke } from '../src/theme/tokens';
+import { colorsFor, radius, stroke } from '../src/theme/tokens';
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -61,8 +61,19 @@ function tail() {
   const paths = walk(node as unknown as Node).filter((child) => child.type === 'RNSVGPath');
   const fill = paths.find((path) => !path.props.stroke);
   const edge = paths.find((path) => !!path.props.stroke);
-  return { style: flat(node.props.style), fill: (fill?.props.fill as Paint)?.payload, edge: (edge?.props.stroke as Paint)?.payload };
+  return {
+    style: flat(node.props.style),
+    fill: (fill?.props.fill as Paint)?.payload,
+    edge: (edge?.props.stroke as Paint)?.payload,
+    fillPath: fill?.props.d as string | undefined,
+    edgePath: edge?.props.d as string | undefined,
+  };
 }
+
+const points = (d: string) => {
+  const numbers = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  return Array.from({ length: numbers.length / 2 }, (_, index) => [numbers[2 * index], numbers[2 * index + 1]] as const);
+};
 
 const paint = (color: string) => processColor(color);
 
@@ -86,7 +97,8 @@ describe('message bubble tail', () => {
   test('my last message points its tail out of the bottom right corner in the bubble colour, without an edge', async () => {
     await sent(true);
     const drawn = tail();
-    expect(drawn?.style).toMatchObject({ position: 'absolute', bottom: 0, right: -tailReach, transform: [{ scaleX: -1 }] });
+    expect(drawn?.style).toMatchObject({ position: 'absolute', right: -tailReach, transform: [{ scaleX: -1 }] });
+    expect(drawn?.style.bottom).toBeCloseTo(0);
     expect(drawn?.style.left).toBeUndefined();
     expect(drawn?.fill).toBe(paint(colors.select));
     expect(drawn?.edge).toBeUndefined();
@@ -95,11 +107,32 @@ describe('message bubble tail', () => {
   test('a last message from someone else points its tail left, toward the photo, with the bubble edge along its curve', async () => {
     await sent(false);
     const drawn = tail();
-    expect(drawn?.style).toMatchObject({ position: 'absolute', bottom: 0, left: -tailReach });
+    expect(drawn?.style).toMatchObject({ position: 'absolute' });
+    expect(drawn?.style.left).toBeLessThan(0);
     expect(drawn?.style.right).toBeUndefined();
     expect(drawn?.fill).toBe(paint(colors.surface));
     expect(drawn?.edge).toBe(paint(colors.line));
     expect(edgeWidth()).toBe(stroke.thin);
+  });
+
+  test.each([
+    ['someone else', () => sent(false)],
+    ['a failed send', () => render(<PendingBubble pending={pending('failed')} offline={false} origin="https://lab0.test" onRetry={() => undefined} onDiscard={() => undefined} />)],
+  ])('the tail edge of %s continues the bubble border, with no step or second line', async (_, draw) => {
+    await draw();
+    const drawn = tail()!;
+    const line = stroke.thin;
+    const offset = Number(drawn.style.left ?? drawn.style.right);
+    const bottom = Number(drawn.style.bottom);
+    const outerX = (x: number) => x + offset + line;
+    const upFromOuterBottom = (y: number) => radius.card - y + bottom + line;
+    const edge = points(drawn.edgePath!);
+    const [start, end] = [edge[0], edge[edge.length - 1]];
+    expect(outerX(start[0])).toBeCloseTo(line / 2);
+    expect(upFromOuterBottom(start[1])).toBeCloseTo(radius.card);
+    expect(outerX(end[0])).toBeCloseTo(radius.card);
+    expect(upFromOuterBottom(end[1])).toBeCloseTo(line / 2);
+    expect(Math.max(...points(drawn.fillPath!).map(([, y]) => y))).toBeCloseTo(end[1]);
   });
 
   test('a failed send keeps the danger edge on its tail', async () => {

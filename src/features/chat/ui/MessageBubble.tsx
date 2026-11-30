@@ -105,30 +105,30 @@ function Frame({
       onAccessibilityAction={onLongPress ? () => onLongPress() : undefined}
       testID={testID}
       style={[styles.bubble, bare ? [styles.bare, failed && { borderColor: colors.danger }] : [edge ? { borderColor: edge } : styles.plain, { backgroundColor: fill }]]}>
-      {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} />}
+      {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} line={edge ? stroke.thin : 0} />}
       {children}
     </Pressable>
   );
 }
-
-const tailShape = `M${tailReach} 0Q${tailReach} ${tailHeight} 0 ${tailHeight}L${tailWidth} ${tailHeight}L${tailWidth} 0Z`;
 
 function tailOutline(line: number): string {
   const half = line / 2;
   return `M${tailReach + half} 0Q${tailReach + half} ${tailHeight - half} ${half} ${tailHeight - half}L${tailWidth} ${tailHeight - half}`;
 }
 
-function Tail({ mine, fill, edge }: { mine: boolean; fill: string; edge: string | null }) {
+function Tail({ mine, fill, edge, line }: { mine: boolean; fill: string; edge: string | null; line: number }) {
+  const outline = tailOutline(line);
+  const reach = -(tailReach + line);
   return (
     <Svg
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       width={tailWidth}
       height={tailHeight}
-      style={[styles.tail, mine ? styles.tailMine : styles.tailTheirs]}
+      style={[styles.tail, { bottom: -line }, mine ? { right: reach, transform: [{ scaleX: -1 }] } : { left: reach }]}
       testID="bubble-tail">
-      <Path d={tailShape} fill={fill} />
-      {edge ? <Path d={tailOutline(stroke.thin)} stroke={edge} strokeWidth={stroke.thin} fill="none" testID="bubble-tail-edge" /> : null}
+      <Path d={`${outline}L${tailWidth} 0Z`} fill={fill} />
+      {edge ? <Path d={outline} stroke={edge} strokeWidth={line} fill="none" testID="bubble-tail-edge" /> : null}
     </Svg>
   );
 }
@@ -520,9 +520,7 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '80%', minWidth: 88, borderRadius: radius.card, borderWidth: stroke.thin, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.xs },
   bare: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0, minWidth: 0 },
   plain: { borderWidth: 0 },
-  tail: { position: 'absolute', bottom: 0 },
-  tailTheirs: { left: -tailReach },
-  tailMine: { right: -tailReach, transform: [{ scaleX: -1 }] },
+  tail: { position: 'absolute' },
   quoteBox: { minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
   attachments: { gap: space.xs },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
