@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.0 - 2026-11-30
+
+### Added
+
+- Several files sent at once can each carry their own caption, as in WhatsApp. With two or more photos, videos or documents picked, the composer shows them as a strip of tiles; tap a tile to write that file's caption, and the message field becomes the caption for all of them. In the conversation each caption sits under its own file, and the photo viewer shows it over the picture. Captions wait in the offline queue with their files and go out with them when the connection returns. One file works as before. Needs lab0 with `kaitech_chat` 19.0.1.39.0 or later; older servers keep the message and drop the per-file captions. Recorded on the Mblu 21: two photos with a caption on one, sent online and again in airplane mode, reached lab0 once each with their captions (#244, ZHA-8286).
+
+The reference screens are unchanged: they show no staged files.
+
 ## 0.23.4 - 2026-11-30
 
 ### Fixed
