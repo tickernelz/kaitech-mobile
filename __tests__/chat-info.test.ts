@@ -1,5 +1,5 @@
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
-import { awayFrom, byMonth, drawable, mediaPageFrom, chatInfoFrom, chatLink, coworkerFrom, memberActions, membersPageFrom, revisionsFrom, undoValues, type ChatCan, type InfoMember } from '../src/features/chat/chatInfo';
+import { awayFrom, byMonth, drawable, forgetKeptInfo, keepInfo, keptInfo, mediaPageFrom, chatInfoFrom, chatLink, coworkerFrom, memberActions, membersPageFrom, revisionsFrom, undoValues, type ChatCan, type InfoMember } from '../src/features/chat/chatInfo';
 
 const none: ChatCan = { editInfo: false, addMembers: false, removeMembers: false, setRoles: false, transferOwnership: false, editInstructions: false, editCoworker: false, leave: true };
 const owner: ChatCan = { editInfo: true, addMembers: true, removeMembers: true, setRoles: true, transferOwnership: true, editInstructions: true, editCoworker: true, leave: true };
@@ -147,6 +147,19 @@ describe('media pages', () => {
 
   it('reads the media counts of the summary', () => {
     expect(chatInfoFrom({ id: 1, type: 'chat', media_counts: { media: 4, docs: 1, links: 0, audio: 2 } })?.mediaCounts).toEqual({ media: 4, docs: 1, links: 0, audio: 2 });
+  });
+});
+
+describe('kept chat info', () => {
+  it('keeps the info of one account apart from another with the same channel id, and forgets it on sign-out', () => {
+    const mine = chatInfoFrom({ id: 41, type: 'group', name: 'Tim Gudang' });
+    if (!mine) throw new Error('payload');
+    keepInfo('a', 41, mine, 1);
+    expect(keptInfo('a', 41)?.info.name).toBe('Tim Gudang');
+    expect(keptInfo('b', 41)).toBeUndefined();
+    expect(keptInfo(null, 41)).toBeUndefined();
+    forgetKeptInfo('a');
+    expect(keptInfo('a', 41)).toBeUndefined();
   });
 });
 

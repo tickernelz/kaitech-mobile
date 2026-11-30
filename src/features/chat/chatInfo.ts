@@ -1,4 +1,5 @@
 import { rpc } from '../../api/odoo';
+import { onAccountForgotten } from '../../auth/session';
 import { run } from './messageActions';
 import { utc } from './odoo';
 
@@ -53,6 +54,26 @@ export type MediaPage = { total: number; items: MediaItem[]; links: LinkItem[] }
 export const mediaKinds: MediaKindTab[] = ['media', 'docs', 'links', 'audio'];
 
 export const membersPage = 50;
+
+const kept = new Map<string, { info: ChatInfo; at: number }>();
+
+function keptKey(accountId: string, channelId: number): string {
+  return accountId + ':' + channelId;
+}
+
+export function keptInfo(accountId: string | null, channelId: number): { info: ChatInfo; at: number } | undefined {
+  return accountId ? kept.get(keptKey(accountId, channelId)) : undefined;
+}
+
+export function keepInfo(accountId: string | null, channelId: number, info: ChatInfo, at: number) {
+  if (accountId) kept.set(keptKey(accountId, channelId), { info, at });
+}
+
+export function forgetKeptInfo(accountId: string) {
+  for (const key of [...kept.keys()]) if (key.startsWith(accountId + ':')) kept.delete(key);
+}
+
+onAccountForgotten(forgetKeptInfo);
 export const mediaPage = 60;
 export const revisionsPage = 20;
 

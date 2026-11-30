@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +22,8 @@ import { usePartnerStatus } from '../../../people/statuses';
 import { conversationById, getChat, useChat } from '../../chat';
 import {
   chatLink,
+  keepInfo,
+  keptInfo,
   coworkerFrom,
   fetchChatInfo,
   instructionsFrom,
@@ -58,7 +60,6 @@ type Tab = 'members' | 'media' | 'settings';
 type Panel = 'main' | 'editor' | 'history' | 'coworkerHistory' | 'name';
 type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
-const kept = new Map<number, { info: ChatInfo; at: number }>();
 const groupTabs: Tab[] = ['members', 'media', 'settings'];
 const directTabs: Tab[] = ['media', 'settings'];
 
@@ -70,7 +71,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   const conversation = useChat((state) => conversationById(state, channelId));
   const accountId = useChat((state) => state.accountId);
   const partnerStatus = usePartnerStatus(accountId, conversation?.type === 'chat' ? conversation.partnerId : null);
-  const [cached] = useState(() => kept.get(channelId));
+  const [cached] = useState(() => keptInfo(accountId, channelId));
   const [info, setInfo] = useState<ChatInfo | null>(cached?.info ?? null);
   const [loadedAt, setLoadedAt] = useState<number | null>(cached?.at ?? null);
   const [loading, setLoading] = useState(!cached);
@@ -96,7 +97,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
       setLoading(false);
       if (next.ok) {
         const at = Date.now();
-        kept.set(channelId, { info: next.value, at });
+        keepInfo(accountId, channelId, next.value, at);
         setInfo(next.value);
         setLoadedAt(at);
         setFailure(null);
@@ -104,7 +105,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
         setFailure(next);
       }
     },
-    [channelId],
+    [accountId, channelId],
   );
   const load = useCallback(() => fetchChatInfo(channelId).then(apply), [channelId, apply]);
 
@@ -425,10 +426,13 @@ function MembersTab({
   const [ready, setReady] = useState(false);
   const [inviting, setInviting] = useState(false);
   const term = search.trim();
+  const asked = useRef(term);
 
   const load = useCallback(
     async (offset: number) => {
+      asked.current = term;
       const page = await fetchMembers(channelId, term, offset);
+      if (asked.current !== term) return;
       setBusy(false);
       if (!page.ok) return setFailure(page);
       setFailure(null);
