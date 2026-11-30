@@ -215,7 +215,8 @@ export function mediaPageFrom(value: unknown): MediaPage {
 
 const drawableImages = ['image/bmp', 'image/gif', 'image/jpeg', 'image/png', 'image/webp'];
 
-export function drawable(item: Pick<MediaItem, 'mimetype' | 'still'>): boolean {
+export function drawable(item: Pick<MediaItem, 'mimetype' | 'still' | 'size'>): boolean {
+  if (item.size <= 0) return false;
   const mimetype = item.mimetype.toLowerCase();
   return mimetype.startsWith('video/') ? item.still : drawableImages.includes(mimetype);
 }

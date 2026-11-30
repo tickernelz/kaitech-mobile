@@ -134,10 +134,14 @@ describe('media pages', () => {
   });
 
   it('draws only pictures the phone can decode and videos the server drew a still for', () => {
-    expect(drawable({ mimetype: 'image/jpeg', still: false })).toBe(true);
-    expect(drawable({ mimetype: 'image/heic', still: false })).toBe(false);
-    expect(drawable({ mimetype: 'video/mp4', still: false })).toBe(false);
-    expect(drawable({ mimetype: 'video/mp4', still: true })).toBe(true);
+    expect(drawable({ mimetype: 'image/jpeg', still: false, size: 183220 })).toBe(true);
+    expect(drawable({ mimetype: 'image/heic', still: false, size: 183220 })).toBe(false);
+    expect(drawable({ mimetype: 'video/mp4', still: false, size: 183220 })).toBe(false);
+    expect(drawable({ mimetype: 'video/mp4', still: true, size: 183220 })).toBe(true);
+  });
+
+  it('shows the format mark, not the server placeholder, for a photo whose file is empty', () => {
+    expect(drawable({ mimetype: 'image/jpeg', still: false, size: 0 })).toBe(false);
   });
 
   it('groups rows by month, newest first as the server sends them', () => {
