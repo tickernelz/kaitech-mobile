@@ -221,6 +221,7 @@ export function onDelivered(listener: (sent: Sent) => void): () => void {
 
 function delivered(sent: Sent) {
   const { pending } = sent;
+  logDelivery(pending.key);
   deliveredListeners.forEach((listener) => listener(sent));
   notePeople(sent.data);
   const urgentLeft = urgentLeftFrom(sent.data);
@@ -926,11 +927,20 @@ export function newKey(): string {
 }
 
 const sendStarts = new Map<string, number>();
+const deliveryStarts = new Map<string, number>();
 
 export function takeSendStart(key: string): number | undefined {
   const started = sendStarts.get(key);
   sendStarts.delete(key);
+  if (started !== undefined) deliveryStarts.set(key, started);
   return started;
+}
+
+function logDelivery(key: string) {
+  const started = deliveryStarts.get(key);
+  if (started === undefined) return;
+  deliveryStarts.delete(key);
+  console.log(`[kaitech-perf] send_delivered_ms=${(performance.now() - started).toFixed(1)}`);
 }
 
 export async function send(outgoing: Outgoing, startedAt?: number): Promise<string | null> {
