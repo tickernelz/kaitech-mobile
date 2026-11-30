@@ -470,3 +470,52 @@ describe('floating composer', () => {
     expect(screen.getByTestId('composer-voice-capsule', hidden)).toBeTruthy();
   });
 });
+
+describe('captions for several files', () => {
+  const library = jest.requireMock('expo-image-picker').launchImageLibraryAsync as jest.Mock;
+  const stage = jest.requireMock('../src/features/chat/files').stageFile as jest.Mock;
+
+  async function pickPhotos(names: string[]) {
+    library.mockResolvedValueOnce({ canceled: false, assets: names.map((name) => ({ uri: `content://${name}`, fileName: name, mimeType: 'image/jpeg', fileSize: 10, type: 'image' })) });
+    stage.mockImplementation(async (uri: string) => ({ uri: `file:///staged/${uri.slice(10)}`, size: 10 }));
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    await fireEvent.press(screen.getByTestId('attach-photos'));
+    await act(async () => undefined);
+  }
+
+  it('gives each picked file its own caption and sends the field as the caption for all, in one message', async () => {
+    await show();
+    await pickPhotos(['a.jpg', 'b.jpg', 'c.jpg']);
+    expect(screen.getByTestId('caption-strip')).toBeTruthy();
+    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Caption for all');
+    await fireEvent.press(screen.getByTestId('caption-tile-1'));
+    await fireEvent.changeText(screen.getByTestId('caption-input'), 'Rak belakang');
+    await fireEvent.press(screen.getByTestId('caption-done'));
+    expect(screen.queryByTestId('caption-input')).toBeNull();
+    expect(screen.getByText('Rak belakang')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('composer-input'), 'Stok opname gudang');
+    await fireEvent.press(screen.getByTestId('composer-send'));
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    const [outgoing] = mockSend.mock.calls[0] as unknown as [{ text: string; files: { name: string; caption?: string }[] }];
+    expect(outgoing.text).toBe('Stok opname gudang');
+    expect(outgoing.files.map((file) => [file.name, file.caption])).toEqual([
+      ['a.jpg', undefined],
+      ['b.jpg', 'Rak belakang'],
+      ['c.jpg', undefined],
+    ]);
+    expect(screen.queryByTestId('caption-strip')).toBeNull();
+  });
+
+  it('keeps one file as the plain chip, and moves its caption into the empty message when the others are removed', async () => {
+    await show();
+    await pickPhotos(['a.jpg', 'b.jpg']);
+    await fireEvent.press(screen.getByTestId('caption-tile-0'));
+    await fireEvent.changeText(screen.getByTestId('caption-input'), 'Pintu masuk');
+    await fireEvent.press(screen.getByTestId('caption-remove-1'));
+    expect(screen.queryByTestId('caption-strip')).toBeNull();
+    expect(screen.getByTestId('staged-file')).toBeTruthy();
+    expect(screen.getByTestId('composer-input').props.value).toBe('Pintu masuk');
+    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Message');
+  });
+});
+

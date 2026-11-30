@@ -54,18 +54,38 @@ function remember(message: Message, key: string, parts: (string | null | undefin
   return label;
 }
 
+function FileCaption({ text, mine, testID }: { text: string; mine: boolean; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID}>
+      {text}
+    </Text>
+  );
+}
+
+function attachmentView(attachment: Attachment, attachments: Attachment[], origin: string, mine: boolean, meta: VoiceMeta | undefined, key?: number) {
+  const recordingId = recordingIdOf(attachment.url);
+  if (recordingId !== null) return <RecordingCard key={key} recordingId={recordingId} mine={mine} />;
+  if (attachment.voice || attachment.mimetype.startsWith('audio/')) {
+    return <VoiceNote key={key} id={`a${attachment.id}`} uri={attachmentUrl(origin, attachment)} mine={mine} seed={attachment.id} meta={meta} />;
+  }
+  return <MediaAttachment key={key} attachment={attachment} origin={origin} mine={mine} siblings={attachments} width={mediaWidth} />;
+}
+
 export function Attachments({ attachments, origin, mine, meta }: { attachments: Attachment[]; origin: string; mine: boolean; meta?: VoiceMeta }) {
   if (!attachments.length) return null;
   return (
     <View style={styles.attachments}>
-      {attachments.map((attachment) => {
-        const recordingId = recordingIdOf(attachment.url);
-        if (recordingId !== null) return <RecordingCard key={attachment.id} recordingId={recordingId} mine={mine} />;
-        if (attachment.voice || attachment.mimetype.startsWith('audio/')) {
-          return <VoiceNote key={attachment.id} id={`a${attachment.id}`} uri={attachmentUrl(origin, attachment)} mine={mine} seed={attachment.id} meta={meta} />;
-        }
-        return <MediaAttachment key={attachment.id} attachment={attachment} origin={origin} mine={mine} siblings={attachments} width={mediaWidth} />;
-      })}
+      {attachments.map((attachment) =>
+        attachment.caption ? (
+          <View key={attachment.id} style={styles.captioned}>
+            {attachmentView(attachment, attachments, origin, mine, meta)}
+            <FileCaption text={attachment.caption} mine={mine} testID={`caption-${attachment.id}`} />
+          </View>
+        ) : (
+          attachmentView(attachment, attachments, origin, mine, meta, attachment.id)
+        ),
+      )}
     </View>
   );
 }
@@ -290,6 +310,7 @@ export const MessageBubble = memo(function MessageBubble({
           mine ? t('thread.you') : message.author,
           removed ? t('thread.removed') : text,
           message.attachments.length ? t('list.files', { count: message.attachments.length }) : '',
+          message.attachments.some((attachment) => attachment.caption) && message.attachments.map((attachment) => attachment.caption).filter(Boolean).join(', '),
           message.edited && !removed ? t('thread.edited') : '',
           message.urgent ? t('thread.urgent') : '',
           message.pinnedAt ? t('thread.pinned') : '',
@@ -425,7 +446,7 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   const { duration } = useChatFormat();
   const progress = useUploadProgress(file.key);
   const name = file.voice ? t('composer.voiceLength', { length: duration(file.durationMs ?? 0) }) : file.name;
-  return (
+  const row = (
     <View style={[styles.file, styles.pendingFile, { backgroundColor: colors.surface }]}>
       <Icon name={file.voice ? 'mic' : file.mimetype.startsWith('image/') ? 'image' : 'file'} color={colors.inkSoft} />
       {progress === null ? (
@@ -437,6 +458,13 @@ function PendingFileRow({ file }: { file: PendingFile }) {
           <UploadProgress name={name} sent={progress} testID="pending-progress" />
         </View>
       )}
+    </View>
+  );
+  if (!file.caption) return row;
+  return (
+    <View style={styles.captioned}>
+      {row}
+      <FileCaption text={file.caption} mine testID="pending-caption" />
     </View>
   );
 }
@@ -465,7 +493,7 @@ export const PendingBubble = memo(function PendingBubble({
   const { colors } = useTheme();
   const failed = pending.state === 'failed';
   const status = failed ? t('thread.failed') : offline && pending.state === 'queued' ? t('thread.queued') : t('thread.waiting');
-  const label = [pending.rich ? richLabel(t, pending.rich) : pending.text, status].filter(Boolean).join(', ');
+  const label = [pending.rich ? richLabel(t, pending.rich) : pending.text, ...pending.files.map((file) => file.caption), status].filter(Boolean).join(', ');
   return (
     <View style={[styles.wrap, styles.wrapMine]} testID={`pending-${pending.state}`}>
       <Frame mine label={label} failed={failed} testID="bubble-pending" tail bare={pending.rich !== undefined && 'sticker' in pending.rich}>
@@ -523,6 +551,8 @@ const styles = StyleSheet.create({
   tail: { position: 'absolute' },
   quoteBox: { minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
   attachments: { gap: space.xs },
+  captioned: { gap: space.xs, paddingBottom: space.xs },
+  caption: { maxWidth: mediaWidth },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
   pendingFile: { minWidth: 200 },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
