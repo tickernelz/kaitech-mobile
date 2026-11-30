@@ -9,6 +9,13 @@ export function atBottomAfter(wasAtBottom: boolean, gap: number): boolean {
   return wasAtBottom ? gap <= leaveBottom : gap <= enterBottom;
 }
 
+export type Place = { at: boolean; held: boolean };
+
+export function placeAfterScroll(place: Place, gap: number): Place {
+  if (!place.held) return { at: atBottomAfter(place.at, gap), held: false };
+  return gap > leaveBottom ? { at: false, held: false } : place;
+}
+
 function countsAsUnseen(message: Message, seenUpTo: number, partnerId: number): boolean {
   return message.id > seenUpTo && message.authorId !== partnerId && !systemTypes.has(message.type);
 }

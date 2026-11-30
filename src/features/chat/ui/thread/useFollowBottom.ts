@@ -2,7 +2,7 @@ import type { FlashListRef } from '@shopify/flash-list';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { setThreadAtBottom } from '../../chat';
-import { atBottomAfter } from '../../bottom';
+import { placeAfterScroll } from '../../bottom';
 
 const glideSettleMs = 700;
 
@@ -20,6 +20,7 @@ export type FollowBottom = {
 
 export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListRef<T> | null>, newest: string, reduceMotion: boolean, startsAtBottom: boolean): FollowBottom {
   const atBottom = useRef(startsAtBottom);
+  const held = useRef(false);
   const gliding = useRef(false);
   const measured = useRef(false);
   const frame = useRef(0);
@@ -94,12 +95,15 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
         }
         return;
       }
-      setAt(atBottomAfter(atBottom.current, gap));
+      const place = placeAfterScroll({ at: atBottom.current, held: held.current }, gap);
+      held.current = place.held;
+      setAt(place.at);
     },
     [setAt, stopGlide],
   );
 
   const onHand = useCallback(() => {
+    held.current = false;
     if (!gliding.current) return;
     stopGlide();
     setAway(!atBottom.current);
@@ -124,10 +128,12 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
 
   const leave = useCallback(() => {
     stopGlide();
+    held.current = true;
     setAt(false);
   }, [setAt, stopGlide]);
 
   const jump = useCallback(() => {
+    held.current = false;
     setAway(false);
     follow(true);
   }, [follow]);

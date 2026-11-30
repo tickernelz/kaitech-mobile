@@ -184,6 +184,10 @@ export function ThreadView({
   }, [floor]);
   const shownMessages = useMemo(() => (floor ? thread.messages.filter((message) => message.id >= floor) : thread.messages), [thread.messages, floor]);
   const rows = useMemo(() => buildRows(shownMessages, pending, delivered, sameDay, sent), [shownMessages, pending, delivered, sameDay, sent]);
+  const rowsNow = useRef(rows);
+  useEffect(() => {
+    rowsNow.current = rows;
+  }, [rows]);
   const showOlder = useCallback(() => {
     const hidden = floorRef.current ? threadOf(getChat(), channelId).messages.filter((message) => message.id < floorRef.current) : [];
     if (!hidden.length) {
@@ -583,7 +587,10 @@ export function ThreadView({
                 const firstIndex = viewableItems[0].index ?? 0;
                 if (lineIndex >= 0 && lineIndex < firstIndex) {
                   follow.leave();
-                  void list.current?.scrollToIndex({ index: lineIndex, animated: false, viewPosition: 0.2 });
+                  requestAnimationFrame(() => {
+                    const index = rowsNow.current.findIndex((row) => row.kind === 'message' && row.message.id === line);
+                    if (index >= 0) void list.current?.scrollToIndex({ index, animated: false, viewPosition: 0.2 });
+                  });
                 } else follow.onFirstLook(lastShown);
               }
               writeAnchor(accountId, channelId, !follow.away || !first || first.item?.kind !== 'message' ? null : first.item.message.id);

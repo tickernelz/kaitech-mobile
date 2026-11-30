@@ -1,4 +1,4 @@
-import { atBottomAfter, enterBottom, leaveBottom, newMessageLine, seenSince, unseenSince } from '../src/features/chat/bottom';
+import { atBottomAfter, enterBottom, leaveBottom, newMessageLine, placeAfterScroll, seenSince, unseenSince } from '../src/features/chat/bottom';
 import type { Message } from '../src/features/chat/types';
 
 const me = 3;
@@ -10,6 +10,13 @@ describe('being at the bottom of a thread', () => {
     expect(atBottomAfter(false, enterBottom + 1)).toBe(false);
     expect(atBottomAfter(true, leaveBottom)).toBe(true);
     expect(atBottomAfter(true, leaveBottom + 1)).toBe(false);
+  });
+
+  it('stays away while a jump to the new-message line is on its way, even if a scroll from the old bottom arrives first', () => {
+    const jumping = { at: false, held: true };
+    expect(placeAfterScroll(jumping, 0)).toEqual(jumping);
+    expect(placeAfterScroll(jumping, leaveBottom + 1)).toEqual({ at: false, held: false });
+    expect(placeAfterScroll({ at: false, held: false }, 0)).toEqual({ at: true, held: false });
   });
 });
 
