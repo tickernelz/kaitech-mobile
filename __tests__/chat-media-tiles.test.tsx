@@ -84,13 +84,29 @@ describe('a photo in the chat', () => {
     mockReduced = false;
   });
 
-  it('asks to try again when the picture cannot load, as offline, instead of opening an empty viewer', async () => {
+  it('marks the picture by kind, extension and name and asks to try again when it cannot load, instead of opening an empty viewer', async () => {
     await show(attachment(3, 'a.jpg', 'image/jpeg'));
     await fireEvent(screen.getByTestId('media-photo-image'), 'error', { nativeEvent: { error: 'offline' } });
     expect(screen.getByTestId('media-photo-failed')).toBeTruthy();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('JPG');
+    expect(screen.getByTestId('format-name')).toHaveTextContent('a.jpg');
+    expect(screen.getByText('Picture didn’t load. Tap to try again.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('media-photo'));
     expect(mockPush).not.toHaveBeenCalled();
     expect(screen.queryByTestId('media-photo-failed')).toBeNull();
+    expect(screen.getByTestId('media-photo-loading')).toBeTruthy();
+  });
+
+  it('spins while a picture without a server placeholder loads, and stops once it is drawn', async () => {
+    await show(attachment(9, 'b.png', 'image/png', { media: { width: 800, height: 600 } }));
+    expect(screen.getByTestId('media-photo-loading')).toBeTruthy();
+    await fireEvent(screen.getByTestId('media-photo-image'), 'load', { nativeEvent: { source: { width: 800, height: 600 } } });
+    expect(screen.queryByTestId('media-photo-loading')).toBeNull();
+  });
+
+  it('draws no spinner over a server placeholder', async () => {
+    await show(attachment(10, 'c.jpg', 'image/jpeg', { media: { width: 800, height: 600, thumbhash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' } }));
+    expect(screen.queryByTestId('media-photo-loading')).toBeNull();
   });
 });
 
@@ -115,6 +131,13 @@ describe('a PDF in the chat', () => {
     await fireEvent.press(screen.getByTestId('media-pdf'));
     expect(mockPush).toHaveBeenCalledWith('/pdf');
     expect(pdfSession()).toMatchObject({ accountId: 'A', attachment: pdf });
+  });
+
+  it('drops an unreadable first page and keeps the card with its kind and name, never an empty page', async () => {
+    await show(attachment(11, 'Rusak.pdf', 'application/pdf', { media: { pages: 1, thumbnail: { token: 'tok' } } }));
+    await fireEvent(screen.getByTestId('pdf-preview'), 'error', { nativeEvent: { error: '404' } });
+    expect(screen.queryByTestId('pdf-preview')).toBeNull();
+    expect(screen.getByText(/Rusak/)).toBeTruthy();
   });
 });
 

@@ -536,6 +536,7 @@
     "failed": "Couldn’t download. Tap to try again.",
     "progress": "{{received}} of {{total}}",
     "imageFailed": "Picture didn’t load. Tap to try again.",
+    "preparing": "Preparing preview of {{name}}",
     "close": "Close",
     "counter": "{{index}} of {{count}}",
     "save": "Save to device",
