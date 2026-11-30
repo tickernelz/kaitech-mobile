@@ -147,13 +147,20 @@ export function MediaTab({ channelId, counts }: { channelId: number; counts: Rec
   );
 }
 
+const gridGap = space.xs / 4;
+
+function tileSide(width: number): number {
+  return Math.floor((width - gridGap * 4) / 3);
+}
+
 function Grid({ items, all }: { items: MediaItem[]; all: MediaItem[] }) {
   const { width } = useWindowDimensions();
-  const side = (Math.min(width, readableWidth) - space.xs) / 3;
+  const [laidOut, setLaidOut] = useState<number | null>(null);
+  const side = tileSide(laidOut ?? Math.min(width, readableWidth));
   const gallery = useCallback(() => all.map(asAttachment), [all]);
   return (
     <GalleryContext.Provider value={gallery}>
-      <View style={styles.grid}>
+      <View style={styles.grid} onLayout={(event) => setLaidOut(event.nativeEvent.layout.width)}>
         {items.map((item) => (
           <Tile key={item.attachmentId} item={item} side={side} />
         ))}
@@ -264,7 +271,7 @@ const styles = StyleSheet.create({
   chips: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
   chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, height: chipHeight, paddingHorizontal: space.md, borderRadius: radius.md },
   month: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs / 4, paddingHorizontal: space.xs / 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: gridGap, paddingHorizontal: gridGap },
   play: { position: 'absolute', left: space.xs, bottom: space.xs, width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },
   mark: { width: 40, height: 40, borderRadius: radius.md, overflow: 'hidden' },
