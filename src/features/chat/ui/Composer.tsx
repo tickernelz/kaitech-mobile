@@ -669,7 +669,7 @@ const styles = StyleSheet.create({
   fieldAlone: { paddingLeft: pill.composer.inset },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
   group: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
-  panelClip: { overflow: 'hidden', marginHorizontal: -space.sm },
+  panelClip: { overflow: 'hidden', marginHorizontal: -space.sm, marginTop: -space.sm },
   round: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, alignItems: 'center', justifyContent: 'center' },
   rowButton: { width: pill.composer.button, height: pill.composer.button, borderRadius: pill.composer.button / 2 },
   capsuleButton: { width: pill.composer.inside, height: pill.composer.inside, borderRadius: pill.composer.inside / 2 },
