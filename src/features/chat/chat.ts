@@ -221,7 +221,7 @@ export function onDelivered(listener: (sent: Sent) => void): () => void {
 
 function delivered(sent: Sent) {
   const { pending } = sent;
-  logDelivery(pending.key);
+  stampSend(pending.key, 'delivered');
   deliveredListeners.forEach((listener) => listener(sent));
   notePeople(sent.data);
   const urgentLeft = urgentLeftFrom(sent.data);
@@ -563,6 +563,7 @@ export function startChat(account: Account) {
   outbox = new Outbox(
     {
       upload: async (item: Pending, file: PendingFile) => {
+        stampSend(item.key, 'upload');
         try {
           return await current.upload(item.channelId, file, (fraction) => setUploadProgress(file.key, fraction));
         } catch (error) {
@@ -928,20 +929,35 @@ export function newKey(): string {
 }
 
 const sendStarts = new Map<string, number>();
-const deliveryStarts = new Map<string, number>();
+type SendClock = { started: number; last: string; logged: Set<string>; keys: string[] };
+const sendClocks = new Map<string, SendClock>();
 
 export function takeSendStart(key: string): number | undefined {
   const started = sendStarts.get(key);
   sendStarts.delete(key);
-  if (started !== undefined) deliveryStarts.set(key, started);
   return started;
 }
 
-function logDelivery(key: string) {
-  const started = deliveryStarts.get(key);
-  if (started === undefined) return;
-  deliveryStarts.delete(key);
-  console.log(`[kaitech-perf] send_delivered_ms=${(performance.now() - started).toFixed(1)}`);
+function clockSend(keys: string[], startedAt: number | undefined) {
+  if (startedAt === undefined) return;
+  sendStarts.set(keys[keys.length - 1], startedAt);
+  const clock = { started: startedAt, last: keys[keys.length - 1], logged: new Set<string>(), keys };
+  for (const key of keys) sendClocks.set(key, clock);
+}
+
+function stampSend(key: string, stage: string): SendClock | undefined {
+  const clock = sendClocks.get(key);
+  if (!clock || clock.logged.has(stage)) return clock;
+  clock.logged.add(stage);
+  console.log(`[kaitech-perf] send_${stage}_ms=${(performance.now() - clock.started).toFixed(1)}`);
+  return clock;
+}
+
+export function stampSendShown(key: string) {
+  const clock = sendClocks.get(key);
+  if (!clock || clock.last !== key) return;
+  stampSend(key, 'shown');
+  for (const each of clock.keys) sendClocks.delete(each);
 }
 
 export async function send(outgoing: Outgoing, startedAt?: number): Promise<string | null> {
@@ -950,13 +966,16 @@ export async function send(outgoing: Outgoing, startedAt?: number): Promise<stri
   const items = bubblePendings({ ...outgoing, mentions: mentionsInText(outgoing.text, outgoing.mentions) }, state.accountId, Date.now(), newKey);
   if (items) {
     const last = items[items.length - 1].key;
-    if (startedAt !== undefined) sendStarts.set(last, startedAt);
+    clockSend(items.map((item) => item.key), startedAt);
     const adding = outbox.add(...items);
-    void adding.then(() => flush());
+    void adding.then(() => {
+      stampSend(last, 'queued');
+      return flush();
+    });
     return last;
   }
   const key = newKey();
-  if (startedAt !== undefined) sendStarts.set(key, startedAt);
+  clockSend([key], startedAt);
   const item: Pending = {
     key,
     accountId: state.accountId,
@@ -976,7 +995,10 @@ export async function send(outgoing: Outgoing, startedAt?: number): Promise<stri
     error: null,
   };
   const adding = outbox.add(item);
-  void adding.then(() => flush());
+  void adding.then(() => {
+    stampSend(key, 'queued');
+    return flush();
+  });
   return key;
 }
 
