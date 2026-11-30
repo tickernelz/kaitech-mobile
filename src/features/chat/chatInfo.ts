@@ -4,7 +4,22 @@ import { utc } from './odoo';
 
 export type ChatKind = 'chat' | 'group' | 'channel' | 'thread';
 export type Role = 'owner' | 'admin' | 'member';
-export type ChatCan = { editInfo: boolean; removeMembers: boolean; setRoles: boolean; transferOwnership: boolean; editInstructions: boolean; leave: boolean };
+export type ChatCan = { editInfo: boolean; addMembers: boolean; removeMembers: boolean; setRoles: boolean; transferOwnership: boolean; editInstructions: boolean; editCoworker: boolean; leave: boolean };
+export type CoworkerMode = 'mention' | 'every' | 'off';
+export type Callers = 'everyone' | 'managers';
+export type MuteChoice = '1h' | '8h' | 'until_on';
+export type Setting<T> = { value: T | null; effective: T | null; source: 'own' | 'parent' | 'default' };
+export type CoworkerSettings = {
+  mode: Setting<CoworkerMode>;
+  name: Setting<string>;
+  callers: Setting<Callers>;
+  mute: Setting<string> & { active: boolean };
+  changedBy: string | null;
+  askedBy: string | null;
+  changedOn: number | null;
+  nameLimit: number;
+};
+export type Heir = { memberId: number; partnerId: number; name: string };
 export type Instructions = { text: string; revisionId: number | null; updatedBy: string | null; askedBy: string | null; updatedOn: number | null; via: string | null; maxLength: number };
 export type ChatInfo = {
   id: number;
@@ -20,11 +35,13 @@ export type ChatInfo = {
   starred: number | null;
   commonGroups: number | null;
   can: ChatCan;
+  nextOwner: Heir | null;
   instructions: Instructions;
+  coworker: CoworkerSettings | null;
 };
 export type InfoMember = { memberId: number; partnerId: number; name: string; role: Role | null; isSelf: boolean; isAgent: boolean };
 export type MembersPage = { total: number; members: InfoMember[] };
-export type Revision = { id: number; text: string; author: string; askedBy: string | null; date: number; via: string; restoredFrom: number | null };
+export type Revision = { id: number; setting: string; text: string; previous: string; author: string; askedBy: string | null; date: number; via: string; restoredFrom: number | null };
 export type RevisionsPage = { total: number; revisions: Revision[] };
 export type MemberAction = 'message' | 'admin' | 'member' | 'owner' | 'unown' | 'remove';
 
@@ -73,6 +90,32 @@ export function instructionsFrom(value: unknown): Instructions {
   };
 }
 
+const sources = ['own', 'parent', 'default'] as const;
+
+function setting<T>(value: unknown, allowed: (raw: unknown) => T | null): Setting<T> {
+  const raw = isRecord(value) ? value : {};
+  return { value: allowed(raw.value), effective: allowed(raw.effective), source: sources.find((source) => source === raw.source) ?? 'default' };
+}
+
+const modeOf = (raw: unknown): CoworkerMode | null => (raw === 'mention' || raw === 'every' || raw === 'off' ? raw : null);
+const callersOf = (raw: unknown): Callers | null => (raw === 'everyone' || raw === 'managers' ? raw : null);
+const textOf = (raw: unknown): string | null => (typeof raw === 'string' && raw ? raw : null);
+
+export function coworkerFrom(value: unknown): CoworkerSettings | null {
+  if (!isRecord(value)) return null;
+  const mute = setting(value.mute, textOf);
+  return {
+    mode: setting(value.mode, modeOf),
+    name: setting(value.name, textOf),
+    callers: setting(value.callers, callersOf),
+    mute: { ...mute, active: isRecord(value.mute) && value.mute.active === true },
+    changedBy: nameOf(value.changed_by),
+    askedBy: nameOf(value.asked_by),
+    changedOn: when(value.changed_on),
+    nameLimit: num(value.name_limit) ?? 40,
+  };
+}
+
 export function chatInfoFrom(value: unknown): ChatInfo | null {
   if (!isRecord(value) || num(value.id) === null) return null;
   const can = isRecord(value.can) ? value.can : {};
@@ -93,14 +136,36 @@ export function chatInfoFrom(value: unknown): ChatInfo | null {
     commonGroups: num(value.common_groups_count),
     can: {
       editInfo: can.edit_info === true,
+      addMembers: can.add_members === true,
       removeMembers: can.remove_members === true,
       setRoles: can.set_roles === true,
       transferOwnership: can.transfer_ownership === true,
       editInstructions: can.edit_instructions === true,
+      editCoworker: can.edit_coworker === true,
       leave: can.leave === true,
     },
+    nextOwner: heirFrom(value.next_owner),
     instructions: instructionsFrom(value.instructions),
+    coworker: coworkerFrom(value.coworker),
   };
+}
+
+export type Away = { channelId: number; reason: 'off' | 'muted' | 'callers'; by: string | null; canTurnOn: boolean; message: string };
+
+export function awayFrom(payload: unknown): Away | null {
+  if (!isRecord(payload) || !isRecord(payload.kaitech_chat_coworker_away)) return null;
+  const away = payload.kaitech_chat_coworker_away;
+  const channelId = num(away.channel_id);
+  const reason = away.reason === 'off' || away.reason === 'muted' || away.reason === 'callers' ? away.reason : null;
+  if (!channelId || !reason) return null;
+  return { channelId, reason, by: typeof away.by === 'string' ? away.by : nameOf(away.by), canTurnOn: away.can_turn_on === true, message: str(payload.message) };
+}
+
+export function heirFrom(value: unknown): Heir | null {
+  if (!isRecord(value)) return null;
+  const memberId = num(value.member_id);
+  const partnerId = num(value.partner_id);
+  return memberId && partnerId ? { memberId, partnerId, name: str(value.name) } : null;
 }
 
 export function membersPageFrom(value: unknown): MembersPage {
@@ -119,7 +184,7 @@ export function revisionsFrom(value: unknown): RevisionsPage {
   const revisions = (Array.isArray(raw.revisions) ? raw.revisions : []).filter(isRecord).flatMap((revision): Revision[] => {
     const id = num(revision.id);
     if (!id) return [];
-    return [{ id, text: str(revision.text), author: nameOf(revision.author) ?? '', askedBy: nameOf(revision.asked_by), date: utc(revision.date), via: str(revision.via), restoredFrom: num(revision.restored_from_id) }];
+    return [{ id, setting: str(revision.setting) || 'instructions', text: str(revision.text), previous: str(revision.previous), author: nameOf(revision.author) ?? '', askedBy: nameOf(revision.asked_by), date: utc(revision.date), via: str(revision.via), restoredFrom: num(revision.restored_from_id) }];
   });
   return { total: num(raw.total) ?? revisions.length, revisions };
 }
@@ -128,11 +193,12 @@ export function memberActions(member: InfoMember, can: ChatCan): MemberAction[] 
   if (member.isSelf) return [];
   const actions: MemberAction[] = member.isAgent ? [] : ['message'];
   if (member.role === null) return actions;
+  if (member.isAgent) return can.removeMembers ? [...actions, 'remove'] : actions;
   if (can.setRoles && member.role === 'member') actions.push('admin');
   if (can.setRoles && member.role === 'admin') actions.push('member');
-  if (can.transferOwnership && member.role !== 'owner' && !member.isAgent) actions.push('owner');
+  if (can.transferOwnership && member.role !== 'owner') actions.push('owner');
   if (can.transferOwnership && member.role === 'owner') actions.push('unown');
-  if (can.removeMembers && (member.role !== 'owner' || can.transferOwnership)) actions.push('remove');
+  if (can.removeMembers && (member.role === 'member' || can.transferOwnership)) actions.push('remove');
   return actions;
 }
 
@@ -164,10 +230,40 @@ export function writeInstructions(channelId: number, text: string) {
   return run(async (account) => instructionsFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_set_instructions', [[channelId], text])));
 }
 
-export function fetchRevisions(channelId: number, offset: number) {
-  return run(async (account) => revisionsFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_instruction_revisions', [[channelId]], { offset, limit: revisionsPage })));
+export function fetchRevisions(channelId: number, offset: number, setting: string | null = 'instructions') {
+  return run(async (account) => revisionsFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_instruction_revisions', [[channelId]], { offset, limit: revisionsPage, setting })));
 }
 
 export function restoreRevision(channelId: number, revisionId: number) {
-  return run(async (account) => instructionsFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_restore_instructions', [[channelId], revisionId])));
+  return run(async (account) => rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_restore_instructions', [[channelId], revisionId]));
+}
+
+export type CoworkerValues = Partial<{ mode: CoworkerMode | null; name: string | null; callers: Callers | null; mute: MuteChoice | null }>;
+
+export function setCoworker(channelId: number, values: CoworkerValues) {
+  return run(async (account) => coworkerFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_set_coworker_settings', [[channelId], values])));
+}
+
+export function resetCoworker(channelId: number) {
+  return run(async (account) => coworkerFrom(await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_reset_coworker_settings', [[channelId]])));
+}
+
+export function leaveChat(channelId: number, heirMemberId: number | null) {
+  return run(async (account) => {
+    const raw = await rpc<unknown>(account, 'discuss.channel', 'kaitech_chat_leave', [[channelId]], { heir_member_id: heirMemberId });
+    return { left: isRecord(raw) && raw.left === true, newOwner: heirFrom(isRecord(raw) ? raw.new_owner : null) };
+  });
+}
+
+export function undoValues(settings: CoworkerSettings, keys: (keyof CoworkerValues)[]): CoworkerValues | null {
+  const before: CoworkerValues = {};
+  for (const key of keys) {
+    if (key === 'mute') {
+      if (settings.mute.active && !settings.mute.effective?.startsWith('9999')) return null;
+      before.mute = settings.mute.active ? 'until_on' : null;
+    } else if (key === 'mode') before.mode = settings.mode.value;
+    else if (key === 'name') before.name = settings.name.value;
+    else before.callers = settings.callers.value;
+  }
+  return before;
 }

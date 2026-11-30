@@ -13,7 +13,7 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
-import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
+import { onRealtimeNotifications, chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
 import { bodyPreview, preparseBodies } from '../markdown';
@@ -57,6 +57,8 @@ import { router } from 'expo-router';
 import { ChatBackground } from '../../appearance/ChatBackground';
 import { usePartnerStatus } from '../../people/statuses';
 import { confirm } from '../../../ui/dialog';
+import { Banner } from '../../../ui/Banner';
+import { awayFrom, setCoworker, type Away } from '../chatInfo';
 import { touchTarget } from '../../../ui/touch';
 import { Behind } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
@@ -94,6 +96,15 @@ export function ThreadView({
   const largeText = useLargeText();
   const [notifying, setNotifying] = useState(false);
   const [threadMenu, setThreadMenu] = useState(false);
+  const [away, setAway] = useState<Away | null>(null);
+  useEffect(
+    () =>
+      onRealtimeNotifications((notification) => {
+        const next = notification.type === 'simple_notification' ? awayFrom(notification.payload) : null;
+        if (next && next.channelId === channelId) setAway(next);
+      }),
+    [channelId],
+  );
   const [workSheet, setWorkSheet] = useState(false);
   const { dayLabel, sameDay } = useChatFormat();
   const accountId = useChat((state) => state.accountId);
@@ -195,8 +206,9 @@ export function ThreadView({
   );
   const byId = useMemo(() => new Map(thread.messages.map((message) => [message.id, message])), [thread.messages]);
   const gallery = useCallback(() => galleryOfMessages(threadOf(getChat(), channelId).messages), [channelId]);
-  const name = conversation?.name || thread.info?.name || '';
+  const coworkerAlias = thread.info?.coworkerName ?? null;
   const type = conversation?.type ?? (thread.info?.type as 'chat' | 'group' | 'channel' | undefined) ?? 'channel';
+  const name = (type === 'chat' && coworkerAlias && conversation?.partnerId === features.coworkerPartnerId ? coworkerAlias : null) || conversation?.name || thread.info?.name || '';
   const twoPeople = type === 'chat';
   const status = usePartnerStatus(accountId, twoPeople ? conversation?.partnerId : null);
 
@@ -397,7 +409,7 @@ export function ThreadView({
       if (item.kind === 'pending') {
         return <PendingBubble pending={item.pending} offline={!online} origin={origin} onRetry={retry} onDiscard={discard} />;
       }
-      const message = item.message;
+      const message = coworkerAlias && item.message.authorId !== null && item.message.authorId === features.coworkerPartnerId ? { ...item.message, author: coworkerAlias } : item.message;
       const mine = message.authorId === partnerId;
       const fromAgent = agentsOn && message.authorId !== null && agentIds.has(message.authorId);
       const urls = cardsOn ? linksOfMessage(message, origin) : noLinks;
@@ -451,7 +463,7 @@ export function ThreadView({
         </MessageGroup>
       );
     },
-    [accountId, agentIds, agentStore, agentsOn, cardsOn, lookOn, colors, dayLabel, discard, highlight, jumpTo, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, thread.members, thread.subChannels, twoPeople, type],
+    [accountId, agentIds, agentStore, agentsOn, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, thread.members, thread.subChannels, twoPeople, type],
   );
 
   const typing = thread.typing;
@@ -511,6 +523,27 @@ export function ThreadView({
             {t(thread.info.link.model === 'ck.engagement' ? 'linked.programme' : 'linked.project')} · {thread.info.link.name}
           </Text>
         </Pressable>
+      ) : null}
+      {away ? (
+        <Banner
+          tone="warn"
+          icon="bellOff"
+          text={away.message}
+          action={
+            away.canTurnOn
+              ? {
+                  label: t('info.cw.switchOn'),
+                  onPress: () =>
+                    void setCoworker(channelId, away.reason === 'muted' ? { mute: null } : { mode: 'mention' }).then((done) => {
+                      setAway(null);
+                      setNotice(done.ok ? t('info.cw.backOn') : failureText(t, done));
+                    }),
+                  testID: 'thread-coworker-on',
+                }
+              : { label: t('info.cw.dismiss'), onPress: () => setAway(null), testID: 'thread-coworker-dismiss' }
+          }
+          testID="thread-coworker-away"
+        />
       ) : null}
       {agentsOn ? <WorkBar works={thread.works} onPress={() => setWorkSheet(true)} /> : null}
       <VoiceMiniBar hideFor={channelId} />

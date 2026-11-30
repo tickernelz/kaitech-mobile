@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +22,15 @@ import { usePartnerStatus } from '../../../people/statuses';
 import { conversationById, getChat, useChat } from '../../chat';
 import {
   chatLink,
+  coworkerFrom,
   fetchChatInfo,
+  instructionsFrom,
+  leaveChat,
+  resetCoworker,
+  setCoworker,
+  undoValues,
+  type CoworkerSettings,
+  type CoworkerValues,
   fetchMembers,
   fetchRevisions,
   memberActions,
@@ -38,7 +46,6 @@ import {
 } from '../../chatInfo';
 import type { Failure } from '../../messageActions';
 import { selectChannel } from '../../selection';
-import { leave } from '../../threadActions';
 import { failureText } from '../actions/failure';
 import { SearchSheet } from '../thread/ListSheets';
 import { InviteSheet } from '../thread/MembersSheet';
@@ -47,7 +54,8 @@ import { NotifySheet } from '../NotifySheet';
 import { Avatar } from '../Avatar';
 
 type Tab = 'members' | 'settings';
-type Panel = 'main' | 'editor' | 'history';
+type Panel = 'main' | 'editor' | 'history' | 'coworkerHistory' | 'name';
+type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
 const kept = new Map<number, { info: ChatInfo; at: number }>();
 const tabList: Tab[] = ['members', 'settings'];
@@ -68,8 +76,10 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   const [tab, setTab] = useState<Tab>('members');
   const [panel, setPanel] = useState<Panel>('main');
   const [sheet, setSheet] = useState<'search' | 'notify' | 'rename' | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setShown] = useState<Notice | null>(null);
+  const setNotice = useCallback((text: string | null) => setShown(text ? { text } : null), []);
   const [descOpen, setDescOpen] = useState(false);
+  const [picking, setPicking] = useState(false);
 
   const offline = !!failure && failure.code === 'network' && !!info;
   const can = offline || !info ? null : info.can;
@@ -100,9 +110,49 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 4000);
+    const timer = setTimeout(() => setShown(null), notice.action ? 5000 : 4000);
     return () => clearTimeout(timer);
   }, [notice]);
+
+  const changeCoworker = async (values: CoworkerValues, shown: string, undo = true) => {
+    if (!info?.coworker) return;
+    const before = undo ? undoValues(info.coworker, Object.keys(values) as (keyof CoworkerValues)[]) : null;
+    const done = await setCoworker(channelId, values);
+    if (done.ok && done.value) {
+      setInfo((current) => (current ? { ...current, coworker: done.value } : current));
+      setShown({
+        text: t('info.cw.changedTo', { value: shown }),
+        action: before ? { label: t('info.cw.undo'), onPress: () => { setShown(null); void changeCoworker(before, t('info.cw.earlier'), false); } } : undefined,
+      });
+    } else if (!done.ok) {
+      setShown({ text: t('info.cw.notSaved', { reason: failureText(t, done) }), action: { label: t('info.retry'), onPress: () => { setShown(null); void changeCoworker(values, shown, undo); } } });
+    }
+  };
+
+  const resetSettings = async () => {
+    const thread = info?.kind === 'thread';
+    const go = await confirm({
+      title: thread ? t('info.cw.followTitle', { name: info?.parent?.name ?? '' }) : t('info.cw.resetTitle'),
+      body: t('info.cw.resetBody'),
+      cancel: t('act.cancel'),
+      confirm: thread ? t('info.cw.follow') : t('info.cw.reset'),
+      icon: 'retry',
+      testID: 'chat-info-cw-reset-dialog',
+    });
+    if (!go) return;
+    const done = await resetCoworker(channelId);
+    if (done.ok && done.value) setInfo((current) => (current ? { ...current, coworker: done.value } : current));
+    else if (!done.ok) setNotice(failureText(t, done));
+  };
+
+  const doLeave = async (heir: number | null) => {
+    const done = await leaveChat(channelId, heir);
+    if (!done.ok) return setNotice(failureText(t, done));
+    if (!done.value.left) return;
+    setPicking(false);
+    if (twoPane) selectChannel(null);
+    router.dismissTo('/');
+  };
 
   const time = (at: number | null) => (at ? new Date(at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const meta = !info
@@ -135,8 +185,21 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   if (panel === 'editor' && info) {
     return <InstructionsEditor channelId={channelId} chatName={name} info={info} onClose={() => setPanel('main')} onSaved={(instructions) => { setInfo({ ...info, instructions }); setPanel('main'); }} />;
   }
-  if (panel === 'history' && info) {
-    return <HistoryPanel channelId={channelId} info={info} canRestore={!!can?.editInstructions} time={time} onClose={() => setPanel('main')} onRestored={(instructions) => setInfo({ ...info, instructions })} />;
+  if ((panel === 'history' || panel === 'coworkerHistory') && info) {
+    return (
+      <HistoryPanel
+        channelId={channelId}
+        info={info}
+        setting={panel === 'history' ? 'instructions' : null}
+        canRestore={panel === 'history' ? !!can?.editInstructions : !!can?.editCoworker}
+        time={time}
+        onClose={() => setPanel('main')}
+        onRestored={(setting, raw) => setInfo(setting === 'instructions' ? { ...info, instructions: instructionsFrom(raw) } : { ...info, coworker: coworkerFrom(raw) ?? info.coworker })}
+      />
+    );
+  }
+  if (panel === 'name' && info?.coworker) {
+    return <NameEditor channelId={channelId} settings={info.coworker} onClose={() => setPanel('main')} onSaved={(coworker) => { setInfo({ ...info, coworker }); setPanel('main'); }} />;
   }
 
   return (
@@ -216,7 +279,10 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
           ) : !info ? (
             <Skeleton />
           ) : !direct && tab === 'members' ? (
-            <MembersTab channelId={channelId} info={info} can={can} team={team} onChanged={() => void load()} onNotice={setNotice} />
+            <MembersTab channelId={channelId} info={info} can={can} team={team} picking={picking} onStopPicking={() => setPicking(false)} onPick={(member) => void (async () => {
+              const go = await confirm({ title: t('info.heirTitle', { name: member.name }), body: t('info.heirBody', { name: member.name }), cancel: t('act.cancel'), confirm: t('info.heirConfirm'), danger: true, icon: 'leave', testID: 'chat-info-heir-dialog' });
+              if (go) await doLeave(member.memberId);
+            })()} onChanged={() => void load()} onNotice={setNotice} />
           ) : (
             <SettingsTab
               info={info}
@@ -226,27 +292,50 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
               time={time}
               onEdit={() => setPanel('editor')}
               onHistory={() => setPanel('history')}
+              coworker={
+                info.coworker ? (
+                  <CoworkerSection
+                    info={info}
+                    settings={info.coworker}
+                    canEdit={!!can?.editCoworker}
+                    direct={direct}
+                    onChange={(values, shown) => void changeCoworker(values, shown)}
+                    onName={() => setPanel('name')}
+                    onHistory={() => setPanel('coworkerHistory')}
+                    onReset={() => void resetSettings()}
+                  />
+                ) : null
+              }
               onNotify={() => setSheet('notify')}
               onProfile={info.peer ? () => router.push({ pathname: '/person/[id]', params: { id: String(info.peer!.partnerId), name } }) : undefined}
               onLeave={
                 direct || offline
                   ? undefined
                   : async () => {
-                      const go = await confirm({
-                        title: t('info.leaveTitle', { name }),
-                        body: info.myRole === 'owner' ? t('info.leaveOwnerBody') : t('threadActions.leaveBody'),
-                        cancel: t('act.cancel'),
-                        confirm: t('threadActions.leave'),
-                        danger: true,
-                        icon: 'leave',
-                        testID: 'chat-info-leave-dialog',
-                      });
-                      if (!go) return;
-                      const done = await leave(channelId, kind === 'thread' ? 'channel' : kind);
-                      if (done.ok) {
-                        if (twoPane) selectChannel(null);
-                        router.dismissTo('/');
-                      } else setNotice(failureText(t, done));
+                      const heir = info.nextOwner;
+                      if (heir) {
+                        const picked = await choose({
+                          title: t('info.leaveTitle', { name }),
+                          body: t('info.leaveHeirBody', { name: heir.name }),
+                          cancel: t('act.cancel'),
+                          icon: 'leave',
+                          testID: 'chat-info-leave-dialog',
+                          choices: [
+                            { key: 'leave', label: t('threadActions.leave'), tone: 'danger' },
+                            { key: 'pick', label: t('info.pickOwner'), tone: 'plain' },
+                          ],
+                        });
+                        if (picked === 'pick') {
+                          setPicking(true);
+                          setTab('members');
+                          return;
+                        }
+                        if (picked !== 'leave') return;
+                      } else {
+                        const go = await confirm({ title: t('info.leaveTitle', { name }), body: t('threadActions.leaveBody'), cancel: t('act.cancel'), confirm: t('threadActions.leave'), danger: true, icon: 'leave', testID: 'chat-info-leave-dialog' });
+                        if (!go) return;
+                      }
+                      await doLeave(null);
                     }
               }
             />
@@ -255,9 +344,16 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
       </ScrollView>
       {notice ? (
         <View style={[styles.toast, { backgroundColor: colors.ink }]} accessibilityLiveRegion="polite" testID="chat-info-notice">
-          <Text variant="callout" style={{ color: colors.canvas }}>
-            {notice}
+          <Text variant="callout" style={[styles.flex, { color: colors.canvas }]}>
+            {notice.text}
           </Text>
+          {notice.action ? (
+            <Pressable accessibilityRole="button" onPress={notice.action.onPress} style={styles.toastAction} testID="chat-info-notice-action">
+              <Text variant="headline" style={{ color: colors.canvas }}>
+                {notice.action.label}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
       {sheet === 'search' ? <SearchSheet channelId={channelId} onClose={() => setSheet(null)} onOpen={(message) => openMessage(message.id)} /> : null}
@@ -295,7 +391,27 @@ function Skeleton() {
   );
 }
 
-function MembersTab({ channelId, info, can, team, onChanged, onNotice }: { channelId: number; info: ChatInfo; can: ChatInfo['can'] | null; team: boolean; onChanged: () => void; onNotice: (text: string) => void }) {
+function MembersTab({
+  channelId,
+  info,
+  can,
+  team,
+  picking,
+  onPick,
+  onStopPicking,
+  onChanged,
+  onNotice,
+}: {
+  channelId: number;
+  info: ChatInfo;
+  can: ChatInfo['can'] | null;
+  team: boolean;
+  picking: boolean;
+  onPick: (member: InfoMember) => void;
+  onStopPicking: () => void;
+  onChanged: () => void;
+  onNotice: (text: string) => void;
+}) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
@@ -331,6 +447,10 @@ function MembersTab({ channelId, info, can, team, onChanged, onNotice }: { chann
   }, [load, term, info.memberCount]);
 
   const act = async (member: InfoMember) => {
+    if (picking) {
+      if (!member.isSelf && !member.isAgent && member.role !== null) onPick(member);
+      return;
+    }
     const actions = can ? memberActions(member, can) : member.isSelf || member.isAgent ? [] : (['message'] as MemberAction[]);
     if (!actions.length) return;
     const picked = await choose({
@@ -376,7 +496,15 @@ function MembersTab({ channelId, info, can, team, onChanged, onNotice }: { chann
         {t('info.memberCount', { count: total || info.memberCount })}
       </Text>
       {info.memberCount > 10 || term ? <SearchField label={t('info.searchMembers')} value={search} onChangeText={setSearch} style={styles.search} returnKeyType="search" testID="chat-info-search" /> : null}
-      {team && can && !term ? (
+      {picking ? (
+        <View style={[styles.band, { backgroundColor: colors.warnBand }]} accessibilityRole="alert" testID="chat-info-picking">
+          <Text variant="callout" tone="warnInk" style={styles.flex}>
+            {t('info.picking')}
+          </Text>
+          <Button label={t('info.stay')} kind="plain" onPress={onStopPicking} testID="chat-info-stay" />
+        </View>
+      ) : null}
+      {team && can?.addMembers && !term && !picking ? (
         <Pressable accessibilityRole="button" onPress={() => setInviting(true)} style={styles.row} testID="chat-info-add">
           <View style={[styles.rowIcon, { backgroundColor: colors.primary }]}>
             <Icon name="add" color={colors.onPrimary} />
@@ -394,7 +522,7 @@ function MembersTab({ channelId, info, can, team, onChanged, onNotice }: { chann
       ) : null}
       {members.map((member) => {
         const actions = can ? memberActions(member, can) : [];
-        const tappable = actions.length > 0 || (!member.isSelf && !member.isAgent);
+        const tappable = picking ? !member.isSelf && !member.isAgent && member.role !== null : actions.length > 0 || (!member.isSelf && !member.isAgent);
         return (
           <Pressable
             key={member.memberId}
@@ -441,7 +569,7 @@ function MembersTab({ channelId, info, can, team, onChanged, onNotice }: { chann
   );
 }
 
-function SettingsTab({ info, direct, canEdit, muted, time, onEdit, onHistory, onNotify, onProfile, onLeave }: { info: ChatInfo; direct: boolean; canEdit: boolean; muted: boolean; time: (at: number | null) => string; onEdit: () => void; onHistory: () => void; onNotify: () => void; onProfile?: () => void; onLeave?: () => void }) {
+function SettingsTab({ info, direct, canEdit, muted, time, coworker, onEdit, onHistory, onNotify, onProfile, onLeave }: { info: ChatInfo; direct: boolean; canEdit: boolean; muted: boolean; time: (at: number | null) => string; coworker: ReactNode; onEdit: () => void; onHistory: () => void; onNotify: () => void; onProfile?: () => void; onLeave?: () => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const said = info.instructions;
@@ -484,6 +612,7 @@ function SettingsTab({ info, direct, canEdit, muted, time, onEdit, onHistory, on
       <Text variant="footnote" tone="inkSoft" style={styles.note}>
         {direct ? t('info.whoDirect') : t('info.whoGroup')}
       </Text>
+      {coworker}
       <Text variant="headline" tone="primary" accessibilityRole="header" style={styles.section}>
         {t('info.conversation')}
       </Text>
@@ -520,6 +649,214 @@ function SettingRow({ icon, title, detail, onPress, danger, testID }: { icon: Ic
       </View>
       {onPress && !danger ? <Icon name="forward" size={20} color={colors.inkFaint} /> : null}
     </Pressable>
+  );
+}
+
+
+const settingKeys = ['mode', 'name', 'callers', 'mute', 'instructions'] as const;
+
+function settingKey(setting: string): (typeof settingKeys)[number] {
+  return settingKeys.find((key) => key === setting) ?? 'instructions';
+}
+
+function useSettingText() {
+  const { t, i18n } = useTranslation('chat');
+  return (setting: string, value: string): string => {
+    if (setting === 'mode') return value === 'every' || value === 'off' || value === 'mention' ? t(`info.cw.mode.${value}`) : t('info.cw.byDefault');
+    if (setting === 'callers') return value === 'managers' || value === 'everyone' ? t(`info.cw.callers.${value}`) : t('info.cw.byDefault');
+    if (setting === 'name') return value || t('info.coworker');
+    if (setting === 'mute') {
+      if (!value) return t('info.cw.notMuted');
+      if (value.startsWith('9999')) return t('info.cw.untilOn');
+      return new Date(utcMs(value)).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' });
+    }
+    return value;
+  };
+}
+
+function utcMs(value: string): number {
+  return Date.parse(value.replace(' ', 'T') + 'Z');
+}
+
+function CoworkerSection({
+  info,
+  settings,
+  canEdit,
+  direct,
+  onChange,
+  onName,
+  onHistory,
+  onReset,
+}: {
+  info: ChatInfo;
+  settings: CoworkerSettings;
+  canEdit: boolean;
+  direct: boolean;
+  onChange: (values: CoworkerValues, shown: string) => void;
+  onName: () => void;
+  onHistory: () => void;
+  onReset: () => void;
+}) {
+  const { t, i18n } = useTranslation('chat');
+  const { colors } = useTheme();
+  const thread = info.kind === 'thread';
+  const follows = thread && settings.mode.source !== 'own' && settings.name.source !== 'own' && settings.callers.source !== 'own';
+  const own = thread && !follows;
+  const mode = settings.mode.effective ?? 'mention';
+  const callers = settings.callers.effective ?? 'everyone';
+  const mute = settings.mute;
+  const muteText = !mute.active || !mute.effective
+    ? t('info.cw.notMuted')
+    : mute.effective.startsWith('9999')
+      ? t('info.cw.mutedUntilOn')
+      : t('info.cw.mutedUntil', { time: new Date(utcMs(mute.effective)).toLocaleTimeString(i18n.language, { timeStyle: 'short' }) });
+  const by = settings.changedBy
+    ? settings.askedBy
+      ? t('info.cw.byCoworkerFor', { name: settings.askedBy })
+      : t('info.cw.by', { name: settings.changedBy })
+    : follows && info.parent
+      ? t('info.cw.setIn', { name: info.parent.name })
+      : t('info.cw.defaults');
+
+  const pickMode = async () => {
+    const modes = ['mention', 'every', 'off'] as const;
+    const picked = await choose({
+      title: t('info.cw.modeTitle'),
+      body: t('info.cw.modeBody', { value: t(`info.cw.mode.${mode}`) }),
+      cancel: t('act.cancel'),
+      icon: 'chat',
+      testID: 'chat-info-cw-mode-dialog',
+      choices: modes.map((key) => ({ key, label: t(`info.cw.mode.${key}`), tone: key === 'off' ? ('danger' as const) : ('plain' as const) })),
+    });
+    const next = modes.find((key) => key === picked);
+    if (next && next !== mode) onChange({ mode: next }, t(`info.cw.mode.${next}`));
+  };
+  const pickCallers = async () => {
+    const options = ['everyone', 'managers'] as const;
+    const picked = await choose({
+      title: t('info.cw.callersTitle'),
+      body: t('info.cw.now', { value: t(`info.cw.callers.${callers}`) }),
+      cancel: t('act.cancel'),
+      icon: 'people',
+      testID: 'chat-info-cw-callers-dialog',
+      choices: options.map((key) => ({ key, label: t(`info.cw.callers.${key}`), tone: 'plain' as const })),
+    });
+    const next = options.find((key) => key === picked);
+    if (next && next !== callers) onChange({ callers: next }, t(`info.cw.callers.${next}`));
+  };
+  const pickMute = async () => {
+    const options = ['1h', '8h', 'until_on'] as const;
+    const picked = await choose({
+      title: t('info.cw.muteTitle'),
+      body: t('info.cw.muteBody', { value: muteText }),
+      cancel: t('act.cancel'),
+      icon: 'bellOff',
+      testID: 'chat-info-cw-mute-dialog',
+      choices: [
+        ...(mute.active ? [{ key: 'on', label: t('info.cw.switchOn'), tone: 'primary' as const }] : []),
+        ...options.map((key) => ({ key, label: t(`info.cw.mute.${key}`), tone: 'plain' as const })),
+      ],
+    });
+    if (picked === 'on') return onChange({ mute: null }, t('info.cw.notMuted'));
+    const next = options.find((key) => key === picked);
+    if (next) onChange({ mute: next }, t(`info.cw.mute.${next}`));
+  };
+
+  return (
+    <View testID="chat-info-coworker">
+      <Text variant="headline" tone="primary" accessibilityRole="header" style={styles.section}>
+        {t('info.cw.title')}
+      </Text>
+      {follows || own ? (
+        <View style={[styles.band, { backgroundColor: colors.select }]} testID="chat-info-cw-source">
+          <Icon name="thread" size={20} color={colors.selectInk} />
+          <Text variant="callout" tone="selectInk" style={styles.flex}>
+            {follows ? t('info.cw.follows', { name: info.parent?.name ?? '' }) : t('info.cw.own')}
+          </Text>
+          {canEdit ? (
+            <Button
+              label={follows ? t('info.cw.setOwn') : t('info.cw.followAgain')}
+              kind="plain"
+              onPress={
+                follows
+                  ? () => {
+                      const values: CoworkerValues = {};
+                      if (settings.mode.source === 'parent') values.mode = settings.mode.effective;
+                      if (settings.name.source === 'parent') values.name = settings.name.effective;
+                      if (settings.callers.source === 'parent') values.callers = settings.callers.effective;
+                      onChange(values, t('info.cw.own'));
+                    }
+                  : onReset
+              }
+              testID="chat-info-cw-source-action"
+            />
+          ) : null}
+        </View>
+      ) : null}
+      <SettingRow icon="contact" title={t('info.cw.name')} detail={settings.name.effective ?? t('info.coworker')} onPress={canEdit ? onName : undefined} testID="chat-info-cw-name" />
+      <SettingRow icon="chat" title={t('info.cw.modeRow')} detail={t(`info.cw.mode.${mode}`)} onPress={canEdit ? () => void pickMode() : undefined} testID="chat-info-cw-mode" />
+      {direct ? null : <SettingRow icon="people" title={t('info.cw.callersRow')} detail={t(`info.cw.callers.${callers}`)} onPress={canEdit ? () => void pickCallers() : undefined} testID="chat-info-cw-callers" />}
+      <SettingRow icon={mute.active ? 'bellOff' : 'bell'} title={t('info.cw.muteRow')} detail={muteText} onPress={canEdit ? () => void pickMute() : undefined} testID="chat-info-cw-mute" />
+      <Text variant="footnote" tone="inkSoft" style={styles.note}>
+        {by}
+      </Text>
+      {canEdit ? null : (
+        <Text variant="footnote" tone="inkSoft" style={styles.note}>
+          {direct ? t('info.whoDirect') : t('info.cw.who')}
+        </Text>
+      )}
+      <View style={[styles.buttons, styles.cwButtons]}>
+        <Button label={t('info.history')} kind="plain" onPress={onHistory} testID="chat-info-cw-history" />
+        {canEdit && !follows && settings.changedBy ? <Button label={t('info.cw.reset')} kind="plain" onPress={onReset} testID="chat-info-cw-reset" /> : null}
+      </View>
+    </View>
+  );
+}
+
+function NameEditor({ channelId, settings, onClose, onSaved }: { channelId: number; settings: CoworkerSettings; onClose: () => void; onSaved: (settings: CoworkerSettings) => void }) {
+  const { t } = useTranslation('chat');
+  const { colors } = useTheme();
+  const [draft, setDraft] = useState(settings.name.value ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const length = draft.trim().length;
+  const tooLong = length > settings.nameLimit;
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    const done = await setCoworker(channelId, { name: draft.trim() });
+    setBusy(false);
+    if (done.ok && done.value) onSaved(done.value);
+    else if (!done.ok) setError(failureText(t, done));
+  };
+  const problem = tooLong ? t('info.cw.nameTooLong', { max: settings.nameLimit }) : error;
+  return (
+    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-name-editor">
+      <View style={[styles.editorBar, { borderBottomColor: colors.line }]}>
+        <IconButton icon="close" label={t('act.cancel')} onPress={onClose} testID="chat-info-name-close" />
+        <Text variant="headline" style={styles.flex} accessibilityRole="header">
+          {t('info.cw.name')}
+        </Text>
+        <Button label={t('info.save')} busy={busy} disabled={tooLong || draft.trim() === (settings.name.value ?? '')} onPress={() => void save()} style={styles.saveButton} testID="chat-info-name-save" />
+      </View>
+      <View style={[styles.width, styles.editor]}>
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          autoFocus
+          placeholder={t('info.coworker')}
+          placeholderTextColor={colors.inkFaint}
+          accessibilityLabel={t('info.cw.name')}
+          selectionColor={colors.focus}
+          onSubmitEditing={() => void save()}
+          style={[typography.body, styles.nameInput, { color: colors.ink, borderColor: problem ? colors.dangerInk : colors.focus }]}
+          testID="chat-info-name-input"
+        />
+        <Text variant="footnote" tone={problem ? 'dangerInk' : 'inkSoft'} accessibilityRole={problem ? 'alert' : undefined} accessibilityLiveRegion="polite" testID="chat-info-name-hint">
+          {problem ?? t('info.cw.nameHint', { count: length, max: settings.nameLimit })}
+        </Text>
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -581,24 +918,25 @@ function InstructionsEditor({ channelId, chatName, info, onClose, onSaved }: { c
   );
 }
 
-function HistoryPanel({ channelId, info, canRestore, time, onClose, onRestored }: { channelId: number; info: ChatInfo; canRestore: boolean; time: (at: number | null) => string; onClose: () => void; onRestored: (instructions: ChatInfo['instructions']) => void }) {
+function HistoryPanel({ channelId, info, setting, canRestore, time, onClose, onRestored }: { channelId: number; info: ChatInfo; setting: string | null; canRestore: boolean; time: (at: number | null) => string; onClose: () => void; onRestored: (setting: string, raw: unknown) => void }) {
   const { t } = useTranslation('chat');
+  const settingText = useSettingText();
   const { colors } = useTheme();
   const [items, setItems] = useState<Revision[]>([]);
   const [total, setTotal] = useState(0);
   const [busy, setBusy] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [current, setCurrent] = useState(info.instructions.revisionId);
+  const [current, setCurrent] = useState(setting === 'instructions' ? info.instructions.revisionId : null);
   const load = useCallback(
     (offset: number) =>
-      fetchRevisions(channelId, offset).then((page) => {
+      fetchRevisions(channelId, offset, setting).then((page) => {
         setBusy(false);
         if (!page.ok) return setFailure(page);
         setFailure(null);
         setItems((before) => (offset ? [...before, ...page.value.revisions] : page.value.revisions));
         setTotal(page.value.total);
       }),
-    [channelId],
+    [channelId, setting],
   );
   useEffect(() => {
     void load(0);
@@ -608,8 +946,9 @@ function HistoryPanel({ channelId, info, canRestore, time, onClose, onRestored }
     if (!go) return;
     const done = await restoreRevision(channelId, revision.id);
     if (!done.ok) return setFailure(done);
-    setCurrent(done.value.revisionId);
-    onRestored(done.value);
+    if (revision.setting === 'instructions') setCurrent(instructionsFrom(done.value).revisionId);
+    onRestored(revision.setting, done.value);
+    setBusy(true);
     void load(0);
   };
   const who = (revision: Revision) =>
@@ -619,16 +958,18 @@ function HistoryPanel({ channelId, info, canRestore, time, onClose, onRestored }
         : t('info.revCoworker')
       : revision.via === 'restore'
         ? t('info.revRestored', { name: revision.author })
-        : !revision.text
+        : !revision.text && revision.setting === 'instructions'
           ? t('info.revCleared', { name: revision.author })
           : revision.author;
+  const isCurrent = (revision: Revision) =>
+    revision.setting === 'instructions' && setting === 'instructions' ? revision.id === current : items.find((item) => item.setting === revision.setting) === revision;
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-history-panel">
-      <PushHeader title={t('info.historyTitle')} onBack={onClose} />
+      <PushHeader title={setting === 'instructions' ? t('info.historyTitle') : t('info.cw.historyTitle')} onBack={onClose} />
       <ScrollView contentContainerStyle={styles.width}>
         {failure ? <Problem text={failureText(t, failure)} retry={t('info.retry')} onRetry={() => { setBusy(true); void load(0); }} /> : null}
         {items.map((revision) => {
-          const now = revision.id === current;
+          const now = isCurrent(revision);
           return (
             <View key={revision.id} style={styles.revision} testID={'chat-info-revision-' + revision.id}>
               <View style={[styles.dot, now ? { backgroundColor: colors.primary } : { borderColor: colors.edge, borderWidth: 2 }]} />
@@ -637,8 +978,10 @@ function HistoryPanel({ channelId, info, canRestore, time, onClose, onRestored }
                 <Text variant="footnote" tone="inkSoft">
                   {time(revision.date)}
                 </Text>
-                <Text variant="callout" tone={revision.text ? 'ink' : 'inkSoft'} numberOfLines={4} style={styles.revisionText}>
-                  {revision.text || t('info.noneText')}
+                <Text variant="callout" tone={revision.text || revision.setting !== 'instructions' ? 'ink' : 'inkSoft'} numberOfLines={4} style={styles.revisionText}>
+                  {revision.setting === 'instructions'
+                    ? revision.text || t('info.noneText')
+                    : t('info.cw.change', { setting: t(`info.cw.setting.${settingKey(revision.setting)}`), before: settingText(revision.setting, revision.previous), after: settingText(revision.setting, revision.text) })}
                 </Text>
                 {now ? (
                   <View style={[styles.badge, styles.badgeStart, { backgroundColor: colors.select }]}>
@@ -689,7 +1032,9 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs },
   note: { paddingHorizontal: space.xl, paddingTop: space.sm },
   leave: { borderTopWidth: space.sm, marginTop: space.sm },
-  toast: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, borderRadius: radius.md, padding: space.lg },
+  toast: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, borderRadius: radius.md, paddingVertical: space.sm, paddingLeft: space.lg, paddingRight: space.xs, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  toastAction: { minHeight: touchTarget, minWidth: touchTarget, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center' },
+  band: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: space.lg, marginTop: space.sm, paddingLeft: space.md, borderRadius: radius.md },
   editorBar: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 56, paddingHorizontal: space.xs, borderBottomWidth: stroke.hairline },
   saveButton: { marginRight: space.sm },
   editor: { padding: space.lg, gap: space.sm },
@@ -697,4 +1042,6 @@ const styles = StyleSheet.create({
   revision: { flexDirection: 'row', gap: space.lg, padding: space.lg },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: space.sm },
   revisionText: { marginTop: space.xs },
+  cwButtons: { paddingHorizontal: space.sm },
+  nameInput: { minHeight: 52, borderWidth: 2, borderRadius: radius.field, paddingHorizontal: space.lg },
 });
