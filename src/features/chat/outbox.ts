@@ -180,13 +180,18 @@ export class Outbox {
       return failure.retry;
     }
     for (const item of ready) this.items.delete(item.key);
-    try {
-      this.onSentTogether(ready.map((item, index) => ({ pending: item, messageId: posted[index].messageId, data: posted[index].data })));
-    } finally {
-      this.emit();
-      for (const item of ready) await this.store.remove(item.key);
-    }
+    this.handOver(() => this.onSentTogether(ready.map((item, index) => ({ pending: item, messageId: posted[index].messageId, data: posted[index].data }))));
+    this.emit();
+    for (const item of ready) await this.store.remove(item.key);
     return false;
+  }
+
+  private handOver(show: () => void) {
+    try {
+      show();
+    } catch (error) {
+      console.error('A sent message could not be shown in its thread', error);
+    }
   }
 
   private async send(start: Pending): Promise<boolean> {
@@ -198,7 +203,7 @@ export class Outbox {
       const posted = await this.transport.post(item, done.uploaded);
       await this.store.remove(item.key);
       this.items.delete(item.key);
-      this.onSent({ pending: item, messageId: posted.messageId, data: posted.data });
+      this.handOver(() => this.onSent({ pending: item, messageId: posted.messageId, data: posted.data }));
       this.emit();
       return false;
     } catch (error) {

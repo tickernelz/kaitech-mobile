@@ -387,26 +387,35 @@ describe('Files sent together', () => {
     expect(events).toEqual(['sent b1 b2', 'removed b1', 'removed b2']);
   });
 
-  it('never sends part of an answered batch again when showing it in the thread fails', async () => {
+  it('sends the next message when showing an answered send in the thread fails, and never sends that send again', async () => {
     const calls: string[][] = [];
+    const posted: string[] = [];
     const transport: Transport = {
       upload: async (_item, file) => ({ attachmentId: file.key.charCodeAt(0), ownershipToken: 't' }),
-      post: noBatch,
+      post: async (item) => {
+        posted.push(item.key);
+        return { messageId: 9, data: null };
+      },
       postBatch: async (_key, items) => {
         calls.push(items.map((item) => item.key));
         return items.map((_item, index) => ({ messageId: index + 1, data: null }));
       },
     };
     const { store, saved } = memoryStore();
-    const outbox = new Outbox(transport, store, () => undefined, noBatch, () => {
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fail = () => {
       throw new Error('the thread could not take the answer');
-    });
-    await outbox.add(bubble('b1', 'batch-7', [photo('a', 'Nota')]), bubble('b2', 'batch-7', [photo('b', 'Surat')]));
-    await expect(outbox.flush()).rejects.toThrow('the thread could not take the answer');
+    };
+    const outbox = new Outbox(transport, store, () => undefined, fail, fail);
+    await outbox.add(bubble('b1', 'batch-7', [photo('a', 'Nota')]), bubble('b2', 'batch-7', [photo('b', 'Surat')]), pending('m9'));
+    await outbox.flush();
     await outbox.flush();
     expect(calls).toEqual([['b1', 'b2']]);
+    expect(posted).toEqual(['m9']);
     expect(outbox.list()).toEqual([]);
     expect(saved.size).toBe(0);
+    expect(logged).toHaveBeenCalledTimes(2);
+    logged.mockRestore();
   });
 
   it('a refused batch marks every bubble failed and one Try again sends them all once', async () => {
