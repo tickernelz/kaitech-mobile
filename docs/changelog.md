@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.7 - 2026-11-30
+
+### Added
+
+- A long message folds, as in WhatsApp. Text longer than 13 lines (8 for a file caption, at most half the screen, at least six lines, and only when four or more lines would hide) stops at the end of a whole line with "Read more" ("Baca selengkapnya") on its own line under it; a tap opens the rest in place without moving the lines you were reading, and "Show less" ("Lebih sedikit") folds it again and brings the start of the message back on screen. The open state is kept per message until you sign out. Copy always takes the whole text, and jumping to a message from search, a quote or a link opens it. TalkBack reads the whole message and offers the fold as an action with its expanded state; under Reduce Motion the newly shown lines appear without fading. Recorded on the Mblu 21 against 0.24.5 in alternating rounds: opening a thread, janky frames 9.9% against 10.2% and p99 77 to 150 ms against 150 ms; scrolling a thread, 6.6% against 7.1% (#259, ZHA-8351, ZHA-8434).
+
+### Known gaps
+
+- The Coworker screen of Discovery does not fold long replies yet.
+
+The reference screens are unchanged: the thread they show holds no message long enough to fold.
+
 ## 0.24.6 - 2026-11-30
 
 ### Changed
