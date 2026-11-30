@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.6 - 2026-11-30
+
+### Changed
+
+- Several files sent at once with captions of their own now arrive as separate bubbles, in strip order, instead of one bubble: a file with its own caption stands alone, neighbouring files without one stay together as one gallery, and the words typed in the message field go as a message right after the files. Mentions and the reply ride the first bubble only, so a mention or `@everyone` notifies each person once. The bubbles show at once with their own state; one Try again sends a refused send again without posting anything twice, and a file whose upload fails is sent on its own later without holding back the others. Files without captions, or all with the same caption, still go as one message as before. Recorded on the Mblu 21, alternating 0.24.5 and this build over 5 rounds, from the tap on Send until the last bubble shows: 5 files 2.34 to 2.18 s, 10 files 3.83 to 4.34 s, the cost of posting ten bubbles instead of one message; a receiving phone gets 2 notifications for 3 captioned files instead of 6 when they were sent one by one (#258, ZHA-8348, ZHA-8433).
+
+### Fixed
+
+- A message that had been sent could come back as waiting and be sent again, when the phone was saving the conversation at the same moment; the second send was refused and the bubble stayed marked as not sent. Saving to the phone now happens one write at a time (#258, ZHA-8433).
+
+The reference screens are unchanged: the thread they show holds only text.
+
 ## 0.24.5 - 2026-11-30
 
 ### Changed
