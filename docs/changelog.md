@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.23.4 - 2026-11-30
+
+### Fixed
+
+- The tail of a chat bubble with an outline (messages from other people, a failed send) now continues the bubble's own border into one shape. Before, the tail sat one border width inside the bubble, so its outline ran as a second line just above the bubble's bottom edge and met the left side with a step. Recorded on the Mblu 21 in light and dark: the tail edge was two pixel rows above the bubble border and now lies on the same rows; your own bubbles, which have no outline, are unchanged. The web chat draws no tail and was not affected (#242, ZHA-8271).
+
+The reference screens are unchanged at their size: the tail moves by one border width.
+
 ## 0.23.3 - 2026-11-29
 
 ### Fixed
