@@ -36,8 +36,9 @@ import { noticeTicket } from './tickets';
 import { featuresFromCache, featuresFromSession, noFeatures, urgentLeftFrom, type ChatFeatures } from './features';
 import { Outbox, retryDelay, type Sent } from './outbox';
 import { Realtime, type Notification, type RealtimeState } from './realtime';
-import type { Conversation, Member, Mention, Message, Pending, PendingFile, Reaction, Rich } from './types';
+import type { Conversation, Member, Message, Pending, PendingFile, Reaction } from './types';
 import { setUploadProgress } from './progress';
+import { bubblePendings, type BatchSend } from './batch';
 import { captionsFor, cleanCaption } from './captions';
 import { onPresenceChange, userInApp } from '../call/presence';
 import { notePhotoList, notePhotos } from '../people/photos';
@@ -577,12 +578,30 @@ export function startChat(account: Account) {
             channelId: item.channelId,
             body: composeBody(item.text, mentions),
             parentId: item.parentId,
-            partnerIds: mentions.map((mention) => mention.id),
-            mentionTokens: Object.fromEntries(mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
+            partnerIds: item.quietMentions ? [] : mentions.map((mention) => mention.id),
+            mentionTokens: item.quietMentions ? {} : Object.fromEntries(mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
             files,
             captions: captionsFor(item.files, files.map((file) => file.attachmentId)),
             urgent: item.urgent === true,
             ...(item.rich ? { rich: item.rich } : {}),
+          });
+        } catch (error) {
+          throw sendErrorFrom(error);
+        }
+      },
+      postBatch: async (batchKey: string, bubbles: Pending[], files) => {
+        const [first] = bubbles;
+        try {
+          const posted = await current.postBatch({
+            batchKey,
+            channelId: first.channelId,
+            parentId: first.parentId,
+            partnerIds: first.mentions.map((mention) => mention.id),
+            files: bubbles.flatMap((bubble, index) => files[index].map((file, at) => ({ ...file, caption: cleanCaption(bubble.files[at]?.caption) }))),
+          });
+          return files.map((uploaded) => {
+            const bubble = posted.bubbles.find((answer) => answer.attachmentIds.includes(uploaded[0]?.attachmentId)) ?? posted.bubbles[0];
+            return { messageId: bubble.messageId, data: posted.data };
           });
         } catch (error) {
           throw sendErrorFrom(error);
@@ -900,7 +919,7 @@ async function markRead(channelId: number) {
   }
 }
 
-export type Outgoing = { channelId: number; text: string; parentId: number | null; mentions: Mention[]; files: Omit<PendingFile, 'key' | 'attachmentId' | 'ownershipToken'>[]; urgent?: boolean; rich?: Rich };
+export type Outgoing = BatchSend;
 
 export function newKey(): string {
   return randomUUID();
@@ -917,6 +936,14 @@ export function takeSendStart(key: string): number | undefined {
 export async function send(outgoing: Outgoing, startedAt?: number): Promise<string | null> {
   if (!outbox || !state.accountId) return null;
   if (!outgoing.rich && !outgoing.text.trim() && !outgoing.files.length) return null;
+  const items = bubblePendings({ ...outgoing, mentions: mentionsInText(outgoing.text, outgoing.mentions) }, state.accountId, Date.now(), newKey);
+  if (items) {
+    const last = items[items.length - 1].key;
+    if (startedAt !== undefined) sendStarts.set(last, startedAt);
+    const adding = Promise.all(items.map((item) => outbox?.add(item)));
+    void adding.then(() => flush());
+    return last;
+  }
   const key = newKey();
   if (startedAt !== undefined) sendStarts.set(key, startedAt);
   const item: Pending = {

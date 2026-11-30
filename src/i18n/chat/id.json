@@ -109,6 +109,7 @@
     "cancelReply": "Batalkan balasan",
     "removeFile": "Hapus {{name}}",
     "captionAll": "Keterangan untuk semua",
+    "messageAfterFiles": "Pesan sesudah berkas",
     "captionShort": "Keterangan",
     "captionFor": "Keterangan untuk {{name}}",
     "captionOf": "Berkas {{position}} dari {{count}}, {{name}}, keterangan: {{caption}}. Ubah keterangan",
