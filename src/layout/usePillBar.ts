@@ -68,7 +68,9 @@ export function usePillBar(): PillBarState {
       spoken: tabSpoken(t, name, count),
       count,
       press: () => {
-        if (byName[name].open()) tick();
+        if (!byName[name].open()) return;
+        position.set(reduceMotion ? index : withSpring(index, spring.spatial));
+        tick();
       },
       pressIn: () => {
         if (reduceMotion) return;

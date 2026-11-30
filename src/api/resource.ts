@@ -21,6 +21,7 @@ function generationOf(key: string): number {
 const storedPrefix = 'resource:';
 const keptKeys = new Set<string>();
 const hydrated = new Set<string>();
+const answered = new Map<string, string>();
 
 function entryOf(key: string, keepAcrossLaunches = false): Entry | undefined {
   if (keepAcrossLaunches) keptKeys.add(key);
@@ -62,18 +63,30 @@ function put(key: string, next: Partial<Entry>) {
   notify(key);
 }
 
+function sameAnswer(key: string, data: unknown): boolean {
+  const text = JSON.stringify(data);
+  const same = text !== undefined && answered.get(key) === text && entries.get(key)?.data !== undefined;
+  if (text === undefined) answered.delete(key);
+  else answered.set(key, text);
+  return same;
+}
+
 async function fetchOnce<T>(key: string, generation: number, fetcher: () => Promise<T>): Promise<boolean> {
   put(key, { loading: true });
   let next: Partial<Entry>;
+  let unchanged = false;
   try {
-    next = { data: await fetcher(), error: undefined, at: Date.now(), loading: false };
+    const data = await fetcher();
+    unchanged = generationOf(key) === generation && sameAnswer(key, data);
+    next = { data: unchanged ? entries.get(key)?.data : data, error: undefined, at: Date.now(), loading: false };
   } catch (error) {
     next = revoked(error) ? { error, data: undefined, at: 0, loading: false } : { error, loading: false };
   }
   const outdated = invalidatedWhileLoading.delete(key) && next.at !== undefined;
   if (generationOf(key) !== generation) return false;
+  if (next.data === undefined) answered.delete(key);
   put(key, outdated ? { ...next, at: 0 } : next);
-  if (!outdated && ('data' in next)) keep(key, entries.get(key) ?? idle);
+  if (!outdated && !unchanged && 'data' in next) keep(key, entries.get(key) ?? idle);
   return outdated;
 }
 
@@ -103,6 +116,7 @@ export function peek<T>(account: Account, path: string): T | undefined {
 }
 
 export function update<T>(key: string, change: (current: T | undefined) => T) {
+  answered.delete(key);
   put(key, { data: change(entryOf(key)?.data as T | undefined) });
   keep(key, entries.get(key) ?? idle);
 }
@@ -127,6 +141,7 @@ export function dropKept(accountId: string, gone: (path: string) => boolean) {
     if (!dropped(key)) continue;
     entries.delete(key);
     hydrated.delete(key);
+    answered.delete(key);
     notify(key);
   }
 }
@@ -134,6 +149,7 @@ export function dropKept(accountId: string, gone: (path: string) => boolean) {
 onAccountForgotten((accountId) => {
   generations.set(accountId, (generations.get(accountId) ?? 0) + 1);
   for (const key of [...entries.keys()]) if (key.startsWith(`${accountId}:`)) entries.delete(key);
+  for (const key of [...answered.keys()]) if (key.startsWith(`${accountId}:`)) answered.delete(key);
   for (const key of [...hydrated]) if (key.startsWith(`${accountId}:`)) hydrated.delete(key);
   for (const key of [...keptKeys]) if (key.startsWith(`${accountId}:`)) keptKeys.delete(key);
   for (const key of Storage.getAllKeysSync()) if (key.startsWith(`${storedPrefix}${accountId}:`)) Storage.removeItemSync(key);
