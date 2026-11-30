@@ -32,7 +32,7 @@ jest.mock('../src/features/chat/db', () => ({
   forgetAccount: jest.fn(),
   pendingFor: () => [],
   removePending: jest.fn(),
-  savePending: jest.fn(),
+  savePendings: jest.fn(),
   storeConversations: jest.fn(),
   storeMessages: jest.fn(),
   cachedDraft: () => null,

@@ -13,7 +13,7 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
-import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
+import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, stampSendShown, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
 import { bodyPreview, preparseBodies } from '../markdown';
@@ -374,6 +374,15 @@ export function ThreadView({
     if (atBottom.current) return;
     requestAnimationFrame(() => void list.current?.scrollToEnd({ animated: !reduceMotion }));
   }, [reduceMotion]);
+
+  useEffect(() => {
+    for (const row of rows) {
+      if (row.kind === 'message' && row.key.startsWith('p-')) {
+        const key = row.key.slice(2);
+        requestAnimationFrame(() => stampSendShown(key));
+      }
+    }
+  }, [rows]);
 
   useEffect(() => {
     for (const item of pending) {

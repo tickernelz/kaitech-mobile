@@ -109,6 +109,7 @@
     "cancelReply": "Cancel reply",
     "removeFile": "Remove {{name}}",
     "captionAll": "Caption for all",
+    "messageAfterFiles": "Message after the files",
     "captionShort": "Caption",
     "captionFor": "Caption for {{name}}",
     "captionOf": "File {{position}} of {{count}}, {{name}}, caption: {{caption}}. Edit caption",
