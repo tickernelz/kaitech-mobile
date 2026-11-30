@@ -167,22 +167,26 @@ export class Outbox {
     });
     await this.updateAll(parked);
     if (!ready.length) return [...failures.values()].some((failure) => failure.retry);
+    let posted: Posted[];
     try {
-      const posted = await this.transport.postBatch(
+      posted = await this.transport.postBatch(
         batchKey,
         ready,
         ready.map((item) => item.files.map((file) => ({ attachmentId: file.attachmentId as number, ownershipToken: file.ownershipToken as string }))),
       );
-      for (const item of ready) this.items.delete(item.key);
-      this.onSentTogether(ready.map((item, index) => ({ pending: item, messageId: posted[index].messageId, data: posted[index].data })));
-      this.emit();
-      for (const item of ready) await this.store.remove(item.key);
-      return false;
     } catch (error) {
       const failure = failureOf(error);
       await this.updateAll(ready.map((item) => ({ ...item, state: failure.retry ? ('queued' as const) : ('failed' as const), error: failure.code })));
       return failure.retry;
     }
+    for (const item of ready) this.items.delete(item.key);
+    try {
+      this.onSentTogether(ready.map((item, index) => ({ pending: item, messageId: posted[index].messageId, data: posted[index].data })));
+    } finally {
+      this.emit();
+      for (const item of ready) await this.store.remove(item.key);
+    }
+    return false;
   }
 
   private async send(start: Pending): Promise<boolean> {
