@@ -3,7 +3,7 @@ import { fetchFile } from './download';
 import { mediaKind } from './kind';
 import { cacheFile, cachedMeta, discardLate, epochOf, metaReady, previewPath, rememberMeta } from './meta';
 import { nativeMedia } from './native';
-import { downloadUrl, serverPdfThumbnail, streamUrl } from './urls';
+import { downloadUrl, serverThumbnail } from './urls';
 import type { Attachment } from '../types';
 
 export const pdfAutoBytes = 10 * 1024 * 1024;
@@ -41,11 +41,8 @@ function hasPreview(accountId: string, attachment: Attachment): boolean {
   }
 }
 
-export function previewWanted(attachment: Attachment, origin: string): 'video' | 'pdf' | null {
-  const kind = mediaKind(attachment);
-  if (kind === 'video') return 'video';
-  if (kind === 'pdf' && !serverPdfThumbnail(origin, attachment) && attachment.size <= pdfAutoBytes) return 'pdf';
-  return null;
+export function previewWanted(attachment: Attachment, origin: string): 'pdf' | null {
+  return mediaKind(attachment) === 'pdf' && !serverThumbnail(origin, attachment) && attachment.size <= pdfAutoBytes ? 'pdf' : null;
 }
 
 export async function describePdf(accountId: string, attachment: Attachment, uri: string, epoch = epochOf(accountId)) {
@@ -57,18 +54,8 @@ export async function describePdf(accountId: string, attachment: Attachment, uri
   rememberMeta(accountId, attachment, { pages: out.pages, width: out.width, height: out.height, preview: relative }, epoch);
 }
 
-async function describeVideo(context: PreviewContext, attachment: Attachment, epoch: number) {
-  const media = nativeMedia();
-  if (!media) return;
-  const relative = previewPath(context.accountId, attachment, 'frame.jpg');
-  const out = await media.videoFrame(streamUrl(context.origin, attachment), context.headers, previewWidth, cacheFile(relative).uri);
-  if (discardLate(context.accountId, epoch, relative)) return;
-  rememberMeta(context.accountId, attachment, { width: out.width, height: out.height, ...(out.durationMs > 0 ? { durationMs: out.durationMs } : {}), preview: relative }, epoch);
-}
-
 export function wantPreview(context: PreviewContext, attachment: Attachment) {
-  const kind = previewWanted(attachment, context.origin);
-  if (!kind || !nativeMedia()) return;
+  if (!previewWanted(attachment, context.origin) || !nativeMedia()) return;
   const id = `${context.accountId}|${attachment.id}|${attachment.checksum ?? ''}`;
   if (asked.has(id)) return;
   asked.add(id);
@@ -77,10 +64,6 @@ export function wantPreview(context: PreviewContext, attachment: Attachment) {
     await metaReady(context.accountId);
     if (epoch !== epochOf(context.accountId) || hasPreview(context.accountId, attachment)) return;
     try {
-      if (kind === 'video') {
-        await describeVideo(context, attachment, epoch);
-        return;
-      }
       const file = await fetchFile(
         { accountId: context.accountId, attachmentId: attachment.id, checksum: attachment.checksum },
         downloadUrl(context.origin, attachment),
