@@ -2,6 +2,10 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { newKey } from './chat';
 import { orphanStaging, relativeStaged, safeName, stagingFolder } from './cleanup';
 import { fetchFile, forgetFiles } from './media/download';
+import { nativeMedia } from './media/native';
+
+const frameWidth = 240;
+const frames = new Map<string, Promise<string | null>>();
 
 function stagingDirectory(): Directory {
   const directory = new Directory(Paths.document, stagingFolder, newKey());
@@ -30,7 +34,31 @@ export async function adoptFile(uri: string, name: string): Promise<{ uri: strin
   return staged(target);
 }
 
+async function grabFrame(uri: string): Promise<string | null> {
+  const media = nativeMedia();
+  if (!media) return null;
+  try {
+    const file = localFile(uri);
+    if (file.parentDirectory.parentDirectory.name !== stagingFolder) return null;
+    const target = new File(file.parentDirectory, '.frame.jpg');
+    if (!target.exists) await media.videoFrame(file.uri, {}, frameWidth, target.uri);
+    return target.uri;
+  } catch {
+    return null;
+  }
+}
+
+export function stagedFrame(uri: string): Promise<string | null> {
+  let job = frames.get(uri);
+  if (!job) {
+    job = grabFrame(uri);
+    frames.set(uri, job);
+  }
+  return job;
+}
+
 export function dropFile(uri: string) {
+  frames.delete(uri);
   try {
     const file = localFile(uri);
     const directory = file.parentDirectory;

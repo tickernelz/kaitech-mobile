@@ -14,8 +14,8 @@ import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
 import { DownloadCancelled, useFileStatus } from '../../media/download';
 import { mediaKind, tileMax, tileSize } from '../../media/kind';
-import { cacheFile, useMediaMeta } from '../../media/meta';
-import { streamUrl, imageUrl } from '../../media/urls';
+import { useMediaMeta } from '../../media/meta';
+import { imageUrl, serverThumbnail, streamUrl } from '../../media/urls';
 import { viewerSession, type ViewerSession } from '../../media/viewer';
 import type { Attachment } from '../../types';
 import { useCookie } from '../useCookie';
@@ -69,12 +69,13 @@ function PhotoPage({ item, accountId, origin, width, height, onZoomChange, onTap
   );
 }
 
-function VideoPreview({ item, width, height, accountId }: { item: Attachment; width: number; height: number; accountId: string }) {
+function VideoPreview({ item, width, height, origin }: { item: Attachment; width: number; height: number; origin: string }) {
   const { colors } = useTheme();
-  const meta = useMediaMeta(accountId, item);
+  const cookie = useCookie();
+  const still = serverThumbnail(origin, item);
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      {meta.preview ? <Image source={{ uri: cacheFile(meta.preview).uri }} style={{ width, height }} resizeMode="contain" /> : null}
+      {still ? <Image source={{ uri: still, ...(cookie ? { headers: cookie } : {}) }} style={{ width, height }} resizeMode="contain" /> : null}
       <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
         <Icon name="play" variant="fill" color={colors.onStage} />
       </View>
@@ -142,6 +143,7 @@ export function MediaViewer() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const noticeBottom = useBottomInset(space.xl);
+  const captionBottom = useBottomInset(space.md);
   const { width, height } = useWindowDimensions();
   const [session] = useState(viewerSession);
   const [index, setIndex] = useState(session?.index ?? 0);
@@ -224,7 +226,7 @@ export function MediaViewer() {
             at === index ? (
               <VideoPage item={item} session={session} width={width} height={height} muted={muted} />
             ) : (
-              <VideoPreview item={item} width={width} height={height} accountId={session.accountId} />
+              <VideoPreview item={item} width={width} height={height} origin={session.origin} />
             )
           ) : (
             <PhotoPage item={item} accountId={session.accountId} origin={session.origin} width={width} height={height} onZoomChange={setZoomed} onTap={toggleChrome} />
@@ -251,6 +253,13 @@ export function MediaViewer() {
           <Bar icon="download" label={t('media.save')} onPress={save} testID="viewer-save" busy={busy === 'save'} />
         </View>
       ) : null}
+      {chrome && !isVideo && current.caption ? (
+        <View style={[styles.caption, { paddingBottom: captionBottom, backgroundColor: colors.stageScrim }]} pointerEvents="none" testID="viewer-caption">
+          <Text variant="body" style={{ color: colors.onStage }}>
+            {current.caption}
+          </Text>
+        </View>
+      ) : null}
       {notice ? (
         <View style={[styles.notice, { bottom: noticeBottom, backgroundColor: colors.surface }]} accessibilityLiveRegion="polite" testID="viewer-notice">
           <Text variant="callout">{notice}</Text>
@@ -264,6 +273,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingBottom: space.sm },
   title: { flex: 1, minWidth: 0 },
+  caption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: space.md },
   barButton: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   play: { position: 'absolute', width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   pageNotice: { position: 'absolute', alignSelf: 'center', padding: space.md, borderRadius: radius.md },

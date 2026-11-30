@@ -101,8 +101,10 @@ describe('floating pill tab bar (shared behaviour, iOS below 26 look)', () => {
 
   test('tapping another tab switches to its route with a light haptic; tapping the current tab does neither', async () => {
     await render(tree());
+    mockSpring.mockClear();
     await act(async () => fireEvent.press(screen.getByTestId('tab-button-mom')));
     expect(mockSwitch).toHaveBeenCalledWith('mom', {});
+    expect(mockSpring).toHaveBeenCalledWith(2);
     expect(mockSelection).toHaveBeenCalledTimes(1);
     mockSwitch.mockClear();
     mockSelection.mockClear();

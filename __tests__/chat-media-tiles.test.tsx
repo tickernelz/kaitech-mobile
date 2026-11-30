@@ -38,6 +38,7 @@ require('../src/i18n');
 const { MediaAttachment } = require('../src/features/chat/ui/media/Tiles') as typeof import('../src/features/chat/ui/media/Tiles');
 const { GalleryContext } = require('../src/features/chat/ui/media/gallery') as typeof import('../src/features/chat/ui/media/gallery');
 const { viewerSession, pdfSession } = require('../src/features/chat/media/viewer') as typeof import('../src/features/chat/media/viewer');
+const { rememberMeta } = require('../src/features/chat/media/meta') as typeof import('../src/features/chat/media/meta');
 
 function attachment(id: number, name: string, mimetype: string, extra: Partial<Attachment> = {}): Attachment {
   return { id, name, mimetype, size: 2048, voice: false, accessToken: null, checksum: `c${id}`, url: null, ...extra };
@@ -84,25 +85,84 @@ describe('a photo in the chat', () => {
     mockReduced = false;
   });
 
-  it('asks to try again when the picture cannot load, as offline, instead of opening an empty viewer', async () => {
+  it('marks the picture by kind, extension and name and asks to try again when it cannot load, instead of opening an empty viewer', async () => {
     await show(attachment(3, 'a.jpg', 'image/jpeg'));
     await fireEvent(screen.getByTestId('media-photo-image'), 'error', { nativeEvent: { error: 'offline' } });
     expect(screen.getByTestId('media-photo-failed')).toBeTruthy();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('JPG');
+    expect(screen.getByTestId('format-name')).toHaveTextContent('a.jpg');
+    expect(screen.getByText('Picture didn’t load. Tap to try again.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('media-photo'));
     expect(mockPush).not.toHaveBeenCalled();
     expect(screen.queryByTestId('media-photo-failed')).toBeNull();
+    expect(screen.getByTestId('media-photo-loading')).toBeTruthy();
+  });
+
+  it('spins while a picture without a server placeholder loads, and stops once it is drawn', async () => {
+    await show(attachment(9, 'b.png', 'image/png', { media: { width: 800, height: 600 } }));
+    expect(screen.getByTestId('media-photo-loading')).toBeTruthy();
+    await fireEvent(screen.getByTestId('media-photo-image'), 'load', { nativeEvent: { source: { width: 800, height: 600 } } });
+    expect(screen.queryByTestId('media-photo-loading')).toBeNull();
+  });
+
+  it('draws no spinner over a server placeholder', async () => {
+    await show(attachment(10, 'c.jpg', 'image/jpeg', { media: { width: 800, height: 600, thumbhash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' } }));
+    expect(screen.queryByTestId('media-photo-loading')).toBeNull();
   });
 });
 
 describe('a video in the chat', () => {
-  it('shows its length with a play button, asks for a preview frame, and plays in the viewer on tap', async () => {
-    const clip = attachment(4, 'clip.mp4', 'video/mp4');
-    mockMeasured.set(4, { width: 1920, height: 1080, durationMs: 61000 });
+  const still = (id: number) => `https://lab0/web/image/ir.attachment/${id}/thumbnail?access_token=tok&unique=c${id}`;
+  const video = (id: number, name: string) => attachment(id, name, 'video/mp4', { media: { thumbnail: { token: 'tok' } } });
+
+  it('shows the still the server drew with a play button, never reads the video, and plays in the viewer on tap', async () => {
+    const clip = video(4, 'clip.mp4');
+    mockMeasured.set(4, { durationMs: 61000 });
     await show(clip, [clip]);
+    expect(screen.getByTestId('video-frame').props.source).toEqual([{ uri: still(4), headers: { Cookie: 'session_id=a' } }]);
+    expect(screen.getByTestId('video-frame-loading')).toBeTruthy();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('MP4');
+    await fireEvent(screen.getByTestId('video-frame'), 'load', { nativeEvent: { source: { width: 480, height: 270 } } });
+    expect(screen.queryByTestId('video-frame-loading')).toBeNull();
+    expect(screen.queryByTestId('format-mark')).toBeNull();
+    expect(rememberMeta).toHaveBeenCalledWith('A', clip, { width: 480, height: 270 });
     expect(screen.getByTestId('video-duration')).toHaveTextContent('1:01');
-    expect(mockPreview).toHaveBeenCalledWith({ accountId: 'A', origin: 'https://lab0', headers: { Cookie: 'session_id=a' } }, clip);
+    expect(mockPreview).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId('media-video'));
     expect(viewerSession()).toMatchObject({ items: [clip], index: 0 });
+  });
+
+  it('marks the video as MP4 with its name and size, without a spinner, when the server has no still', async () => {
+    await show(attachment(12, 'rapat.mp4', 'video/mp4', { size: 20 * 1024 * 1024 }));
+    expect(screen.queryByTestId('video-frame')).toBeNull();
+    expect(screen.queryByTestId('video-frame-loading')).toBeNull();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('MP4');
+    expect(screen.getByTestId('format-name')).toHaveTextContent('rapat.mp4');
+    expect(screen.getByTestId('video-duration')).toHaveTextContent(/20 MB/);
+    expect(mockPreview).not.toHaveBeenCalled();
+  });
+
+  it('marks the video as MP4 again when its still fails to load', async () => {
+    await show(video(13, 'rusak.mp4'));
+    await fireEvent(screen.getByTestId('video-frame'), 'error', { nativeEvent: { error: '404' } });
+    expect(screen.queryByTestId('video-frame')).toBeNull();
+    expect(screen.queryByTestId('video-frame-loading')).toBeNull();
+    expect(screen.getByTestId('format-extension')).toHaveTextContent('MP4');
+    expect(screen.getByTestId('format-name')).toHaveTextContent('rusak.mp4');
+  });
+
+  it('waits again with the format mark when a recycled tile gets another video', async () => {
+    const first = video(14, 'a.mp4');
+    const view = await show(first);
+    await fireEvent(screen.getByTestId('video-frame'), 'load', { nativeEvent: { source: { width: 480, height: 270 } } });
+    expect(screen.queryByTestId('format-mark')).toBeNull();
+    const second = video(15, 'b.mp4');
+    await view.rerender(
+      createElement(GalleryContext.Provider, { value: () => [] }, createElement(MediaAttachment, { attachment: second, origin: 'https://lab0', mine: false, siblings: [second], width: 260 })),
+    );
+    expect(screen.getByTestId('video-frame').props.source).toEqual([expect.objectContaining({ uri: still(15) })]);
+    expect(screen.getByTestId('video-frame-loading')).toBeTruthy();
+    expect(screen.getByTestId('format-name')).toHaveTextContent('b.mp4');
   });
 });
 
@@ -115,6 +175,13 @@ describe('a PDF in the chat', () => {
     await fireEvent.press(screen.getByTestId('media-pdf'));
     expect(mockPush).toHaveBeenCalledWith('/pdf');
     expect(pdfSession()).toMatchObject({ accountId: 'A', attachment: pdf });
+  });
+
+  it('drops an unreadable first page and keeps the card with its kind and name, never an empty page', async () => {
+    await show(attachment(11, 'Rusak.pdf', 'application/pdf', { media: { pages: 1, thumbnail: { token: 'tok' } } }));
+    await fireEvent(screen.getByTestId('pdf-preview'), 'error', { nativeEvent: { error: '404' } });
+    expect(screen.queryByTestId('pdf-preview')).toBeNull();
+    expect(screen.getByText(/Rusak/)).toBeTruthy();
   });
 });
 

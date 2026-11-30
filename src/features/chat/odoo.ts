@@ -1,4 +1,5 @@
 import { photoFrom, type Photo } from '../people/photo';
+import { cleanCaption } from './captions';
 import { richOf, richPreview } from './rich';
 import type { Attachment, CallRecord, Conversation, ConversationType, LastMessage, Member, Message, Reaction, ServerMedia } from './types';
 
@@ -130,6 +131,7 @@ function attachmentFrom(value: Raw): Attachment | null {
   const attachmentId = id(value.id);
   if (!attachmentId) return null;
   const media = serverMedia(value);
+  const caption = cleanCaption(value.caption);
   return {
     id: attachmentId,
     name: text(value.name),
@@ -140,6 +142,7 @@ function attachmentFrom(value: Raw): Attachment | null {
     checksum: text(value.checksum) || null,
     url: value.type === 'url' ? text(value.url) || null : null,
     ...(media ? { media } : {}),
+    ...(caption ? { caption } : {}),
   };
 }
 

@@ -43,6 +43,7 @@ export type Attachment = {
   checksum: string | null;
   url: string | null;
   media?: ServerMedia;
+  caption?: string;
 };
 
 export type ServerMedia = { width?: number; height?: number; pages?: number; thumbnail?: { token: string | null }; thumbhash?: string };
@@ -121,6 +122,7 @@ export type PendingFile = {
   waveform?: string | null;
   attachmentId: number | null;
   ownershipToken: string | null;
+  caption?: string;
 };
 
 export type PendingState = 'queued' | 'sending' | 'failed';

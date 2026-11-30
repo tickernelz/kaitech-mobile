@@ -38,6 +38,7 @@ import { Outbox, retryDelay, type Sent } from './outbox';
 import { Realtime, type Notification, type RealtimeState } from './realtime';
 import type { Conversation, Member, Mention, Message, Pending, PendingFile, Reaction, Rich } from './types';
 import { setUploadProgress } from './progress';
+import { captionsFor, cleanCaption } from './captions';
 import { onPresenceChange, userInApp } from '../call/presence';
 import { notePhotoList, notePhotos } from '../people/photos';
 import { noteStatuses } from '../people/statuses';
@@ -579,6 +580,7 @@ export function startChat(account: Account) {
             partnerIds: mentions.map((mention) => mention.id),
             mentionTokens: Object.fromEntries(mentions.filter((mention) => mention.token).map((mention) => [String(mention.id), mention.token as string])),
             files,
+            captions: captionsFor(item.files, files.map((file) => file.attachmentId)),
             urgent: item.urgent === true,
             ...(item.rich ? { rich: item.rich } : {}),
           });
@@ -924,7 +926,10 @@ export async function send(outgoing: Outgoing, startedAt?: number): Promise<stri
     text: outgoing.text.trim(),
     parentId: outgoing.parentId,
     mentions: mentionsInText(outgoing.text, outgoing.mentions),
-    files: outgoing.files.map((file) => ({ ...file, key: newKey(), attachmentId: null, ownershipToken: null })),
+    files: outgoing.files.map(({ caption, ...file }) => {
+      const kept = outgoing.files.length > 1 ? cleanCaption(caption) : '';
+      return { ...file, ...(kept ? { caption: kept } : {}), key: newKey(), attachmentId: null, ownershipToken: null };
+    }),
     createdAt: Date.now(),
     attempts: 0,
     ...(outgoing.urgent ? { urgent: true } : {}),

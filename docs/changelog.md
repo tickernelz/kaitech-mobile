@@ -2,6 +2,66 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.24.5 - 2026-11-30
+
+### Changed
+
+- A received video in a chat bubble now shows the still the server drew when the video was stored, instead of the phone streaming the video to grab its first frame. A 20 MB MP4 no longer sits as a black tile while it decodes, and opening a chat with videos no longer reads them over the network. While the still loads the tile shows the file's kind, extension and name with a small spinner; a video without a still keeps that mark. Recorded on the Mblu 21 on a chat with three videos (20 MB, 28 KB, 20 MB), alternating 0.24.4 and this build: bytes read on first open 30.4 to 34.4 MB (7 requests) down to 27,836 B (3 stills), first frame 5.4 s (all frames 8.8 s) down to 3.7 to 4.5 s with all three at once (#255, ZHA-8338).
+
+### Known gaps
+
+- The badge on a received video shows its file size, not its length, unless an earlier version of the app on that phone already measured it: the server does not send a video's length yet.
+
+The reference screens are unchanged: the thread they show holds only text.
+
+## 0.24.4 - 2026-11-30
+
+### Changed
+
+- Opening MoM from the bottom bar no longer pauses for about half a second when the app has been open for a while. MoM is prepared in the background after launch, and it used to lay out its whole meeting list while hidden, so the first frame after the tap had to draw every row at once. It now keeps the first rows until you open it and adds the rest right after, and refreshing a screen you switch to waits until that screen is on display. Recorded on the Mblu 21, 12 s after launch (4 rounds): tap to first frame 473 to 214 ms, MoM ready 542 to 351 ms, a return visit to MoM ready 443 to 295 ms (#252, ZHA-8290).
+
+The reference screens are unchanged: they show screens after loading.
+
+## 0.24.3 - 2026-11-30
+
+### Fixed
+
+- No attachment tile stays blank any more. Photos picked for sending showed empty tiles in the caption strip and the one-file chip since 0.24.0, because the app handed the image view a path it could not open; they now show the picture. A video shows its first frame before sending too, every tile shows a spinner while the picture or frame is being prepared, and a file that cannot be drawn (a document, an archive, an unknown type, or a picture or frame that fails) shows its kind icon, its extension and its name. The same fallback applies in the conversation: a picture that fails to load shows that mark with a tap to try again, a video shows it with its length until its frame is ready, and a PDF whose first page fails keeps its card without an empty page. Recorded on the Mblu 21 with ten file types (JPG, PNG, small and 20 MB MP4, PDF, DOCX, XLSX, TXT, ZIP and an unknown type): every tile showed a picture, a frame or a format mark, and thread scrolling stayed level with 0.24.2 (janky frames 5.9% against 7.2%, p99 38.7 ms against 40.7 ms, three alternating rounds) (#249, ZHA-8315).
+
+The reference screens are unchanged: they show no staged files or failed attachments.
+
+## 0.24.2 - 2026-11-30
+
+### Changed
+
+- Switching between the bottom-bar tabs no longer pauses. Opening MoM froze the screen for about 3 s the first time and about 1 s after that, because every tab opened so far was drawn again on each switch and MoM built its whole meeting list at once. Now a switch redraws only the tab it leaves and the one it opens, the highlight moves as soon as you tap, and the tabs you can see are prepared in the background a few seconds after the app opens, so even the first visit shows content at once. A refresh that brings back the same answer no longer redraws the screen or rewrites the copy kept on the phone. Recorded on the Mblu 21 (median of 3 rounds, tap to first frame): MoM first visit 3104 to 178 ms, MoM return visit 1164 to 149 ms, Discovery return visit ready 824 to 319 ms. The cost is 22 to 36 MB more memory while the app is open (#245, ZHA-8290).
+
+### Fixed
+
+- A screen opened right after the app prepared it in the background now loads its data again behind the copy it shows. In 0.24.1 a Coworker conversation started on the web a moment after launch stayed missing from the Conversations list for up to 30 s, which failed that build's release checks, so 0.24.1 was never published. Recorded on the Mblu 21 against 0.24.0: the time until a tab is ready is unchanged, and a first visit to MoM makes one extra request to the server (#248, ZHA-8290).
+
+The reference screens are unchanged: they show screens after loading.
+
+## 0.24.1 - 2026-11-30
+
+Not published: its release checks failed on the Conversations list. Its changes ship in 0.24.2.
+
+## 0.24.0 - 2026-11-30
+
+### Added
+
+- Several files sent at once can each carry their own caption, as in WhatsApp. With two or more photos, videos or documents picked, the composer shows them as a strip of tiles; tap a tile to write that file's caption, and the message field becomes the caption for all of them. In the conversation each caption sits under its own file, and the photo viewer shows it over the picture. Captions wait in the offline queue with their files and go out with them when the connection returns. One file works as before. Needs lab0 with `kaitech_chat` 19.0.1.39.0 or later; older servers keep the message and drop the per-file captions. Recorded on the Mblu 21: two photos with a caption on one, sent online and again in airplane mode, reached lab0 once each with their captions (#244, ZHA-8286).
+
+The reference screens are unchanged: they show no staged files.
+
+## 0.23.4 - 2026-11-30
+
+### Fixed
+
+- The tail of a chat bubble with an outline (messages from other people, a failed send) now continues the bubble's own border into one shape. Before, the tail sat one border width inside the bubble, so its outline ran as a second line just above the bubble's bottom edge and met the left side with a step. Recorded on the Mblu 21 in light and dark: the tail edge was two pixel rows above the bubble border and now lies on the same rows; your own bubbles, which have no outline, are unchanged. The web chat draws no tail and was not affected (#242, ZHA-8271).
+
+The reference screens are unchanged at their size: the tail moves by one border width.
+
 ## 0.23.3 - 2026-11-29
 
 ### Fixed

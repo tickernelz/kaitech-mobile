@@ -38,6 +38,7 @@ import { notePhotoList } from '../../people/photos';
 import { useChatFormat } from './format';
 import { Icon, type IconName } from '../../../ui/icons';
 import { StagedFile } from './MediaControls';
+import { CaptionStrip } from './composer/CaptionStrip';
 import { AttachSheet, type Extra } from './composer/AttachSheet';
 import { LocationPicker } from './composer/LocationPicker';
 import { PollSheet } from './composer/PollSheet';
@@ -121,6 +122,7 @@ export const Composer = forwardRef<
   const [mentions, setMentions] = useState<Mention[]>(initial.mentions);
   const [parentId, setParentId] = useState<number | null>(initial.parentId);
   const [files, setFiles] = useState<Staged[]>([]);
+  const [captionAt, setCaptionAt] = useState<string | null>(null);
   const [cursor, setCursor] = useState(initial.text.length);
   const [suggestions, setSuggestions] = useState<Mention[]>([]);
   const [sheet, setSheet] = useState(false);
@@ -294,6 +296,7 @@ export const Composer = forwardRef<
     stagedRef.current = [];
     setText('');
     setFiles([]);
+    setCaptionAt(null);
     setParentId(null);
     setMentions([]);
     setCursor(0);
@@ -303,6 +306,25 @@ export const Composer = forwardRef<
     notifyTyping(channelId, false);
     void send(outgoing, startedAt).then((key) => delivered(key));
   };
+
+  const removeFile = (uri: string) => {
+    dropFile(uri);
+    if (captionAt === uri) setCaptionAt(null);
+    const rest = files.filter((file) => file.uri !== uri);
+    const last = rest.length === 1 ? rest[0] : null;
+    if (last?.caption) {
+      const { caption, ...plain } = last;
+      if (!text.trim()) {
+        setText(caption);
+        setCursor(caption.length);
+      }
+      setFiles([plain]);
+      return;
+    }
+    setFiles(rest);
+  };
+
+  const setCaption = (uri: string, caption: string) => setFiles((current) => current.map((file) => (file.uri === uri ? { ...file, caption } : file)));
 
   const pickFrom = async (source: AttachSource) => {
     setSheet(false);
@@ -322,6 +344,7 @@ export const Composer = forwardRef<
     stagedRef.current = [];
     setText('');
     setFiles([]);
+    setCaptionAt(null);
     setMentions([]);
     setCursor(0);
     clearDraft(accountId, channelId);
@@ -527,19 +550,12 @@ export const Composer = forwardRef<
             <RoundButton icon="close" label={t('composer.cancelReply')} onPress={() => setParentId(null)} />
           </View>
         ) : null}
-        {files.length ? (
+        {files.length > 1 ? (
+          <CaptionStrip files={files} selected={captionAt} onSelect={setCaptionAt} onRemove={removeFile} onCaption={setCaption} />
+        ) : files.length ? (
           <ScrollView horizontal contentContainerStyle={styles.staged} showsHorizontalScrollIndicator={false}>
-            {files.map((file, index) => (
-              <StagedFile
-                key={file.uri}
-                name={file.name}
-                mimetype={file.mimetype}
-                uri={file.uri}
-                onRemove={() => {
-                  dropFile(file.uri);
-                  setFiles((current) => current.filter((_, position) => position !== index));
-                }}
-              />
+            {files.map((file) => (
+              <StagedFile key={file.uri} name={file.name} mimetype={file.mimetype} uri={file.uri} onRemove={() => removeFile(file.uri)} />
             ))}
           </ScrollView>
         ) : null}
@@ -565,6 +581,7 @@ export const Composer = forwardRef<
                       markup.inputProps.onSelectionChange(event);
                     }}
                     onFocus={() => {
+                      setCaptionAt(null);
                       if (panel && keyboardVisible) {
                         reopening.current = false;
                         setSearching(false);
@@ -574,14 +591,14 @@ export const Composer = forwardRef<
                       markup.inputProps.onFocus();
                     }}
                     onBlur={markup.inputProps.onBlur}
-                    placeholder={t('composer.placeholder')}
+                    placeholder={files.length > 1 ? t('composer.captionAll') : t('composer.placeholder')}
                     placeholderTextColor={colors.inkSoft}
                     multiline
                     disableFullscreenUI
                     submitBehavior={hardwareSubmit ? 'submit' : 'newline'}
                     returnKeyType={hardwareSubmit ? 'send' : 'default'}
                     onSubmitEditing={hardwareSubmit ? submit : undefined}
-                    accessibilityLabel={t('composer.placeholder')}
+                    accessibilityLabel={files.length > 1 ? t('composer.captionAll') : t('composer.placeholder')}
                     testID="composer-input"
                     style={[styles.input, { color: colors.ink }]}
                   />

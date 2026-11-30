@@ -91,3 +91,24 @@ it('drops what it kept of a programme once the list of programmes no longer hold
   expect(mockStore.has('resource:u2_a:discovery.panel.12')).toBe(true);
   await waitFor(() => expect(shown.result.current.data).toBeUndefined());
 });
+
+it('keeps the same answer object and skips the device write when a refresh brings nothing new', async () => {
+  let answer = { meetings: [{ id: 1, name: 'Kickoff' }] };
+  const fetcher = jest.fn(async () => JSON.parse(JSON.stringify(answer)) as typeof answer);
+  const { result } = await renderHook(() => useResource<typeof answer>('mom.board.7', fetcher, 30_000, true));
+  await waitFor(() => expect(result.current.data?.meetings[0]?.name).toBe('Kickoff'));
+  const first = result.current.data;
+  const writes = jest.spyOn(mockStore, 'set');
+  await result.current.refresh();
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(result.current.data).toBe(first);
+  expect(writes).not.toHaveBeenCalled();
+
+  answer = { meetings: [{ id: 1, name: 'Kickoff, renamed' }] };
+  await result.current.refresh();
+  await waitFor(() => expect(result.current.data?.meetings[0]?.name).toBe('Kickoff, renamed'));
+  expect(result.current.data).not.toBe(first);
+  expect(JSON.parse(mockStore.get('resource:u1_a:mom.board.7') ?? '{}').data.meetings[0].name).toBe('Kickoff, renamed');
+  writes.mockRestore();
+});

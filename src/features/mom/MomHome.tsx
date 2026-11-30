@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../../ui/IconButton';
 import { useCan } from '../../auth/useAccess';
@@ -23,7 +23,7 @@ import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
 import { StateView } from '../discovery/ui';
-import { board, boardPageSize } from './api';
+import { board, boardPageSize, type Board } from './api';
 import { MeetingView } from './MeetingView';
 import { useCurrentProgramme } from '../discovery/Home';
 import { Line, MeetingChip, MeetingStatusIcon, needsAction, RecordingCard, SmallButton, UploadCard, useMomFormat, useStatusLabel } from './parts';
@@ -34,6 +34,7 @@ import { textActions } from '../../ui/textActions';
 import { useRecording } from './recorder';
 import { useUploads } from './uploads';
 import { Refresh } from '../../ui/Refresh';
+import { useStaged } from '../../ui/useStaged';
 
 export function MomHome() {
   const { t } = useTranslation();
@@ -42,7 +43,6 @@ export function MomHome() {
   const tabSpace = useTabBarSpace();
   const router = useRouter();
   const format = useMomFormat();
-  const statusLabel = useStatusLabel();
   const { current } = useCurrentProgramme();
   const { active } = useSession();
   const { windowClass } = useWindowClass();
@@ -68,13 +68,20 @@ export function MomHome() {
     }
   }, [windowClass, selected, router]);
 
-  const open = (meeting: number) => {
-    if (expanded && active) setSelection({ account: active.id, meeting });
-    else router.push({ pathname: '/mom/[meeting]', params: { meeting: String(meeting) } });
-  };
+  const open = useCallback(
+    (meeting: number) => {
+      if (expanded && active) setSelection({ account: active.id, meeting });
+      else router.push({ pathname: '/mom/[meeting]', params: { meeting: String(meeting) } });
+    },
+    [expanded, active, router],
+  );
+  const remove = useCallback((meeting: number, title: string) => setRemoving({ meeting, title }), []);
 
   const rows = meetings.data?.meetings ?? [];
-  const days = groupByDay(rows);
+  const [shownOnce, setShownOnce] = useState(false);
+  useFocusEffect(useCallback(() => setShownOnce(true), []));
+  const staged = useStaged(shownOnce ? rows.length : Math.min(rows.length, firstRows), firstRows, laterRows);
+  const days = groupByDay(rows.slice(0, staged));
   const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
   const connection = useConnection({ shown: rows.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
@@ -115,42 +122,9 @@ export function MomHome() {
           <Appear animate={arrive} style={styles.stack}>
             {days.map(([day, group]) => (
               <Section key={day} title={dayTitle(day)}>
-                {group.map((row) => {
-                  const programme = row.programme.id === current?.id ? undefined : row.programme.name;
-                  const status = statusLabel(row);
-                  const summary = [row.name, `${format.day(row.day)} · ${row.programme.name}`, status].filter(Boolean).join('\n');
-                  return (
-                    <RowActions
-                      key={row.id}
-                      title={row.name}
-                      subtitle={row.programme.name}
-                      actions={[
-                        { key: 'open', icon: 'forward', label: t('row.open'), onPress: () => open(row.id) },
-                        ...textActions(t, summary),
-                        ...(row.recordings
-                          ? [{ key: 'remove', icon: 'trash' as const, label: t('mom.remove.action'), tone: 'danger' as const, onPress: () => setRemoving({ meeting: row.id, title: row.name }) }]
-                          : []),
-                      ]}
-                      start={['share']}
-                      end={row.recordings ? ['remove', 'more'] : ['more']}
-                      testID={`meeting-${row.id}`}>
-                      {(bind) => (
-                    <Line
-                      bind={bind}
-                      icon={row.generatedAt ? 'minutes' : 'wave'}
-                      title={row.name}
-                      detail={programme}
-                      trailing={needsAction(row) ? <MeetingChip row={row} /> : undefined}
-                      end={needsAction(row) ? undefined : <MeetingStatusIcon row={row} />}
-                      label={[row.name, programme, status].filter(Boolean).join(', ')}
-                      selected={expanded ? selected === row.id : undefined}
-                      onPress={() => open(row.id)}
-                      testID={`meeting-${row.id}`}
-                    />
-                      )}
-                    </RowActions>
-                  );
-                })}
+                {group.map((row) => (
+                  <MeetingLine key={row.id} row={row} currentProgramme={current?.id ?? null} selected={expanded ? selected === row.id : undefined} onOpen={open} onRemove={remove} />
+                ))}
               </Section>
             ))}
           </Appear>
@@ -238,6 +212,60 @@ export function MomHome() {
     </SafeAreaView>
   );
 }
+
+const MeetingLine = memo(function MeetingLine({
+  row,
+  currentProgramme,
+  selected,
+  onOpen,
+  onRemove,
+}: {
+  row: Board['meetings'][number];
+  currentProgramme: number | null;
+  selected: boolean | undefined;
+  onOpen: (meeting: number) => void;
+  onRemove: (meeting: number, title: string) => void;
+}) {
+  const { t } = useTranslation();
+  const format = useMomFormat();
+  const statusLabel = useStatusLabel();
+  const programme = row.programme.id === currentProgramme ? undefined : row.programme.name;
+  const status = statusLabel(row);
+  const summary = [row.name, `${format.day(row.day)} · ${row.programme.name}`, status].filter(Boolean).join('\n');
+  return (
+    <RowActions
+      title={row.name}
+      subtitle={row.programme.name}
+      actions={[
+        { key: 'open', icon: 'forward', label: t('row.open'), onPress: () => onOpen(row.id) },
+        ...textActions(t, summary),
+        ...(row.recordings
+          ? [{ key: 'remove', icon: 'trash' as const, label: t('mom.remove.action'), tone: 'danger' as const, onPress: () => onRemove(row.id, row.name) }]
+          : []),
+      ]}
+      start={['share']}
+      end={row.recordings ? ['remove', 'more'] : ['more']}
+      testID={`meeting-${row.id}`}>
+      {(bind) => (
+        <Line
+          bind={bind}
+          icon={row.generatedAt ? 'minutes' : 'wave'}
+          title={row.name}
+          detail={programme}
+          trailing={needsAction(row) ? <MeetingChip row={row} /> : undefined}
+          end={needsAction(row) ? undefined : <MeetingStatusIcon row={row} />}
+          label={[row.name, programme, status].filter(Boolean).join(', ')}
+          selected={selected}
+          onPress={() => onOpen(row.id)}
+          testID={`meeting-${row.id}`}
+        />
+      )}
+    </RowActions>
+  );
+});
+
+const firstRows = 10;
+const laterRows = 5;
 
 function localDay(offset: number): string {
   const at = new Date();

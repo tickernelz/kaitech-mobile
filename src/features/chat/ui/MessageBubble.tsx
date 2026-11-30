@@ -21,6 +21,7 @@ import { RichMedia, richLabel } from './RichMedia';
 import { LONG_PRESS_MS, RichText } from './RichText';
 import { SwipeReply } from './SwipeReply';
 import { MediaAttachment } from './media/Tiles';
+import { LocalThumb } from './media/FileThumb';
 import { tileMax } from '../media/kind';
 import { VoiceNote } from './VoiceNote';
 import type { VoiceMeta } from '../voicePlayer';
@@ -54,18 +55,38 @@ function remember(message: Message, key: string, parts: (string | null | undefin
   return label;
 }
 
+function FileCaption({ text, mine, testID }: { text: string; mine: boolean; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID}>
+      {text}
+    </Text>
+  );
+}
+
+function attachmentView(attachment: Attachment, attachments: Attachment[], origin: string, mine: boolean, meta: VoiceMeta | undefined, key?: number) {
+  const recordingId = recordingIdOf(attachment.url);
+  if (recordingId !== null) return <RecordingCard key={key} recordingId={recordingId} mine={mine} />;
+  if (attachment.voice || attachment.mimetype.startsWith('audio/')) {
+    return <VoiceNote key={key} id={`a${attachment.id}`} uri={attachmentUrl(origin, attachment)} mine={mine} seed={attachment.id} meta={meta} />;
+  }
+  return <MediaAttachment key={key} attachment={attachment} origin={origin} mine={mine} siblings={attachments} width={mediaWidth} />;
+}
+
 export function Attachments({ attachments, origin, mine, meta }: { attachments: Attachment[]; origin: string; mine: boolean; meta?: VoiceMeta }) {
   if (!attachments.length) return null;
   return (
     <View style={styles.attachments}>
-      {attachments.map((attachment) => {
-        const recordingId = recordingIdOf(attachment.url);
-        if (recordingId !== null) return <RecordingCard key={attachment.id} recordingId={recordingId} mine={mine} />;
-        if (attachment.voice || attachment.mimetype.startsWith('audio/')) {
-          return <VoiceNote key={attachment.id} id={`a${attachment.id}`} uri={attachmentUrl(origin, attachment)} mine={mine} seed={attachment.id} meta={meta} />;
-        }
-        return <MediaAttachment key={attachment.id} attachment={attachment} origin={origin} mine={mine} siblings={attachments} width={mediaWidth} />;
-      })}
+      {attachments.map((attachment) =>
+        attachment.caption ? (
+          <View key={attachment.id} style={styles.captioned}>
+            {attachmentView(attachment, attachments, origin, mine, meta)}
+            <FileCaption text={attachment.caption} mine={mine} testID={`caption-${attachment.id}`} />
+          </View>
+        ) : (
+          attachmentView(attachment, attachments, origin, mine, meta, attachment.id)
+        ),
+      )}
     </View>
   );
 }
@@ -105,30 +126,30 @@ function Frame({
       onAccessibilityAction={onLongPress ? () => onLongPress() : undefined}
       testID={testID}
       style={[styles.bubble, bare ? [styles.bare, failed && { borderColor: colors.danger }] : [edge ? { borderColor: edge } : styles.plain, { backgroundColor: fill }]]}>
-      {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} />}
+      {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} line={edge ? stroke.thin : 0} />}
       {children}
     </Pressable>
   );
 }
-
-const tailShape = `M${tailReach} 0Q${tailReach} ${tailHeight} 0 ${tailHeight}L${tailWidth} ${tailHeight}L${tailWidth} 0Z`;
 
 function tailOutline(line: number): string {
   const half = line / 2;
   return `M${tailReach + half} 0Q${tailReach + half} ${tailHeight - half} ${half} ${tailHeight - half}L${tailWidth} ${tailHeight - half}`;
 }
 
-function Tail({ mine, fill, edge }: { mine: boolean; fill: string; edge: string | null }) {
+function Tail({ mine, fill, edge, line }: { mine: boolean; fill: string; edge: string | null; line: number }) {
+  const outline = tailOutline(line);
+  const reach = -(tailReach + line);
   return (
     <Svg
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       width={tailWidth}
       height={tailHeight}
-      style={[styles.tail, mine ? styles.tailMine : styles.tailTheirs]}
+      style={[styles.tail, { bottom: -line }, mine ? { right: reach, transform: [{ scaleX: -1 }] } : { left: reach }]}
       testID="bubble-tail">
-      <Path d={tailShape} fill={fill} />
-      {edge ? <Path d={tailOutline(stroke.thin)} stroke={edge} strokeWidth={stroke.thin} fill="none" testID="bubble-tail-edge" /> : null}
+      <Path d={`${outline}L${tailWidth} 0Z`} fill={fill} />
+      {edge ? <Path d={outline} stroke={edge} strokeWidth={line} fill="none" testID="bubble-tail-edge" /> : null}
     </Svg>
   );
 }
@@ -290,6 +311,7 @@ export const MessageBubble = memo(function MessageBubble({
           mine ? t('thread.you') : message.author,
           removed ? t('thread.removed') : text,
           message.attachments.length ? t('list.files', { count: message.attachments.length }) : '',
+          message.attachments.some((attachment) => attachment.caption) && message.attachments.map((attachment) => attachment.caption).filter(Boolean).join(', '),
           message.edited && !removed ? t('thread.edited') : '',
           message.urgent ? t('thread.urgent') : '',
           message.pinnedAt ? t('thread.pinned') : '',
@@ -425,9 +447,15 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   const { duration } = useChatFormat();
   const progress = useUploadProgress(file.key);
   const name = file.voice ? t('composer.voiceLength', { length: duration(file.durationMs ?? 0) }) : file.name;
-  return (
+  const row = (
     <View style={[styles.file, styles.pendingFile, { backgroundColor: colors.surface }]}>
-      <Icon name={file.voice ? 'mic' : file.mimetype.startsWith('image/') ? 'image' : 'file'} color={colors.inkSoft} />
+      {file.voice ? (
+        <Icon name="mic" color={colors.inkSoft} />
+      ) : (
+        <View style={styles.pendingThumb} testID="pending-thumb">
+          <LocalThumb uri={file.uri} name={file.name} mimetype={file.mimetype} size="row" />
+        </View>
+      )}
       {progress === null ? (
         <Text variant="callout" numberOfLines={1} style={styles.flex}>
           {name}
@@ -437,6 +465,13 @@ function PendingFileRow({ file }: { file: PendingFile }) {
           <UploadProgress name={name} sent={progress} testID="pending-progress" />
         </View>
       )}
+    </View>
+  );
+  if (!file.caption) return row;
+  return (
+    <View style={styles.captioned}>
+      {row}
+      <FileCaption text={file.caption} mine testID="pending-caption" />
     </View>
   );
 }
@@ -465,7 +500,7 @@ export const PendingBubble = memo(function PendingBubble({
   const { colors } = useTheme();
   const failed = pending.state === 'failed';
   const status = failed ? t('thread.failed') : offline && pending.state === 'queued' ? t('thread.queued') : t('thread.waiting');
-  const label = [pending.rich ? richLabel(t, pending.rich) : pending.text, status].filter(Boolean).join(', ');
+  const label = [pending.rich ? richLabel(t, pending.rich) : pending.text, ...pending.files.map((file) => file.caption), status].filter(Boolean).join(', ');
   return (
     <View style={[styles.wrap, styles.wrapMine]} testID={`pending-${pending.state}`}>
       <Frame mine label={label} failed={failed} testID="bubble-pending" tail bare={pending.rich !== undefined && 'sticker' in pending.rich}>
@@ -520,13 +555,14 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '80%', minWidth: 88, borderRadius: radius.card, borderWidth: stroke.thin, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.xs },
   bare: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0, minWidth: 0 },
   plain: { borderWidth: 0 },
-  tail: { position: 'absolute', bottom: 0 },
-  tailTheirs: { left: -tailReach },
-  tailMine: { right: -tailReach, transform: [{ scaleX: -1 }] },
+  tail: { position: 'absolute' },
   quoteBox: { minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
   attachments: { gap: space.xs },
+  captioned: { gap: space.xs, paddingBottom: space.xs },
+  caption: { maxWidth: mediaWidth },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
   pendingFile: { minWidth: 200 },
+  pendingThumb: { width: 40, height: 40, borderRadius: radius.sm, overflow: 'hidden' },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   time: { fontWeight: '400' },
   removed: { fontStyle: 'italic' },

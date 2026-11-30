@@ -1,40 +1,27 @@
 import { Image as ExpoImage } from 'expo-image';
 import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, PixelRatio, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, PixelRatio, StyleSheet, View } from 'react-native';
 import { radius, space, stroke, useTheme } from '../../../../theme';
 import { duration, useMotion } from '../../../../theme/motion';
-import type { ColorName } from '../../../../theme/tokens';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
 import { useChat } from '../../chat';
 import { cancelFile, useFileStatus, type FileStatus } from '../../media/download';
-import { clock, extensionOf, fileFamily, mediaKind, tileSize, wrappableName, type FileFamily } from '../../media/kind';
+import { clock, extensionOf, fileFamily, mediaKind, tileSize, wrappableName } from '../../media/kind';
 import { cacheFile, rememberMeta, useMediaMeta } from '../../media/meta';
 import { wantPreview } from '../../media/preview';
-import { imageUrl, serverPdfThumbnail } from '../../media/urls';
+import { imageUrl, serverThumbnail } from '../../media/urls';
 import type { Attachment } from '../../types';
 import { useChatFormat } from '../format';
 import { useCookie } from '../useCookie';
 import { fetchAttachment, fileKey, fileName, presentFile, useOpenAttachment } from '../useOpenAttachment';
 import { useOpenMedia } from './gallery';
 import { ProgressRing } from './ProgressRing';
+import { fileLooks, FormatMark } from './FileThumb';
 
 type TileProps = { attachment: Attachment; origin: string; width: number; onOpen: () => void };
-
-const families: Record<FileFamily, { icon: IconName; band: ColorName; ink: ColorName }> = {
-  pdf: { icon: 'doc', band: 'dangerBand', ink: 'dangerInk' },
-  doc: { icon: 'doc', band: 'infoBand', ink: 'infoInk' },
-  sheet: { icon: 'table', band: 'okBand', ink: 'okInk' },
-  slides: { icon: 'slides', band: 'warnBand', ink: 'warnInk' },
-  archive: { icon: 'zip', band: 'select', ink: 'selectInk' },
-  text: { icon: 'doc', band: 'surface2', ink: 'inkSoft' },
-  audio: { icon: 'speaker', band: 'select', ink: 'selectInk' },
-  image: { icon: 'image', band: 'select', ink: 'selectInk' },
-  video: { icon: 'video', band: 'select', ink: 'selectInk' },
-  other: { icon: 'file', band: 'surface2', ink: 'inkSoft' },
-};
 
 function usePreview(attachment: Attachment, origin: string, enabled: boolean) {
   const accountId = useChat((state) => state.accountId);
@@ -58,6 +45,7 @@ export const PhotoTile = memo(function PhotoTile({ attachment, origin, width, on
   const size = tileSize(meta, width);
   const uri = imageUrl(origin, attachment, size.width * PixelRatio.get());
   const thumbhash = attachment.media?.thumbhash;
+  const [loaded, setLoaded] = useState(Boolean(thumbhash));
   const fade = useMotion(duration.quick);
   return (
     <Pressable
@@ -71,18 +59,18 @@ export const PhotoTile = memo(function PhotoTile({ attachment, origin, width, on
           return;
         }
         setFailed(false);
+        setLoaded(Boolean(thumbhash));
         setAttempt((value) => value + 1);
       }}
       testID="media-photo"
       style={[styles.tile, size, { backgroundColor: colors.surface2 }]}>
       {failed ? (
-        <View style={styles.center} testID="media-photo-failed">
-          <Icon name="retry" color={colors.inkSoft} />
-          <Text variant="footnote" tone="inkSoft" style={styles.centerText}>
-            {t('media.imageFailed')}
-          </Text>
+        <View style={StyleSheet.absoluteFill} testID="media-photo-failed">
+          <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" note={t('media.imageFailed')} />
         </View>
-      ) : (
+      ) : null}
+      {!failed && !loaded ? <ActivityIndicator style={styles.center} color={colors.inkSoft} testID="media-photo-loading" /> : null}
+      {failed ? null : (
         <ExpoImage
           key={attempt}
           source={{ uri, ...(cookie ? { headers: cookie } : {}) }}
@@ -96,8 +84,9 @@ export const PhotoTile = memo(function PhotoTile({ attachment, origin, width, on
           onError={() => setFailed(true)}
           testID="media-photo-image"
           onLoad={(event) => {
-            const loaded = event.source;
-            if (accountId && !meta.width && loaded?.width && loaded.height) rememberMeta(accountId, attachment, { width: loaded.width, height: loaded.height });
+            const source = event.source;
+            if (!loaded) setLoaded(true);
+            if (accountId && !meta.width && source?.width && source.height) rememberMeta(accountId, attachment, { width: source.width, height: source.height });
           }}
         />
       )}
@@ -109,9 +98,13 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const { size: bytes } = useChatFormat();
-  const { meta } = usePreview(attachment, origin, true);
+  const accountId = useChat((state) => state.accountId);
+  const cookie = useCookie();
+  const meta = useMediaMeta(accountId, attachment);
   const size = tileSize(meta, width);
-  const preview = meta.preview ? cacheFile(meta.preview).uri : null;
+  const still = serverThumbnail(origin, attachment);
+  const [outcome, setOutcome] = useState<{ for: string; state: 'shown' | 'failed' } | null>(null);
+  const state = still && outcome?.for === still ? outcome.state : still ? 'loading' : 'failed';
   return (
     <Pressable
       accessibilityRole="button"
@@ -119,12 +112,38 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
       onPress={onOpen}
       testID="media-video"
       style={[styles.tile, size, { backgroundColor: colors.stage }]}>
-      {preview ? <Image source={{ uri: preview }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-      <View style={styles.center}>
-        <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
-          <Icon name="play" variant="fill" color={colors.onStage} />
+      {state === 'shown' ? null : <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" />}
+      {state === 'loading' ? (
+        <ActivityIndicator
+          style={styles.corner}
+          color={colors.inkSoft}
+          accessibilityLabel={t('media.preparing', { name: attachment.name })}
+          testID="video-frame-loading"
+        />
+      ) : null}
+      {still && state !== 'failed' ? (
+        <ExpoImage
+          source={{ uri: still, ...(cookie ? { headers: cookie } : {}) }}
+          contentFit="cover"
+          recyclingKey={`${attachment.id}-${attachment.checksum}`}
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+          onError={() => setOutcome({ for: still, state: 'failed' })}
+          onLoad={(event) => {
+            setOutcome({ for: still, state: 'shown' });
+            const source = event.source;
+            if (accountId && !meta.width && source?.width && source.height) rememberMeta(accountId, attachment, { width: source.width, height: source.height });
+          }}
+          testID="video-frame"
+        />
+      ) : null}
+      {state === 'shown' ? (
+        <View style={styles.center}>
+          <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+            <Icon name="play" variant="fill" color={colors.onStage} />
+          </View>
         </View>
-      </View>
+      ) : null}
       <View style={[styles.badge, { backgroundColor: colors.stageScrim }]}>
         <Icon name="video" size={14} color={colors.onStage} />
         <Text variant="label" style={{ color: colors.onStage }} testID="video-duration">
@@ -211,9 +230,10 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
   const { cookie, meta } = usePreview(attachment, origin, true);
   const actions = useFileActions(attachment);
   const local = meta.preview ? cacheFile(meta.preview).uri : null;
-  const remote = local ? null : serverPdfThumbnail(origin, attachment);
+  const remote = local ? null : serverThumbnail(origin, attachment);
+  const [pageFailed, setPageFailed] = useState<string | null>(null);
   const preview = local ?? remote;
-  const look = families.pdf;
+  const look = fileLooks.pdf;
   return (
     <Pressable
       accessibilityRole="button"
@@ -223,12 +243,13 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
       onPress={onOpen}
       testID="media-pdf"
       style={[styles.card, { width, backgroundColor: mine ? colors.surface : colors.surface2, borderColor: colors.line }]}>
-      {preview ? (
+      {preview && pageFailed !== preview ? (
         <View style={[styles.page, { backgroundColor: colors.onStage }]}>
           <Image
             source={{ uri: preview, ...(remote && cookie ? { headers: cookie } : {}) }}
             style={{ width, height: meta.width && meta.height ? Math.round((width * meta.height) / meta.width) : Math.round(width * 1.41) }}
             resizeMode="cover"
+            onError={() => setPageFailed(preview)}
             testID="pdf-preview"
           />
         </View>
@@ -254,7 +275,7 @@ export const FileCard = memo(function FileCard({ attachment, width, mine }: { at
   const { colors } = useTheme();
   const actions = useFileActions(attachment);
   const { open } = useOpenAttachment();
-  const look = families[fileFamily(attachment.name, attachment.mimetype)];
+  const look = fileLooks[fileFamily(attachment.name, attachment.mimetype)];
   const onPress = () => {
     if (actions.status.state === 'done') void open(attachment);
     else if (actions.status.state === 'downloading') actions.cancel();
@@ -297,7 +318,7 @@ export function MediaAttachment({ attachment, origin, mine, siblings, width }: {
 const styles = StyleSheet.create({
   tile: { borderRadius: radius.md, overflow: 'hidden' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.md },
-  centerText: { textAlign: 'center' },
+  corner: { position: 'absolute', top: space.sm, right: space.sm },
   play: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', left: space.sm, bottom: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
   card: { borderRadius: radius.md, overflow: 'hidden', borderWidth: stroke.thin },
