@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../../../ui/Pressable';
 import { radius, space, useTheme } from '../../../theme';
 import { Text } from '../../../ui/Text';
@@ -7,6 +7,7 @@ import { useChatFormat } from './format';
 import { Icon } from '../../../ui/icons';
 import { cancelDistance, type Recording, type useVoiceHold } from './useVoiceHold';
 import { useBottomInset } from '../../../ui/insets';
+import { FormatMark, LocalThumb } from './media/FileThumb';
 
 export function RecordingStrip({ recording }: { recording: Recording }) {
   const { t } = useTranslation('chat');
@@ -48,11 +49,9 @@ export function StagedFile({ name, mimetype, uri, onRemove }: { name: string; mi
   const { colors } = useTheme();
   return (
     <View style={[styles.stagedFile, { backgroundColor: colors.surface2 }]} testID="staged-file">
-      {uri && mimetype.startsWith('image/') ? (
-        <Image source={{ uri }} style={styles.thumb} accessibilityIgnoresInvertColors testID="staged-thumb" />
-      ) : (
-        <Icon name={mimetype.startsWith('image/') ? 'image' : mimetype.startsWith('video/') ? 'video' : 'file'} size={20} color={colors.inkSoft} />
-      )}
+      <View style={styles.thumb} testID="staged-thumb">
+        {uri ? <LocalThumb uri={uri} name={name} mimetype={mimetype} size="chip" /> : <FormatMark name={name} mimetype={mimetype} size="chip" />}
+      </View>
       <Text variant="footnote" numberOfLines={1} style={styles.stagedName}>
         {name}
       </Text>
@@ -88,7 +87,7 @@ const styles = StyleSheet.create({
   recordButton: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   stagedFile: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, minHeight: 40, borderRadius: radius.md, maxWidth: 240 },
   stagedName: { flexShrink: 1 },
-  thumb: { width: 32, height: 32, borderRadius: radius.sm },
+  thumb: { width: 32, height: 32, borderRadius: radius.sm, overflow: 'hidden' },
   progress: { gap: space.xs, minWidth: 160 },
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4 },
