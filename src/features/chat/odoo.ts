@@ -233,6 +233,7 @@ export function messagesFromStore(data: unknown, myPartnerId: number): Message[]
       ...editedBody(text(raw.body)),
       starred: raw.starred === true,
       urgent: Array.isArray(raw.kaitech_chat_urgent_partner_ids) && raw.kaitech_chat_urgent_partner_ids.length > 0,
+      ...(ids(raw.partner_ids).includes(myPartnerId) ? { mentionsMe: true } : {}),
       pinnedAt: text(raw.pinned_at) || null,
       ...richField(raw, partners),
     });
