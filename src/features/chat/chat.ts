@@ -124,6 +124,7 @@ let outbox: Outbox | null = null;
 let realtime: Realtime | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let readTimers = new Map<number, ReturnType<typeof setTimeout>>();
+let awayFromBottom = new Set<number>();
 let teardown: (() => void)[] = [];
 let active = false;
 
@@ -297,7 +298,7 @@ function touchConversation(channelId: number, message: Message): boolean {
   const current = state.conversations[index];
   if (current.last && current.last.id > message.id) return true;
   const mine = message.authorId === state.partnerId;
-  const visible = active && state.openChannels.includes(channelId);
+  const visible = readingNow(channelId);
   const updated: Conversation = {
     ...current,
     activityAt: Math.max(current.activityAt, message.date),
@@ -362,7 +363,7 @@ function onNotifications(notifications: Notification[]) {
       if (own) void confirmSend(own.key, own.messageId);
       const known = touchConversation(channelId, messages[messages.length - 1]);
       if (!known) void refreshConversations();
-      if (active && state.openChannels.includes(channelId)) scheduleRead(channelId);
+      if (readingNow(channelId)) scheduleRead(channelId);
       continue;
     }
     if (notification.type === 'kaitech_chat.ticket') {
@@ -511,6 +512,7 @@ function stop() {
   reached = false;
   readTimers.forEach((timer) => clearTimeout(timer));
   readTimers = new Map();
+  awayFromBottom = new Set();
   teardown.forEach((undo) => undo());
   teardown = [];
 }
@@ -735,7 +737,8 @@ export function fillThreadFromCache(channelId: number) {
   patchThread(channelId, (latest) => ({ messages: mergeMessages(cached, latest.messages) }));
 }
 
-export function openThread(channelId: number, primed?: Message[]): () => void {
+export function openThread(channelId: number, primed?: Message[], atBottom = true): () => void {
+  if (!atBottom) awayFromBottom.add(channelId);
   set({ openChannels: [...state.openChannels, channelId] });
   if (!state.threads[channelId] && state.accountId) patchThread(channelId, { messages: primed ?? cachedMessages(state.accountId, channelId) });
   void loadLatest(channelId);
@@ -743,7 +746,22 @@ export function openThread(channelId: number, primed?: Message[]): () => void {
   return () => {
     const index = state.openChannels.indexOf(channelId);
     if (index >= 0) set({ openChannels: state.openChannels.filter((_, position) => position !== index) });
+    if (!state.openChannels.includes(channelId)) awayFromBottom.delete(channelId);
   };
+}
+
+export function setThreadAtBottom(channelId: number, atBottom: boolean) {
+  if (atBottom !== awayFromBottom.has(channelId)) return;
+  if (!atBottom) {
+    awayFromBottom.add(channelId);
+    return;
+  }
+  awayFromBottom.delete(channelId);
+  if (state.openChannels.includes(channelId)) scheduleRead(channelId);
+}
+
+function readingNow(channelId: number): boolean {
+  return active && state.openChannels.includes(channelId) && !awayFromBottom.has(channelId);
 }
 
 async function loadLatest(channelId: number) {
@@ -870,7 +888,7 @@ export async function loadOlder(channelId: number) {
 }
 
 function scheduleRead(channelId: number) {
-  if (!active || readTimers.has(channelId)) return;
+  if (!active || awayFromBottom.has(channelId) || readTimers.has(channelId)) return;
   readTimers.set(
     channelId,
     setTimeout(() => {
@@ -883,7 +901,7 @@ function scheduleRead(channelId: number) {
 async function markRead(channelId: number) {
   const current = client;
   const thread = state.threads[channelId];
-  if (!current || !thread || !state.openChannels.includes(channelId)) return;
+  if (!current || !thread || !readingNow(channelId)) return;
   const newest = thread.messages[thread.messages.length - 1]?.id;
   if (!newest) return;
   const mine = thread.members.find((member) => member.partnerId === state.partnerId);
