@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { defaultTabsSlotRender } from 'expo-router/ui';
 import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -67,7 +68,10 @@ export function useTabPremount(): TabName[] {
   }, []);
   useEffect(() => {
     if (!launched || !next) return;
-    const idle = requestIdleCallback(() => startTransition(() => setMounted((current) => (current.includes(next) ? current : [...current, next]))));
+    const idle = requestIdleCallback(() => {
+      router.prefetch(routes[next].href);
+      startTransition(() => setMounted((current) => (current.includes(next) ? current : [...current, next])));
+    });
     return () => cancelIdleCallback(idle);
   }, [launched, next]);
   return mounted;

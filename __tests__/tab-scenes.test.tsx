@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 let mockAccess = { role: null, capabilities: ['team'] };
+const mockPrefetch = jest.fn();
 
 jest.mock('react-native-reanimated', () => {
   const { View: Plain } = require('react-native');
@@ -25,6 +26,7 @@ jest.mock('react-native-reanimated', () => {
     withTiming: (value: unknown) => value,
   };
 });
+jest.mock('expo-router', () => ({ router: { prefetch: (href: string) => mockPrefetch(href) } }));
 jest.mock('expo-router/ui', () => {
   const { View: Plain } = require('react-native');
   return {
@@ -85,6 +87,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockAccess = { role: null, capabilities: ['team'] };
   rendered.mockClear();
+  mockPrefetch.mockClear();
   (global as { requestIdleCallback?: unknown }).requestIdleCallback = (callback: () => void) => setTimeout(callback, 1);
   (global as { cancelIdleCallback?: unknown }).cancelIdleCallback = (id: ReturnType<typeof setTimeout>) => clearTimeout(id);
 });
@@ -130,6 +133,7 @@ test('after launch the team tabs mount hidden, one per idle moment, without a pl
   expect(Object.keys(renders()).sort()).toEqual(['discovery', 'index']);
   await idle(3);
   expect(Object.keys(renders()).sort()).toEqual(['activity', 'discovery', 'index', 'mom']);
+  expect(mockPrefetch.mock.calls).toEqual([['/'], ['/discovery'], ['/mom'], ['/activity']]);
   expect(screen.queryByTestId('tab-placeholder')).toBeNull();
   expect(screen.getByTestId('screen-mom', { includeHiddenElements: true }).props.style).toEqual({ display: 'none' });
 });
@@ -143,4 +147,5 @@ test('a client account mounts only its own tabs in the background', async () => 
   });
   await idle(6);
   expect(Object.keys(renders()).sort()).toEqual(['home', 'index']);
+  expect(mockPrefetch.mock.calls).toEqual([['/home'], ['/']]);
 });
