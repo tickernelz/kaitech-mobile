@@ -21,6 +21,7 @@ import { RichMedia, richLabel } from './RichMedia';
 import { LONG_PRESS_MS, RichText } from './RichText';
 import { SwipeReply } from './SwipeReply';
 import { MediaAttachment } from './media/Tiles';
+import { LocalThumb } from './media/FileThumb';
 import { tileMax } from '../media/kind';
 import { VoiceNote } from './VoiceNote';
 import type { VoiceMeta } from '../voicePlayer';
@@ -448,7 +449,13 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   const name = file.voice ? t('composer.voiceLength', { length: duration(file.durationMs ?? 0) }) : file.name;
   const row = (
     <View style={[styles.file, styles.pendingFile, { backgroundColor: colors.surface }]}>
-      <Icon name={file.voice ? 'mic' : file.mimetype.startsWith('image/') ? 'image' : 'file'} color={colors.inkSoft} />
+      {file.voice ? (
+        <Icon name="mic" color={colors.inkSoft} />
+      ) : (
+        <View style={styles.pendingThumb} testID="pending-thumb">
+          <LocalThumb uri={file.uri} name={file.name} mimetype={file.mimetype} size="row" />
+        </View>
+      )}
       {progress === null ? (
         <Text variant="callout" numberOfLines={1} style={styles.flex}>
           {name}
@@ -555,6 +562,7 @@ const styles = StyleSheet.create({
   caption: { maxWidth: mediaWidth },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
   pendingFile: { minWidth: 200 },
+  pendingThumb: { width: 40, height: 40, borderRadius: radius.sm, overflow: 'hidden' },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   time: { fontWeight: '400' },
   removed: { fontStyle: 'italic' },

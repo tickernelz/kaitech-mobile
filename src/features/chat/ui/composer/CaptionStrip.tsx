@@ -1,29 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { Image, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { radius, space, stroke, useTheme } from '../../../../theme';
 import { Icon } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
 import { reach, touchTarget } from '../../../../ui/touch';
 import { captionLimit } from '../../captions';
+import { LocalThumb } from '../media/FileThumb';
 
 export type CaptionFile = { uri: string; name: string; mimetype: string; caption?: string };
 
 const tile = 72;
 const removeSize = 28;
-
-function Thumb({ file }: { file: CaptionFile }) {
-  const { colors } = useTheme();
-  if (file.mimetype.startsWith('image/')) return <Image source={{ uri: file.uri }} style={styles.thumb} accessibilityIgnoresInvertColors testID="caption-thumb" />;
-  return (
-    <View style={[styles.thumb, styles.iconThumb, { backgroundColor: colors.surface2 }]}>
-      <Icon name={file.mimetype.startsWith('video/') ? 'video' : 'file'} color={colors.inkSoft} />
-      <Text variant="label" tone="inkSoft" numberOfLines={1} style={styles.iconName}>
-        {file.name}
-      </Text>
-    </View>
-  );
-}
 
 export function CaptionStrip({
   files,
@@ -55,7 +43,7 @@ export function CaptionStrip({
                 onPress={() => onSelect(active ? null : file.uri)}
                 style={({ pressed }) => [styles.tile, { backgroundColor: colors.surface2, borderColor: active ? colors.primary : colors.line, opacity: pressed ? 0.8 : 1 }, active && styles.tileActive]}
                 testID={`caption-tile-${index}`}>
-                <Thumb file={file} />
+                <LocalThumb uri={file.uri} name={file.name} mimetype={file.mimetype} size="tile" />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -104,9 +92,6 @@ const styles = StyleSheet.create({
   item: { width: tile, gap: space.xs },
   tile: { width: tile, height: tile, borderRadius: radius.md, borderWidth: stroke.thin, overflow: 'hidden' },
   tileActive: { borderWidth: 2 },
-  thumb: { width: '100%', height: '100%' },
-  iconThumb: { alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: space.xs },
-  iconName: { maxWidth: '100%' },
   remove: { position: 'absolute', top: -space.xs, right: -space.xs, width: removeSize, height: removeSize, borderRadius: removeSize / 2, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
   under: { width: tile, textAlign: 'center' },
   field: { flexDirection: 'row', alignItems: 'flex-end', borderRadius: radius.md, borderWidth: stroke.thin, paddingLeft: space.md, minHeight: touchTarget },

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../../ui/IconButton';
@@ -78,7 +78,9 @@ export function MomHome() {
   const remove = useCallback((meeting: number, title: string) => setRemoving({ meeting, title }), []);
 
   const rows = meetings.data?.meetings ?? [];
-  const staged = useStaged(rows.length, firstRows, laterRows);
+  const [shownOnce, setShownOnce] = useState(false);
+  useFocusEffect(useCallback(() => setShownOnce(true), []));
+  const staged = useStaged(shownOnce ? rows.length : Math.min(rows.length, firstRows), firstRows, laterRows);
   const days = groupByDay(rows.slice(0, staged));
   const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
