@@ -539,14 +539,9 @@ function MembersTab({
       {members.map((member) => {
         const actions = can ? memberActions(member, can) : [];
         const tappable = picking ? !member.isSelf && !member.isAgent && member.role !== null : actions.length > 0 || (!member.isSelf && !member.isAgent);
-        return (
-          <Pressable
-            key={member.memberId}
-            accessibilityRole={tappable ? 'button' : undefined}
-            accessibilityLabel={[member.name, member.role === 'owner' || member.role === 'admin' ? t(`members.role.${member.role}`) : '', member.isAgent ? t('info.coworker') : '', member.isSelf ? t('info.you') : ''].filter(Boolean).join(', ')}
-            onPress={tappable ? () => void act(member) : undefined}
-            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
-            testID={'chat-info-member-' + member.partnerId}>
+        const label = [member.name, member.role === 'owner' || member.role === 'admin' ? t(`members.role.${member.role}`) : '', member.isAgent ? t('info.coworker') : '', member.isSelf ? t('info.you') : ''].filter(Boolean).join(', ');
+        const content = (
+          <>
             <Avatar name={member.name} seed={member.partnerId} size={40} partnerId={member.partnerId} />
             <View style={styles.flex}>
               <Text variant="body">{member.name}</Text>
@@ -569,7 +564,23 @@ function MembersTab({
                 </Text>
               </View>
             ) : null}
+          </>
+        );
+        const testID = `chat-info-member-${member.partnerId}`;
+        return tappable ? (
+          <Pressable
+            key={member.memberId}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={() => void act(member)}
+            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
+            testID={testID}>
+            {content}
           </Pressable>
+        ) : (
+          <View key={member.memberId} accessible accessibilityLabel={label} style={styles.row} testID={testID}>
+            {content}
+          </View>
         );
       })}
       {busy ? <ActivityIndicator color={colors.primary} style={styles.pad} /> : left > 0 ? (
