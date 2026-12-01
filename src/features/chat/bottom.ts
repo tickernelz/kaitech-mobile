@@ -2,6 +2,7 @@ import type { Message } from './types';
 
 export const enterBottom = 80;
 export const leaveBottom = 200;
+export const burstMs = 300;
 
 const systemTypes = new Set(['notification', 'user_notification']);
 
@@ -15,6 +16,10 @@ export function lineKnown(oldestLoaded: number | undefined, seenUpTo: number, fr
 
 export function opensAtLine(lineIndex: number | null, view: { first: number; last: number }): boolean {
   return lineIndex !== null && (lineIndex < view.first || lineIndex > view.last);
+}
+
+export function glidesTo(previousArrival: number | null, now: number): boolean {
+  return previousArrival === null || now - previousArrival >= burstMs;
 }
 
 export type Place = { at: boolean; held: boolean };

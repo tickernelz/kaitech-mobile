@@ -1,4 +1,4 @@
-import { atBottomAfter, enterBottom, leaveBottom, lineKnown, newMessageLine, opensAtLine, placeAfterScroll, seenSince, unseenSince } from '../src/features/chat/bottom';
+import { atBottomAfter, burstMs, enterBottom, glidesTo, leaveBottom, lineKnown, newMessageLine, opensAtLine, placeAfterScroll, seenSince, unseenSince } from '../src/features/chat/bottom';
 import type { Message } from '../src/features/chat/types';
 
 const me = 3;
@@ -17,6 +17,15 @@ describe('being at the bottom of a thread', () => {
     expect(placeAfterScroll(jumping, 0)).toEqual(jumping);
     expect(placeAfterScroll(jumping, leaveBottom + 1)).toEqual({ at: false, held: false });
     expect(placeAfterScroll({ at: false, held: false }, 0)).toEqual({ at: true, held: false });
+  });
+});
+
+describe('following new messages at the bottom', () => {
+  it('glides to a single new message and jumps without animation when the next one arrives within the burst window', () => {
+    expect(glidesTo(null, 5000)).toBe(true);
+    expect(glidesTo(5000, 5000 + burstMs)).toBe(true);
+    expect(glidesTo(5000, 5000 + burstMs - 1)).toBe(false);
+    expect(glidesTo(5000, 5100)).toBe(false);
   });
 });
 

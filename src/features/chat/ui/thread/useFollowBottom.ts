@@ -2,7 +2,7 @@ import type { FlashListRef } from '@shopify/flash-list';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { setThreadAtBottom } from '../../chat';
-import { placeAfterScroll } from '../../bottom';
+import { glidesTo, placeAfterScroll } from '../../bottom';
 
 const glideSettleMs = 700;
 
@@ -26,6 +26,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const glide = useRef(false);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNewest = useRef(newest);
+  const lastArrival = useRef<number | null>(null);
   const [away, setAway] = useState(!startsAtBottom);
   const [far, setFar] = useState(false);
   const farNow = useRef(false);
@@ -110,8 +111,20 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const onContentSize = useCallback(() => {
     const grew = newest !== lastNewest.current;
     lastNewest.current = newest;
-    if (atBottom.current || gliding.current) follow(grew);
-  }, [follow, newest]);
+    if (!atBottom.current && !gliding.current) return;
+    if (!grew) {
+      follow(false);
+      return;
+    }
+    const now = Date.now();
+    const glides = glidesTo(lastArrival.current, now);
+    lastArrival.current = now;
+    if (!glides) {
+      glide.current = false;
+      stopGlide();
+    }
+    follow(glides);
+  }, [follow, newest, stopGlide]);
 
   const onResize = useCallback(() => {
     if (atBottom.current && !gliding.current) follow(false);
