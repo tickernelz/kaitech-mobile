@@ -2,6 +2,21 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.25.2 - 2026-12-01
+
+### Fixed
+
+- A sheet of choices puts a destructive choice last, set apart by a line, after the plain ones and before Cancel. In a member's actions in Chat info that order is now Send a message, Make or Take admin, Make owner, then Remove from group in red, the same as the web menu; before, Remove came first with the same weight as the rest. The Coworker's reply mode lists Off last, and the live-location durations read 15 min, 1 h, 8 h (#264, ZHA-8450).
+- The quick action in Chat info reads "Mute notifications" ("Bisukan notifikasi") instead of "Mute", so it is not mistaken for the Coworker's own mute in Settings (#264, ZHA-8450).
+- At a large system font Chat info keeps every label whole: the quick actions wrap into two columns and the tabs sit in a row that scrolls when it does not fit, each still 48 dp tall. On the Mblu 21 at the largest font (2.0) every control measures 48 dp or more, the two header icons included through their touch area (#264, ZHA-8450).
+- TalkBack reads the chat header as one button, "<name>, chat info" ("<nama>, info chat"), and reads your own row in Members with its badge ("..., Owner, You"); before, that row was a disabled control TalkBack skipped. Rows that have no action no longer light up when pressed (#264, ZHA-8450).
+
+### Known gaps
+
+- Large system font and TalkBack were checked on Android (Mblu 21) only; iOS is not checked on a device.
+
+The reference screens are unchanged: none shows Chat info or a sheet of choices, and the thread header only changed what TalkBack reads.
+
 ## 0.25.1 - 2026-12-01
 
 ### Fixed
