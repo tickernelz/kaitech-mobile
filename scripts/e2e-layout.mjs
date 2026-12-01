@@ -252,7 +252,7 @@ async function checkBubbles(sent) {
     list = find(dump(), 'thread-list');
   }
   if (!list) return failures.push('bubbles: no thread-list');
-  sleep(2000);
+  await waitStill(['thread-list', 'composer', 'composer-row']);
   checkComposerGap();
   const seen = new Map();
   for (let round = 0; round < 12 && seen.size < sent.length; round++) {
@@ -340,6 +340,20 @@ function waitFor(id, present = true) {
 }
 
 const shown = (node) => node && node.right - node.left > 1 && node.bottom - node.top > 1;
+
+async function waitStill(ids, rounds = 3) {
+  let last = '';
+  let same = 0;
+  for (let attempt = 0; attempt < 30 && same < rounds; attempt++) {
+    const tree = dump();
+    const nodes = ids.map((id) => find(tree, id));
+    const now = nodes.every(Boolean) ? nodes.map(box).join('|') : '';
+    same = now && now === last ? same + 1 : 0;
+    last = now;
+    if (same < rounds) sleep(300);
+  }
+  return last;
+}
 
 function imeTop() {
   const ime = adb('shell', 'dumpsys', 'window', 'displays').match(/type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\][^\n]*visible=true/);
