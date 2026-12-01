@@ -197,13 +197,10 @@ function checkComposerGap() {
   if (!navBar) return failures.push('composer: no navigationBars frame in dumpsys window displays');
   if (Number(navBar[2]) >= Number(navBar[4])) return lines.push('composer: the navigation bar has no height on this screen');
   const navTop = Number(navBar[2]);
-  const bottoms = [...walk(screen)]
-    .filter((node) => node !== composer && node.bottom > node.top && node.right > node.left && (node.text || node.clickable || node.id?.startsWith('composer-')))
-    .filter((node) => node.left >= composer.left && node.right <= composer.right && node.top >= composer.top && node.bottom <= composer.bottom)
-    .filter((node) => node.id !== 'composer-float')
-    .map((node) => node.bottom);
+  const controls = [...walk(composer)].filter((node) => node.bottom > node.top && node.right > node.left && (node.text || node.clickable || node.id?.startsWith('composer-')) && node.id !== 'composer-float');
+  const bottoms = controls.map((node) => node.bottom);
   if (!bottoms.length) return failures.push('composer: the composer has no visible control');
-  const lowestNode = [...walk(screen)].filter((node) => node !== composer && node.bottom === Math.max(...bottoms))[0];
+  const lowestNode = controls.filter((node) => node.bottom === Math.max(...bottoms))[0];
   const lowest = Math.max(...bottoms);
   const gap = dp(navTop - lowest);
   lines.push(`composer: box ${box(composer)}, row ${box(find(screen, 'composer-row'))}, float ${box(find(screen, 'composer-float'))}, lowest control ${lowestNode?.id ?? lowestNode?.cls ?? '?'} ${lowestNode?.text ? JSON.stringify(lowestNode.text.slice(0, 30)) : ''} ${lowestNode ? box(lowestNode) : ''}, ends at ${lowest}px, ${gap}dp above the navigation bar at ${navTop}px`);
