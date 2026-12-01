@@ -102,7 +102,7 @@
     "showLess": "Lebih sedikit",
     "urgent": "Mendesak",
     "agentTag": "Agent",
-    "openInfo": "Buka info chat {{name}}"
+    "openInfo": "{{name}}, info chat"
   },
   "composer": {
     "voiceLength": "Pesan suara · {{length}}",
@@ -782,8 +782,8 @@
     "call": "Telepon",
     "find": "Cari",
     "copyLink": "Salin tautan",
-    "mute": "Bisukan",
-    "unmute": "Bunyikan",
+    "mute": "Bisukan notifikasi",
+    "unmute": "Bunyikan notifikasi",
     "linkCopied": "Tautan disalin. Hanya orang di percakapan ini yang bisa membukanya.",
     "offline": "Tidak ada koneksi. Menampilkan data yang dimuat pukul {{time}}.",
     "retry": "Coba lagi",

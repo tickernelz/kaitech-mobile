@@ -95,6 +95,20 @@ describe('other dialogs', () => {
     expect(await settle(cancelled)).toBeNull();
   });
 
+  it('puts a destructive choice last, before Cancel and set apart, whatever order it was given in', async () => {
+    await render(<DialogLayer root />);
+    const choices = [
+      { key: 'remove', label: 'Remove from group', tone: 'danger' as const },
+      { key: 'message', label: 'Send a message', tone: 'plain' as const },
+      { key: 'admin', label: 'Make admin', tone: 'plain' as const },
+    ];
+    const { answer } = await ask(() => choose({ title: 'Ayu', choices, testID: 'member-actions' }));
+    expect(screen.getAllByRole('button').map((button) => button.props.testID)).toEqual(['member-actions-message', 'member-actions-admin', 'member-actions-remove', 'member-actions-cancel']);
+    expect(screen.getByTestId('member-actions-split')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('member-actions-cancel'));
+    expect(await settle(answer)).toBeNull();
+  });
+
   it('prompt returns the typed text, keeps confirm off while a required field is empty, and returns null on cancel', async () => {
     await render(<DialogLayer root />);
     const { answer: typed } = await ask(() => prompt({ title: 'Rename', input: { label: 'Name', required: true }, confirm: 'Save', testID: 'rename' }));
