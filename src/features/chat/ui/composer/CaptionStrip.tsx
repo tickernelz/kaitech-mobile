@@ -4,7 +4,7 @@ import { radius, space, stroke, useTheme } from '../../../../theme';
 import { Icon } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
-import { reach, touchTarget } from '../../../../ui/touch';
+import { platformReach, touchTarget } from '../../../../ui/touch';
 import { captionLimit } from '../../captions';
 import { LocalThumb } from '../media/FileThumb';
 
@@ -12,6 +12,7 @@ export type CaptionFile = { uri: string; name: string; mimetype: string; caption
 
 const tile = 72;
 const removeSize = 28;
+const removeOverhang = (platformReach - removeSize) / 2 + space.xs;
 
 export function CaptionStrip({
   files,
@@ -31,7 +32,7 @@ export function CaptionStrip({
   const open = files.find((file) => file.uri === selected) ?? null;
   return (
     <View style={styles.box} testID="caption-strip">
-      <ScrollView horizontal contentContainerStyle={styles.strip} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {files.map((file, index) => {
           const active = file.uri === selected;
           return (
@@ -45,14 +46,10 @@ export function CaptionStrip({
                 testID={`caption-tile-${index}`}>
                 <LocalThumb uri={file.uri} name={file.name} mimetype={file.mimetype} size="tile" />
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('composer.removeFile', { name: file.name })}
-                hitSlop={reach(removeSize)}
-                onPress={() => onRemove(file.uri)}
-                style={[styles.remove, { backgroundColor: colors.surface, borderColor: colors.line }]}
-                testID={`caption-remove-${index}`}>
-                <Icon name="close" size={16} color={colors.ink} />
+              <Pressable accessibilityRole="button" accessibilityLabel={t('composer.removeFile', { name: file.name })} onPress={() => onRemove(file.uri)} style={styles.remove} testID={`caption-remove-${index}`}>
+                <View style={[styles.removeDot, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                  <Icon name="close" size={16} color={colors.ink} />
+                </View>
               </Pressable>
               <Text variant="label" tone={file.caption ? 'ink' : 'inkSoft'} numberOfLines={1} style={styles.under} importantForAccessibility="no">
                 {file.caption || t('composer.captionShort')}
@@ -88,11 +85,11 @@ export function CaptionStrip({
 
 const styles = StyleSheet.create({
   box: { gap: space.sm },
-  strip: { gap: space.sm, paddingTop: space.xs, paddingRight: space.xs },
-  item: { width: tile, gap: space.xs },
+  item: { width: tile + removeOverhang, paddingTop: removeOverhang, gap: space.xs },
   tile: { width: tile, height: tile, borderRadius: radius.md, borderWidth: stroke.thin, overflow: 'hidden' },
   tileActive: { borderWidth: 2 },
-  remove: { position: 'absolute', top: -space.xs, right: -space.xs, width: removeSize, height: removeSize, borderRadius: removeSize / 2, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 0, right: 0, width: platformReach, height: platformReach, alignItems: 'center', justifyContent: 'center' },
+  removeDot: { width: removeSize, height: removeSize, borderRadius: removeSize / 2, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
   under: { width: tile, textAlign: 'center' },
   field: { flexDirection: 'row', alignItems: 'flex-end', borderRadius: radius.md, borderWidth: stroke.thin, paddingLeft: space.md, minHeight: touchTarget },
   input: { flex: 1, fontSize: 16, lineHeight: 22, maxHeight: 88, paddingVertical: (touchTarget - 22) / 2 },
