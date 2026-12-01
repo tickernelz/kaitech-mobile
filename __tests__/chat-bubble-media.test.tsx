@@ -111,11 +111,8 @@ describe('attachments inside a message bubble', () => {
     });
   });
 
-  it('shows the whole width of the square server thumbnail of a PDF, so its title is not cut', () => {
-    const rendered = bubble(message(21, [captionedPdf]), false, 'show');
-    const page = rendered.root.findAll((node) => node.props.testID === 'pdf-preview' && typeof node.props.onLoad === 'function')[0];
-    act(() => page.props.onLoad({ nativeEvent: { source: { width: 256, height: 256, uri: 'x' } } }));
-    const box = measureRendered(rendered.toJSON(), mblu21);
+  it('draws the square server thumbnail of a PDF at full card width from the first frame, so its title is not cut and the row never shifts', () => {
+    const box = laid(message(21, [captionedPdf]), false, 'show', mblu21);
     const card = box['media-pdf'];
     expect(box['pdf-preview'].width).toBe(card.width - 2 * stroke.thin);
     expect(box['pdf-preview'].height).toBe(box['pdf-preview'].width);

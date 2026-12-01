@@ -24,6 +24,7 @@ import { fileLooks, FormatMark } from './FileThumb';
 type TileProps = { attachment: Attachment; origin: string; width: number; onOpen: () => void };
 
 const pageRatio = 1 / Math.SQRT2;
+const serverPageRatio = 1;
 
 function Shape({ size }: { size: { width: number; height: number } }) {
   return <View style={[styles.shape, { aspectRatio: size.width / size.height }]} />;
@@ -240,9 +241,8 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
   const local = meta.preview ? cacheFile(meta.preview).uri : null;
   const remote = local ? null : serverThumbnail(origin, attachment);
   const [pageFailed, setPageFailed] = useState<string | null>(null);
-  const [drawn, setDrawn] = useState<{ for: string; ratio: number } | null>(null);
   const preview = local ?? remote;
-  const ratio = (preview && drawn?.for === preview ? drawn.ratio : null) ?? (meta.width && meta.height ? meta.width / meta.height : pageRatio);
+  const ratio = remote ? serverPageRatio : meta.width && meta.height ? meta.width / meta.height : pageRatio;
   const look = fileLooks.pdf;
   return (
     <Pressable
@@ -259,10 +259,6 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
             source={{ uri: preview, ...(remote && cookie ? { headers: cookie } : {}) }}
             style={[styles.shape, { aspectRatio: ratio }]}
             resizeMode="cover"
-            onLoad={(event) => {
-              const { width: shownWidth, height: shownHeight } = event.nativeEvent.source;
-              if (shownWidth > 0 && shownHeight > 0) setDrawn({ for: preview, ratio: shownWidth / shownHeight });
-            }}
             onError={() => setPageFailed(preview)}
             testID="pdf-preview"
           />
