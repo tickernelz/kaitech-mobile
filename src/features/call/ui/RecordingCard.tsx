@@ -114,7 +114,7 @@ export function RecordingCard({ recordingId, mine }: { recordingId: number; mine
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: 14, minHeight: 56, minWidth: 220 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: 14, minHeight: 56, width: 220, maxWidth: '100%' },
   icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
   bold: { fontWeight: '600' },

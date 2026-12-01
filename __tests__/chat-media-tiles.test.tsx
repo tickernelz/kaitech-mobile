@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { createElement } from 'react';
 import type { Attachment } from '../src/features/chat/types';
 import type { FileStatus } from '../src/features/chat/media/download';
+import { measureRendered } from './fixtures/measure';
 
 const mockStatus = new Map<number, FileStatus>();
 const mockFetch = jest.fn(async () => ({ uri: 'file:///cache/x' }));
@@ -44,6 +45,11 @@ function attachment(id: number, name: string, mimetype: string, extra: Partial<A
   return { id, name, mimetype, size: 2048, voice: false, accessToken: null, checksum: `c${id}`, url: null, ...extra };
 }
 
+function photoTile() {
+  const { width, height } = measureRendered(screen.toJSON(), 260)['media-photo'];
+  return { width, height };
+}
+
 function show(item: Attachment, gallery: Attachment[] = []) {
   return render(
     createElement(GalleryContext.Provider, { value: () => gallery }, createElement(MediaAttachment, { attachment: item, origin: 'https://lab0', mine: false, siblings: [item], width: 260 })),
@@ -63,7 +69,7 @@ describe('a photo in the chat', () => {
     const before = attachment(1, 'a.jpg', 'image/jpeg');
     const photo = attachment(2, 'portrait.jpg', 'image/jpeg', { media: { width: 1080, height: 1920 } });
     await show(photo, [before, photo]);
-    expect(screen.getByTestId('media-photo')).toHaveStyle({ width: 192, height: 320 });
+    expect(photoTile()).toEqual({ width: 192, height: 320 });
     await fireEvent.press(screen.getByTestId('media-photo'));
     expect(mockPush).toHaveBeenCalledWith('/media');
     expect(viewerSession()).toMatchObject({ accountId: 'A', index: 1, items: [before, photo] });
@@ -71,7 +77,7 @@ describe('a photo in the chat', () => {
 
   it('draws the server placeholder in the true shape until the picture fades in', async () => {
     await show(attachment(7, 'wide.jpg', 'image/jpeg', { media: { width: 1920, height: 1080, thumbhash: '1QcSHQRnh493V4dIh4eXh1h4kJUI' } }));
-    expect(screen.getByTestId('media-photo')).toHaveStyle({ width: 260, height: 146 });
+    expect(photoTile()).toEqual({ width: 260, height: 146 });
     expect(JSON.stringify(screen.getByTestId('media-photo-image').props.placeholder)).toContain('thumbhash:/1QcSHQRnh493V4dIh4eXh1h4kJUI');
     expect(JSON.stringify(screen.getByTestId('media-photo-image').props.transition)).toContain('120');
   });
@@ -79,7 +85,7 @@ describe('a photo in the chat', () => {
   it('keeps the same tile without a placeholder from an older server, and does not fade under Reduce Motion', async () => {
     mockReduced = true;
     await show(attachment(8, 'old.jpg', 'image/jpeg', { media: { width: 1920, height: 1080 } }));
-    expect(screen.getByTestId('media-photo')).toHaveStyle({ width: 260, height: 146 });
+    expect(photoTile()).toEqual({ width: 260, height: 146 });
     expect(JSON.stringify(screen.getByTestId('media-photo-image').props.placeholder ?? null)).not.toContain('thumbhash');
     expect(screen.getByTestId('media-photo-image').props.transition ?? null).toBeNull();
     mockReduced = false;

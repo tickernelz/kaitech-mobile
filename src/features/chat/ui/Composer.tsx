@@ -11,6 +11,7 @@ import { duration, easing, spring, useMotion } from '../../../theme/motion';
 import { GlassCapsule, useGlassShadow } from '../../../ui/GlassCapsule';
 import { haptic } from '../../../ui/haptic';
 import { Text } from '../../../ui/Text';
+import { fileBubbles } from '../captions';
 import { chatClient, notifyTyping, send, useChat, type Outgoing } from '../chat';
 import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, type Canned } from '../composerExtras';
 import { hasFeature } from '../features';
@@ -324,6 +325,8 @@ export const Composer = forwardRef<
     setFiles(rest);
   };
 
+  const inputLabel = files.length < 2 ? t('composer.placeholder') : !urgent && fileBubbles(files).length > 1 ? t('composer.messageAfterFiles') : t('composer.captionAll');
+
   const setCaption = (uri: string, caption: string) => setFiles((current) => current.map((file) => (file.uri === uri ? { ...file, caption } : file)));
 
   const pickFrom = async (source: AttachSource) => {
@@ -591,14 +594,14 @@ export const Composer = forwardRef<
                       markup.inputProps.onFocus();
                     }}
                     onBlur={markup.inputProps.onBlur}
-                    placeholder={files.length > 1 ? t('composer.captionAll') : t('composer.placeholder')}
+                    placeholder={inputLabel}
                     placeholderTextColor={colors.inkSoft}
                     multiline
                     disableFullscreenUI
                     submitBehavior={hardwareSubmit ? 'submit' : 'newline'}
                     returnKeyType={hardwareSubmit ? 'send' : 'default'}
                     onSubmitEditing={hardwareSubmit ? submit : undefined}
-                    accessibilityLabel={files.length > 1 ? t('composer.captionAll') : t('composer.placeholder')}
+                    accessibilityLabel={inputLabel}
                     testID="composer-input"
                     style={[styles.input, { color: colors.ink }]}
                   />

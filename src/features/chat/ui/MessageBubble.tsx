@@ -31,6 +31,9 @@ import { callState, startCall } from '../../call/call';
 import { conversationById, getChat } from '../chat';
 import { Avatar } from './Avatar';
 import { AgentSaid } from './coworker/Cards';
+import { Fold } from './Fold';
+import { useFoldLines, useFoldProbe } from './foldProbe';
+import { CAPTION_LESS, PHONE_LINES, setFoldOpen, useFoldState, type FoldState } from '../fold';
 import type { AgentCard, CardStore } from '../coworker';
 import { reachBelow, touchTarget } from '../../../ui/touch';
 
@@ -45,7 +48,7 @@ export const tailReach = 8;
 const tailWidth = tailReach + radius.card;
 const tailHeight = radius.card;
 
-const mediaWidth = Math.min(tileMax.width, Math.round(readableWidth * 0.8) - 2 * space.md);
+const mediaWidth = tileMax.width;
 
 const labels = new WeakMap<Message, { key: string; label: string }>();
 
@@ -55,12 +58,23 @@ function remember(message: Message, key: string, parts: (string | null | undefin
   return label;
 }
 
-function FileCaption({ text, mine, testID }: { text: string; mine: boolean; testID: string }) {
+function CaptionText({ text, mine, testID }: { text: string; mine: boolean; testID: string }) {
   const { colors } = useTheme();
+  const probe = useFoldProbe();
+  const lines = useFoldLines();
   return (
-    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID}>
+    <Text variant="callout" style={[styles.caption, { color: mine ? colors.selectInk : colors.ink }]} testID={testID} numberOfLines={lines?.('caption')} onTextLayout={probe?.text('caption')}>
       {text}
     </Text>
+  );
+}
+
+function FileCaption({ foldKey, text, mine, testID }: { foldKey: string; text: string; mine: boolean; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <Fold foldKey={foldKey} text={text} base={PHONE_LINES - CAPTION_LESS} line={typography.callout.lineHeight} fill={mine ? colors.select : colors.surface}>
+      <CaptionText text={text} mine={mine} testID={testID} />
+    </Fold>
   );
 }
 
@@ -81,7 +95,7 @@ export function Attachments({ attachments, origin, mine, meta }: { attachments: 
         attachment.caption ? (
           <View key={attachment.id} style={styles.captioned}>
             {attachmentView(attachment, attachments, origin, mine, meta)}
-            <FileCaption text={attachment.caption} mine={mine} testID={`caption-${attachment.id}`} />
+            <FileCaption foldKey={`a${attachment.id}`} text={attachment.caption} mine={mine} testID={`caption-${attachment.id}`} />
           </View>
         ) : (
           attachmentView(attachment, attachments, origin, mine, meta, attachment.id)
@@ -101,6 +115,7 @@ function Frame({
   bare,
   tail = false,
   interactive = false,
+  fold,
 }: {
   mine: boolean;
   children: ReactNode;
@@ -111,19 +126,29 @@ function Frame({
   bare?: boolean;
   tail?: boolean;
   interactive?: boolean;
+  fold?: { key: string; state: FoldState; label: string };
 }) {
   const { colors } = useTheme();
   const fill = mine ? colors.select : colors.surface;
   const edge = mine && !failed ? null : failed ? colors.danger : colors.line;
+  const folding = fold && fold.state !== 'plain' ? fold : null;
+  const actions = [...(onLongPress ? [{ name: 'longpress' }] : []), ...(folding ? [{ name: 'fold', label: folding.label }] : [])];
   return (
     <Pressable
       onLongPress={onLongPress}
       delayLongPress={LONG_PRESS_MS}
       accessible={!interactive}
       accessibilityLabel={label}
-      accessibilityHint={onLongPress ? undefined : undefined}
-      accessibilityActions={onLongPress ? [{ name: 'longpress' }] : undefined}
-      onAccessibilityAction={onLongPress ? () => onLongPress() : undefined}
+      accessibilityState={folding ? { expanded: folding.state === 'open' } : undefined}
+      accessibilityActions={actions.length ? actions : undefined}
+      onAccessibilityAction={
+        actions.length
+          ? (event) => {
+              if (event.nativeEvent.actionName === 'fold' && folding) setFoldOpen(folding.key, folding.state === 'folded');
+              else onLongPress?.();
+            }
+          : undefined
+      }
       testID={testID}
       style={[styles.bubble, bare ? [styles.bare, failed && { borderColor: colors.danger }] : [edge ? { borderColor: edge } : styles.plain, { backgroundColor: fill }]]}>
       {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} line={edge ? stroke.thin : 0} />}
@@ -252,6 +277,8 @@ export const MessageBubble = memo(function MessageBubble({
     haptic.start();
     onLongPress(message);
   }, [onLongPress, message]);
+  const foldKey = `m${message.id}`;
+  const foldState = useFoldState(foldKey);
   const removed = isRemoved(message);
   const shownBody = message.translated && message.translation ? message.translation.body : message.body;
   const blocks = removed ? [] : bodyBlocks(shownBody);
@@ -320,7 +347,7 @@ export const MessageBubble = memo(function MessageBubble({
           readState === 'read' ? t('thread.read') : readState === 'sent' ? t('thread.sent') : '',
         ]);
   const frame = (
-      <Frame mine={mine} onLongPress={hold} label={label} testID={`bubble-${message.id}`} tail={tail} bare={rich !== undefined && 'sticker' in rich && !quote} interactive={rich !== undefined && ('poll' in rich || 'location' in rich)}>
+      <Frame mine={mine} onLongPress={hold} label={label} testID={`bubble-${message.id}`} tail={tail} fold={{ key: foldKey, state: foldState, label: foldState === 'open' ? t('thread.showLess') : t('thread.readMore') }} bare={rich !== undefined && 'sticker' in rich && !quote} interactive={rich !== undefined && ('poll' in rich || 'location' in rich)}>
         {(showAuthor || (agent && agentTag)) && !mine ? (
           <View style={styles.authorRow}>
             {showAuthor ? (
@@ -349,11 +376,15 @@ export const MessageBubble = memo(function MessageBubble({
             <RichMedia rich={rich} origin={origin} messageId={message.id} testID={`rich-${message.id}`} />
           )
         ) : agent && !removed && !message.translated ? (
-          <AgentSaid store={agent} messageId={message.id}>
-            {blocks.length ? <RichText blocks={blocks} color={colors.ink} tint={colors.surface2} onLongPress={hold} /> : null}
-          </AgentSaid>
+          <Fold foldKey={foldKey} text={shownBody} base={PHONE_LINES} line={typography.body.lineHeight} fill={colors.surface}>
+            <AgentSaid store={agent} messageId={message.id}>
+              {blocks.length ? <RichText blocks={blocks} color={colors.ink} tint={colors.surface2} onLongPress={hold} /> : null}
+            </AgentSaid>
+          </Fold>
         ) : blocks.length ? (
-          <RichText blocks={blocks} color={mine ? colors.selectInk : colors.ink} tint={mine ? colors.surface : colors.surface2} onLongPress={hold} />
+          <Fold foldKey={foldKey} text={shownBody} base={PHONE_LINES} line={typography.body.lineHeight} fill={mine ? colors.select : colors.surface}>
+            <RichText blocks={blocks} color={mine ? colors.selectInk : colors.ink} tint={mine ? colors.surface : colors.surface2} onLongPress={hold} />
+          </Fold>
         ) : null}
         {message.translated && message.translation ? (
           <Text variant="label" tone="inkFaint" testID={`translated-${message.id}`}>
@@ -448,7 +479,7 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   const progress = useUploadProgress(file.key);
   const name = file.voice ? t('composer.voiceLength', { length: duration(file.durationMs ?? 0) }) : file.name;
   const row = (
-    <View style={[styles.file, styles.pendingFile, { backgroundColor: colors.surface }]}>
+    <View style={[styles.file, { backgroundColor: colors.surface }]}>
       {file.voice ? (
         <Icon name="mic" color={colors.inkSoft} />
       ) : (
@@ -471,7 +502,7 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   return (
     <View style={styles.captioned}>
       {row}
-      <FileCaption text={file.caption} mine testID="pending-caption" />
+      <FileCaption foldKey={`p${file.key}`} text={file.caption} mine testID="pending-caption" />
     </View>
   );
 }
@@ -561,7 +592,6 @@ const styles = StyleSheet.create({
   captioned: { gap: space.xs, paddingBottom: space.xs },
   caption: { maxWidth: mediaWidth },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
-  pendingFile: { minWidth: 200 },
   pendingThumb: { width: 40, height: 40, borderRadius: radius.sm, overflow: 'hidden' },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   time: { fontWeight: '400' },

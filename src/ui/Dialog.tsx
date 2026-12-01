@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Modal, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { radius, space, stroke, useTheme } from '../theme';
@@ -58,7 +58,7 @@ function DialogView({ dialog }: { dialog: OpenDialog }) {
   const id = dialog.testID ?? 'dialog';
   const primary = [...dialog.choices].reverse().find((choice) => choice.tone !== 'cancel' && choice.tone !== 'plain');
   const stacked = dialog.choices.length > 2 || dialog.choices.some((choice) => choice.label.length > shortLabel);
-  const rank = (choice: DialogChoice) => (choice.tone === 'cancel' ? 2 : choice === primary ? 0 : 1);
+  const rank = (choice: DialogChoice) => ({ primary: 0, plain: 1, danger: 2, cancel: 3 })[choice.tone ?? 'primary'];
   const choices = stacked ? [...dialog.choices].sort((a, b) => rank(a) - rank(b)) : dialog.choices;
   const blocked = (choice: DialogChoice) => !!dialog.input?.required && choice.tone !== 'cancel' && !text.trim();
   const dismiss = () => answerDialog(dialog.id, null);
@@ -123,8 +123,11 @@ function DialogView({ dialog }: { dialog: OpenDialog }) {
             ) : null}
           </ScrollView>
           <View style={[styles.actions, stacked ? styles.column : styles.row]}>
-            {choices.map((choice) => (
-              <DialogButton key={choice.key} choice={choice} disabled={blocked(choice)} onPress={() => pick(choice)} stretch={!stacked} testID={`${id}-${choice.key}`} />
+            {choices.map((choice, index) => (
+              <Fragment key={choice.key}>
+                {stacked && choice.tone === 'danger' && index > 0 && choices[index - 1].tone !== 'danger' ? <View style={[styles.split, { backgroundColor: colors.line }]} testID={`${id}-split`} /> : null}
+                <DialogButton choice={choice} disabled={blocked(choice)} onPress={() => pick(choice)} stretch={!stacked} testID={`${id}-${choice.key}`} />
+              </Fragment>
             ))}
           </View>
         </View>
@@ -145,4 +148,5 @@ const styles = StyleSheet.create({
   column: { flexDirection: 'column' },
   button: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: space.sm, alignItems: 'center', justifyContent: 'center' },
   buttonLabel: { textAlign: 'center' },
+  split: { height: stroke.thin, marginVertical: space.xs },
 });

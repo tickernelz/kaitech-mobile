@@ -146,6 +146,35 @@ for asset in .maestro/assets/device/*; do
 done
 adb shell dumpsys package io.kaitech.mobile | grep -E 'versionCode|versionName' | head -2 | tee "$out/installed.txt"
 
+app_links() { adb shell pm get-app-links --user 0 io.kaitech.mobile | tr -d '\r'; }
+link_state() { app_links | awk -v domain="$1:" '!found && $1 == domain { print $2; found = 1 }'; }
+link_selected() { app_links | awk -v domain="$1" '/Enabled:/ { on = 1; next } /Disabled:/ { on = 0 } on && $1 == domain { found = 1 } END { exit !found }'; }
+open_sign_in_links() {
+  local host="$1" log="$out/app-links.txt" state="" waited=0 pass signatures
+  for pass in install re-verify; do
+    [ "$pass" = install ] || adb shell pm verify-app-links --re-verify io.kaitech.mobile
+    for _ in $(seq 1 30); do
+      state="$(link_state "$host")"
+      [ "$state" = verified ] && break 2
+      sleep 2
+      waited=$((waited + 2))
+    done
+    echo "$host still ${state:-missing} ${waited}s after $pass" | tee -a "$log"
+  done
+  echo "$host ${state:-missing} after ${waited}s" | tee -a "$log"
+  app_links >> "$log"
+  [ "$state" = verified ] && return
+  signatures="$(app_links | awk '!found && sub(/^ *Signatures: \[/, "") && sub(/\]$/, "") { print; found = 1 }')"
+  node scripts/assetlinks-vouch.mjs "$host" io.kaitech.mobile "$signatures" | tee -a "$log"
+  adb shell pm set-app-links-user-selection --user 0 --package io.kaitech.mobile true "$host"
+  app_links >> "$log"
+  link_selected "$host" || { echo "the verifier left $host ${state:-missing} and selecting it for the app did not hold" | tee -a "$log" >&2; exit 1; }
+  echo "::warning::the device verifier left $host ${state:-missing}; its assetlinks.json vouches for this APK, so the domain was selected for the app"
+}
+if [ -n "${E2E_LOGIN:-}" ] && [ -n "${KAITECH_LINK_HOST:-}" ]; then
+  open_sign_in_links "$KAITECH_LINK_HOST"
+fi
+
 activity="$(adb shell cmd package resolve-activity --brief io.kaitech.mobile | tr -d '\r' | tail -1)"
 adb shell am start -W -n "$activity" > /dev/null
 target="mRotation=ROTATION_$((rotation * 90)) "
@@ -451,7 +480,7 @@ fi
 if [ -n "${E2E_LOGIN:-}" ]; then
   mkdir -p "$out/failures"
   find "$out/maestro" -path '*/screenshots/*.png' ! -name '*runFlow*' ! -iname '*email*' ! -iname '*password*' ! -iname '*sandi*' ! -iname '*sign*in*' ! -iname '*masuk*' ! -iname '*login*' -exec cp {} "$out/failures/" \;
-  find "$out" -mindepth 1 -maxdepth 1 ! -name 'junit*.xml' ! -name locale.txt ! -name display.txt ! -name installed.txt ! -name audio.txt ! -name signin.txt ! -name scroll-gfxinfo.txt ! -name 'motion-*-flicker.json' ! -name 'motion-*-flicker.txt' ! -name 'motion-*-gfxinfo.txt' ! -name layout.txt ! -name call-peer.json ! -name 'call-peers-*.json' ! -name call-logcat.txt ! -name devices-pruned.txt ! -name transport.txt ! -name adb-server.log ! -name device-transport.txt ! -name maestro-transport.txt ! -name screenshots ! -name failures -exec rm -rf {} +
+  find "$out" -mindepth 1 -maxdepth 1 ! -name 'junit*.xml' ! -name locale.txt ! -name display.txt ! -name installed.txt ! -name app-links.txt ! -name audio.txt ! -name signin.txt ! -name scroll-gfxinfo.txt ! -name 'motion-*-flicker.json' ! -name 'motion-*-flicker.txt' ! -name 'motion-*-gfxinfo.txt' ! -name layout.txt ! -name call-peer.json ! -name 'call-peers-*.json' ! -name call-logcat.txt ! -name devices-pruned.txt ! -name transport.txt ! -name adb-server.log ! -name device-transport.txt ! -name maestro-transport.txt ! -name screenshots ! -name failures -exec rm -rf {} +
   for secret in "$E2E_LOGIN" "$E2E_PASSWORD" "$E2E_WEB_LOGIN" "$E2E_WEB_PASSWORD" ${E2E_SECOND_PEER_LOGIN:+"$E2E_SECOND_PEER_LOGIN"} ${E2E_SECOND_PEER_PASSWORD:+"$E2E_SECOND_PEER_PASSWORD"}; do
     if grep -rqF -- "$secret" "$out" || find "$out" | grep -F -- "$secret" > /dev/null; then
       echo "a test account value is in the E2E output; it was not uploaded" >&2

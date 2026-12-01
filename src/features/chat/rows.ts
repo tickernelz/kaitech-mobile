@@ -41,7 +41,9 @@ export function buildRows(
     previous = message;
     lastDate = message.date;
   }
-  const waiting = [...delivered.map((item) => ({ ...item.pending, state: 'sending' as const })), ...pending];
+  const answered = new Set(messages.map((message) => message.id));
+  const once = delivered.filter((item) => !answered.has(item.messageId) && (answered.add(item.messageId), true));
+  const waiting = [...once.map((item) => ({ ...item.pending, state: 'sending' as const })), ...pending];
   for (const item of waiting) {
     if (shown.has(item.key)) continue;
     shown.add(item.key);

@@ -36,7 +36,7 @@ jest.mock('../src/features/chat/db', () => ({
   forgetAccount: mockForgetAccount,
   pendingFor: (id: string) => (id === 'u7_abc' ? [mockQueued] : []),
   removePending: jest.fn(),
-  savePending: jest.fn(),
+  savePendings: jest.fn(),
   storeConversations: jest.fn(),
   storeMessages: jest.fn(),
   cachedDraft: () => null,
