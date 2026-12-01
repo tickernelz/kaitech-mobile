@@ -124,6 +124,7 @@ onFlowStart:
         containsDescendants:
           - text: ${RUN + ' m1'}
     direction: UP
+    centerElement: true
 - assertVisible:
     text: .*DOCX.*
     childOf:
