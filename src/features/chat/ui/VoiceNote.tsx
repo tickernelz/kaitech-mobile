@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   flexShrink: { flexShrink: 1 },
   regular: { fontWeight: '400', fontVariant: ['tabular-nums'] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minWidth: 252 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, width: 252, maxWidth: '100%' },
   play: { width: playSize, height: playSize, borderRadius: playSize / 2, alignItems: 'center', justifyContent: 'center' },
   wave: { height: waveHeight, justifyContent: 'center' },
   waveTouch: { height: waveHeight, justifyContent: 'center' },

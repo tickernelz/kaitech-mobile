@@ -96,8 +96,8 @@ export const LocationCard = memo(function LocationCard({ message, place, mine, p
 });
 
 const styles = StyleSheet.create({
-  card: { width: locationWidth, gap: space.sm },
-  map: { width: locationWidth, height: mapHeight, borderRadius: radius.md, overflow: 'hidden' },
+  card: { width: locationWidth, maxWidth: '100%', gap: space.sm },
+  map: { width: '100%', height: mapHeight, borderRadius: radius.md, overflow: 'hidden' },
   faded: { opacity: 0.6 },
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

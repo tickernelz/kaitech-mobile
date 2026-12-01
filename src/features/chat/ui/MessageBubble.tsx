@@ -48,7 +48,7 @@ export const tailReach = 8;
 const tailWidth = tailReach + radius.card;
 const tailHeight = radius.card;
 
-const mediaWidth = Math.min(tileMax.width, Math.round(readableWidth * 0.8) - 2 * space.md);
+const mediaWidth = tileMax.width;
 
 const labels = new WeakMap<Message, { key: string; label: string }>();
 
@@ -479,7 +479,7 @@ function PendingFileRow({ file }: { file: PendingFile }) {
   const progress = useUploadProgress(file.key);
   const name = file.voice ? t('composer.voiceLength', { length: duration(file.durationMs ?? 0) }) : file.name;
   const row = (
-    <View style={[styles.file, styles.pendingFile, { backgroundColor: colors.surface }]}>
+    <View style={[styles.file, { backgroundColor: colors.surface }]}>
       {file.voice ? (
         <Icon name="mic" color={colors.inkSoft} />
       ) : (
@@ -592,7 +592,6 @@ const styles = StyleSheet.create({
   captioned: { gap: space.xs, paddingBottom: space.xs },
   caption: { maxWidth: mediaWidth },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
-  pendingFile: { minWidth: 200 },
   pendingThumb: { width: 40, height: 40, borderRadius: radius.sm, overflow: 'hidden' },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   time: { fontWeight: '400' },

@@ -102,7 +102,7 @@ export const PollCard = memo(function PollCard({ message, poll, mine, pending = 
 });
 
 const styles = StyleSheet.create({
-  card: { width: pollWidth, gap: space.sm, paddingVertical: space.xs },
+  card: { width: pollWidth, maxWidth: '100%', gap: space.sm, paddingVertical: space.xs },
   kind: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   options: { gap: space.sm },
   option: { gap: space.xs, minHeight: 44, justifyContent: 'center' },
