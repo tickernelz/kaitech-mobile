@@ -69,6 +69,7 @@ export type Message = {
   translation?: { body: string; lang: string } | null;
   translated?: boolean;
   urgent?: boolean;
+  mentionsMe?: boolean;
   rich?: Rich;
 };
 

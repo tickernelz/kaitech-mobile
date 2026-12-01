@@ -102,6 +102,14 @@
     "showLess": "Lebih sedikit",
     "urgent": "Mendesak",
     "agentTag": "Agent",
+    "jumpLatest": "Ke pesan terbaru",
+    "jumpLatestCount_one": "{{count}} pesan baru, ke pesan terbaru",
+    "jumpLatestCount_other": "{{count}} pesan baru, ke pesan terbaru",
+    "jumpLatestMention_one": "{{count}} pesan baru menyebut Anda, ke pesan terbaru",
+    "jumpLatestMention_other": "{{count}} pesan baru, Anda disebut, ke pesan terbaru",
+    "newBelow_one": "{{count}} pesan baru di bawah",
+    "newBelow_other": "{{count}} pesan baru di bawah",
+    "newLine": "Pesan baru",
     "openInfo": "{{name}}, info chat"
   },
   "composer": {

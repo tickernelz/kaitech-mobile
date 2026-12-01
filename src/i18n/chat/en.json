@@ -102,6 +102,14 @@
     "showLess": "Show less",
     "urgent": "Urgent",
     "agentTag": "Agent",
+    "jumpLatest": "Jump to the latest message",
+    "jumpLatestCount_one": "{{count}} new message, jump to the latest",
+    "jumpLatestCount_other": "{{count}} new messages, jump to the latest",
+    "jumpLatestMention_one": "{{count}} new message mentioning you, jump to the latest",
+    "jumpLatestMention_other": "{{count}} new messages, you are mentioned, jump to the latest",
+    "newBelow_one": "{{count}} new message below",
+    "newBelow_other": "{{count}} new messages below",
+    "newLine": "New messages",
     "openInfo": "{{name}}, chat info"
   },
   "composer": {

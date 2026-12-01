@@ -1,6 +1,6 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { ThreadLoading } from './thread/ThreadLoading';
@@ -13,7 +13,7 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
-import { onRealtimeNotifications, chatClient, loadWorks, refreshConversations, conversationById, discardSend, stampSendShown, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
+import { onRealtimeNotifications, chatClient, loadWorks, refreshConversations, conversationById, discardSend, stampSendShown, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadLatest, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
 import { bodyPreview, preparseBodies } from '../markdown';
@@ -23,6 +23,9 @@ import { nextVoiceAfter, voiceIdOf } from '../voice/next';
 import { useCookie } from './useCookie';
 import { VoiceMiniBar } from './VoiceNote';
 import { buildRows, rowType, type Row } from '../rows';
+import { lineKnown, newMessageLine, opensAtLine, seenSince, unseenSince } from '../bottom';
+import { JumpToLatest } from './thread/JumpToLatest';
+import { useFollowBottom } from './thread/useFollowBottom';
 import type { Message } from '../types';
 import { Composer, type ComposerHandle } from './Composer';
 import { useChatFormat } from './format';
@@ -192,7 +195,8 @@ export function ThreadView({
   }, [agentsOn, channelId]);
   const [highlight, setHighlight] = useState<number | null>(focusMessage ?? null);
 
-  useEffect(() => openThread(channelId, primed.channelId === channelId ? primed.thread.messages : undefined), [channelId, primed]);
+  const [startsAtBottom] = useState(() => !focusMessage && !(accountId && readAnchor(accountId, channelId)) && !(conversation?.unread ?? 0));
+  useEffect(() => openThread(channelId, primed.channelId === channelId ? primed.thread.messages : undefined, startsAtBottom), [channelId, primed, startsAtBottom]);
   useEffect(() => {
     if (settled) fillThreadFromCache(channelId);
   }, [settled, channelId]);
@@ -208,6 +212,10 @@ export function ThreadView({
   }, [floor]);
   const shownMessages = useMemo(() => (floor ? thread.messages.filter((message) => message.id >= floor) : thread.messages), [thread.messages, floor]);
   const rows = useMemo(() => buildRows(shownMessages, pending, delivered, sameDay, sent), [shownMessages, pending, delivered, sameDay, sent]);
+  const rowsNow = useRef(rows);
+  useEffect(() => {
+    rowsNow.current = rows;
+  }, [rows]);
   const showOlder = useCallback(() => {
     const hidden = floorRef.current ? threadOf(getChat(), channelId).messages.filter((message) => message.id < floorRef.current) : [];
     if (!hidden.length) {
@@ -365,8 +373,46 @@ export function ThreadView({
     }
   };
 
-  const atBottom = useRef(true);
   const userScrolled = useRef(false);
+  const newestId = thread.messages[thread.messages.length - 1]?.id ?? 0;
+  const follow = useFollowBottom(channelId, list, `${newestId}:${pending.length}`, reduceMotion, startsAtBottom);
+  const mySeen = thread.members.find((member) => member.partnerId === partnerId)?.seenMessageId ?? 0;
+  const [line, setLine] = useState<number | null | undefined>(undefined);
+  const [seenUpTo, setSeenUpTo] = useState<number | null>(null);
+  const [loadsAtOpen] = useState(thread.loads);
+  if (thread.loaded && line === undefined && (!online || lineKnown(thread.messages[0]?.id, mySeen, thread.loads > loadsAtOpen))) {
+    setLine(newMessageLine(thread.messages, mySeen, partnerId));
+    setSeenUpTo(mySeen);
+  }
+  const [wasAway, setWasAway] = useState(follow.away);
+  if (wasAway !== follow.away) {
+    setWasAway(follow.away);
+    if (follow.away && seenUpTo !== null && newestId > seenUpTo) setSeenUpTo(newestId);
+  }
+  const seenHere = seenUpTo === null || follow.away ? seenUpTo : Math.max(seenUpTo, newestId);
+  const seenFrom = seenHere === null ? null : seenSince(seenHere, mySeen);
+  const unseen = useMemo(() => (seenFrom === null ? { count: 0, mentioned: false } : unseenSince(thread.messages, seenFrom, partnerId)), [thread.messages, seenFrom, partnerId]);
+  const looked = useRef(false);
+  const view = useRef<{ first: number; last: number; lastShown: boolean } | null>(null);
+  const lookOnce = () => {
+    if (looked.current || line === undefined || !view.current) return;
+    looked.current = true;
+    const target = line && !startsAtBottom && initialIndex === undefined && !focusMessage ? line : null;
+    const lineIndex = target === null ? null : rowsNow.current.findIndex((row) => row.kind === 'message' && row.message.id === target);
+    if (target !== null && opensAtLine(lineIndex, view.current)) {
+      follow.leave();
+      scrollTo(target);
+    } else follow.onFirstLook(view.current.lastShown);
+  };
+  const lookWhenKnown = useEffectEvent(lookOnce);
+  useEffect(() => {
+    if (line !== undefined) lookWhenKnown();
+  }, [line]);
+  const followJump = follow.jump;
+  const jumpLatest = useCallback(async () => {
+    if (threadOf(getChat(), channelId).hasNewer) await loadLatest(channelId);
+    followJump();
+  }, [channelId, followJump]);
   const [shownList, setRevealed] = useState(false);
   const listShown = useSharedValue(0);
   const hasRows = rows.length > 0;
@@ -397,13 +443,10 @@ export function ThreadView({
     return () => clearTimeout(timer);
   }, [revealed]);
   useEffect(() => {
-    if (!thread.loaded || initialIndex !== undefined || focusMessage || userScrolled.current) return;
+    if (!thread.loaded || !startsAtBottom || initialIndex !== undefined || focusMessage || userScrolled.current) return;
     requestAnimationFrame(() => void list.current?.scrollToEnd({ animated: false }));
-  }, [thread.loaded, initialIndex, focusMessage]);
-  const onSent = useCallback(() => {
-    if (atBottom.current) return;
-    requestAnimationFrame(() => void list.current?.scrollToEnd({ animated: !reduceMotion }));
-  }, [reduceMotion]);
+  }, [thread.loaded, startsAtBottom, initialIndex, focusMessage]);
+  const onSent = follow.jump;
 
   useEffect(() => {
     for (const row of rows) {
@@ -444,6 +487,14 @@ export function ThreadView({
       const follows = item.follows;
       const followsAgent = !!follows && agentsOn && follows.authorId !== null && agentIds.has(follows.authorId);
       return (
+        <>
+        {message.id === line ? (
+          <View style={styles.day} testID="thread-new-line">
+            <Text variant="label" tone="primary" style={[styles.dayPill, { backgroundColor: colors.surface2 }]}>
+              {t('thread.newLine')}
+            </Text>
+          </View>
+        ) : null}
         <MessageGroup
           agents={agentStore}
           records={recordStore}
@@ -488,9 +539,10 @@ export function ThreadView({
         </View>
           )}
         </MessageGroup>
+        </>
       );
     },
-    [accountId, agentIds, agentStore, agentsOn, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, thread.members, thread.subChannels, twoPeople, type],
+    [accountId, agentIds, agentStore, agentsOn, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
   );
 
   const typing = thread.typing;
@@ -578,7 +630,7 @@ export function ThreadView({
       <KeyboardAvoidingView behavior="padding" automaticOffset style={styles.flex}>
         <Behind style={styles.flex}>
           <ChatBackground channelId={channelId} />
-          <Animated.View style={[styles.flex, listFade]}>
+          <Animated.View style={[styles.flex, listFade]} onLayout={follow.onResize}>
           <FoldScrollContext.Provider value={foldScroll}>
           <FlashList
             ref={list}
@@ -587,12 +639,18 @@ export function ThreadView({
             getItemType={rowType}
             renderItem={renderItem}
             onLoad={listMoved}
-            onContentSizeChange={listMoved}
+            onContentSizeChange={() => {
+              listMoved();
+              follow.onContentSize();
+            }}
             initialScrollIndex={initialIndex}
             showsVerticalScrollIndicator={false}
-            maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2, animateAutoScrollToBottom: !reduceMotion }}
+            maintainVisibleContentPosition={{ startRenderingFromBottom: true }}
+            onScroll={follow.onScroll}
+            scrollEventThrottle={32}
             onScrollBeginDrag={() => {
               userScrolled.current = true;
+              follow.onHand();
             }}
             onStartReached={showOlder}
             onStartReachedThreshold={0.6}
@@ -601,8 +659,12 @@ export function ThreadView({
               if (!accountId) return;
               const first = viewableItems.find((entry) => entry.item?.kind === 'message');
               const last = viewableItems[viewableItems.length - 1];
-              atBottom.current = !last || last.index === null || last.index >= rows.length - 2;
-              writeAnchor(accountId, channelId, atBottom.current || !first || first.item?.kind !== 'message' ? null : first.item.message.id);
+              const lastShown = !last || last.index === null || last.index >= rows.length - 1;
+              if (viewableItems.length) {
+                view.current = { first: viewableItems[0].index ?? 0, last: last?.index ?? rows.length - 1, lastShown };
+                lookOnce();
+              }
+              writeAnchor(accountId, channelId, !follow.away || !first || first.item?.kind !== 'message' ? null : first.item.message.id);
               const shown = viewableItems.flatMap((entry) => (entry.item?.kind === 'message' ? [entry.item.message] : []));
               watchVisible(shown);
               setShownMessages(shown.map((message) => message.id));
@@ -617,6 +679,7 @@ export function ThreadView({
           />
           </FoldScrollContext.Provider>
           </Animated.View>
+          <JumpToLatest shown={follow.away && rows.length > 0 && (follow.far || unseen.count > 0)} count={unseen.count} mentioned={unseen.mentioned} bottom={overlap + space.md} onPress={() => void jumpLatest()} />
           {!revealed && waitedLong ? <ThreadLoading inset={overlap} /> : null}
         </Behind>
         {accountId ? (
