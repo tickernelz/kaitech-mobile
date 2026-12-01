@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.25.3 - 2026-12-01
+
+### Fixed
+
+- Attachments stay inside their bubble. In a group, the bubble of someone else sits beside their photo and has less room than a card's own width, so a PDF, document, photo, video, GIF, location, poll, voice note or call recording ran past its right edge (on the Mblu 21 by 18 dp, on a 360 dp phone by 59 dp). Each card now keeps its width but narrows to the bubble, and photos, videos and GIFs keep their shape. Measured on the Mblu 21 in light, dark, 130% system font and a 360 dp screen: every card sits 13 dp from both bubble edges (#265, ZHA-8452).
+- The first page of a PDF that the web app previewed shows whole. That preview is a square of the top of the page, and the card cut its left and right sides, so a title such as "ZHA-8452 PDF" read "HA-8452 PDF". It is now drawn square at the card's full width from the first frame, so the message does not shift when it loads (#265, ZHA-8452).
+
+### Known gaps
+
+- Checked on Android (Mblu 21) only; iOS is not checked on a device.
+
+The reference screens are unchanged: the thread picture is a direct chat, where cards already fit and the PDFs have no web preview.
+
 ## 0.25.2 - 2026-12-01
 
 ### Fixed
