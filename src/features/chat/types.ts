@@ -140,6 +140,8 @@ export type Pending = {
   attempts: number;
   urgent?: boolean;
   rich?: Rich;
+  batch?: { key: string };
+  quietMentions?: boolean;
   state: PendingState;
   error: string | null;
 };

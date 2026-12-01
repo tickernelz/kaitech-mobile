@@ -23,6 +23,13 @@ import { fileLooks, FormatMark } from './FileThumb';
 
 type TileProps = { attachment: Attachment; origin: string; width: number; onOpen: () => void };
 
+const pageRatio = 1 / Math.SQRT2;
+const serverPageRatio = 1;
+
+function Shape({ size }: { size: { width: number; height: number } }) {
+  return <View style={[styles.shape, { aspectRatio: size.width / size.height }]} />;
+}
+
 function usePreview(attachment: Attachment, origin: string, enabled: boolean) {
   const accountId = useChat((state) => state.accountId);
   const cookie = useCookie();
@@ -63,7 +70,8 @@ export const PhotoTile = memo(function PhotoTile({ attachment, origin, width, on
         setAttempt((value) => value + 1);
       }}
       testID="media-photo"
-      style={[styles.tile, size, { backgroundColor: colors.surface2 }]}>
+      style={[styles.tile, { width: size.width, backgroundColor: colors.surface2 }]}>
+      <Shape size={size} />
       {failed ? (
         <View style={StyleSheet.absoluteFill} testID="media-photo-failed">
           <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" note={t('media.imageFailed')} />
@@ -111,7 +119,8 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
       accessibilityLabel={t('media.play', { name: attachment.name })}
       onPress={onOpen}
       testID="media-video"
-      style={[styles.tile, size, { backgroundColor: colors.stage }]}>
+      style={[styles.tile, { width: size.width, backgroundColor: colors.stage }]}>
+      <Shape size={size} />
       {state === 'shown' ? null : <FormatMark name={attachment.name} mimetype={attachment.mimetype} size="tile" />}
       {state === 'loading' ? (
         <ActivityIndicator
@@ -233,6 +242,7 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
   const remote = local ? null : serverThumbnail(origin, attachment);
   const [pageFailed, setPageFailed] = useState<string | null>(null);
   const preview = local ?? remote;
+  const ratio = remote ? serverPageRatio : meta.width && meta.height ? meta.width / meta.height : pageRatio;
   const look = fileLooks.pdf;
   return (
     <Pressable
@@ -247,7 +257,7 @@ export const PdfCard = memo(function PdfCard({ attachment, origin, width, onOpen
         <View style={[styles.page, { backgroundColor: colors.onStage }]}>
           <Image
             source={{ uri: preview, ...(remote && cookie ? { headers: cookie } : {}) }}
-            style={{ width, height: meta.width && meta.height ? Math.round((width * meta.height) / meta.width) : Math.round(width * 1.41) }}
+            style={[styles.shape, { aspectRatio: ratio }]}
             resizeMode="cover"
             onError={() => setPageFailed(preview)}
             testID="pdf-preview"
@@ -316,12 +326,13 @@ export function MediaAttachment({ attachment, origin, mine, siblings, width }: {
 }
 
 const styles = StyleSheet.create({
-  tile: { borderRadius: radius.md, overflow: 'hidden' },
+  tile: { borderRadius: radius.md, overflow: 'hidden', maxWidth: '100%' },
+  shape: { width: '100%' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.md },
   corner: { position: 'absolute', top: space.sm, right: space.sm },
   play: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', left: space.sm, bottom: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
-  card: { borderRadius: radius.md, overflow: 'hidden', borderWidth: stroke.thin },
+  card: { borderRadius: radius.md, overflow: 'hidden', borderWidth: stroke.thin, maxWidth: '100%' },
   page: { height: 132, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   fileIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },

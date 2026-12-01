@@ -66,7 +66,7 @@ export function MembersSheet({ channelId, manages, canInvite, onClose, onBack, o
   );
 }
 
-function InviteSheet({ channelId, onClose, onDone }: { channelId: number; onClose: () => void; onDone: (text: string) => void }) {
+export function InviteSheet({ channelId, onClose, onDone }: { channelId: number; onClose: () => void; onDone: (text: string) => void }) {
   const { t } = useTranslation('chat');
   const [picked, setPicked] = useState<Person[]>([]);
   const [busy, setBusy] = useState(false);

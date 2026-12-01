@@ -13,7 +13,7 @@ import { useReduceMotion } from '../../../theme/reduceMotion';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { duration, easing } from '../../../theme/motion';
 import { Text } from '../../../ui/Text';
-import { chatClient, loadWorks, refreshConversations, conversationById, discardSend, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadLatest, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
+import { onRealtimeNotifications, chatClient, loadWorks, refreshConversations, conversationById, discardSend, stampSendShown, takeSendStart, fetchNewer, fillThreadFromCache, getChat, loadAround, loadLatest, loadOlder, openSubThread, openThread, primeThread, retrySend, threadOf, useChat } from '../chat';
 import { readAnchor, writeAnchor } from '../drafts';
 import { plainText } from '../html';
 import { bodyPreview, preparseBodies } from '../markdown';
@@ -31,6 +31,8 @@ import { Composer, type ComposerHandle } from './Composer';
 import { useChatFormat } from './format';
 import { Icon } from '../../../ui/icons';
 import { MessageActions, type MessageAction } from './MessageActions';
+import { FoldScrollContext, type FoldScroll } from './foldProbe';
+import { holdEnd, setFoldOpen, type EndScroller } from '../fold';
 import { messageOptions } from '../messageOptions';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
@@ -59,7 +61,9 @@ import { NotifySheet } from './NotifySheet';
 import { router } from 'expo-router';
 import { ChatBackground } from '../../appearance/ChatBackground';
 import { usePartnerStatus } from '../../people/statuses';
-import { confirm, inform } from '../../../ui/dialog';
+import { confirm } from '../../../ui/dialog';
+import { Banner } from '../../../ui/Banner';
+import { awayFrom, setCoworker, type Away } from '../chatInfo';
 import { touchTarget } from '../../../ui/touch';
 import { Behind } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
@@ -97,6 +101,15 @@ export function ThreadView({
   const largeText = useLargeText();
   const [notifying, setNotifying] = useState(false);
   const [threadMenu, setThreadMenu] = useState(false);
+  const [away, setAway] = useState<Away | null>(null);
+  useEffect(
+    () =>
+      onRealtimeNotifications((notification) => {
+        const next = notification.type === 'simple_notification' ? awayFrom(notification.payload) : null;
+        if (next && next.channelId === channelId) setAway(next);
+      }),
+    [channelId],
+  );
   const [workSheet, setWorkSheet] = useState(false);
   const { dayLabel, sameDay } = useChatFormat();
   const accountId = useChat((state) => state.accountId);
@@ -123,6 +136,21 @@ export function ThreadView({
   const sent = useChat((state) => state.sent);
   const online = useChat((state) => state.online);
   const list = useRef<FlashListRef<Row>>(null);
+  const foldScroll = useMemo<FoldScroll>(
+    () => ({
+      listTop: () => (list.current?.getNativeScrollRef() as { getBoundingClientRect?: () => { top: number } } | null)?.getBoundingClientRect?.().top ?? null,
+      offset: () => list.current?.getAbsoluteLastScrollOffset() ?? 0,
+      scrollBy: (delta) => {
+        const current = list.current;
+        if (current) current.scrollToOffset({ offset: Math.max(0, current.getAbsoluteLastScrollOffset() + delta), animated: false });
+      },
+      holdEnd: () => {
+        const scroller = list.current?.getNativeScrollRef() as EndScroller | null | undefined;
+        if (scroller) holdEnd(scroller);
+      },
+    }),
+    [],
+  );
   const reduceMotion = useReduceMotion();
   const composer = useRef<ComposerHandle>(null);
   const [acting, setActing] = useState<Message | null>(null);
@@ -203,13 +231,15 @@ export function ThreadView({
   );
   const byId = useMemo(() => new Map(thread.messages.map((message) => [message.id, message])), [thread.messages]);
   const gallery = useCallback(() => galleryOfMessages(threadOf(getChat(), channelId).messages), [channelId]);
-  const name = conversation?.name || thread.info?.name || '';
+  const coworkerAlias = thread.info?.coworkerName ?? null;
   const type = conversation?.type ?? (thread.info?.type as 'chat' | 'group' | 'channel' | undefined) ?? 'channel';
+  const name = (type === 'chat' && coworkerAlias && conversation?.partnerId === features.coworkerPartnerId ? coworkerAlias : null) || conversation?.name || thread.info?.name || '';
   const twoPeople = type === 'chat';
   const status = usePartnerStatus(accountId, twoPeople ? conversation?.partnerId : null);
 
   const scrollTo = useCallback(
     (messageId: number) => {
+      setFoldOpen(`m${messageId}`, true);
       void loadAround(channelId, messageId).then((found) => {
         if (!found) return;
         if (floorRef.current && messageId < floorRef.current) {
@@ -414,6 +444,15 @@ export function ThreadView({
   const onSent = follow.jump;
 
   useEffect(() => {
+    for (const row of rows) {
+      if (row.kind === 'message' && row.key.startsWith('p-')) {
+        const key = row.key.slice(2);
+        requestAnimationFrame(() => stampSendShown(key));
+      }
+    }
+  }, [rows]);
+
+  useEffect(() => {
     for (const item of pending) {
       const started = takeSendStart(item.key);
       if (started === undefined) continue;
@@ -435,7 +474,7 @@ export function ThreadView({
       if (item.kind === 'pending') {
         return <PendingBubble pending={item.pending} offline={!online} origin={origin} onRetry={retry} onDiscard={discard} />;
       }
-      const message = item.message;
+      const message = coworkerAlias && item.message.authorId !== null && item.message.authorId === features.coworkerPartnerId ? { ...item.message, author: coworkerAlias } : item.message;
       const mine = message.authorId === partnerId;
       const fromAgent = agentsOn && message.authorId !== null && agentIds.has(message.authorId);
       const urls = cardsOn ? linksOfMessage(message, origin) : noLinks;
@@ -498,7 +537,7 @@ export function ThreadView({
         </>
       );
     },
-    [accountId, agentIds, agentStore, agentsOn, cardsOn, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
+    [accountId, agentIds, agentStore, agentsOn, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
   );
 
   const typing = thread.typing;
@@ -510,11 +549,9 @@ export function ThreadView({
         ? t(`thread.members.${type === 'group' ? 'group' : 'channel'}`, { count: thread.info.memberCount })
         : t(`thread.kind.${type === 'group' ? 'group' : 'channel'}`);
   const shownStatus = !typing.length && twoPeople && status ? status : null;
-  const readStatus = shownStatus ? () => void inform({ title: name, body: shownStatus, testID: 'thread-status-dialog' }) : undefined;
 
   const parentId = thread.info?.parentId ?? null;
   const back = twoPane ? (parentId ? () => onOpenChannel(parentId) : undefined) : onBack;
-  const personId = conversation?.partnerId;
   const header = (
     <ThreadHeader
       channelId={channelId}
@@ -531,8 +568,7 @@ export function ThreadView({
       }}
       call={team && !bubble && (type === 'chat' || type === 'group' || type === 'channel')}
       onBack={back}
-      onPerson={type === 'chat' && personId ? () => router.push({ pathname: '/person/[id]', params: { id: String(personId), name } }) : undefined}
-      onStatus={readStatus}
+      onInfo={bubble ? undefined : () => router.push({ pathname: '/chat-info/[id]', params: { id: String(channelId) } })}
       onMore={() => setThreadMenu(true)}
     />
   );
@@ -562,6 +598,27 @@ export function ThreadView({
           </Text>
         </Pressable>
       ) : null}
+      {away ? (
+        <Banner
+          tone="warn"
+          icon="bellOff"
+          text={away.message}
+          action={
+            away.canTurnOn
+              ? {
+                  label: t('info.cw.switchOn'),
+                  onPress: () =>
+                    void setCoworker(channelId, away.reason === 'muted' ? { mute: null } : { mode: 'mention' }).then((done) => {
+                      setAway(null);
+                      setNotice(done.ok ? t('info.cw.backOn') : failureText(t, done));
+                    }),
+                  testID: 'thread-coworker-on',
+                }
+              : { label: t('info.cw.dismiss'), onPress: () => setAway(null), testID: 'thread-coworker-dismiss' }
+          }
+          testID="thread-coworker-away"
+        />
+      ) : null}
       {agentsOn ? <WorkBar works={thread.works} onPress={() => setWorkSheet(true)} /> : null}
       <VoiceMiniBar hideFor={channelId} />
       </Behind>
@@ -569,6 +626,7 @@ export function ThreadView({
         <Behind style={styles.flex}>
           <ChatBackground channelId={channelId} />
           <Animated.View style={[styles.flex, listFade]} onLayout={follow.onResize}>
+          <FoldScrollContext.Provider value={foldScroll}>
           <FlashList
             ref={list}
             data={rows}
@@ -614,6 +672,7 @@ export function ThreadView({
             keyboardShouldPersistTaps="handled"
             testID="thread-list"
           />
+          </FoldScrollContext.Provider>
           </Animated.View>
           <JumpToLatest shown={follow.away && rows.length > 0 && (follow.far || unseen.count > 0)} count={unseen.count} mentioned={unseen.mentioned} bottom={overlap + space.md} onPress={() => void jumpLatest()} />
           {!revealed && waitedLong ? <ThreadLoading inset={overlap} /> : null}

@@ -8,7 +8,7 @@ import { radius, space, useTheme } from '../../../theme';
 import { useReduceMotion } from '../../../theme/reduceMotion';
 import { Text } from '../../../ui/Text';
 import { mediaSource, richMedia, richSize, richText } from '../rich';
-import type { GifMedia, Media, MediaRich, Rich, Sticker } from '../types';
+import type { GifMedia, MediaRich, Rich, Sticker } from '../types';
 import { useCookie } from './useCookie';
 import { useOnScreen } from './visible';
 
@@ -53,13 +53,14 @@ function GifView({ gif, playing }: { gif: GifMedia; playing: boolean }) {
   const video = playing && gif.mp4 ? mediaSource('', gif.mp4.url, null) : null;
   const animated = playing && !video && gif.gif ? mediaSource('', gif.gif.url, null) : null;
   return (
-    <View style={[box, styles.gif, { backgroundColor: colors.surface2 }]}>
+    <View style={[styles.gif, { width: box.width, backgroundColor: colors.surface2 }]} testID="gif-frame">
+      <View style={[styles.shape, { aspectRatio: box.width / box.height }]} />
       {animated ? (
-        <Image source={animated} recyclingKey={`${gif.id}-gif`} autoplay cachePolicy="disk" contentFit="cover" style={box} accessible={false} />
+        <Image source={animated} recyclingKey={`${gif.id}-gif`} autoplay cachePolicy="disk" contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
       ) : still && gif.preview ? (
-        <Image source={still} recyclingKey={`${gif.id}-still`} autoplay={false} cachePolicy="disk" contentFit="cover" style={box} accessible={false} />
+        <Image source={still} recyclingKey={`${gif.id}-still`} autoplay={false} cachePolicy="disk" contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
       ) : null}
-      {video ? <GifVideo uri={video.uri} box={box} /> : null}
+      {video ? <GifVideo uri={video.uri} /> : null}
       <View style={[styles.badge, { backgroundColor: colors.scrim }]}>
         <Text variant="label" style={{ color: colors.onStage }}>
           GIF
@@ -69,17 +70,18 @@ function GifView({ gif, playing }: { gif: GifMedia; playing: boolean }) {
   );
 }
 
-function GifVideo({ uri, box }: { uri: string; box: Pick<Media, 'width' | 'height'> }) {
+function GifVideo({ uri }: { uri: string }) {
   const player = useVideoPlayer({ uri, useCaching: true }, (created) => {
     created.muted = true;
     created.loop = true;
     created.audioMixingMode = 'mixWithOthers';
     created.play();
   });
-  return <VideoView player={player} style={[StyleSheet.absoluteFill, box]} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} surfaceType="textureView" />;
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} surfaceType="textureView" />;
 }
 
 const styles = StyleSheet.create({
-  gif: { borderRadius: radius.md, overflow: 'hidden' },
+  gif: { borderRadius: radius.md, overflow: 'hidden', maxWidth: '100%' },
+  shape: { width: '100%' },
   badge: { position: 'absolute', left: space.xs, bottom: space.xs, paddingHorizontal: space.xs, borderRadius: radius.sm },
 });
