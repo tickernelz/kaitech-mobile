@@ -271,6 +271,8 @@ White on `danger` is 4.23 light and 3.15 dark, so it stays behind icons only (ca
 
 `touchTarget` in `src/ui/touch.ts` is 44 on both platforms, so `reach()` stops at 44 on Android. That is a token-rooted gap against the 48 dp Android rule; the audit measures which controls end below 48 before the value changes. `platformReach` (48 on Android, 44 on iOS) is the reach of the controls already moved to the rule: the emoji, sticker and GIF tabs, the emoji category tabs and the GIF category chips of the composer panel take it as the last argument of `reach()` or `reachBelow()` (ZHA-8171).
 
+`hitSlop` is not a reliable reach next to an edge or a sibling. Measured by tapping on the Mblu 21 (ZHA-8448): the 28 dp remove button of the caption strip with `reach(28)` answered only on about 28 x 36 dp, because the strip's `ScrollView` cut the slop above it and taps in the slop beside it went to the tile or nowhere; the single staged file's 20 dp remove with `hitSlop={12}` answered on about 44 x 42 dp, cut by the composer edge above it. When a reach would cross a clipping ancestor or overlap a sibling, make the `Pressable` itself `platformReach` square and draw the smaller shape inside it, as `CaptionStrip` and `StagedFile` do.
+
 ## Measured today
 
 Counts on `main` at `7622ffe`, from

@@ -7,6 +7,7 @@ import { useChatFormat } from './format';
 import { Icon } from '../../../ui/icons';
 import { cancelDistance, type Recording, type useVoiceHold } from './useVoiceHold';
 import { useBottomInset } from '../../../ui/insets';
+import { platformReach } from '../../../ui/touch';
 import { FormatMark, LocalThumb } from './media/FileThumb';
 
 export function RecordingStrip({ recording }: { recording: Recording }) {
@@ -55,7 +56,7 @@ export function StagedFile({ name, mimetype, uri, onRemove }: { name: string; mi
       <Text variant="footnote" numberOfLines={1} style={styles.stagedName}>
         {name}
       </Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('composer.removeFile', { name })} hitSlop={12} onPress={onRemove}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('composer.removeFile', { name })} onPress={onRemove} style={styles.stagedRemove}>
         <Icon name="close" size={20} color={colors.inkSoft} />
       </Pressable>
     </View>
@@ -85,7 +86,8 @@ const styles = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   hidden: { width: 0, height: 44, overflow: 'hidden', opacity: 0 },
   recordButton: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
-  stagedFile: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, minHeight: 40, borderRadius: radius.md, maxWidth: 240 },
+  stagedFile: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.sm, borderRadius: radius.md, maxWidth: 240 },
+  stagedRemove: { width: platformReach, height: platformReach, alignItems: 'center', justifyContent: 'center' },
   stagedName: { flexShrink: 1 },
   thumb: { width: 32, height: 32, borderRadius: radius.sm, overflow: 'hidden' },
   progress: { gap: space.xs, minWidth: 160 },
