@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.25.1 - 2026-12-01
+
+### Fixed
+
+- The remove button on a file in the caption strip, above the message field, now takes a tap anywhere in a 48 dp square around its 28 dp circle. Before, the strip cut off the extra touch area, so on the Mblu 21 only about 28 by 35 dp answered and a tap just beside the circle opened the caption of that file instead; the files in the strip now sit 14 dp apart instead of 8 to make room (#266, ZHA-8448).
+
+### Changed
+
+- The release tests wait until Android has verified the sign-in link domain before the signed-in flows start (#263, ZHA-8444).
+
+The reference screens are unchanged: none of them shows the caption strip.
+
 ## 0.25.0 - 2026-11-30
 
 ### Added
