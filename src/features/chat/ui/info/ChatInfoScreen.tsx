@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCan } from '../../../../auth/useAccess';
-import { readableWidth } from '../../../../layout/windowClass';
+import { readableWidth, useLargeText } from '../../../../layout/windowClass';
 import { radius, space, stroke, type as typography, useTheme } from '../../../../theme';
 import { Banner } from '../../../../ui/Banner';
 import { Button } from '../../../../ui/Button';
@@ -67,6 +67,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   const { t, i18n } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
+  const largeText = useLargeText();
   const team = useCan('team');
   const conversation = useChat((state) => conversationById(state, channelId));
   const accountId = useChat((state) => state.accountId);
@@ -251,13 +252,13 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
               </Pressable>
             ) : null}
           </View>
-          <View style={styles.quick} testID="chat-info-quick">
+          <View style={[styles.quick, largeText && styles.quickLarge]} testID="chat-info-quick">
             {quick.map((action) => (
-              <Pressable key={action.key} accessibilityRole="button" accessibilityLabel={action.label} onPress={action.onPress} style={styles.quickItem} testID={'chat-info-' + action.key}>
+              <Pressable key={action.key} accessibilityRole="button" accessibilityLabel={action.label} onPress={action.onPress} style={[styles.quickItem, largeText && styles.quickItemLarge]} testID={'chat-info-' + action.key}>
                 <View style={[styles.quickIcon, { backgroundColor: colors.surface2 }]}>
                   <Icon name={action.icon} color={colors.ink} />
                 </View>
-                <Text variant="footnote" numberOfLines={2} style={styles.center}>
+                <Text variant="footnote" numberOfLines={largeText ? 3 : 2} style={styles.center}>
                   {action.label}
                 </Text>
               </Pressable>
@@ -265,16 +266,23 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
           </View>
         </View>
         <View>
-          <View style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]} accessibilityRole="tablist">
+          <ScrollView
+            horizontal
+            scrollEnabled={largeText}
+            showsHorizontalScrollIndicator={false}
+            style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]}
+            contentContainerStyle={styles.tabsFill}
+            accessibilityRole="tablist"
+            testID="chat-info-tabs">
             {tabList.map((item) => (
-              <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} style={styles.tab} testID={'chat-info-tab-' + item}>
-                <Text variant="headline" tone={tab === item ? 'primary' : 'inkSoft'}>
+              <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} style={largeText ? styles.tabLarge : styles.tab} testID={'chat-info-tab-' + item}>
+                <Text variant="headline" tone={tab === item ? 'primary' : 'inkSoft'} numberOfLines={1}>
                   {t(`info.${item}`)}
                 </Text>
                 {tab === item ? <View style={[styles.tabLine, { backgroundColor: colors.primary }]} /> : null}
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
         </View>
         <View style={styles.width}>
           {failure && !info ? (
@@ -535,9 +543,8 @@ function MembersTab({
           <Pressable
             key={member.memberId}
             accessibilityRole={tappable ? 'button' : undefined}
-            accessibilityLabel={[member.name, member.role === 'owner' || member.role === 'admin' ? t(`members.role.${member.role}`) : '', member.isAgent ? t('info.coworker') : ''].filter(Boolean).join(', ')}
-            disabled={!tappable}
-            onPress={() => void act(member)}
+            accessibilityLabel={[member.name, member.role === 'owner' || member.role === 'admin' ? t(`members.role.${member.role}`) : '', member.isAgent ? t('info.coworker') : '', member.isSelf ? t('info.you') : ''].filter(Boolean).join(', ')}
+            onPress={tappable ? () => void act(member) : undefined}
             style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
             testID={'chat-info-member-' + member.partnerId}>
             <Avatar name={member.name} seed={member.partnerId} size={40} partnerId={member.partnerId} />
@@ -1019,9 +1026,13 @@ const styles = StyleSheet.create({
   parent: { minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: space.sm },
   quick: { flexDirection: 'row', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.xl },
   quickItem: { flex: 1, maxWidth: 88, alignItems: 'center', gap: space.xs, minHeight: touchTarget },
+  quickLarge: { flexWrap: 'wrap', rowGap: space.lg },
+  quickItemLarge: { flexBasis: '45%', maxWidth: undefined },
   quickIcon: { width: 64, height: 48, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
-  tabs: { flexDirection: 'row', borderBottomWidth: stroke.hairline, borderTopWidth: space.sm, paddingHorizontal: space.sm },
+  tabs: { borderBottomWidth: stroke.hairline, borderTopWidth: space.sm, paddingHorizontal: space.sm },
+  tabsFill: { flexGrow: 1 },
   tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  tabLarge: { flexGrow: 1, minHeight: 48, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center' },
   tabLine: { position: 'absolute', bottom: 0, left: '22%', right: '22%', height: 3, borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
   count: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs },
   search: { marginHorizontal: space.lg, marginVertical: space.sm },

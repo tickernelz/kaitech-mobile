@@ -102,7 +102,7 @@
     "showLess": "Show less",
     "urgent": "Urgent",
     "agentTag": "Agent",
-    "openInfo": "Open chat info for {{name}}"
+    "openInfo": "{{name}}, chat info"
   },
   "composer": {
     "voiceLength": "Voice message · {{length}}",
