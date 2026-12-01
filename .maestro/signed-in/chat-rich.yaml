@@ -72,6 +72,11 @@ onFlowStart:
     notVisible:
       id: bubble-pending
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ${RUN + ' A,.*'}
+    direction: UP
+    centerElement: true
 - tapOn:
     text: ${RUN + ' A,.*'}
 - extendedWaitUntil:
@@ -182,6 +187,11 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: r5-location-bubble
+- scrollUntilVisible:
+    element:
+      id: location-[0-9]+-map
+    direction: UP
+    centerElement: true
 - tapOn:
     id: location-[0-9]+-map
     index: -1

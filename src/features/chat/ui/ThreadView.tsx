@@ -74,7 +74,7 @@ const loadingAfterMs = 700;
 const steadyMs = 140;
 const olderStep = 20;
 let lastOverlap = 0;
-const drawDistance = 1000;
+const drawDistance = 2500;
 const noLinks: string[] = [];
 
 type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers';
