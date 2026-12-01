@@ -384,8 +384,13 @@ export function ThreadView({
     setLine(newMessageLine(thread.messages, mySeen, partnerId));
     setSeenUpTo(mySeen);
   }
-  if (!follow.away && seenUpTo !== null && newestId > seenUpTo) setSeenUpTo(newestId);
-  const seenFrom = seenUpTo === null ? null : seenSince(seenUpTo, mySeen);
+  const [wasAway, setWasAway] = useState(follow.away);
+  if (wasAway !== follow.away) {
+    setWasAway(follow.away);
+    if (follow.away && seenUpTo !== null && newestId > seenUpTo) setSeenUpTo(newestId);
+  }
+  const seenHere = seenUpTo === null || follow.away ? seenUpTo : Math.max(seenUpTo, newestId);
+  const seenFrom = seenHere === null ? null : seenSince(seenHere, mySeen);
   const unseen = useMemo(() => (seenFrom === null ? { count: 0, mentioned: false } : unseenSince(thread.messages, seenFrom, partnerId)), [thread.messages, seenFrom, partnerId]);
   const looked = useRef(false);
   const view = useRef<{ first: number; last: number; lastShown: boolean } | null>(null);

@@ -5,17 +5,17 @@ jest.mock('../src/features/chat/chat', () => ({ setThreadAtBottom: jest.fn() }))
 
 async function followAt(now: { ms: number }) {
   const scrollToEnd = jest.fn();
-  const list = { current: { scrollToEnd } } as never;
+  const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
   const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, false, true), { initialProps: { newest: 'm1' } });
   const arrive = async (newest: string, afterMs: number) => {
     now.ms += afterMs;
     await hook.rerender({ newest });
     await act(async () => {
       hook.result.current.onContentSize();
-      jest.runOnlyPendingTimers();
+      jest.advanceTimersByTime(20);
     });
   };
-  return { scrollToEnd, arrive };
+  return { scrollToEnd, arrive, result: () => hook.result.current };
 }
 
 describe('following new messages at the bottom of a thread', () => {
@@ -34,6 +34,16 @@ describe('following new messages at the bottom of a thread', () => {
     await arrive('m2', 0);
     await arrive('m3', 1000);
     expect(scrollToEnd.mock.calls).toEqual([[{ animated: true }], [{ animated: true }]]);
+  });
+
+  it('stays at the bottom when a scroll event from the cut glide arrives during a burst', async () => {
+    const { arrive, result } = await followAt(now);
+    await arrive('m2', 0);
+    await arrive('m3', 120);
+    await act(async () => {
+      result().onScroll({ nativeEvent: { contentOffset: { y: 0 }, contentSize: { height: 3000 }, layoutMeasurement: { height: 800 } } } as never);
+    });
+    expect(result().away).toBe(false);
   });
 
   it('goes straight down without animation when two messages arrive within 300 ms', async () => {

@@ -3,8 +3,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { setThreadAtBottom } from '../../chat';
 import { glidesTo, placeAfterScroll } from '../../bottom';
+import type { EndScroller } from '../../fold';
 
 const glideSettleMs = 700;
+
+function endOf<T>(list: FlashListRef<T> | null): EndScroller | null {
+  return (list?.getNativeScrollRef() as EndScroller | null | undefined) ?? null;
+}
 
 export type FollowBottom = {
   away: boolean;
@@ -63,7 +68,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
             setAt(true);
           }, glideSettleMs);
         }
-        void list.current?.scrollToEnd({ animated: smooth });
+        endOf(list.current)?.scrollToEnd({ animated: smooth });
         if (!smooth) setAt(true);
       });
     },
@@ -119,12 +124,9 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
     const now = Date.now();
     const glides = glidesTo(lastArrival.current, now);
     lastArrival.current = now;
-    if (!glides) {
-      glide.current = false;
-      stopGlide();
-    }
+    if (!glides) glide.current = false;
     follow(glides);
-  }, [follow, newest, stopGlide]);
+  }, [follow, newest]);
 
   const onResize = useCallback(() => {
     if (atBottom.current && !gliding.current) follow(false);
