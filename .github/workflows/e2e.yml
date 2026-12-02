@@ -246,6 +246,7 @@ jobs:
           layout-check: 'true'
           runner: ${{ vars.E2E_RUNNER_ROWS || 'maestro' }}
           audio: 'true'
+          undo-window-ms: '30000'
 
   android-mom:
     name: android mom
@@ -306,7 +307,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
-      group: kaitech-e2e-account-${{ needs.plan.outputs.account_group }}${{ matrix.size }}-${{ matrix.locale }}
+      group: kaitech-e2e-account-${{ needs.plan.outputs.account_group }}chat
       cancel-in-progress: false
       queue: max
     env:

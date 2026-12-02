@@ -113,6 +113,9 @@ if (ACTION === 'group') {
   var made = rpc('/mail/action', { fetch_params: [['/discuss/create_group', { partners_to: [phone], name: GROUP }]] }, cookie).result;
   var groups = (made['discuss.channel'] || []).filter(function (row) { return row.name === GROUP; });
   if (!groups.length) throw new Error('group not created');
+  var phoneMember = callKw('discuss.channel.member', 'search_read', [[['channel_id', '=', groups[0].id], ['partner_id', '=', phone]]], { fields: ['id'], limit: 1 });
+  if (!phoneMember.length) throw new Error('the phone account is not in group ' + groups[0].id);
+  callKw('discuss.channel', 'kaitech_chat_set_role', [[groups[0].id], phoneMember[0].id, 'admin']);
   say(groups[0].id, GROUP + ' halo');
   output.peer = { group: groups[0].id, phone: phone };
 }

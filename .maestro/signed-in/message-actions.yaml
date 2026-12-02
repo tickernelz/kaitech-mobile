@@ -29,12 +29,7 @@ onFlowComplete:
     env:
       ACTION: group
       GROUP: ${'Uji teruskan ' + RUN}
-- extendedWaitUntil:
-    visible:
-      text: ${PEER}
-    timeout: 60000
-- tapOn:
-    text: ${PEER}
+- runFlow: ../shared/open-peer.yaml
 - extendedWaitUntil:
     visible:
       id: composer-input
@@ -419,6 +414,18 @@ onFlowComplete:
       id: thread-notice
     timeout: 4000
     optional: true
+- runFlow:
+    when:
+      visible:
+        id: com.android.systemui:id/clipboard_preview
+    commands:
+      - tapOn:
+          id: com.android.systemui:id/(dismiss_button|clipboard_dismiss_button)
+          optional: true
+      - extendedWaitUntil:
+          notVisible:
+            id: com.android.systemui:id/clipboard_preview
+          timeout: 45000
 - tapOn:
     id: composer-input
 - inputText: ${RUN + ' a2'}

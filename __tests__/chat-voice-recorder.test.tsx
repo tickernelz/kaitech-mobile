@@ -255,6 +255,33 @@ describe('voice recorder', () => {
     expect(onSend).toHaveBeenCalledTimes(1);
   });
 
+  it('treats a tap released before the press renders as a short tap, so the hold after it and a swipe up to lock still record', async () => {
+    const { result, onSend } = await mount();
+    let open = () => undefined as void;
+    mockPrepareGate = new Promise<void>((resolve) => (open = resolve));
+    await act(async () => {
+      result.current.hold.onTouchStart(touch());
+      result.current.hold.onTouchEnd();
+    });
+    mockPrepareGate = null;
+    open();
+    await flush();
+    expect(result.current.state.phase).toBe('idle');
+    expect(result.current.hint).toBe(true);
+    expect(mockRecorder!.isRecording).toBe(false);
+    await press(result);
+    mockRecorder!.durationMillis = 1500;
+    await act(async () => result.current.hold.onTouchEnd());
+    await flush();
+    expect(onSend).toHaveBeenCalledTimes(1);
+    await press(result);
+    await act(async () => result.current.hold.onTouchMove(touch(300, 500)));
+    await act(async () => result.current.hold.onTouchEnd());
+    await flush();
+    expect(result.current.state).toEqual({ phase: 'recording', locked: true });
+    expect(mockNotify).not.toHaveBeenCalled();
+  });
+
   it('pauses instead of sending when the app goes to the background, and keeps the draft on disk', async () => {
     const { result, onSend } = await mount();
     await press(result);

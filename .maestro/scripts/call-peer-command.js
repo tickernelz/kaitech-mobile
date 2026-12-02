@@ -23,4 +23,14 @@ if (path === 'join') {
   }
   if (!state || !state.connected) throw new Error('call peer on ' + port + ' did not connect in 30 s: ' + JSON.stringify(state));
 }
+if (path === 'command' && typeof SHARE !== 'undefined' && (SHARE === 'on' || SHARE === 'off')) {
+  var wanted = SHARE === 'on';
+  var until = Date.now() + 15000;
+  var now = null;
+  while (Date.now() < until) {
+    now = JSON.parse(http.get(base + '/state').body || 'null');
+    if (now && now.sharing === wanted) break;
+  }
+  if (!now || now.sharing !== wanted) throw new Error('call peer on ' + port + ' did not ' + (wanted ? 'start' : 'stop') + ' sharing in 15 s: ' + JSON.stringify(now));
+}
 output.peer = path;

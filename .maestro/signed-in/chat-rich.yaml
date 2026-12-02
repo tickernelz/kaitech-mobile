@@ -19,12 +19,7 @@ onFlowStart:
       - runFlow: ../shared/sign-in.yaml
 - tapOn:
     id: tab-button-chat
-- extendedWaitUntil:
-    visible:
-      text: ${PEER}
-    timeout: 60000
-- tapOn:
-    text: ${PEER}
+- runFlow: ../shared/open-peer.yaml
 - extendedWaitUntil:
     visible:
       id: (composer-input|voice-paused)
@@ -187,6 +182,11 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: r5-location-bubble
+- scrollUntilVisible:
+    element:
+      id: location-[0-9]+-map
+    direction: UP
+    centerElement: true
 - tapOn:
     id: location-[0-9]+-map
     index: -1

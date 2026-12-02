@@ -12,6 +12,7 @@ const tabs = { chat: 'chat-list', discovery: 'tab-discovery', mom: 'tab-mom', ac
 const barDp = { min: 56, max: 64 };
 const contentGapDp = 24;
 const composerGapDp = 8;
+const panelDp = { min: 260, max: 360 };
 const pullDepthsDp = [16, 32, 48, 72, 96, 128];
 const indicatorFromDp = 32;
 const indicatorDepthsNeeded = 4;
@@ -129,7 +130,8 @@ for (const [tab, rootId] of Object.entries(tabs)) {
     lines.push(`${tab}: first content ${box(content)} "${content.text || content.id}", ${gap}dp under the bar${state ? `, inside the centred state view ${state.id}` : ''}`);
     if (gap > contentGapDp && !state) failures.push(`${tab}: ${gap}dp empty between the bar and the first content`);
   }
-  const twin = title?.text && [...walk(screen)].find((node) => inside(node) && node.top >= bar.bottom && node.text === title.text);
+  const navigation = new Set(['tab-bar', 'navigation-rail'].flatMap((id) => { const node = find(screen, id); return node ? [...walk(node)] : []; }));
+  const twin = title?.text && [...walk(screen)].find((node) => inside(node) && !navigation.has(node) && node.top >= bar.bottom && node.text === title.text);
   if (twin) failures.push(`${tab}: a second title ${box(twin)} under the bar`);
   screenshot(`layout-${tab}`);
 
@@ -195,14 +197,13 @@ function checkComposerGap() {
   if (!navBar) return failures.push('composer: no navigationBars frame in dumpsys window displays');
   if (Number(navBar[2]) >= Number(navBar[4])) return lines.push('composer: the navigation bar has no height on this screen');
   const navTop = Number(navBar[2]);
-  const bottoms = [...walk(screen)]
-    .filter((node) => node !== composer && node.bottom > node.top && node.right > node.left && (node.text || node.clickable || node.id?.startsWith('composer-')))
-    .filter((node) => node.left >= composer.left && node.right <= composer.right && node.top >= composer.top && node.bottom <= composer.bottom)
-    .map((node) => node.bottom);
+  const controls = [...walk(composer)].filter((node) => node.bottom > node.top && node.right > node.left && (node.text || node.clickable || node.id?.startsWith('composer-')) && node.id !== 'composer-float');
+  const bottoms = controls.map((node) => node.bottom);
   if (!bottoms.length) return failures.push('composer: the composer has no visible control');
+  const lowestNode = controls.filter((node) => node.bottom === Math.max(...bottoms))[0];
   const lowest = Math.max(...bottoms);
   const gap = dp(navTop - lowest);
-  lines.push(`composer: lowest control ends at ${lowest}px, ${gap}dp above the navigation bar at ${navTop}px`);
+  lines.push(`composer: box ${box(composer)}, row ${box(find(screen, 'composer-row'))}, float ${box(find(screen, 'composer-float'))}, lowest control ${lowestNode?.id ?? lowestNode?.cls ?? '?'} ${lowestNode?.text ? JSON.stringify(lowestNode.text.slice(0, 30)) : ''} ${lowestNode ? box(lowestNode) : ''}, ends at ${lowest}px, ${gap}dp above the navigation bar at ${navTop}px`);
   if (gap < composerGapDp - 0.5) failures.push(`composer: ${gap}dp between the composer and the navigation bar, under ${composerGapDp}dp`);
   screenshot('layout-composer');
 }
@@ -250,7 +251,7 @@ async function checkBubbles(sent) {
     list = find(dump(), 'thread-list');
   }
   if (!list) return failures.push('bubbles: no thread-list');
-  sleep(2000);
+  await waitStill(['thread-list', 'composer', 'composer-row']);
   checkComposerGap();
   const seen = new Map();
   for (let round = 0; round < 12 && seen.size < sent.length; round++) {
@@ -339,6 +340,39 @@ function waitFor(id, present = true) {
 
 const shown = (node) => node && node.right - node.left > 1 && node.bottom - node.top > 1;
 
+async function waitStill(ids, rounds = 3) {
+  let last = '';
+  let same = 0;
+  for (let attempt = 0; attempt < 30 && same < rounds; attempt++) {
+    const tree = dump();
+    const nodes = ids.map((id) => find(tree, id));
+    const now = nodes.every(Boolean) ? nodes.map(box).join('|') : '';
+    same = now && now === last ? same + 1 : 0;
+    last = now;
+    if (same < rounds) sleep(300);
+  }
+  return last;
+}
+
+function imeTop() {
+  const ime = adb('shell', 'dumpsys', 'window', 'displays').match(/type=ime frame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\][^\n]*visible=true/);
+  return ime ? { top: Number(ime[2]), bottom: Number(ime[4]) } : null;
+}
+
+function aboveKeyboard(state) {
+  let keyboard = null;
+  let row = null;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    keyboard = imeTop();
+    const tree = dump();
+    row = find(tree, 'composer-row');
+    if (keyboard && row && row.bottom <= keyboard.top) return tree;
+    sleep(750);
+  }
+  failures.push(`composer ${state}: the composer row ${row ? box(row) : 'is missing'} never sat above the keyboard ${keyboard ? `[${keyboard.top}..${keyboard.bottom}]` : 'frame, which is not visible'}`);
+  return dump();
+}
+
 function composerParts(tree) {
   const parts = Object.fromEntries(['composer-row', 'composer-attach', 'composer-field', 'composer-panel-toggle', 'composer-camera', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
   parts['composer-camera'] = shown(parts['composer-camera']) ? parts['composer-camera'] : undefined;
@@ -370,7 +404,7 @@ function checkComposer(state, parts) {
 }
 
 const peer = process.env.E2E_PEER;
-adb('shell', 'monkey', '-p', 'io.kaitech.mobile', '-c', 'android.intent.category.LAUNCHER', '1');
+adb('shell', 'am', 'start', '-W', '-n', adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', 'io.kaitech.mobile').trim().split(/\s+/).at(-1));
 sleep(3000);
 const screenWidthAll = dump().children[0].right;
 if (peer) {
@@ -394,12 +428,11 @@ if (peer) {
       tapNode(input);
       sleep(1500);
       adb('shell', 'input', 'text', 'hai');
-      sleep(1200);
-      const typed = checkComposer('typing', composerParts(dump()));
+      const typed = checkComposer('typing', composerParts(aboveKeyboard('typing')));
       screenshot('composer-typing');
       for (let key = 0; key < 3; key++) adb('shell', 'input', 'keyevent', 'KEYCODE_DEL');
       sleep(1200);
-      const cleared = checkComposer('cleared', composerParts(dump()));
+      const cleared = checkComposer('cleared', composerParts(aboveKeyboard('cleared')));
       if (typed?.camera) failures.push(`composer typing: the camera ${box(typed.camera)} still shows`);
       if (cleared && !cleared.camera) failures.push('composer cleared: the camera did not come back');
       for (const [state, now] of [['typing', typed], ['cleared', cleared]]) {
@@ -407,8 +440,13 @@ if (peer) {
         if (Math.abs(now.row.bottom - now.row.top - (before.row.bottom - before.row.top)) > 1) failures.push(`composer ${state}: row height ${dp(now.row.bottom - now.row.top)}dp, empty was ${dp(before.row.bottom - before.row.top)}dp`);
         if (Math.abs(now.slot.left - before.slot.left) > 1 || Math.abs(now.slot.right - before.slot.right) > 1) failures.push(`composer ${state}: the mic/send slot moved from ${box(before.slot)} to ${box(now.slot)}`);
       }
-      const withKeyboard = find(dump(), 'composer-row');
-      const toggle = withKeyboard && find(dump(), 'composer-panel-toggle');
+      const keyboardTree = aboveKeyboard('panel');
+      const withKeyboard = find(keyboardTree, 'composer-row');
+      const toggle = withKeyboard && find(keyboardTree, 'composer-panel-toggle');
+      const ime = imeTop();
+      const keyboardDp = ime ? dp(ime.bottom - ime.top) : null;
+      const panelDrop = keyboardDp === null ? 0 : Math.round((keyboardDp - Math.min(panelDp.max, Math.max(panelDp.min, keyboardDp))) * 10) / 10;
+      if (withKeyboard && keyboardDp === null) failures.push('composer panel: no visible ime frame in dumpsys window displays while typing');
       if (withKeyboard && toggle) {
         tapNode(toggle);
         sleep(1500);
@@ -417,9 +455,9 @@ if (peer) {
         const panel = find(panelTree, 'composer-panel');
         if (!panel) failures.push('composer panel: the panel did not open');
         if (withPanel) {
-          const moved = dp(Math.abs(withPanel.top - withKeyboard.top));
-          lines.push(`composer panel: row ${box(withPanel)} with the panel, ${box(withKeyboard)} with the keyboard, moved ${moved}dp`);
-          if (moved > 1) failures.push(`composer panel: the row moved ${moved}dp when the panel replaced the keyboard`);
+          const moved = dp(withPanel.top - withKeyboard.top);
+          lines.push(`composer panel: row ${box(withPanel)} with the panel, ${box(withKeyboard)} with the ${keyboardDp}dp keyboard, moved ${moved}dp down, ${panelDrop}dp expected from the ${panelDp.min}-${panelDp.max}dp panel`);
+          if (Math.abs(moved - panelDrop) > 1) failures.push(`composer panel: the row moved ${moved}dp down when the panel replaced the ${keyboardDp}dp keyboard, not ${panelDrop}dp`);
         }
         screenshot('composer-panel');
         for (const [tab, bar, list] of [
@@ -448,8 +486,7 @@ if (peer) {
         const back = find(dump(), 'composer-keyboard');
         if (back) {
           tapNode(back);
-          sleep(1500);
-          const again = find(dump(), 'composer-row');
+          const again = find(aboveKeyboard('keyboard back'), 'composer-row');
           if (again) {
             const moved = dp(Math.abs(again.top - withKeyboard.top));
             lines.push(`composer panel: row ${box(again)} after the keyboard came back, moved ${moved}dp`);

@@ -18,7 +18,7 @@ import { dropVoiceDraft, partFile, readVoiceDraft, writeVoiceDraft } from '../..
 import { joinParts } from '../../voice/join';
 import { base64Of, levelOf, waveformOf } from '../../voice/levels';
 import { ClockStore, voiceLimitMs } from '../../voice/clock';
-import { idle, voiceStep, type Interruption, type VoiceState } from '../../voice/machine';
+import { idle, voiceStep, type Interruption, type VoiceEvent, type VoiceState } from '../../voice/machine';
 import { stopVoice } from '../../voicePlayer';
 import { cancelHintDistance, dragFrom, dragTo, releaseOf, tooShort, type Drag } from './gesture';
 
@@ -63,10 +63,14 @@ export function useVoiceRecorder({ accountId, channelId, tapMode, onSend }: { ac
   const { t } = useTranslation('chat');
   const [restored] = useState(() => readVoiceDraft(accountId, channelId));
   const [restoredParts] = useState(() => (restored ? restored.parts.map((name) => partFile(accountId, channelId, name).uri) : []));
-  const [state, dispatch] = useReducer(voiceStep, restored ? ({ phase: 'paused', reason: 'restored' } as VoiceState) : idle);
+  const [state, render] = useReducer(voiceStep, restored ? ({ phase: 'paused', reason: 'restored' } as VoiceState) : idle);
   const [hint, setHint] = useState(false);
   const [clock] = useState(() => new ClockStore());
   const stateRef = useRef(state);
+  const dispatch = (event: VoiceEvent) => {
+    stateRef.current = voiceStep(stateRef.current, event);
+    render(event);
+  };
   const recorder = useRef<AudioRecorder | null>(null);
   const parts = useRef<string[]>(restoredParts);
   const base = useRef(restored?.durationMs ?? 0);
@@ -80,9 +84,6 @@ export function useVoiceRecorder({ accountId, channelId, tapMode, onSend }: { ac
   const level = useSharedValue(0);
   const [draftUri, setDraftUri] = useState<string | null>(restoredParts[0] ?? null);
 
-  useEffect(() => {
-    stateRef.current = state;
-  }, [state]);
   useEffect(() => {
     sendRef.current = onSend;
   }, [onSend]);

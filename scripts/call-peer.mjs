@@ -128,7 +128,7 @@ async function camera(on) {
 async function share(on) {
   const room = globalThis.room;
   if (!room) return;
-  if (on && !shared) {
+  if (on && !shared && !room.localParticipant.isScreenShareEnabled) {
     const canvas = document.createElement('canvas');
     canvas.width = 1280;
     canvas.height = 720;
@@ -147,15 +147,24 @@ async function share(on) {
       draw.fillRect(80 + ((tick * 20) % 1000), 420, 120, 120);
     }, 100);
     const track = canvas.captureStream(10).getVideoTracks()[0];
-    shared = await room.localParticipant.publishTrack(track, { source: LivekitClient.Track.Source.ScreenShare, name: 'screen' });
-    state.sharing = true;
-    log('sharing a screen');
+    try {
+      shared = await room.localParticipant.publishTrack(track, { source: LivekitClient.Track.Source.ScreenShare, name: 'screen' });
+      state.sharing = true;
+      log('sharing a screen');
+    } catch (error) {
+      log('share failed: ' + String(error).slice(0, 160));
+    }
   }
-  if (!on && shared) {
-    await room.localParticipant.unpublishTrack(shared.track);
+  if (!on && (shared || room.localParticipant.isScreenShareEnabled)) {
+    try {
+      if (shared) await room.localParticipant.unpublishTrack(shared.track);
+      else await room.localParticipant.setScreenShareEnabled(false);
+      log('stopped sharing');
+    } catch (error) {
+      log('stop sharing failed: ' + String(error).slice(0, 160));
+    }
     shared = null;
     state.sharing = false;
-    log('stopped sharing');
   }
   refresh();
 }

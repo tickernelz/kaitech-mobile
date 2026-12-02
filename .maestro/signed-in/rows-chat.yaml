@@ -38,10 +38,7 @@ onFlowComplete:
       ACTION: group
       GROUP: ${'Uji baris ' + RUN}
 - evalScript: ${output.row = 'conversation-' + output.peer.group}
-- scrollUntilVisible:
-    element:
-      id: chat-filter-all
-    direction: UP
+- runFlow: ../shared/chat-list-top.yaml
 - swipe:
     from:
       id: chat-filter-all
@@ -134,7 +131,7 @@ onFlowComplete:
       - extendedWaitUntil:
           notVisible:
             id: undo-bar
-          timeout: 15000
+          timeout: 45000
       - extendedWaitUntil:
           visible:
             id: chat-archive-open
@@ -161,7 +158,7 @@ onFlowComplete:
       - extendedWaitUntil:
           notVisible:
             id: undo-bar
-          timeout: 15000
+          timeout: 45000
       - tapOn:
           id: chat-archive-back
       - extendedWaitUntil:
@@ -188,10 +185,7 @@ onFlowComplete:
     commands:
       - tapOn:
           id: row-action-pin
-      - scrollUntilVisible:
-          element:
-            id: chat-filter-all
-          direction: UP
+      - runFlow: ../shared/chat-list-top.yaml
       - extendedWaitUntil:
           visible:
             id: icon-pin
@@ -223,7 +217,7 @@ onFlowComplete:
 - extendedWaitUntil:
     notVisible:
       id: undo-bar
-    timeout: 15000
+    timeout: 45000
 - assertNotVisible:
     id: ${output.row}
 - runScript:
@@ -246,7 +240,7 @@ onFlowComplete:
       - extendedWaitUntil:
           notVisible:
             id: undo-bar
-          timeout: 15000
+          timeout: 45000
       - assertNotVisible:
           text: ${PEER}
       - runScript:

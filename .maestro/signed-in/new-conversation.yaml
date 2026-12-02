@@ -23,6 +23,7 @@ onFlowStart:
     visible:
       id: chat-new
     timeout: 30000
+- runFlow: ../shared/chat-list-top.yaml
 - scrollUntilVisible:
     element:
       id: chat-filter-mention
