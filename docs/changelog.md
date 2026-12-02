@@ -10,11 +10,11 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 - The message row stays still when the emoji, sticker and GIF panel replaces the keyboard and when the keyboard comes back. It rose 8 dp each time; on the Mblu 21 it now moves 0 dp both ways (#241, ZHA-8245).
 - A quick tap on the microphone that lifts before the press is drawn no longer leaves the recorder running; before, the next hold failed with "The microphone couldn't start" (#241, ZHA-8245).
 - A chat whose messages do not fill the screen shows its older messages instead of an empty band above the newest few (#241, ZHA-8245).
-- A fast fling through a thread no longer leaves part of the list empty while rows are still in view. FlashList 2.3.2 dropped visible rows from its render window when a fling sped up after a slow frame; 2.3.3 keeps the window over the screen. On the CI emulator the fling check found 2 half-empty frames in each of the last two runs before and 0 after (#241, ZHA-8245).
 
 ### Known gaps
 
 - Checked on Android (CI emulator API 35 and Mblu 21) only; iOS is not checked on a device.
+- A fast fling through a long thread can still show part of the list empty for up to about a second on a slow device. 0.26.1 moves to FlashList 2.3.3, whose fix for blank rows in fast scrolling did not remove it: in the fling check on the CI phone emulator, frames at least half empty were 2 with FlashList 2.3.2 at a 113 ms median frame, 0 with 2.3.3 at 85 ms and 10 with 2.3.3 at 121 ms, so how often it shows follows how fast the device draws rather than the FlashList version (#241, ZHA-8245).
 - The newest bubble that grows after it appears, such as a poll showing its results or a location loading its map, can still slide under the message field until you scroll (ZHA-8836).
 
 The reference screens are unchanged: the thread picture shows no keyboard, no panel and no fling.
