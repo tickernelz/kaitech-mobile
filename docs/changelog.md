@@ -2,6 +2,24 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.26.0 - 2026-12-01
+
+### Added
+
+- A thread follows new messages like WhatsApp. At the bottom, a new message glides the list down to it; when more messages arrive within 300 ms of each other the list goes straight down without the glide. Reading further up, nothing moves, and a 44 dp button above the message field shows how many new messages from others arrived since you left the bottom, with an @ when one mentions you; one tap goes to the newest message. Reading the chat on another device lowers that count (#256, ZHA-8353).
+- A chat that opens with unread messages above the first screen opens at a "New messages" line on the first of them (#256, ZHA-8353).
+
+### Fixed
+
+- A chat is marked read only while you are at its bottom. Before, every message that arrived marked the chat read on the server even while you were reading further up, so the unread counter on other devices dropped to zero (#256, ZHA-8353).
+
+### Known gaps
+
+- Following the bottom costs a little more than not moving at all: on the Mblu 21, with 10 messages in one second at the bottom, janky frames were 37.0 % against 35.7 % on 0.25.3 (median of 6 bursts), and the 99th percentile frame time 32 ms against 36 ms (#256, ZHA-8353).
+- Checked on Android (Mblu 21) only; iOS is not checked on a device.
+
+The reference screens are unchanged: the thread picture opens at the bottom of a direct chat with nothing unread, so neither the button nor the line shows.
+
 ## 0.25.3 - 2026-12-01
 
 ### Fixed
