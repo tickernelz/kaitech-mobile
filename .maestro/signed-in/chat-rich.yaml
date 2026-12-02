@@ -72,11 +72,6 @@ onFlowStart:
     notVisible:
       id: bubble-pending
     timeout: 30000
-- scrollUntilVisible:
-    element:
-      text: ${RUN + ' A,.*'}
-    direction: UP
-    centerElement: true
 - tapOn:
     text: ${RUN + ' A,.*'}
 - extendedWaitUntil:
