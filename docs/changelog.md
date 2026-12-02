@@ -2,6 +2,23 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.26.1 - 2026-12-02
+
+### Fixed
+
+- The message field no longer opens behind the keyboard. The keyboard padding was sized from where the view stood at its last layout; when the status bar appeared after that, the padding fell short by the status bar's height and the top row of keys covered the field. The view now reads its position on screen when the keyboard starts to open, and goes back to its layout position if the window is resized while the keyboard is open (rotation, split screen). On the CI phone emulator the field stayed under the keyboard in 15 of 220 thread openings before and 0 of 80 after; on the Mblu 21, 30 keyboard openings per round showed no added jank (#241, ZHA-8245).
+- The message row stays still when the emoji, sticker and GIF panel replaces the keyboard and when the keyboard comes back. It rose 8 dp each time; on the Mblu 21 it now moves 0 dp both ways (#241, ZHA-8245).
+- A quick tap on the microphone that lifts before the press is drawn no longer leaves the recorder running; before, the next hold failed with "The microphone couldn't start" (#241, ZHA-8245).
+- A chat whose messages do not fill the screen shows its older messages instead of an empty band above the newest few (#241, ZHA-8245).
+- A fast fling through a thread no longer leaves part of the list empty while rows are still in view. FlashList 2.3.2 dropped visible rows from its render window when a fling sped up after a slow frame; 2.3.3 keeps the window over the screen. On the CI emulator the fling check found 2 half-empty frames in each of the last two runs before and 0 after (#241, ZHA-8245).
+
+### Known gaps
+
+- Checked on Android (CI emulator API 35 and Mblu 21) only; iOS is not checked on a device.
+- The newest bubble that grows after it appears, such as a poll showing its results or a location loading its map, can still slide under the message field until you scroll (ZHA-8836).
+
+The reference screens are unchanged: the thread picture shows no keyboard, no panel and no fling.
+
 ## 0.26.0 - 2026-12-01
 
 ### Added
