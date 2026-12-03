@@ -1657,7 +1657,7 @@
     },
     "admin": {
       "title": "Halaman ini untuk admin.",
-      "body": "Minta admin atau superadmin bila perlu mengubah akun."
+      "body": "Minta admin bila perlu mengubah akun."
     },
     "back": "Kembali",
     "toHome": "Ke Beranda",
@@ -1735,7 +1735,6 @@
     "saving": "Menyimpan…",
     "filter": {
       "all": "Semua",
-      "superadmin": "Superadmin",
       "admin": "Admin",
       "internal": "Internal",
       "external": "Eksternal",
@@ -1743,7 +1742,6 @@
     },
     "none": {
       "all": "Belum ada pengguna.",
-      "superadmin": "Tidak ada superadmin.",
       "admin": "Belum ada admin.",
       "internal": "Belum ada pengguna internal.",
       "external": "Belum ada pengguna eksternal.",
@@ -1753,36 +1751,31 @@
     "role": {
       "external": "Eksternal",
       "internal": "Internal",
-      "admin": "Admin",
-      "superadmin": "Superadmin"
+      "admin": "Admin"
     },
     "roleInline": {
       "external": "eksternal",
       "internal": "internal",
-      "admin": "admin",
-      "superadmin": "superadmin"
+      "admin": "admin"
     },
     "roleHint": {
       "external": "Hanya melihat program tempat ia menjadi anggota",
       "internal": "Memakai layar tim",
-      "admin": "Mengelola pengguna internal dan eksternal",
-      "superadmin": "Memegang Settings Odoo dan semua kunci"
+      "admin": "Memegang Settings Odoo dan mengelola semua akun"
     },
     "roleSection": "Peran",
     "roleRow": "Peran",
     "roleTitle": "Peran {{name}}",
     "roleNow": "Peran sekarang",
     "roleUnavailable": "Tidak tersedia untuk akun ini",
-    "onlySuperadminMakes": "Hanya superadmin yang bisa menjadikan {{role}}",
-    "roleLocked": "{{role}}. Hanya superadmin yang mengubah admin atau superadmin.",
-    "selfRole": "Peranmu diubah oleh admin atau superadmin.",
+    "roleLocked": "{{role}}. Hanya admin yang mengubah peran.",
+    "selfRole": "Peranmu diubah oleh admin.",
     "confirmTitle": "Jadikan {{name}} {{role}}?",
     "confirmAction": "Jadikan {{role}}",
     "confirmBody": {
       "external": "Ia hanya akan melihat program tempat ia menjadi anggota, di portal dan aplikasi.",
       "internal": "Ia akan memakai layar tim: Discovery, MoM, dan Aktivitas.",
-      "admin": "Ia akan bisa mengelola pengguna internal dan eksternal.",
-      "superadmin": "Ia akan memegang Settings Odoo, semua kunci, dan semua akun."
+      "admin": "Ia akan memegang Settings Odoo, semua kunci, dan semua akun."
     },
     "changed": "{{name}} sekarang {{role}}.",
     "changedBy": "Peran sudah diubah oleh {{name}}.",
@@ -1837,8 +1830,7 @@
       "hint": {
         "external": "Tidak ada email yang dikirim. Konsultan membuka program untuknya lewat kartu akses.",
         "internal": "Odoo mengirim email undangan.",
-        "admin": "Odoo mengirim email undangan.",
-        "superadmin": "Odoo mengirim email undangan."
+        "admin": "Odoo mengirim email undangan."
       }
     }
   }

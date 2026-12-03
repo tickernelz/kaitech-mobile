@@ -31,7 +31,7 @@ export type Overview = { total: number; people: Person[]; actorRole: Role | null
 
 export type Filter = 'all' | Role | 'inactive';
 
-export const filters: readonly Filter[] = ['all', 'superadmin', 'admin', 'internal', 'external', 'inactive'];
+export const filters: readonly Filter[] = ['all', 'admin', 'internal', 'external', 'inactive'];
 
 export type CapabilityName = 'architect' | 'programmes_all' | 'wa_owner' | 'lesson_curator' | 'support_manager' | 'controller' | 'process_owner' | 'sponsor';
 
@@ -125,8 +125,4 @@ export function lastRoleChange(detail: Detail): Change | null {
 
 export function capabilityKind(role: Role): 'external' | 'internal' {
   return role === 'external' ? 'external' : 'internal';
-}
-
-export function needsSuperadmin(actor: Role | null, role: Role): boolean {
-  return actor !== 'superadmin' && (role === 'admin' || role === 'superadmin');
 }
