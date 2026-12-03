@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: While a recording runs, the floating capsule follows every screen but the recorder, opens the recorder on tap, and goes away when the recording is discarded (local only, starts from the session already on the device)
+name: The floating capsule follows every screen but the recorder, opens the recorder on tap, survives landscape, and goes away when the recording is discarded (local only, starts from the session already on the device)
 ---
 - launchApp:
     stopApp: false
@@ -32,6 +32,39 @@ name: While a recording runs, the floating capsule follows every screen but the 
     file: ../shared/screenshot.yaml
     env:
       SCREEN: c2-capsule-on-activity
+- tapOn:
+    id: tab-button-chat
+- tapOn:
+    id: conversation-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c3-capsule-on-thread
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c4-capsule-thread-landscape
+- tapOn:
+    id: header-back
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c5-capsule-list-landscape
+- setOrientation: PORTRAIT
 - tapOn:
     id: recording-capsule
 - extendedWaitUntil:
