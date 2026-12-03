@@ -35,6 +35,8 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const [away, setAway] = useState(!startsAtBottom);
   const [far, setFar] = useState(false);
   const farNow = useRef(false);
+  const lastY = useRef(0);
+  const lastHeight = useRef<number | null>(null);
 
   const setAt = useCallback(
     (at: boolean) => {
@@ -87,6 +89,11 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
       const gap = contentSize.height - layoutMeasurement.height - contentOffset.y;
+      const beforeHeight = lastHeight.current;
+      const beforeY = lastY.current;
+      lastY.current = contentOffset.y;
+      lastHeight.current = contentSize.height;
+      const onlyGrew = beforeHeight !== null && contentSize.height > beforeHeight && contentOffset.y >= beforeY;
       const isFar = gap > layoutMeasurement.height;
       if (isFar !== farNow.current) {
         farNow.current = isFar;
@@ -99,6 +106,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
         }
         return;
       }
+      if (onlyGrew && atBottom.current) return;
       const place = placeAfterScroll({ at: atBottom.current, held: held.current }, gap);
       held.current = place.held;
       setAt(place.at);

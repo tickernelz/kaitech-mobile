@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.26.2 - 2026-12-03
+
+### Fixed
+
+- A new poll or location sent at the bottom of a chat shows whole above the message field. Android can report the taller list in a scroll event before the list reports its new size; a bubble taller than 200 dp then took the chat off the bottom, the list stopped following, and the bubble stayed under the message field until you scrolled. A scroll event in which only the list grew no longer does that. The CI E2E step that scrolled the location bubble into the middle before tapping it is removed. Scrolling did not get slower: in the fling check of the CI chat cells, run on a local API 35 phone emulator, the median of 3 rounds was 94.0 % janky frames against 96.3 % on 0.26.1, a 90th percentile frame of 125 ms against 129 ms and a 99th of 150 ms on both (#273, ZHA-8836).
+
+### Known gaps
+
+- The wrong order of events was seen only on the slow CI emulator (runs 46692006536 and 46807912397); five local emulator runs, one of them on two CPU cores, never produced it, so the fix is proven there by the unit test and the CI chat cells without the scroll step. Checked on Android only; iOS is not checked on a device (#273, ZHA-8836).
+- There is no Mblu 21 number for this release yet (#273, ZHA-8836).
+
+The reference screens are unchanged.
+
 ## 0.26.1 - 2026-12-02
 
 ### Fixed
