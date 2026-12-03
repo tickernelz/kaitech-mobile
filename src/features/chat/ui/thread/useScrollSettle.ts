@@ -37,7 +37,10 @@ export function useScrollSettle(onSettle: () => void) {
         }
         timer.current = setTimeout(settle, momentumWaitMs);
       },
-      onMomentumScrollBegin: start,
+      onMomentumScrollBegin: () => {
+        start();
+        timer.current = setTimeout(settle, momentumWaitMs);
+      },
       onMomentumScrollEnd: settle,
     };
   }, [clear]);
