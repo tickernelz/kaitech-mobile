@@ -2,6 +2,14 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.28.0 - 2026-12-03
+
+### Changed
+
+- Users (Settings) follows lab0's three roles: external, internal and admin, where admin is Odoo's Administrator and holds Odoo Settings and every key. The superadmin role, its filter and the "only a superadmin" messages are gone; an admin may change any role the server allows, another admin's included, and an option the server does not offer stays visible and disabled. The phone flow ran on the Mblu 21 with this branch's JS on the installed 0.26.1 build (#275, ZHA-8975).
+
+The reference screens are unchanged.
+
 ## 0.27.1 - 2026-12-03
 
 ### Fixed
