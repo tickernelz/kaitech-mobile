@@ -8,6 +8,9 @@ require('../src/i18n');
 const mockStreams = jest.fn<Promise<Streams>, []>();
 const mockDocument = jest.fn<Promise<FlowDoc>, []>();
 const mockCreate = jest.fn();
+const mockLock = jest.fn();
+const mockUnlock = jest.fn();
+const mockVersions = jest.fn();
 const mockNotify = jest.fn();
 const mockPrompt = jest.fn<Promise<string | null>, []>();
 
@@ -56,9 +59,9 @@ jest.mock('../src/features/flow/api', () => ({
   exportPath: (id: number) => `/kaitech_mobile/flow/${id}/export.pdf`,
   exportName: () => 'TD-01-v4.pdf',
   save: jest.fn(),
-  lock: jest.fn(),
-  unlock: jest.fn(),
-  versions: jest.fn(),
+  lock: (...args: unknown[]) => mockLock(...args),
+  unlock: (...args: unknown[]) => mockUnlock(...args),
+  versions: () => mockVersions(),
   version: jest.fn(),
   importFrom: jest.fn(),
 }));
@@ -91,7 +94,7 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u_flow${run}` };
-  [mockStreams, mockDocument, mockCreate, mockNotify, mockPrompt].forEach((mock) => mock.mockReset());
+  [mockStreams, mockDocument, mockCreate, mockLock, mockUnlock, mockVersions, mockNotify, mockPrompt].forEach((mock) => mock.mockReset());
 });
 
 describe('flow list', () => {
@@ -134,6 +137,52 @@ describe('flow reader', () => {
     render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-locked')).toBeTruthy());
     expect(screen.getByText(/Mas Khusnul/)).toBeTruthy();
+  });
+
+  it('refuses a lock from someone the server does not accept as approver', async () => {
+    mockDocument.mockResolvedValue(doc('draft'));
+    mockLock.mockResolvedValue({ kind: 'not_approver' });
+    render(<FlowScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-lock')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lock'));
+    await waitFor(() => expect(screen.getByTestId('flow-signer-name')).toBeTruthy());
+    fireEvent.changeText(screen.getByTestId('flow-signer-name'), 'Rina');
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId('flow-lock-confirm'));
+      expect(mockLock).toHaveBeenCalled();
+    });
+    expect(mockLock.mock.calls[0][3]).toMatchObject({ name: 'Rina' });
+    await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('Only an approver can lock or unlock this flow.'));
+    expect(screen.getByTestId('flow-lock-sheet')).toBeTruthy();
+  });
+
+  it('locks with the signer and swaps the flow for the locked answer', async () => {
+    mockDocument.mockResolvedValue(doc('draft'));
+    mockLock.mockResolvedValue({ kind: 'ok', doc: doc('locked') });
+    render(<FlowScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-lock')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lock'));
+    await waitFor(() => expect(screen.getByTestId('flow-signer-name')).toBeTruthy());
+    fireEvent.changeText(screen.getByTestId('flow-signer-name'), 'Mas Khusnul');
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId('flow-lock-confirm'));
+      expect(mockLock).toHaveBeenCalled();
+    });
+    await waitFor(() => expect(screen.getByTestId('flow-locked')).toBeTruthy());
+    expect(screen.queryByTestId('flow-lock-sheet')).toBeNull();
+  });
+
+  it('lists the earlier versions with state and author', async () => {
+    mockDocument.mockResolvedValue(doc('draft'));
+    mockVersions.mockResolvedValue([
+      { version: 4, state: 'draft', at: '2026-12-03 09:00', by: 'Irfan', summary: 'Ubah langkah 3' },
+      { version: 3, state: 'locked', at: '2026-12-02 15:00', by: 'Mas Khusnul', summary: 'Kunci' },
+    ]);
+    render(<FlowScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-versions')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-versions'));
+    await waitFor(() => expect(screen.getByTestId('flow-version-4')).toBeTruthy());
+    expect(screen.getByText(/Version 3/)).toBeTruthy();
   });
 
   it('switches to the step list and opens the explanation sheet', async () => {

@@ -1937,6 +1937,20 @@
     "system": {
       "odoo": "Odoo",
       "external": "Eksternal"
-    }
+    },
+    "lock": "Kunci",
+    "unlock": "Buka kunci",
+    "versions": "Versi",
+    "lockTitle": "Kunci flow ini",
+    "lockBody": "Approver menandatangani dengan nama dan tanggal. Flow terkunci tidak bisa diubah sampai admin membuka kuncinya, dan membuka kunci membuat versi baru.",
+    "signerName": "Nama approver",
+    "signerRole": "Jabatan",
+    "signerDate": "Tanggal",
+    "lockConfirm": "Kunci flow",
+    "notApprover": "Hanya approver yang bisa mengunci atau membuka kunci flow ini.",
+    "staleNotice": "Flow berubah saat kamu memutuskan. Flow sudah dimuat ulang.",
+    "offlineNotice": "Tidak ada jaringan. Tidak ada yang dikirim.",
+    "versionLine": "Versi {{version}} · {{state}}",
+    "noVersions": "Belum ada versi sebelumnya."
   }
 }

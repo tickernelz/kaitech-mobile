@@ -1937,6 +1937,20 @@
     "system": {
       "odoo": "Odoo",
       "external": "External"
-    }
+    },
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "versions": "Versions",
+    "lockTitle": "Lock this flow",
+    "lockBody": "The approver signs with name and date. A locked flow cannot be edited until an admin unlocks it, and unlocking makes a new version.",
+    "signerName": "Approver name",
+    "signerRole": "Role",
+    "signerDate": "Date",
+    "lockConfirm": "Lock flow",
+    "notApprover": "Only an approver can lock or unlock this flow.",
+    "staleNotice": "The flow changed while you were deciding. It was reloaded.",
+    "offlineNotice": "No network. Nothing was sent.",
+    "versionLine": "Version {{version}} · {{state}}",
+    "noVersions": "No earlier version yet."
   }
 }
