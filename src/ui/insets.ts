@@ -1,15 +1,10 @@
-import { useContext } from 'react';
-import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-
-function useInsetsOrZero() {
-  return useContext(SafeAreaInsetsContext) ?? { top: 0, right: 0, bottom: 0, left: 0 };
-}
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function useBottomInset(gap: number, keyboardVisible = false) {
-  const { bottom } = useInsetsOrZero();
+  const { bottom } = useSafeAreaInsets();
   return (keyboardVisible ? 0 : bottom) + gap;
 }
 
 export function useTopInset(gap: number) {
-  return useInsetsOrZero().top + gap;
+  return useSafeAreaInsets().top + gap;
 }
