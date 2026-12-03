@@ -5,6 +5,8 @@ import { SectionList, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
+import { useBottomInset } from '../../ui/insets';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, useTheme } from '../../theme';
 import { RowActions } from '../../ui/RowActions';
@@ -50,6 +52,8 @@ export function SearchScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { active } = useSession();
+  const inset = useBottomInset(0);
+  const listBottom = useCapsulePadding(space.lg, inset);
   const last = useLastProgramme(active?.id ?? null);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -216,7 +220,7 @@ export function SearchScreen() {
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.key}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
         keyboardShouldPersistTaps="handled"
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={

@@ -11,6 +11,7 @@ import type { Account } from '../../auth/oauth';
 import { useSession } from '../../auth/session';
 import { useLanguage } from '../../i18n';
 import { intlLocale } from '../../i18n/language';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -279,6 +280,7 @@ export function ClientHome() {
   const { colors } = useTheme();
   const { active } = useSession();
   const tabSpace = useTabBarSpace();
+  const listBottom = useCapsulePadding(space.lg + tabSpace);
   const errorText = useErrorText();
   const home = useResource('client.home', clientHome, 30_000);
   const [busy, setBusy] = useState<string | null>(null);
@@ -303,7 +305,7 @@ export function ClientHome() {
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-home">
       <TopAppBar title={t('tabs.home')} actions={<HeaderActions />} />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: space.lg + tabSpace }]}
+        contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={home.refresh} />}
         showsVerticalScrollIndicator={false}>
         <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} parentGap={space.lg} testID="home-connection" />

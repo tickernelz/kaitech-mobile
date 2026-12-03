@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { useCapsulePadding } from '../layout/capsuleRoom';
+import { useBottomInset } from './insets';
 import { readableWidth } from '../layout/windowClass';
 import { space, useTheme } from '../theme';
 
@@ -26,10 +28,12 @@ export function Screen({
 }) {
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
+  const inset = useBottomInset(0);
+  const bottomPad = useCapsulePadding(space.lg, inset);
   const footerInside = scroll && height < shortWindow;
-  const footerView = footer ? <View style={[styles.footer, footerInside && styles.footerInside]}>{footer}</View> : null;
+  const footerView = footer ? <View style={[styles.footer, footerInside && styles.footerInside, !footerInside && { paddingBottom: bottomPad }]}>{footer}</View> : null;
   const body = scroll ? (
-    <ScrollView contentContainerStyle={[styles.content, styles.scrolled, contentStyle]} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[styles.content, styles.scrolled, contentStyle, { paddingBottom: bottomPad }]} keyboardShouldPersistTaps="handled">
       {children}
       {footerInside ? footerView : null}
     </ScrollView>

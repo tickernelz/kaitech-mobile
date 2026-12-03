@@ -7,6 +7,7 @@ import { ThreadLoading } from './thread/ThreadLoading';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { setThreadOverlap, useCapsulePadding } from '../../../layout/capsuleRoom';
 import { readableWidth, useLargeText } from '../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { useReduceMotion } from '../../../theme/reduceMotion';
@@ -166,7 +167,12 @@ export function ThreadView({
     lastOverlap = next;
     setOverlapState(next);
   }, []);
-  const content = useMemo(() => [styles.content, { paddingBottom: space.md + overlap }], [overlap]);
+  useEffect(() => {
+    setThreadOverlap(channelId, overlap);
+    return () => setThreadOverlap(channelId, null);
+  }, [channelId, overlap]);
+  const contentPadding = useCapsulePadding(space.md + overlap);
+  const content = useMemo(() => [styles.content, { paddingBottom: contentPadding }], [contentPadding]);
   const features = useChat((state) => state.features);
   const team = useCan('team');
   const myUserId = useChat((state) => state.userId);
