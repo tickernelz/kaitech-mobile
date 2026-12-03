@@ -1897,6 +1897,46 @@
     "readOnly": "You can read this flow but not change it.",
     "emptySteps": "This flow has no steps yet.",
     "entry": "Process flows",
-    "entryDetail": "Read, edit, explain and lock the flows of this programme"
+    "entryDetail": "Read, edit, explain and lock the flows of this programme",
+    "edit": "Edit",
+    "autoSave": "Saved as you go",
+    "undo": "Undo",
+    "redo": "Redo",
+    "undoEdit": "Edit step",
+    "undoAdd": "Add step",
+    "undoRemove": "Remove step",
+    "undoMove": "Move step",
+    "undoLink": "Add branch",
+    "undoUnlink": "Remove branch",
+    "removeTitle": "Remove this step?",
+    "remove": "Remove",
+    "defaultBranch": "Ya",
+    "pickTarget": "Connect to",
+    "stepNumber": "Step {{no}}",
+    "fieldText": "Step text",
+    "fieldMenu": "Menu path",
+    "fieldExplanation": "Explanation",
+    "fieldKind": "Kind",
+    "fieldSystem": "System",
+    "fieldLane": "Lane",
+    "addLink": "Add branch",
+    "addAfter": "Add after",
+    "addStep": "Add step",
+    "tapToEdit": "Tap a step to edit it, or add the first one.",
+    "unlink": "Remove branch",
+    "notice": {
+      "offline": "No network. The change was not saved and nothing was applied.",
+      "locked": "This flow is locked. Ask an admin to unlock it.",
+      "stale": "Someone else saved first. The flow was reloaded with their version.",
+      "conflict": "Another editor changed the same fields. Their values are kept."
+    },
+    "lockedTitle": "This flow is locked",
+    "noEditTitle": "Read only",
+    "noEditBody": "Your role can read this flow but not change it.",
+    "conflict": "{{field}}: yours {{mine}}, theirs {{theirs}}",
+    "system": {
+      "odoo": "Odoo",
+      "external": "External"
+    }
   }
 }

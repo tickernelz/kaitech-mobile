@@ -1,4 +1,5 @@
 import * as Sharing from 'expo-sharing';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -80,6 +81,8 @@ export function FlowScreen({ id }: { id: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ id: string }>();
   const online = useOnline();
   const flow = useFlowDoc(id);
   const doc = flow.data;
@@ -112,7 +115,21 @@ export function FlowScreen({ id }: { id: number }) {
         <PushHeader
           title={doc ? (doc.flow.code ? `${doc.flow.code} · ${doc.flow.title}` : doc.flow.title) : t('flow.title')}
           subtitle={doc ? [t(`flow.status.${doc.flow.status}` as never), doc.flow.reference].filter(Boolean).join(' · ') : undefined}
-          actions={doc ? <Button kind="plain" label={t('flow.share')} busy={sharing} onPress={() => void share()} testID="flow-share" /> : undefined}
+          actions={
+            doc ? (
+              <View style={styles.headerActions}>
+                {doc.flow.may.edit && doc.flow.status !== 'locked' ? (
+                  <Button
+                    kind="plain"
+                    label={t('flow.edit')}
+                    onPress={() => router.push({ pathname: '/program/[id]/flow/[flow]/edit', params: { id: params.id ?? '0', flow: String(doc.flow.id) } })}
+                    testID="flow-edit"
+                  />
+                ) : null}
+                <Button kind="plain" label={t('flow.share')} busy={sharing} onPress={() => void share()} testID="flow-share" />
+              </View>
+            ) : undefined
+          }
         />
       }>
       {!doc ? (
@@ -171,6 +188,7 @@ export function FlowScreen({ id }: { id: number }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  headerActions: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1, gap: 2 },
   controls: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: space.sm },
   locked: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: space.lg, marginBottom: space.sm, paddingHorizontal: space.md, minHeight: 44, borderRadius: radius.md, borderWidth: stroke.thin },

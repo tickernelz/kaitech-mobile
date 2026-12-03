@@ -16,6 +16,7 @@ jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+  useLocalSearchParams: () => ({ id: '7' }),
   useFocusEffect: (effect: () => void) => {
     const { useEffect } = require('react');
     useEffect(effect, [effect]);

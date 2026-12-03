@@ -1897,6 +1897,46 @@
     "readOnly": "Kamu bisa membaca flow ini tetapi tidak mengubahnya.",
     "emptySteps": "Flow ini belum punya langkah.",
     "entry": "Flow proses",
-    "entryDetail": "Baca, ubah, jelaskan, dan kunci flow program ini"
+    "entryDetail": "Baca, ubah, jelaskan, dan kunci flow program ini",
+    "edit": "Ubah",
+    "autoSave": "Langsung tersimpan",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "undoEdit": "Ubah langkah",
+    "undoAdd": "Tambah langkah",
+    "undoRemove": "Hapus langkah",
+    "undoMove": "Pindah langkah",
+    "undoLink": "Tambah cabang",
+    "undoUnlink": "Hapus cabang",
+    "removeTitle": "Hapus langkah ini?",
+    "remove": "Hapus",
+    "defaultBranch": "Ya",
+    "pickTarget": "Hubungkan ke",
+    "stepNumber": "Langkah {{no}}",
+    "fieldText": "Teks langkah",
+    "fieldMenu": "Jalur menu",
+    "fieldExplanation": "Penjelasan",
+    "fieldKind": "Jenis",
+    "fieldSystem": "Sistem",
+    "fieldLane": "Lajur",
+    "addLink": "Tambah cabang",
+    "addAfter": "Tambah setelah",
+    "addStep": "Tambah langkah",
+    "tapToEdit": "Ketuk langkah untuk mengubahnya, atau tambah yang pertama.",
+    "unlink": "Hapus cabang",
+    "notice": {
+      "offline": "Tidak ada jaringan. Perubahan tidak disimpan dan tidak diterapkan.",
+      "locked": "Flow ini terkunci. Minta admin membuka kuncinya.",
+      "stale": "Orang lain menyimpan lebih dulu. Flow dimuat ulang dengan versi mereka.",
+      "conflict": "Editor lain mengubah kolom yang sama. Nilai mereka yang dipakai."
+    },
+    "lockedTitle": "Flow ini terkunci",
+    "noEditTitle": "Hanya baca",
+    "noEditBody": "Peranmu bisa membaca flow ini tetapi tidak mengubahnya.",
+    "conflict": "{{field}}: milikmu {{mine}}, milik mereka {{theirs}}",
+    "system": {
+      "odoo": "Odoo",
+      "external": "Eksternal"
+    }
   }
 }

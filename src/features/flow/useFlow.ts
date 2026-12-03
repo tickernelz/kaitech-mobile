@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError } from '../../api/odoo';
 import { invalidate, update, useResource, type Resource } from '../../api/resource';
 import { networkOnline, useOnline } from '../../api/network';
 import { AppError } from '../../auth/errors';
 import { useSession } from '../../auth/session';
 import { onRealtimeNotifications } from '../chat/chat';
 import { mayEdit, type FlowDoc } from './model';
-import { applyLocal, invert, type Conflict, type Invertible, type Op } from './ops';
+import { applyLocal, invert, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
 import { document as fetchDocument, save } from './api';
 
 export function useFlowDoc(id: number | null): Resource<FlowDoc> {
@@ -41,13 +40,13 @@ export type Editor = {
   conflicts: Conflict[];
   undoCount: number;
   redoCount: number;
-  apply: (ops: Op[], label: string) => Promise<boolean>;
+  apply: (ops: Op[], label: string) => Promise<SaveAnswer | null>;
   undo: () => Promise<void>;
   redo: () => Promise<void>;
   dismiss: () => void;
 };
 
-const nothing = { busy: false, notice: null, conflicts: [], undoCount: 0, redoCount: 0, apply: async () => false, undo: async () => undefined, redo: async () => undefined, dismiss: () => undefined } as Editor;
+const nothing = { busy: false, notice: null, conflicts: [], undoCount: 0, redoCount: 0, apply: async () => null, undo: async () => undefined, redo: async () => undefined, dismiss: () => undefined } as Editor;
 
 export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: () => Promise<void>): Editor {
   const { active } = useSession();
@@ -70,14 +69,14 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
   const apply = useCallback(
     async (ops: Op[], label: string) => {
       const current = latest.current;
-      if (!active || !current || !key || ops.length === 0) return false;
+      if (!active || !current || !key || ops.length === 0) return null;
       if (!mayEdit(current)) {
         setNotice('locked');
-        return false;
+        return null;
       }
       if (!online || !networkOnline()) {
         setNotice('offline');
-        return false;
+        return null;
       }
       setBusy(true);
       setNotice(null);
@@ -91,22 +90,22 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
           redone.current = [];
           setConflicts(answer.answer.conflicts);
           settle();
-          return true;
+          return answer.answer;
         }
         if (answer.kind === 'conflict') {
           update(key, () => answer.answer.doc);
           setConflicts(answer.answer.conflicts);
           setNotice('conflict');
-          return false;
+          return null;
         }
         update(key, () => current);
         setNotice(answer.kind === 'locked' ? 'locked' : 'stale');
         if (answer.kind === 'stale') await refresh();
-        return false;
+        return null;
       } catch (error) {
         update(key, () => current);
-        setNotice(error instanceof AppError && error.code === 'network' ? 'offline' : error instanceof ApiError && error.status === 409 ? 'stale' : 'stale');
-        return false;
+        setNotice(error instanceof AppError && error.code === 'network' ? 'offline' : 'stale');
+        return null;
       } finally {
         setBusy(false);
       }
