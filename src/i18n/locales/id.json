@@ -1840,5 +1840,63 @@
         "superadmin": "Odoo mengirim email undangan."
       }
     }
+  },
+  "flow": {
+    "title": "Flow",
+    "subtitle": "Flow per stream",
+    "steps": "langkah",
+    "flows": "flow",
+    "status": {
+      "draft": "Draf",
+      "explained": "Dijelaskan",
+      "locked": "Terkunci"
+    },
+    "newTitle": "Flow baru",
+    "newCode": "Kode proses",
+    "newName": "Judul flow",
+    "newNameHint": "Penerimaan barang",
+    "newConfirm": "Buat",
+    "newAction": "Flow baru",
+    "cancel": "Batal",
+    "untitled": "Flow tanpa judul",
+    "emptyTitle": "Belum ada flow",
+    "emptyBody": "Flow muncul di sini setelah tim membuatnya, di web atau dari HP ini.",
+    "lockedBy": "Dikunci {{name}} pada {{date}}",
+    "kind": {
+      "start": "Mulai",
+      "step": "Langkah",
+      "decision": "Keputusan",
+      "end": "Selesai"
+    },
+    "noExplanation": "Belum ada penjelasan.",
+    "links": "Cabang",
+    "linkKind": {
+      "branch": "Cabang",
+      "flow": "Flow lain",
+      "next": "Lanjut"
+    },
+    "openFlow": "Buka flow {{id}}",
+    "openFlowHint": "Membuka flow lain dari sebuah langkah menyusul bersama pembaruan editor.",
+    "stepGone": "Langkah sudah tidak ada",
+    "close": "Tutup",
+    "share": "Bagikan",
+    "shareUnavailable": "Berbagi tidak tersedia di perangkat ini.",
+    "exportFailed": "PDF tidak bisa diunduh.",
+    "canvas": "Kanvas",
+    "list": "Daftar",
+    "level": {
+      "executive": "Ringkas",
+      "detail": "Detail",
+      "swimlane": "Swimlane"
+    },
+    "canvasEmpty": "Flow ini belum punya tata letak.",
+    "canvasEmptySwimlane": "Swimlane digambar di editor web.",
+    "canvasFit": "Pas",
+    "canvasZoomedOut": "Diperkecil",
+    "lockedBanner": "Dikunci {{name}} pada {{date}}",
+    "readOnly": "Kamu bisa membaca flow ini tetapi tidak mengubahnya.",
+    "emptySteps": "Flow ini belum punya langkah.",
+    "entry": "Flow proses",
+    "entryDetail": "Baca, ubah, jelaskan, dan kunci flow program ini"
   }
 }

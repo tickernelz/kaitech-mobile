@@ -1840,5 +1840,63 @@
         "superadmin": "Odoo sends them an invitation email."
       }
     }
+  },
+  "flow": {
+    "title": "Flow",
+    "subtitle": "Flows per stream",
+    "steps": "steps",
+    "flows": "flows",
+    "status": {
+      "draft": "Draft",
+      "explained": "Explained",
+      "locked": "Locked"
+    },
+    "newTitle": "New flow",
+    "newCode": "Process code",
+    "newName": "Flow title",
+    "newNameHint": "Goods receipt",
+    "newConfirm": "Create",
+    "newAction": "New flow",
+    "cancel": "Cancel",
+    "untitled": "Untitled flow",
+    "emptyTitle": "No flows yet",
+    "emptyBody": "Flows appear here once the team creates one, on the web or from this phone.",
+    "lockedBy": "Locked by {{name}} on {{date}}",
+    "kind": {
+      "start": "Start",
+      "step": "Step",
+      "decision": "Decision",
+      "end": "End"
+    },
+    "noExplanation": "No explanation yet.",
+    "links": "Branches",
+    "linkKind": {
+      "branch": "Branch",
+      "flow": "Other flow",
+      "next": "Next"
+    },
+    "openFlow": "Open flow {{id}}",
+    "openFlowHint": "Opening another flow from a step arrives with the editor update.",
+    "stepGone": "Step no longer exists",
+    "close": "Close",
+    "share": "Share",
+    "shareUnavailable": "Sharing is not available on this device.",
+    "exportFailed": "The PDF could not be downloaded.",
+    "canvas": "Canvas",
+    "list": "List",
+    "level": {
+      "executive": "Overview",
+      "detail": "Detail",
+      "swimlane": "Swimlane"
+    },
+    "canvasEmpty": "This flow has no layout yet.",
+    "canvasEmptySwimlane": "The swimlane is drawn in the web editor.",
+    "canvasFit": "Fit",
+    "canvasZoomedOut": "Zoomed out",
+    "lockedBanner": "Locked by {{name}} on {{date}}",
+    "readOnly": "You can read this flow but not change it.",
+    "emptySteps": "This flow has no steps yet.",
+    "entry": "Process flows",
+    "entryDetail": "Read, edit, explain and lock the flows of this programme"
   }
 }

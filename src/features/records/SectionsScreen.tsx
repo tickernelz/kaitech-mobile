@@ -77,6 +77,7 @@ export function SectionsScreen({ programme, name }: { programme: number; name?: 
             testID="sections-programme"
           />
           <Row title={t('records.knowledge')} detail={t('records.knowledgeDetail')} onPress={() => router.push({ pathname: '/program/[id]/knowledge', params: { id } })} testID="sections-knowledge" />
+          <Row title={t('flow.entry')} detail={t('flow.entryDetail')} onPress={() => router.push({ pathname: '/program/[id]/flow', params: { id } })} testID="sections-flow" />
         </Section>
         <View style={styles.searchRow}>
           <View style={styles.fill}>
