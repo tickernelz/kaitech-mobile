@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.27.0 - 2026-12-03
+
+### Added
+
+- A recording that is still running shows a floating capsule on every screen except the recorder itself: the red dot, the meeting title and the running time, and one tap brings the recorder back. It sits above the tab bar and clears the message field, the new chat button, the navigation rail and the undo bar, steps aside while the keyboard is up, and reads the clock once a second. Android picture-in-picture is video-only, so this is its in-app equivalent; the recording itself keeps running in the background as before (#274, ZHA-8956).
+
+### Known gaps
+
+- Checked on Android (Mblu 21) only; iOS is not checked on a device (#274, ZHA-8956).
+- Pause and stop stay on the recorder screen; the capsule only pauses and stops nothing (#274, ZHA-8956).
+
+The reference screens are unchanged: they are taken with no recording running.
+
 ## 0.26.2 - 2026-12-03
 
 ### Fixed
