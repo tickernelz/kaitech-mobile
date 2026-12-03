@@ -64,14 +64,14 @@ onFlowStart:
 - hideKeyboard
 - extendedWaitUntil:
     visible:
-      id: flow-undo
+      id: flow-sheet-undo
     timeout: 30000
 - tapOn:
-    id: flow-undo
+    id: flow-sheet-undo
 - extendedWaitUntil:
     visible:
-      id: flow-redo
+      id: flow-sheet-redo
     timeout: 30000
 - tapOn:
-    id: flow-redo
+    id: flow-sheet-redo
 - takeScreenshot: f5-edited

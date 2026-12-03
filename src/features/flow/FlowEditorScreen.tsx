@@ -225,9 +225,16 @@ export function FlowEditorScreen({ id }: { id: number }) {
               onClose={() => setPicked(null)}
               testID="flow-edit-sheet"
               footer={
-                <View style={styles.sheetActions}>
-                  <Button kind="secondary" label={t('flow.addAfter')} onPress={() => void add()} testID="flow-add-step" />
-                  <Button kind="danger" label={t('flow.remove')} onPress={() => void remove()} testID="flow-remove-step" />
+                <View style={styles.sheetFooter}>
+                  <View style={styles.sheetActions}>
+                    <IconButton icon="history" label={t('flow.undo')} disabled={!editor.undoCount || editor.busy} onPress={() => void editor.undo()} testID="flow-sheet-undo" />
+                    <IconButton icon="retry" label={t('flow.redo')} disabled={!editor.redoCount || editor.busy} onPress={() => void editor.redo()} testID="flow-sheet-redo" />
+                    <View style={styles.grow} />
+                  </View>
+                  <View style={styles.sheetActions}>
+                    <Button kind="secondary" label={t('flow.addAfter')} onPress={() => void add()} testID="flow-add-step" />
+                    <Button kind="danger" label={t('flow.remove')} onPress={() => void remove()} testID="flow-remove-step" />
+                  </View>
                 </View>
               }>
               <View style={styles.fields}>
@@ -305,7 +312,8 @@ const styles = StyleSheet.create({
   fields: { flexGrow: 0 },
   chipBlock: { gap: space.xs, paddingTop: space.sm },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
-  sheetActions: { flexDirection: 'row', gap: space.sm },
+  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  sheetFooter: { gap: space.sm },
   picker: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '55%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   pickerList: { flexGrow: 0 },
   pickerRow: { minHeight: 48, justifyContent: 'center', borderBottomWidth: stroke.thin, paddingHorizontal: space.sm },
