@@ -443,6 +443,7 @@
     "recordingNow": "Merekam · {{time}}",
     "pausedNow": "Dijeda · {{time}}",
     "openRecorder": "Buka perekam",
+    "capsuleLabel": "Buka perekam, {{title}}, {{status}}",
     "more": "Tampilkan lagi",
     "noneTitle": "Belum ada rekaman rapat",
     "meetingLine": "{{day}} · {{programme}}",
