@@ -74,7 +74,7 @@ export function NavRail() {
   );
 }
 
-const railWidth = 80;
+export const railWidth = 80;
 
 const styles = StyleSheet.create({
   rail: { flexDirection: 'column', alignItems: 'center', gap: space.md },

@@ -1,0 +1,16 @@
+appId: io.kaitech.mobile
+name: Start a recording for the screen-off round (local only, the host turns the screen off next)
+---
+- launchApp:
+    stopApp: false
+- runFlow: ../shared/record-meeting.yaml
+- extendedWaitUntil:
+    visible:
+      id: recorder-time
+    timeout: 30000
+- tapOn:
+    id: recorder-minimize
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000

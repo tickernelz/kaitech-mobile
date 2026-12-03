@@ -9,7 +9,7 @@ import { useBottomInset } from './insets';
 import { FloatingSurface } from './FloatingSurface';
 import { useSurface } from './glass';
 import { Text } from './Text';
-import { flushUndo, primeUndoWindow, undoLast, useUndo, type UndoState } from './undo';
+import { flushUndo, primeUndoWindow, setUndoBarHeight, undoBarMinHeight, undoLast, useUndo, type UndoState } from './undo';
 
 export function UndoBar({ clearTabs }: { clearTabs: boolean }) {
   const shown = useUndo();
@@ -33,9 +33,11 @@ function Bar({ shown, clearTabs }: { shown: NonNullable<UndoState>; clearTabs: b
   const ink = glass ? colors.ink : colors.canvas;
   const bottom = clearTabs && windowClass === 'compact' ? pillCover(bottomInset) + space.sm : clear;
   const plain = shown.failed || shown.notice;
+  useEffect(() => () => setUndoBarHeight(undoBarMinHeight), []);
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <FloatingSurface
+        onLayout={(event) => setUndoBarHeight(event.nativeEvent.layout.height)}
         solid={colors.ink}
         accessibilityLiveRegion="polite"
         style={styles.bar}
@@ -58,7 +60,7 @@ function Bar({ shown, clearTabs }: { shown: NonNullable<UndoState>; clearTabs: b
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: space.lg },
-  bar: { width: '100%', maxWidth: 560, minHeight: 48, borderRadius: radius.pill, paddingLeft: space.lg, paddingRight: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  bar: { width: '100%', maxWidth: 560, minHeight: undoBarMinHeight, borderRadius: radius.pill, paddingLeft: space.lg, paddingRight: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.md },
   line: { paddingVertical: space.md },
   action: { borderRadius: radius.pill, minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
   strong: { fontWeight: '600' },
