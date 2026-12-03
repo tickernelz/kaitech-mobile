@@ -8,7 +8,6 @@ import { ApiError } from '../../api/odoo';
 import { useResource } from '../../api/resource';
 import { roles, type Role } from '../../auth/access';
 import { useSession } from '../../auth/session';
-import { useAccess } from '../../auth/useAccess';
 import { readableWidth } from '../../layout/windowClass';
 import { PushHeader } from '../../ui/PushHeader';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -24,7 +23,7 @@ import { ChipRow, FilterChip } from '../../ui/Chips';
 import { Avatar } from '../chat/ui/Avatar';
 import { StateView, useErrorText } from '../discovery/ui';
 import { findByEmail, invite, overview, pageSize } from './api';
-import { filters, needsSuperadmin, type Filter, type Person } from './door';
+import { filters, type Filter, type Person } from './door';
 
 const searchDelayMs = 300;
 
@@ -58,7 +57,7 @@ function PersonRow({ person, onPress }: { person: Person; onPress: () => void })
   );
 }
 
-function InviteSheet({ actor, onClose, onDone }: { actor: Role | null; onClose: () => void; onDone: (userId: number) => void }) {
+function InviteSheet({ onClose, onDone }: { onClose: () => void; onDone: (userId: number) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
@@ -110,9 +109,7 @@ function InviteSheet({ actor, onClose, onDone }: { actor: Role | null; onClose: 
         {t('users.invite.role')}
       </Text>
       <View style={styles.roles} accessibilityRole="radiogroup">
-        {roles
-          .filter((candidate) => !needsSuperadmin(actor, candidate))
-          .map((candidate) => {
+        {roles.map((candidate) => {
             const selected = candidate === role;
             return (
               <Pressable
@@ -140,7 +137,6 @@ export function UsersScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const access = useAccess();
   const online = useOnline();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
@@ -223,7 +219,6 @@ export function UsersScreen() {
       />
       {inviting ? (
         <InviteSheet
-          actor={access.role}
           onClose={() => setInviting(false)}
           onDone={(id) => {
             setInviting(false);

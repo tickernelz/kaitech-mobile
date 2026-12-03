@@ -1656,7 +1656,7 @@
     },
     "admin": {
       "title": "This page is for admins.",
-      "body": "Ask an admin or a superadmin if you need a change to an account."
+      "body": "Ask an admin if you need a change to an account."
     },
     "back": "Go back",
     "toHome": "Go to Home",
@@ -1734,7 +1734,6 @@
     "saving": "Saving…",
     "filter": {
       "all": "All",
-      "superadmin": "Superadmin",
       "admin": "Admin",
       "internal": "Internal",
       "external": "External",
@@ -1742,7 +1741,6 @@
     },
     "none": {
       "all": "No users yet.",
-      "superadmin": "No superadmins.",
       "admin": "No admins yet.",
       "internal": "No internal users yet.",
       "external": "No external users yet.",
@@ -1752,36 +1750,31 @@
     "role": {
       "external": "External",
       "internal": "Internal",
-      "admin": "Admin",
-      "superadmin": "Superadmin"
+      "admin": "Admin"
     },
     "roleInline": {
       "external": "external",
       "internal": "internal",
-      "admin": "admin",
-      "superadmin": "superadmin"
+      "admin": "admin"
     },
     "roleHint": {
       "external": "Sees only the programmes they belong to",
       "internal": "Uses the team screens",
-      "admin": "Manages internal and external users",
-      "superadmin": "Holds Odoo Settings and every key"
+      "admin": "Holds Odoo Settings and manages every account"
     },
     "roleSection": "Role",
     "roleRow": "Role",
     "roleTitle": "Role of {{name}}",
     "roleNow": "Current role",
     "roleUnavailable": "Not available for this account",
-    "onlySuperadminMakes": "Only a superadmin can make someone {{role}}",
-    "roleLocked": "{{role}}. Only a superadmin changes an admin or a superadmin.",
-    "selfRole": "Your role is changed by an admin or a superadmin.",
+    "roleLocked": "{{role}}. Only an admin changes a role.",
+    "selfRole": "Your role is changed by an admin.",
     "confirmTitle": "Make {{name}} {{role}}?",
     "confirmAction": "Make {{role}}",
     "confirmBody": {
       "external": "They will see only the programmes they belong to, in the portal and the app.",
       "internal": "They will use the team screens: Discovery, MoM and Activity.",
-      "admin": "They will be able to manage internal and external users.",
-      "superadmin": "They will hold Odoo Settings, every key and every account."
+      "admin": "They will hold Odoo Settings, every key and every account."
     },
     "changed": "{{name}} is now {{role}}.",
     "changedBy": "The role was already changed by {{name}}.",
@@ -1836,8 +1829,7 @@
       "hint": {
         "external": "No email is sent. A consultant opens a programme for them with an access card.",
         "internal": "Odoo sends them an invitation email.",
-        "admin": "Odoo sends them an invitation email.",
-        "superadmin": "Odoo sends them an invitation email."
+        "admin": "Odoo sends them an invitation email."
       }
     }
   }
