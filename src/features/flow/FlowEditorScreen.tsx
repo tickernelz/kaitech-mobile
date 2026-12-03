@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useOnline } from '../../api/network';
@@ -12,7 +13,9 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { ChipChoices } from '../../ui/Chips';
 import { Chip, Segmented, StateView } from '../discovery/ui';
-import { confirm } from '../../ui/dialog';
+import { choose, confirm } from '../../ui/dialog';
+import { useResource } from '../../api/resource';
+import { streams } from './api';
 import { FlowCanvas } from './FlowCanvas';
 import { laneById, mayEdit, nextNo, type Level, type Step, type StepKind } from './model';
 import { neighbors, type Op } from './ops';
@@ -42,7 +45,10 @@ function Field({ label, value, commit, multiline }: { label: string; value: stri
 export function FlowEditorScreen({ id }: { id: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const params = useLocalSearchParams<{ id: string }>();
+  const programme = Number(params.id) > 0 ? Number(params.id) : null;
   const online = useOnline();
+  const list = useResource(programme === null ? null : `flow.streams.${programme}`, (account) => streams(account));
   const flow = useFlowDoc(id);
   const doc = flow.data;
   const editor = useFlowEditor(doc ?? null, flow.key, flow.refresh);
@@ -91,10 +97,31 @@ export function FlowEditorScreen({ id }: { id: number }) {
     void run([{ op: 'step.move', step_id: step.id, lane_id: laneId, after_step: near.before }], t('flow.undoMove'));
   };
 
-  const link = (toStep: number) => {
+  const branchLabel = async () => {
+    const answer = await choose({
+      title: t('flow.branchTitle'),
+      choices: [
+        { key: 'ya', label: t('flow.branchYes') },
+        { key: 'tidak', label: t('flow.branchNo') },
+      ],
+      cancel: t('flow.cancel'),
+      testID: 'flow-branch-label',
+    });
+    if (!answer) return null;
+    return answer === 'ya' ? t('flow.branchYes') : t('flow.branchNo');
+  };
+
+  const link = async (toStep: number) => {
     if (!doc || !step) return;
-    const label = toStep === step.id ? '' : t('flow.defaultBranch');
+    const label = await branchLabel();
+    if (label === null) return;
     void run([{ op: 'link.create', from_step: step.id, to_step: toStep, to_flow: null, label, kind: 'branch' }], t('flow.undoLink'));
+    setLinkFrom(null);
+  };
+
+  const linkFlow = async (toFlow: number, code: string) => {
+    if (!doc || !step) return;
+    void run([{ op: 'link.create', from_step: step.id, to_step: null, to_flow: toFlow, label: code, kind: 'flow' }], t('flow.undoLink'));
     setLinkFrom(null);
   };
 
@@ -149,8 +176,19 @@ export function FlowEditorScreen({ id }: { id: number }) {
                 {t('flow.pickTarget')}
               </Text>
               <ScrollView style={styles.pickerList}>
+                {(list.data?.streams ?? [])
+                  .filter((stream) => stream.programmeId === programme)
+                  .flatMap((stream) => stream.flows)
+                  .filter((row) => row.id !== doc.flow.id)
+                  .map((row) => (
+                    <Pressable key={`flow-${row.id}`} accessibilityRole="button" onPress={() => void linkFlow(row.id, row.code)} style={[styles.pickerRow, { borderColor: colors.line }]} testID={`flow-link-flow-${row.id}`}>
+                      <Text variant="callout" tone="link">
+                        {t('flow.linkToFlow', { code: row.code || row.title })}
+                      </Text>
+                    </Pressable>
+                  ))}
                 {doc.steps.map((item) => (
-                  <Pressable key={item.id} accessibilityRole="button" onPress={() => link(item.id)} style={[styles.pickerRow, { borderColor: colors.line }]} testID={`flow-link-target-${item.id}`}>
+                  <Pressable key={item.id} accessibilityRole="button" onPress={() => void link(item.id)} style={[styles.pickerRow, { borderColor: colors.line }]} testID={`flow-link-target-${item.id}`}>
                     <Text variant="callout">
                       {item.no === null ? '' : `${item.no}. `}
                       {item.text || t(`flow.kind.${item.kind}` as never)}

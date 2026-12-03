@@ -8,6 +8,7 @@ require('../src/i18n');
 const mockDocument = jest.fn<Promise<FlowDoc>, []>();
 const mockSave = jest.fn();
 const mockNotify = jest.fn();
+const mockChoose = jest.fn();
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
@@ -38,12 +39,12 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
   return { __esModule: true, default: Control };
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true }));
-jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: jest.fn(), choose: jest.fn() }));
+jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: jest.fn(), choose: () => mockChoose() }));
 jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined }));
 jest.mock('../src/features/flow/api', () => ({
   document: () => mockDocument(),
   save: (...args: unknown[]) => mockSave(...args),
-  streams: jest.fn(),
+  streams: () => Promise.resolve({ may: { create: true, edit: true, lock: true }, streams: [] }),
   create: jest.fn(),
   lock: jest.fn(),
   unlock: jest.fn(),
@@ -73,7 +74,7 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u_edit${run}` };
-  [mockDocument, mockSave, mockNotify].forEach((mock) => mock.mockReset());
+  [mockDocument, mockSave, mockNotify, mockChoose].forEach((mock) => mock.mockReset());
 });
 
 describe('flow editor', () => {
@@ -109,6 +110,25 @@ describe('flow editor', () => {
     const [, , base, ops] = mockSave.mock.calls[1] as [unknown, number, number, Op[]];
     expect(base).toBe(4);
     expect(ops).toEqual([{ op: 'step.delete', step_id: 99 }]);
+  });
+
+  it('creates a branch with the Ya label chosen in the dialog', async () => {
+    mockDocument.mockResolvedValue(doc());
+    const added = doc(4);
+    added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
+    mockChoose.mockResolvedValue('ya');
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-add-first'));
+    await waitFor(() => expect(screen.getByTestId('flow-add-link')).toBeTruthy());
+    mockSave.mockResolvedValueOnce(ok(added));
+    fireEvent.press(screen.getByTestId('flow-add-link'));
+    await waitFor(() => expect(screen.getByTestId('flow-link-target-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-link-target-7'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    const [, , , ops] = mockSave.mock.calls[1] as [unknown, number, number, Op[]];
+    expect(ops).toEqual([{ op: 'link.create', from_step: 99, to_step: 7, to_flow: null, label: 'Ya', kind: 'branch' }]);
   });
 
   it('tells the user when the server keeps another editor version', async () => {

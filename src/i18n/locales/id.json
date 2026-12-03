@@ -1964,6 +1964,10 @@
       "count": "Paling banyak 10 berkas sekali impor.",
       "type": "Hanya berkas PDF, PNG, JPEG, dan WebP yang dibaca.",
       "size": "Tiap berkas paling besar 25 MB."
-    }
+    },
+    "branchTitle": "Label cabang",
+    "branchYes": "Ya",
+    "branchNo": "Tidak",
+    "linkToFlow": "Tautkan ke flow {{code}}"
   }
 }

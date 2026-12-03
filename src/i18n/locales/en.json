@@ -1964,6 +1964,10 @@
       "count": "At most 10 files per import.",
       "type": "Only PDF, PNG, JPEG and WebP files are read.",
       "size": "Each file must stay under 25 MB."
-    }
+    },
+    "branchTitle": "Branch label",
+    "branchYes": "Ya",
+    "branchNo": "Tidak",
+    "linkToFlow": "Link to flow {{code}}"
   }
 }
