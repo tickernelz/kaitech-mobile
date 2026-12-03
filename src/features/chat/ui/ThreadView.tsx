@@ -178,11 +178,20 @@ export function ThreadView({
   const cardsOn = hasFeature(features, 'cards');
   const lookOn = hasFeature(features, 'look');
   const agentIds = useMemo(() => new Set([...features.agentPartnerIds, ...(features.coworkerPartnerId ? [features.coworkerPartnerId] : [])]), [features.agentPartnerIds, features.coworkerPartnerId]);
-  const watchVisible = (messages: Message[]) => {
+  const olderWaiting = useRef(false);
+  const shownWaiting = useRef<Message[] | null>(null);
+  const watchVisible = useCallback((messages: Message[]) => {
     seeTranslations(messages);
     if (agentsOn) agentStore.want(messages.filter((message) => message.authorId !== null && agentIds.has(message.authorId)).map((message) => message.id));
     if (cardsOn) recordStore.want(messages.flatMap((message) => linksOfMessage(message, origin)));
-  };
+  }, [seeTranslations, agentsOn, agentStore, agentIds, cardsOn, recordStore, origin]);
+  const applyShown = useCallback(
+    (messages: Message[]) => {
+      watchVisible(messages);
+      setShownMessages(messages.map((message) => message.id));
+    },
+    [watchVisible],
+  );
   const openRecord = useCallback(
     (card: Pick<RecordCard, 'model' | 'id'>) => {
       if (card.model === 'ck.engagement') router.push({ pathname: '/program/[id]/coworker', params: { id: String(card.id) } });
@@ -227,13 +236,18 @@ export function ThreadView({
   const showOlder = useCallback(() => {
     if (!revealHidden()) void loadOlder(channelId);
   }, [channelId, revealHidden]);
-  const olderWaiting = useRef(false);
   const scrollSettle = useScrollSettle(
     useCallback(() => {
-      if (!olderWaiting.current) return;
-      olderWaiting.current = false;
-      showOlder();
-    }, [showOlder]),
+      if (olderWaiting.current) {
+        olderWaiting.current = false;
+        showOlder();
+      }
+      const waiting = shownWaiting.current;
+      if (waiting) {
+        shownWaiting.current = null;
+        applyShown(waiting);
+      }
+    }, [showOlder, applyShown]),
   );
   const showOlderWhenStill = useCallback(() => {
     if (scrollSettle.isMoving()) {
@@ -691,8 +705,11 @@ export function ThreadView({
                 else revealHidden();
               }
               const shown = viewableItems.flatMap((entry) => (entry.item?.kind === 'message' ? [entry.item.message] : []));
-              watchVisible(shown);
-              setShownMessages(shown.map((message) => message.id));
+              if (scrollSettle.isMoving()) {
+                shownWaiting.current = shown;
+              } else {
+                applyShown(shown);
+              }
             }}
             ListHeaderComponent={thread.loadingOlder ? <ActivityIndicator style={styles.older} color={colors.primary} /> : null}
             ListEmptyComponent={empty}
