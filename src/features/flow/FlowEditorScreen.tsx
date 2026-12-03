@@ -53,6 +53,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
   const doc = flow.data;
   const editor = useFlowEditor(doc ?? null, flow.key, flow.refresh);
   const [level, setLevel] = useState<Level>('detail');
+  const [mode, setMode] = useState<'canvas' | 'list'>('canvas');
   const [picked, setPicked] = useState<number | null>(null);
   const [linkFrom, setLinkFrom] = useState<number | null>(null);
   useFlowRealtime(id, flow.refresh, doc?.flow.version ?? 0);
@@ -168,8 +169,27 @@ export function FlowEditorScreen({ id }: { id: number }) {
           ) : null}
           <View style={styles.controls}>
             <Segmented options={levels.map((item) => ({ value: item, label: t(`flow.level.${item}` as never) }))} value={level} onChange={setLevel} testID="flow-editor-level" />
+            <Segmented options={[{ value: 'canvas', label: t('flow.canvas') }, { value: 'list', label: t('flow.list') }]} value={mode} onChange={setMode} testID="flow-editor-mode" />
           </View>
-          <FlowCanvas doc={doc} level={level} selectedId={picked} onSelect={(next) => setPicked(next.id)} editable testID="flow-editor-canvas" />
+          {mode === 'canvas' ? (
+            <FlowCanvas doc={doc} level={level} selectedId={picked} onSelect={(next) => setPicked(next.id)} editable testID="flow-editor-canvas" />
+          ) : (
+            <ScrollView contentContainerStyle={styles.listContent} testID="flow-editor-steps">
+              {doc.steps.map((item) => (
+                <Pressable key={item.id} accessibilityRole="button" onPress={() => setPicked(item.id)} style={[styles.stepRow, { borderColor: colors.line }]} testID={`flow-edit-step-${item.id}`}>
+                  <Text variant="label" tone="inkSoft">
+                    {item.no === null ? '' : String(item.no)}
+                  </Text>
+                  <View style={styles.grow}>
+                    <Text variant="body">{item.text || t(`flow.kind.${item.kind}` as never)}</Text>
+                    <Text variant="footnote" tone="inkSoft">
+                      {[laneById(doc, item.laneId)?.name, t(`flow.kind.${item.kind}` as never)].filter(Boolean).join(' · ')}
+                    </Text>
+                  </View>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
           {linkFrom !== null ? (
             <View style={[styles.picker, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="flow-link-picker">
               <Text variant="label" tone="inkSoft">
@@ -276,7 +296,9 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   actions: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
-  controls: { paddingHorizontal: space.lg, paddingBottom: space.sm },
+  controls: { paddingHorizontal: space.lg, paddingBottom: space.sm, gap: space.sm },
+  listContent: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.xs },
+  stepRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: 56, paddingVertical: space.md, paddingHorizontal: space.md, borderBottomWidth: stroke.thin },
   banner: { marginHorizontal: space.lg, marginBottom: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: stroke.thin, gap: space.xs },
   sheet: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '62%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
