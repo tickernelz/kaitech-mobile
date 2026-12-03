@@ -1,0 +1,121 @@
+appId: io.kaitech.mobile
+name: Recording capsule leaves room on thread, chat list and MoM list, portrait and landscape (local only)
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: tab-chat
+    timeout: 30000
+- runFlow: ../shared/record-meeting.yaml
+- extendedWaitUntil:
+    visible:
+      id: recorder-time
+    timeout: 30000
+- tapOn:
+    id: recorder-minimize
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- tapOn:
+    id: tab-button-chat
+- tapOn:
+    text: general
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: thread-list
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- waitForAnimationToEnd
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          direction: UP
+          duration: 200
+          waitToSettleTimeoutMs: 200
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: a1-thread-bottom-portrait
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible:
+      id: thread-list
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- waitForAnimationToEnd
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          direction: UP
+          duration: 200
+          waitToSettleTimeoutMs: 200
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: a2-thread-bottom-landscape
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- waitForAnimationToEnd
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: a3-chat-list-bottom-landscape
+- tapOn:
+    id: tab-button-mom
+- extendedWaitUntil:
+    visible:
+      id: mom-home
+    timeout: 30000
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible:
+      id: mom-home
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: mom-more
+    direction: DOWN
+    timeout: 120000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: a5-mom-list-bottom-portrait
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible:
+      id: mom-home
+    timeout: 30000
+- waitForAnimationToEnd
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: a4-mom-list-bottom-landscape
+- tapOn:
+    id: recording-capsule
+- extendedWaitUntil:
+    visible:
+      id: recorder-time
+    timeout: 30000
+- tapOn:
+    id: recorder-discard
+- tapOn:
+    id: recorder-discard-dialog-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: recording-capsule
+    timeout: 30000

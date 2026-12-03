@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../../ui/Pressable';
+import { useCapsulePadding } from '../../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
 import { HeaderActions } from '../../../screens/HeaderActions';
@@ -221,6 +222,7 @@ export function ConversationList({
   const tabSpace = useTabBarSpace();
   const bottom = useBottomInset(0);
   const { short } = useWindowClass();
+  const listBottom = useCapsulePadding((archive ? bottom : tabSpace) + (archive || short ? space.sm : fabClearance));
   const conversations = useChat((state) => state.conversations);
   const loading = useChat((state) => state.listLoading);
   const loaded = useChat((state) => state.listLoaded);
@@ -374,7 +376,7 @@ export function ConversationList({
         keyExtractor={keyOf}
         renderItem={renderRow}
         extraData={`${selectedId}|${pending.length}|${archive}`}
-        contentContainerStyle={{ paddingBottom: (archive ? bottom : tabSpace) + (archive || short ? space.sm : fabClearance) }}
+        contentContainerStyle={{ paddingBottom: listBottom }}
         ListHeaderComponent={archive ? null : header}
         ListEmptyComponent={empty}
         onEndReached={() => void (archive ? loadArchived(true) : loadMoreConversations())}

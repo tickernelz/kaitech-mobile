@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCan } from '../../../../auth/useAccess';
+import { useCapsulePadding } from '../../../../layout/capsuleRoom';
+import { useBottomInset } from '../../../../ui/insets';
 import { readableWidth, useLargeText } from '../../../../layout/windowClass';
 import { radius, space, stroke, type as typography, useTheme } from '../../../../theme';
 import { Banner } from '../../../../ui/Banner';
@@ -67,6 +69,8 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   const { t, i18n } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
+  const inset = useBottomInset(0);
+  const scrollBottom = useCapsulePadding(space.xxxl, inset);
   const largeText = useLargeText();
   const team = useCan('team');
   const conversation = useChat((state) => conversationById(state, channelId));
@@ -217,7 +221,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
         testID="chat-info-header"
       />
       {offline ? <Banner tone="warn" icon="cloudOff" text={t('info.offline', { time: time(loadedAt) })} action={{ label: t('info.retry'), onPress: () => void load() }} testID="chat-info-offline" /> : null}
-      <ScrollView contentContainerStyle={styles.scroll} stickyHeaderIndices={[1]}>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]} stickyHeaderIndices={[1]}>
         <View style={styles.width}>
           <View style={styles.hero}>
             <Avatar name={name} seed={conversation?.partnerId ?? channelId} size={104} partnerId={direct ? conversation?.partnerId : undefined} photo={direct ? undefined : (conversation?.photo ?? null)} icon={kind === 'channel' ? 'hash' : kind === 'thread' ? 'thread' : kind === 'group' ? 'people' : undefined} />

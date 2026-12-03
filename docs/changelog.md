@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.27.1 - 2026-12-03
+
+### Fixed
+
+- A running recording capsule no longer covers the last chat bubble or the last row of a scrolling screen: the capsule publishes its measured height and bottom offset, and the chat thread, chat list, MoM home, MoM records, both activity lists, Discovery home, client home, chat info, Search, Users and Screen add the same bottom room, so the last item scrolls above the capsule plus 12 dp. On a thread the capsule follows the composer overlap; on pushed screens it sits above the safe area instead of tab-bar height (#279, ZHA-9025).
+
+### Known gaps
+
+- Checked on Android (Mblu 21) only; iOS is not checked on a device (#279, ZHA-9025).
+- The capsule still floats over the middle of a list while scrolling; only the last item is guaranteed to scroll clear of it (#279, ZHA-9025).
+
+The reference screens are unchanged: they are taken with no recording running.
+
 ## 0.27.0 - 2026-12-03
 
 ### Added

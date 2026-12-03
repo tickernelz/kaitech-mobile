@@ -1,6 +1,7 @@
 import { StyleSheet, type ViewStyle } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { RecordingCapsule } from '../src/features/mom/RecordingCapsule';
+import { capsuleHeightFallback, setCapsuleRoom, setThreadOverlap } from '../src/layout/capsuleRoom';
 import '../src/i18n';
 
 type Phase = 'recording' | 'paused' | 'saving';
@@ -60,6 +61,8 @@ jest.mock('../src/features/mom/recorder', () => ({
 
 beforeEach(() => {
   mockPush.mockClear();
+  setCapsuleRoom({ shown: false, bottom: 0, height: capsuleHeightFallback });
+  setThreadOverlap(9, {}, null);
   mockClock.mockClear();
   mockPathname = '/';
   mockKeyboardVisible = false;
@@ -153,14 +156,26 @@ describe('RecordingCapsule', () => {
     expect(wrapStyle().bottom).toBe(84);
   });
 
-  it.each(['medium', 'expanded'] as const)('clears composer and FAB on %s chat threads', async (windowClass) => {
+  it.each(['medium', 'expanded'] as const)('sits above the composer fallback on %s chat threads', async (windowClass) => {
     mockWindowClass = windowClass;
     mockPathname = '/chat/9';
     await render(<RecordingCapsule />);
     const style = wrapStyle();
-    expect(style.bottom).toBe(80);
-    expect(style.bottom as number).toBeGreaterThanOrEqual(72);
+    expect(style.bottom).toBe(76);
     expect(style.paddingLeft).toBe(16);
+  });
+
+  it('follows the measured composer overlap in a chat thread', async () => {
+    mockPathname = '/chat/9';
+    setThreadOverlap(9, {}, 128);
+    await render(<RecordingCapsule />);
+    expect(wrapStyle().bottom).toBe(136);
+  });
+
+  it('sits above the safe area on a pushed screen', async () => {
+    mockPathname = '/mom/list/recordings';
+    await render(<RecordingCapsule />);
+    expect(wrapStyle().bottom).toBe(8);
   });
 
   it.each(['medium', 'expanded'] as const)('clears the navigation rail on %s tab screens', async (windowClass) => {

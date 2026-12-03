@@ -1,13 +1,16 @@
 import { usePathname, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
+import { setCapsuleRoom, useThreadOverlap } from '../../layout/capsuleRoom';
 import { railWidth } from '../../layout/NavRail';
 import { pillCover } from '../../layout/tabBar';
 import { routes } from '../../layout/tabs';
 import { useWindowClass } from '../../layout/windowClass';
+import { useSelectedChannel } from '../chat/selection';
 import { radius, space, useTheme } from '../../theme';
 import { GlassCapsule } from '../../ui/GlassCapsule';
 import { fabClearance, fabSize } from '../../ui/fabSpace';
@@ -28,6 +31,7 @@ export function RecordingCapsule() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { windowClass } = useWindowClass();
+  const selectedChannel = useSelectedChannel();
   const { activeId } = useSession();
   const recording = useRecording();
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
@@ -36,16 +40,34 @@ export function RecordingCapsule() {
   const bottomInset = useBottomInset(0);
   const shown = recording !== null && recording.phase !== 'saving' && recording.account === activeId && pathname !== '/mom/record' && !keyboardVisible;
   const live = useRecorderClock(shown && recording?.phase === 'recording', 1, 1000);
-  if (!shown || !recording) return null;
   const compact = windowClass === 'compact';
-  let bottom = compact ? pillCover(bottomInset) + space.sm : bottomInset + space.lg + fabSize + space.sm;
+  const chatShell = pathname === '/' || pathname === '/archive';
+  const threadChannel = pathname.startsWith('/chat/') ? Number(pathname.split('/')[2]) : windowClass === 'expanded' && chatShell ? selectedChannel : null;
+  const threadOverlap = useThreadOverlap(threadChannel);
+  const composerOverlap = threadOverlap ?? bottomInset + space.sm + pill.composer.height + space.sm;
+  let bottom = threadChannel !== null
+    ? composerOverlap + space.sm
+    : tabHrefs.has(pathname)
+      ? compact
+        ? pillCover(bottomInset) + space.sm
+        : bottomInset + space.lg + fabSize + space.sm
+      : bottomInset + space.sm;
   if (pathname.startsWith('/call/')) bottom = Math.max(bottom, bottomInset + space.lg + callPillThickness(pill.call.button) + space.sm);
   if (undo) bottom += undoHeight + space.sm;
+  useEffect(() => {
+    setCapsuleRoom(shown ? { shown: true, bottom } : { shown: false });
+  }, [shown, bottom]);
+  useEffect(() => () => setCapsuleRoom({ shown: false }), []);
+  if (!shown || !recording) return null;
   const paddingLeft = insets.left + space.lg + (!compact && tabHrefs.has(pathname) ? railWidth : 0);
   const time = clock(recording.phase === 'recording' ? live.durationMs : recording.durationMs);
   const status = recording.phase === 'paused' ? t('mom.pausedNow', { time }) : t('mom.recordingNow', { time });
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom, paddingLeft, paddingRight: insets.right + fabClearance }]} testID="recording-capsule-wrap">
+    <View
+      pointerEvents="box-none"
+      onLayout={(event) => setCapsuleRoom({ height: event.nativeEvent.layout.height })}
+      style={[styles.wrap, { bottom, paddingLeft, paddingRight: insets.right + fabClearance }]}
+      testID="recording-capsule-wrap">
       <GlassCapsule
         liquid
         thickness="thick"

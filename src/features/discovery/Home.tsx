@@ -9,6 +9,7 @@ import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useFormatters } from '../../i18n';
 import { Panes } from '../../layout/Panes';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
@@ -161,6 +162,7 @@ export function DiscoveryHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
+  const listBottom = useCapsulePadding(space.xxl + tabSpace);
   const router = useRouter();
   const { active } = useSession();
   const { windowClass } = useWindowClass();
@@ -228,7 +230,7 @@ export function DiscoveryHome() {
     <View style={styles.fill}>
       <TopAppBar title={t('tabs.discovery')} actions={<HeaderActions />} />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
+        contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={refresh} />}
         showsVerticalScrollIndicator={false}
         testID="discovery-home">
