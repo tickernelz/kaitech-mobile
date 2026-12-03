@@ -4,6 +4,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { ThreadLoading } from './thread/ThreadLoading';
+import { useScrollSettle } from './thread/useScrollSettle';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -226,6 +227,21 @@ export function ThreadView({
   const showOlder = useCallback(() => {
     if (!revealHidden()) void loadOlder(channelId);
   }, [channelId, revealHidden]);
+  const olderWaiting = useRef(false);
+  const scrollSettle = useScrollSettle(
+    useCallback(() => {
+      if (!olderWaiting.current) return;
+      olderWaiting.current = false;
+      showOlder();
+    }, [showOlder]),
+  );
+  const showOlderWhenStill = useCallback(() => {
+    if (scrollSettle.isMoving()) {
+      olderWaiting.current = true;
+      return;
+    }
+    showOlder();
+  }, [scrollSettle, showOlder]);
   const subThreads = useMemo(
     () => Object.entries(thread.subChannels).map(([messageId, id]) => ({ id, name: bodyPreview(thread.messages.find((message) => message.id === Number(messageId))?.body ?? '') || `#${id}` })),
     [thread.messages, thread.subChannels],
@@ -652,8 +668,12 @@ export function ThreadView({
             onScrollBeginDrag={() => {
               userScrolled.current = true;
               follow.onHand();
+              scrollSettle.onDragStart();
             }}
-            onStartReached={showOlder}
+            onScrollEndDrag={scrollSettle.onDragEnd}
+            onMomentumScrollBegin={scrollSettle.onMomentumScrollBegin}
+            onMomentumScrollEnd={scrollSettle.onMomentumScrollEnd}
+            onStartReached={showOlderWhenStill}
             onStartReachedThreshold={0.6}
             onEndReached={thread.hasNewer ? () => void fetchNewer(channelId) : undefined}
             onViewableItemsChanged={({ viewableItems }) => {
@@ -666,7 +686,10 @@ export function ThreadView({
                 lookOnce();
               }
               writeAnchor(accountId, channelId, !follow.away || !first || first.item?.kind !== 'message' ? null : first.item.message.id);
-              if (viewableItems.some((entry) => entry.index === 0)) revealHidden();
+              if (viewableItems.some((entry) => entry.index === 0)) {
+                if (scrollSettle.isMoving()) olderWaiting.current = true;
+                else revealHidden();
+              }
               const shown = viewableItems.flatMap((entry) => (entry.item?.kind === 'message' ? [entry.item.message] : []));
               watchVisible(shown);
               setShownMessages(shown.map((message) => message.id));
