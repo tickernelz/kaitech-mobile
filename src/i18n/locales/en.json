@@ -1951,6 +1951,19 @@
     "staleNotice": "The flow changed while you were deciding. It was reloaded.",
     "offlineNotice": "No network. Nothing was sent.",
     "versionLine": "Version {{version}} · {{state}}",
-    "noVersions": "No earlier version yet."
+    "noVersions": "No earlier version yet.",
+    "importTitle": "Import a flow",
+    "importBody": "A PDF or a photo. The server drafts the lanes, steps, branches, systems and menu paths for the team to edit.",
+    "importFiles": "Choose a PDF",
+    "importPhotos": "Choose a photo",
+    "importCamera": "Take a photo",
+    "importAction": "Import",
+    "importNothing": "The server read the file but found no flow in it.",
+    "importProblem": {
+      "empty": "Nothing was chosen.",
+      "count": "At most 10 files per import.",
+      "type": "Only PDF, PNG, JPEG and WebP files are read.",
+      "size": "Each file must stay under 25 MB."
+    }
   }
 }

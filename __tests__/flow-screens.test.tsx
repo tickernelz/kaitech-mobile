@@ -8,6 +8,11 @@ require('../src/i18n');
 const mockStreams = jest.fn<Promise<Streams>, []>();
 const mockDocument = jest.fn<Promise<FlowDoc>, []>();
 const mockCreate = jest.fn();
+const mockImport = jest.fn();
+const mockChoose = jest.fn();
+const mockPickAttachments = jest.fn();
+const mockBase64 = jest.fn();
+const mockPush = jest.fn();
 const mockLock = jest.fn();
 const mockUnlock = jest.fn();
 const mockVersions = jest.fn();
@@ -16,9 +21,10 @@ const mockPrompt = jest.fn<Promise<string | null>, []>();
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
+jest.mock('expo-crypto', () => ({ randomUUID: () => '11111111-1111-4111-8111-111111111111' }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn() }),
   useLocalSearchParams: () => ({ id: '7' }),
   useFocusEffect: (effect: () => void) => {
     const { useEffect } = require('react');
@@ -50,7 +56,9 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
   return { __esModule: true, default: Control };
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true }));
-jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), prompt: () => mockPrompt(), confirm: jest.fn(), choose: jest.fn() }));
+jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), prompt: () => mockPrompt(), confirm: jest.fn(), choose: () => mockChoose() }));
+jest.mock('../src/features/chat/ui/attach', () => ({ pickAttachments: () => mockPickAttachments() }));
+jest.mock('../src/features/chat/files', () => ({ localFile: () => ({ base64: () => mockBase64() }) }));
 jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined }));
 jest.mock('../src/features/flow/api', () => ({
   streams: () => mockStreams(),
@@ -63,7 +71,7 @@ jest.mock('../src/features/flow/api', () => ({
   unlock: (...args: unknown[]) => mockUnlock(...args),
   versions: () => mockVersions(),
   version: jest.fn(),
-  importFrom: jest.fn(),
+  importFrom: (...args: unknown[]) => mockImport(...args),
 }));
 
 let mockAccount = { id: 'u_flow', origin: 'https://lab0.test', db: 'lab0', userId: 2, partnerId: 3, deviceId: 5, name: 'Admin', login: 'admin@example.com', signedInAt: 0, access: { role: 'admin', capabilities: ['team'] } };
@@ -94,7 +102,7 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u_flow${run}` };
-  [mockStreams, mockDocument, mockCreate, mockLock, mockUnlock, mockVersions, mockNotify, mockPrompt].forEach((mock) => mock.mockReset());
+  [mockStreams, mockDocument, mockCreate, mockImport, mockChoose, mockPickAttachments, mockBase64, mockPush, mockLock, mockUnlock, mockVersions, mockNotify, mockPrompt].forEach((mock) => mock.mockReset());
 });
 
 describe('flow list', () => {
@@ -122,6 +130,35 @@ describe('flow list', () => {
     render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-row-12')).toBeTruthy());
     await waitFor(() => expect(screen.queryByTestId('flow-new')).toBeNull());
+  });
+
+  it('imports a picked PDF as base64 documents with one idempotency key', async () => {
+    mockStreams.mockResolvedValue(streams());
+    mockChoose.mockResolvedValue('files');
+    mockPickAttachments.mockResolvedValue([{ uri: 'file://flow.pdf', name: 'flow.pdf', mimetype: 'application/pdf', size: 2048, voice: false, durationMs: null }]);
+    mockBase64.mockReturnValue('REVG');
+    mockImport.mockResolvedValue({ flows: [{ id: 31, code: 'TD-17', title: 'Baru' }], warnings: [] });
+    render(<FlowListScreen programme={7} />);
+    await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-import'));
+    await waitFor(() => expect(mockImport).toHaveBeenCalled());
+    const [account, programme, documents, key] = mockImport.mock.calls[0];
+    expect(programme).toBe(7);
+    expect(documents).toEqual([{ name: 'flow.pdf', mimetype: 'application/pdf', data: 'REVG' }]);
+    expect(key).toBe('11111111-1111-4111-8111-111111111111');
+    expect(account).toBe(mockAccount);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ params: { id: '7', flow: '31' } })));
+  });
+
+  it('refuses an unsupported file before it reaches the server', async () => {
+    mockStreams.mockResolvedValue(streams());
+    mockChoose.mockResolvedValue('files');
+    mockPickAttachments.mockResolvedValue([{ uri: 'file://notes.txt', name: 'notes.txt', mimetype: 'text/plain', size: 10, voice: false, durationMs: null }]);
+    render(<FlowListScreen programme={7} />);
+    await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-import'));
+    await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('Only PDF, PNG, JPEG and WebP files are read.'));
+    expect(mockImport).not.toHaveBeenCalled();
   });
 
   it('surfaces a failed load with retry', async () => {

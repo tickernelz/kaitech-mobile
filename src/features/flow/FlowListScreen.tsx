@@ -1,4 +1,6 @@
+import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -12,10 +14,14 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Refresh } from '../../ui/Refresh';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
-import { prompt, notify } from '../../ui/dialog';
+import { choose, prompt, notify } from '../../ui/dialog';
 import { Chip, StateView, useErrorText } from '../discovery/ui';
 import { ApiError } from '../../api/odoo';
-import { create, streams } from './api';
+import { create, importFrom, streams } from './api';
+import { useFlowListRealtime } from './useFlow';
+import { documentsOf, importBytes, importProblem, type ImportPick } from './import';
+import { localFile } from '../chat/files';
+import { pickAttachments, type AttachSource } from '../chat/ui/attach';
 import type { FlowRow, FlowStatus, Stream } from './model';
 
 const statusTone: Record<FlowStatus, 'neutral' | 'info' | 'ok'> = { draft: 'neutral', explained: 'info', locked: 'ok' };
@@ -28,15 +34,54 @@ function lockedDetail(row: FlowRow, t: TFunction): string {
 
 export function FlowListScreen({ programme }: { programme: number | null }) {
   const { t } = useTranslation();
+  const { t: chat } = useTranslation('chat');
+  const [importing, setImporting] = useState(false);
   const router = useRouter();
   const { colors } = useTheme();
   const { active } = useSession();
   const online = useOnline();
   const errorText = useErrorText();
   const list = useResource(programme === null ? 'flow.streams.all' : `flow.streams.${programme}`, (account) => streams(account));
+  useFlowListRealtime(programme, list.refresh);
   const data = list.data;
   const shown: Stream[] = (data?.streams ?? []).filter((stream) => programme === null || stream.programmeId === programme);
   const open = (row: FlowRow) => router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme ?? 0), flow: String(row.id) } });
+  const importFlow = async () => {
+    if (!active || !data?.may.create || programme === null) return;
+    const source = await choose({
+      title: t('flow.importTitle'),
+      body: t('flow.importBody'),
+      choices: [
+        { key: 'files', label: t('flow.importFiles') },
+        { key: 'photos', label: t('flow.importPhotos') },
+        { key: 'camera', label: t('flow.importCamera') },
+      ],
+      cancel: t('flow.cancel'),
+      icon: 'cloudUpload',
+      testID: 'flow-import-source',
+    });
+    if (!source) return;
+    const picks = await pickAttachments(source as AttachSource, chat, importBytes, (bytes) => `${Math.round(bytes / (1024 * 1024))} MB`);
+    const problem = importProblem(picks as ImportPick[]);
+    if (problem) {
+      notify(t(`flow.importProblem.${problem}` as never));
+      return;
+    }
+    setImporting(true);
+    try {
+      const documents = await documentsOf(picks, async (uri) => localFile(uri).base64());
+      const answer = await importFrom(active, programme, documents, randomUUID());
+      const first = answer.flows[0];
+      if (first) router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme), flow: String(first.id) } });
+      else notify(t('flow.importNothing'));
+      if (answer.warnings.length) notify(answer.warnings.slice(0, 2).join(' · '));
+    } catch (error) {
+      notify(error instanceof ApiError && error.detail ? error.detail : errorText(error));
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const add = async () => {
     if (!active || !data?.may.create) return;
     const code = await prompt({ title: t('flow.newTitle'), input: { label: t('flow.newCode'), placeholder: 'TD-17' }, confirm: t('flow.newConfirm'), cancel: t('flow.cancel') });
@@ -84,6 +129,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
       )}
       {data?.may.create ? (
         <View style={[styles.action, { borderTopColor: colors.line }]}>
+          <Button kind="secondary" label={t('flow.importAction')} busy={importing} onPress={() => void importFlow()} testID="flow-import" />
           <Button label={t('flow.newAction')} onPress={() => void add()} testID="flow-new" />
         </View>
       ) : null}
@@ -95,6 +141,6 @@ const styles = StyleSheet.create({
   content: { paddingBottom: space.xxl, gap: space.lg },
   stream: { gap: space.sm },
   streamHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm },
-  action: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.lg, borderTopWidth: stroke.hairline },
+  action: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.lg, borderTopWidth: stroke.hairline },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
 });

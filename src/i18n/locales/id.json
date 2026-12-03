@@ -1951,6 +1951,19 @@
     "staleNotice": "Flow berubah saat kamu memutuskan. Flow sudah dimuat ulang.",
     "offlineNotice": "Tidak ada jaringan. Tidak ada yang dikirim.",
     "versionLine": "Versi {{version}} · {{state}}",
-    "noVersions": "Belum ada versi sebelumnya."
+    "noVersions": "Belum ada versi sebelumnya.",
+    "importTitle": "Impor flow",
+    "importBody": "PDF atau foto. Server menyusun draf lajur, langkah, cabang, sistem, dan jalur menu untuk diedit tim.",
+    "importFiles": "Pilih PDF",
+    "importPhotos": "Pilih foto",
+    "importCamera": "Ambil foto",
+    "importAction": "Impor",
+    "importNothing": "Server membaca berkasnya tetapi tidak menemukan flow di dalamnya.",
+    "importProblem": {
+      "empty": "Belum ada berkas yang dipilih.",
+      "count": "Paling banyak 10 berkas sekali impor.",
+      "type": "Hanya berkas PDF, PNG, JPEG, dan WebP yang dibaca.",
+      "size": "Tiap berkas paling besar 25 MB."
+    }
   }
 }

@@ -32,6 +32,19 @@ export function useFlowRealtime(id: number | null, refresh: () => Promise<void>,
   }, [id, refresh]);
 }
 
+export function useFlowListRealtime(programme: number | null, refresh: () => Promise<void>) {
+  useEffect(() => {
+    if (programme === null) return undefined;
+    return onRealtimeNotifications((notification) => {
+      if (notification.type !== 'flow.list.changed') return;
+      const payload = notification.payload;
+      if (payload === null || typeof payload !== 'object') return;
+      if ((payload as { programme_id?: unknown }).programme_id !== programme) return;
+      void refresh();
+    });
+  }, [programme, refresh]);
+}
+
 export type Notice = 'offline' | 'locked' | 'stale' | 'conflict' | null;
 
 export type Editor = {

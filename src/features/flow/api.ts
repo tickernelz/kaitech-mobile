@@ -99,8 +99,10 @@ export async function version(account: Account, id: number, number: number): Pro
   return document(account, id, number);
 }
 
-export async function importFrom(account: Account, programmeId: number, attachmentIds: number[]): Promise<Imported> {
-  const answer = await post(account, `${base}/import`, { programme_id: programmeId, attachment_ids: attachmentIds });
+export type ImportDocument = { name: string; mimetype: string; data: string };
+
+export async function importFrom(account: Account, programmeId: number, documents: ImportDocument[], idempotencyKey: string): Promise<Imported> {
+  const answer = await post(account, `${base}/import`, { programme_id: programmeId, documents, idempotency_key: idempotencyKey });
   if (!answer.ok) throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
   const flows = Array.isArray(answer.body.flows)
     ? answer.body.flows.flatMap((item) => {
