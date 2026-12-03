@@ -1,0 +1,81 @@
+appId: io.kaitech.mobile
+name: Add 20 steps from the phone and undo them all
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- extendedWaitUntil:
+    visible:
+      id: flow-row-[0-9]+
+    timeout: 30000
+- tapOn:
+    id: flow-row-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: flow-edit
+    timeout: 30000
+- tapOn:
+    id: flow-edit
+- extendedWaitUntil:
+    visible:
+      id: flow-editor
+    timeout: 30000
+- tapOn:
+    id: flow-editor-mode-list
+- extendedWaitUntil:
+    visible:
+      id: flow-edit-step-[0-9]+
+    timeout: 20000
+- tapOn:
+    id: flow-edit-step-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: flow-edit-sheet
+    timeout: 20000
+- repeat:
+    times: 20
+    commands:
+      - tapOn:
+          id: flow-add-step
+      - extendedWaitUntil:
+          visible:
+            id: flow-edit-sheet
+          timeout: 20000
+- takeScreenshot: f8-twenty
+- tapOn:
+    id: flow-edit-sheet-close
+- extendedWaitUntil:
+    visible:
+      id: flow-undo
+    timeout: 20000
+- repeat:
+    times: 20
+    commands:
+      - tapOn:
+          id: flow-undo
+- takeScreenshot: f9-undone
