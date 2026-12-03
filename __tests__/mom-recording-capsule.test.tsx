@@ -62,7 +62,7 @@ jest.mock('../src/features/mom/recorder', () => ({
 beforeEach(() => {
   mockPush.mockClear();
   setCapsuleRoom({ shown: false, bottom: 0, height: capsuleHeightFallback });
-  setThreadOverlap(9, null);
+  setThreadOverlap(9, {}, null);
   mockClock.mockClear();
   mockPathname = '/';
   mockKeyboardVisible = false;
@@ -167,7 +167,7 @@ describe('RecordingCapsule', () => {
 
   it('follows the measured composer overlap in a chat thread', async () => {
     mockPathname = '/chat/9';
-    setThreadOverlap(9, 128);
+    setThreadOverlap(9, {}, 128);
     await render(<RecordingCapsule />);
     expect(wrapStyle().bottom).toBe(136);
   });

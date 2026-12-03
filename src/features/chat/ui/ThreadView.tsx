@@ -167,10 +167,11 @@ export function ThreadView({
     lastOverlap = next;
     setOverlapState(next);
   }, []);
+  const overlapOwner = useRef<object>({}).current;
   useEffect(() => {
-    setThreadOverlap(channelId, overlap);
-    return () => setThreadOverlap(channelId, null);
-  }, [channelId, overlap]);
+    setThreadOverlap(channelId, overlapOwner, overlap);
+    return () => setThreadOverlap(channelId, overlapOwner, null);
+  }, [channelId, overlap, overlapOwner]);
   const contentPadding = useCapsulePadding(space.md + overlap);
   const content = useMemo(() => [styles.content, { paddingBottom: contentPadding }], [contentPadding]);
   const features = useChat((state) => state.features);

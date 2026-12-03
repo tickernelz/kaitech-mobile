@@ -7,7 +7,7 @@ export const capsuleHeightFallback = 56;
 export const capsuleRoomGap = space.md;
 
 let room: CapsuleRoom = { shown: false, bottom: 0, height: capsuleHeightFallback };
-const openThreads = new Map<number, number>();
+const openThreads = new Map<number, Map<object, number>>();
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -21,20 +21,28 @@ export function setCapsuleRoom(next: Partial<CapsuleRoom>) {
   emit();
 }
 
-export function setThreadOverlap(channelId: number, overlap: number | null) {
-  const before = openThreads.get(channelId);
+export function setThreadOverlap(channelId: number, owner: object, overlap: number | null) {
+  let entries = openThreads.get(channelId);
   if (overlap === null) {
-    if (before === undefined) return;
-    openThreads.delete(channelId);
+    if (!entries?.delete(owner)) return;
+    if (entries.size === 0) openThreads.delete(channelId);
   } else {
-    if (before === overlap) return;
-    openThreads.set(channelId, overlap);
+    if (!entries) {
+      entries = new Map();
+      openThreads.set(channelId, entries);
+    }
+    if (entries.get(owner) === overlap) return;
+    entries.set(owner, overlap);
   }
   emit();
 }
 
 export function threadOverlapOf(channelId: number | null): number | null {
-  return channelId === null ? null : (openThreads.get(channelId) ?? null);
+  const entries = channelId === null ? undefined : openThreads.get(channelId);
+  if (!entries?.size) return null;
+  let overlap = 0;
+  for (const value of entries.values()) overlap = Math.max(overlap, value);
+  return overlap;
 }
 
 function subscribe(listener: () => void) {

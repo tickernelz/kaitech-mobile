@@ -1,9 +1,15 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { capsuleHeightFallback, capsuleRoomGap, setCapsuleRoom, setThreadOverlap, threadOverlapOf, useCapsulePadding } from '../src/layout/capsuleRoom';
 
+const first = {};
+const second = {};
+
 beforeEach(() => {
   setCapsuleRoom({ shown: false, bottom: 0, height: capsuleHeightFallback });
-  for (const channel of [9, 10]) setThreadOverlap(channel, null);
+  for (const channel of [9, 10]) {
+    setThreadOverlap(channel, first, null);
+    setThreadOverlap(channel, second, null);
+  }
 });
 
 describe('capsule room', () => {
@@ -30,16 +36,20 @@ describe('capsule room', () => {
     expect(view.result.current).toBe(8 + 64 + capsuleRoomGap);
   });
 
-  it('tracks and clears the composer overlap per channel', () => {
+  it('tracks the composer overlap per channel and keeps the other open thread', () => {
     expect(threadOverlapOf(9)).toBeNull();
-    setThreadOverlap(9, 68);
+    setThreadOverlap(9, first, 68);
     expect(threadOverlapOf(9)).toBe(68);
-    setThreadOverlap(9, 120);
+    setThreadOverlap(9, second, 120);
     expect(threadOverlapOf(9)).toBe(120);
-    setThreadOverlap(10, 72);
-    setThreadOverlap(9, null);
+    setThreadOverlap(9, second, null);
+    expect(threadOverlapOf(9)).toBe(68);
+    setThreadOverlap(10, first, 72);
+    setThreadOverlap(9, first, null);
     expect(threadOverlapOf(9)).toBeNull();
     expect(threadOverlapOf(10)).toBe(72);
+    setThreadOverlap(10, first, null);
+    expect(threadOverlapOf(10)).toBeNull();
     expect(threadOverlapOf(null)).toBeNull();
   });
 });
