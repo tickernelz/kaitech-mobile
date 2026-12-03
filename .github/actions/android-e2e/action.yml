@@ -31,6 +31,9 @@ inputs:
   motion-flow:
     description: Path prefix of three Maestro flows; <prefix>-ready.yaml opens a thread, then <prefix>-send.yaml and <prefix>-fling.yaml are each recorded on screen and checked frame by frame with scripts/frame-flicker.mjs (motion-<phase>-flicker.json, motion-<phase>-gfxinfo.txt). Empty skips it.
     default: ''
+  baseline-apk:
+    description: APK of the baseline build (nightly). When set, the fling phase is recorded on that build in the same cell first and the pull-request run may not have more half-empty frames than the baseline; empty keeps the absolute limit.
+    default: ''
   layout-check:
     description: true runs scripts/e2e-layout.mjs after the flows, on the signed-in tabs, and saves layout.txt with layout-* and pull-* screenshots.
     default: 'false'
@@ -117,6 +120,7 @@ runs:
         E2E_THEMED_FLOWS: ${{ inputs.themed-flows }}
         E2E_SCROLL_FLOW: ${{ inputs.scroll-flow }}
         E2E_MOTION_FLOW: ${{ inputs.motion-flow }}
+        E2E_BASELINE_APK: ${{ inputs.baseline-apk }}
         E2E_RUNNER: ${{ inputs.runner }}
         E2E_LAYOUT_CHECK: ${{ inputs.layout-check == 'true' && '1' || '' }}
         E2E_CALL_PEER: ${{ inputs.call-peer == 'true' && '1' || '' }}

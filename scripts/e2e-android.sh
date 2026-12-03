@@ -335,6 +335,41 @@ if [ -n "${E2E_SCROLL_FLOW:-}" ]; then
   adb shell dumpsys gfxinfo io.kaitech.mobile | tr -d '\r' | sed -n '/^Total frames rendered/,/^99th percentile/p' > "$out/scroll-gfxinfo.txt"
 fi
 
+baseline_half=""
+if [ -n "${E2E_MOTION_FLOW:-}" ] && [ -n "${E2E_BASELINE_APK:-}" ]; then
+  if [ -f "$E2E_BASELINE_APK" ]; then
+    adb install -r -d "$E2E_BASELINE_APK" > "$out/baseline-install.txt" 2>&1 || { echo "::error::the baseline APK did not install"; status=1; }
+    adb shell am force-stop io.kaitech.mobile
+    "${run[@]}" test "$E2E_MOTION_FLOW-ready.yaml" "${signed_in[@]}" --format junit --output "$out/junit-baseline-ready.xml" --test-output-dir "$out/maestro/baseline-ready" || status=$?
+    adb shell uiautomator dump /sdcard/motion.xml > /dev/null 2>&1
+    baseline_box="$(adb shell cat /sdcard/motion.xml | tr -d '\r' | grep -oE 'resource-id="thread-list"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | sed 's/\]\[/,/; s/[][]//g')"
+    if [ -z "$baseline_box" ]; then
+      echo "::error::thread-list bounds not found for the baseline recording"
+      status=1
+    else
+      baseline_rec="$(mktemp -d)"
+      adb shell screenrecord --bit-rate 8000000 --time-limit 120 /sdcard/baseline-fling.mp4 &
+      baseline_recorder=$!
+      sleep 1
+      "${run[@]}" test "$E2E_MOTION_FLOW-fling.yaml" "${signed_in[@]}" --format junit --output "$out/junit-baseline-fling.xml" --test-output-dir "$out/maestro/baseline-fling" || status=$?
+      adb shell pkill -INT screenrecord || true
+      wait "$baseline_recorder" || true
+      sleep 2
+      adb pull /sdcard/baseline-fling.mp4 "$baseline_rec/baseline-fling.mp4" > /dev/null
+      adb shell rm -f /sdcard/baseline-fling.mp4
+      node scripts/frame-flicker.mjs "$baseline_rec/baseline-fling.mp4" "$baseline_box" --out "$out/motion-fling-baseline.json" > "$out/motion-fling-baseline.txt" 2>&1 || true
+      cat "$out/motion-fling-baseline.txt"
+      baseline_half="$(node -e "try{process.stdout.write(String(require('$out/motion-fling-baseline.json').halfBlank))}catch{process.stdout.write('')}" 2>/dev/null)"
+      echo "baseline half-blank = ${baseline_half:-unreadable} (box $baseline_box)" | tee -a "$out/motion-fling-baseline.txt"
+      rm -rf "$baseline_rec"
+      adb install -r -d "$apk" > /dev/null 2>&1 || { echo "::error::the pull-request APK did not install again after the baseline"; status=1; }
+      adb shell am force-stop io.kaitech.mobile
+    fi
+  else
+    echo "::error::baseline APK not found at $E2E_BASELINE_APK"
+    status=1
+  fi
+fi
 if [ -n "${E2E_MOTION_FLOW:-}" ]; then
   "${run[@]}" test "$E2E_MOTION_FLOW-ready.yaml" "${signed_in[@]}" --format junit --output "$out/junit-motion-ready.xml" --test-output-dir "$out/maestro/motion-ready" || status=$?
   adb shell uiautomator dump /sdcard/motion.xml > /dev/null 2>&1
@@ -365,7 +400,9 @@ if [ -n "${E2E_MOTION_FLOW:-}" ]; then
       status=1
     fi
     if [ -n "$box" ]; then
-      if [ "$phase" = send ]; then gate=(--max-flicker "${E2E_MAX_FLICKER:-0}"); else gate=(--max-half-blank "${E2E_MAX_HALF_BLANK:-0}"); fi
+      if [ "$phase" = send ]; then gate=(--max-flicker "${E2E_MAX_FLICKER:-0}")
+      elif [ -n "$baseline_half" ]; then gate=(--max-half-blank "${E2E_MAX_HALF_BLANK:-0}" --max-half-blank-over "$baseline_half")
+      else gate=(--max-half-blank "${E2E_MAX_HALF_BLANK:-0}"); fi
       node scripts/frame-flicker.mjs "$recordings/motion-$phase.mp4" "$box" --out "$out/motion-$phase-flicker.json" --blank-frames "$out/failures" "${gate[@]}" | tee -a "$out/motion-$phase-flicker.txt" || status=1
     fi
   done
