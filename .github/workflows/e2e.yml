@@ -339,7 +339,7 @@ jobs:
           name: e2e-apk-x86_64
           path: dist
       - id: baseline
-        if: matrix.size == 'phone'
+        if: matrix.size == 'phone' && github.event_name != 'schedule'
         name: Baseline APK from the last nightly on main
         env:
           GH_TOKEN: ${{ github.token }}
@@ -368,7 +368,7 @@ jobs:
           orientations: ${{ matrix.orientations }}
           flows: .maestro/signed-in/message-actions.yaml .maestro/signed-in/thread-actions.yaml .maestro/signed-in/composer-extras.yaml .maestro/signed-in/composer-voice.yaml .maestro/signed-in/new-conversation.yaml .maestro/signed-in/chat-media.yaml .maestro/signed-in/chat-rich.yaml
           motion-flow: ${{ matrix.size == 'phone' && '.maestro/signed-in/chat-motion' || '' }}
-          baseline-apk: ${{ matrix.size == 'phone' && steps.baseline.outputs.path || '' }}
+          baseline-apk: ${{ matrix.size == 'phone' && github.event_name != 'schedule' && steps.baseline.outputs.path || '' }}
           runner: maestro
           audio: 'true'
           undo-window-ms: '30000'
