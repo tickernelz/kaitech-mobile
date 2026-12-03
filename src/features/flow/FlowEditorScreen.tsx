@@ -11,6 +11,7 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
+import { Sheet } from '../../ui/Sheet';
 import { ChipChoices } from '../../ui/Chips';
 import { Chip, Segmented, StateView } from '../discovery/ui';
 import { choose, confirm } from '../../ui/dialog';
@@ -219,14 +220,17 @@ export function FlowEditorScreen({ id }: { id: number }) {
               <Button kind="secondary" label={t('flow.cancel')} onPress={() => setLinkFrom(null)} />
             </View>
           ) : step ? (
-            <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="flow-edit-sheet">
-              <View style={styles.sheetHead}>
-                <Text variant="headline">
-                  {t('flow.stepNumber', { no: step.no ?? nextNo(doc) })}
-                </Text>
-                <IconButton icon="close" label={t('flow.close')} onPress={() => setPicked(null)} testID="flow-edit-close" />
-              </View>
-              <ScrollView style={styles.fields} keyboardShouldPersistTaps="handled">
+            <Sheet
+              title={t('flow.stepNumber', { no: step.no ?? nextNo(doc) })}
+              onClose={() => setPicked(null)}
+              testID="flow-edit-sheet"
+              footer={
+                <View style={styles.sheetActions}>
+                  <Button kind="secondary" label={t('flow.addAfter')} onPress={() => void add()} testID="flow-add-step" />
+                  <Button kind="danger" label={t('flow.remove')} onPress={() => void remove()} testID="flow-remove-step" />
+                </View>
+              }>
+              <View style={styles.fields}>
                 <Field label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
                 <Field label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
                 <Field label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
@@ -272,12 +276,8 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   ))}
                   <Button kind="secondary" label={t('flow.addLink')} onPress={() => setLinkFrom(step.id)} testID="flow-add-link" />
                 </View>
-              </ScrollView>
-              <View style={styles.sheetActions}>
-                <Button kind="secondary" label={t('flow.addAfter')} onPress={() => void add()} testID="flow-add-step" />
-                <Button kind="danger" label={t('flow.remove')} onPress={() => void remove()} testID="flow-remove-step" />
               </View>
-            </View>
+            </Sheet>
           ) : (
             <View style={[styles.emptyBar, { borderTopColor: colors.line }]}>
               <Text variant="callout" tone="inkSoft">

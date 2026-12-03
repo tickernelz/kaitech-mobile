@@ -50,6 +50,10 @@ jest.mock('react-native-gesture-handler', () => {
   };
 });
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: () => undefined }));
+jest.mock('../src/ui/Sheet', () => {
+  const { View } = jest.requireActual('react-native');
+  return { Sheet: ({ children, footer, testID }: { children: unknown; footer?: unknown; testID?: string }) => <View testID={testID}>{children as never}{footer as never}</View> };
+});
 jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () => {
   const { View } = jest.requireActual('react-native');
   const Control = (props: object) => <View {...props} />;
