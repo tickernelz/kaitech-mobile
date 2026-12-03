@@ -1,0 +1,61 @@
+appId: io.kaitech.mobile
+name: Flow lock from the session already on the phone
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- extendedWaitUntil:
+    visible:
+      id: flow-row-[0-9]+
+    timeout: 30000
+- tapOn:
+    id: flow-row-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: flow-lock
+    timeout: 30000
+- tapOn:
+    id: flow-lock
+- extendedWaitUntil:
+    visible:
+      id: flow-signer-name
+    timeout: 20000
+- tapOn:
+    id: flow-signer-name
+- inputText: "${SIGNER}"
+- tapOn:
+    id: flow-signer-role
+- inputText: "${ROLE}"
+- hideKeyboard
+- takeScreenshot: f6-lock-sheet
+- tapOn:
+    id: flow-lock-confirm
+- extendedWaitUntil:
+    visible:
+      id: (flow-locked|flow-lock-sheet)
+    timeout: 30000
+- takeScreenshot: f7-locked
