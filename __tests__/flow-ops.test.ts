@@ -30,6 +30,8 @@ describe('applyLocal', () => {
     const moved = applyLocal(doc(), [{ op: 'step.move', step_id: 7, lane_id: 'L2', after_step: 8 }]);
     expect(moved.steps.map((step) => step.id)).toEqual([8, 7]);
     expect(moved.steps[1]).toMatchObject({ id: 7, laneId: 'L2' });
+    const first = applyLocal(doc(), [{ op: 'step.move', step_id: 8, lane_id: 'L1', before_step: 7 }]);
+    expect(first.steps.map((step) => step.id)).toEqual([8, 7]);
     const deleted = applyLocal(doc(), [{ op: 'step.delete', step_id: 8 }]);
     expect(deleted.steps.map((step) => step.id)).toEqual([7]);
     expect(deleted.steps[0].links).toEqual([]);

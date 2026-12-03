@@ -8,7 +8,7 @@ export type Op =
   | { op: 'step.create'; after_step: number | null; lane_id: string; step: Created }
   | { op: 'step.update'; step_id: number; patch: StepPatch }
   | { op: 'step.delete'; step_id: number }
-  | { op: 'step.move'; step_id: number; lane_id: string; after_step: number | null }
+  | { op: 'step.move'; step_id: number; lane_id: string; after_step?: number | null; before_step?: number | null }
   | { op: 'link.create'; from_step: number; to_step: number | null; to_flow: number | null; label: string; kind: StepLink['kind'] }
   | { op: 'link.delete'; link_id: number }
   | { op: 'flow.update'; patch: { title?: string; code?: string; reference?: string } };
@@ -79,11 +79,10 @@ export function applyLocal(doc: FlowDoc, ops: Op[]): FlowDoc {
     } else if (op.op === 'step.move') {
       const moved = steps.find((step) => step.id === op.step_id);
       if (moved) {
-        steps = insertAfter(
-          steps.filter((step) => step.id !== op.step_id),
-          op.after_step,
-          { ...moved, laneId: op.lane_id },
-        );
+        const rest = steps.filter((step) => step.id !== op.step_id);
+        const at = op.before_step !== undefined && op.before_step !== null ? rest.findIndex((step) => step.id === op.before_step) : -1;
+        const next = at >= 0 ? [...rest.slice(0, at), { ...moved, laneId: op.lane_id }, ...rest.slice(at)] : insertAfter(rest, op.after_step ?? null, { ...moved, laneId: op.lane_id });
+        steps = next;
       }
     } else if (op.op === 'link.create') {
       const created: StepLink = { id: temporaryId(), toStep: op.to_step, toFlow: op.to_flow, label: op.label, kind: op.kind };

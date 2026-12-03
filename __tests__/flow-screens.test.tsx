@@ -132,33 +132,11 @@ describe('flow list', () => {
     await waitFor(() => expect(screen.queryByTestId('flow-new')).toBeNull());
   });
 
-  it('imports a picked PDF as base64 documents with one idempotency key', async () => {
+  it('hides the import action while the server answers 501 not_ready', async () => {
     mockStreams.mockResolvedValue(streams());
-    mockChoose.mockResolvedValue('files');
-    mockPickAttachments.mockResolvedValue([{ uri: 'file://flow.pdf', name: 'flow.pdf', mimetype: 'application/pdf', size: 2048, voice: false, durationMs: null }]);
-    mockBase64.mockReturnValue('REVG');
-    mockImport.mockResolvedValue({ flows: [{ id: 31, code: 'TD-17', title: 'Baru' }], warnings: [] });
     render(<FlowListScreen programme={7} />);
-    await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
-    await waitFor(() => expect(mockImport).toHaveBeenCalled());
-    const [account, programme, documents, key] = mockImport.mock.calls[0];
-    expect(programme).toBe(7);
-    expect(documents).toEqual([{ name: 'flow.pdf', mimetype: 'application/pdf', data: 'REVG' }]);
-    expect(key).toBe('11111111-1111-4111-8111-111111111111');
-    expect(account).toBe(mockAccount);
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ params: { id: '7', flow: '31' } })));
-  });
-
-  it('refuses an unsupported file before it reaches the server', async () => {
-    mockStreams.mockResolvedValue(streams());
-    mockChoose.mockResolvedValue('files');
-    mockPickAttachments.mockResolvedValue([{ uri: 'file://notes.txt', name: 'notes.txt', mimetype: 'text/plain', size: 10, voice: false, durationMs: null }]);
-    render(<FlowListScreen programme={7} />);
-    await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
-    await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('Only PDF, PNG, JPEG and WebP files are read.'));
-    expect(mockImport).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId('flow-row-12')).toBeTruthy());
+    expect(screen.queryByTestId('flow-import')).toBeNull();
   });
 
   it('surfaces a failed load with retry', async () => {

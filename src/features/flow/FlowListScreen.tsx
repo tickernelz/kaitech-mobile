@@ -19,7 +19,7 @@ import { Chip, StateView, useErrorText } from '../discovery/ui';
 import { ApiError } from '../../api/odoo';
 import { create, importFrom, streams } from './api';
 import { useFlowListRealtime } from './useFlow';
-import { documentsOf, importBytes, importProblem, type ImportPick } from './import';
+import { documentsOf, importBytes, importProblem, importReady, type ImportPick } from './import';
 import { localFile } from '../chat/files';
 import { pickAttachments, type AttachSource } from '../chat/ui/attach';
 import type { FlowRow, FlowStatus, Stream } from './model';
@@ -129,7 +129,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
       )}
       {data?.may.create ? (
         <View style={[styles.action, { borderTopColor: colors.line }]}>
-          <Button kind="secondary" label={t('flow.importAction')} busy={importing} onPress={() => void importFlow()} testID="flow-import" />
+          {importReady ? <Button kind="secondary" label={t('flow.importAction')} busy={importing} onPress={() => void importFlow()} testID="flow-import" /> : null}
           <Button label={t('flow.newAction')} onPress={() => void add()} testID="flow-new" />
         </View>
       ) : null}
