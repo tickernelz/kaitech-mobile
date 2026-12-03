@@ -167,7 +167,7 @@ export function ThreadView({
     lastOverlap = next;
     setOverlapState(next);
   }, []);
-  const overlapOwner = useRef<object>({}).current;
+  const [overlapOwner] = useState(() => ({}));
   useEffect(() => {
     setThreadOverlap(channelId, overlapOwner, overlap);
     return () => setThreadOverlap(channelId, overlapOwner, null);
