@@ -25,7 +25,7 @@ import { useFlowDoc, useFlowEditor, useFlowRealtime } from './useFlow';
 const kinds: StepKind[] = ['step', 'decision', 'start', 'end'];
 const levels: Level[] = ['executive', 'detail', 'swimlane'];
 
-function Field({ label, value, commit, multiline }: { label: string; value: string; commit: (next: string) => void; multiline?: boolean }) {
+function Field({ name, label, value, commit, multiline }: { name: string; label: string; value: string; commit: (next: string) => void; multiline?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <TextField
@@ -38,7 +38,7 @@ function Field({ label, value, commit, multiline }: { label: string; value: stri
         if (next !== null && next !== value) commit(next);
       }}
       multiline={multiline}
-      testID={`flow-field-${label}`}
+      testID={`flow-field-${name}`}
     />
   );
 }
@@ -231,9 +231,9 @@ export function FlowEditorScreen({ id }: { id: number }) {
                 </View>
               }>
               <View style={styles.fields}>
-                <Field label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
-                <Field label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
-                <Field label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
+                <Field name="text" label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
+                <Field name="menu" label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
+                <Field name="explanation" label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldKind')}

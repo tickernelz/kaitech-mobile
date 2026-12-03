@@ -59,7 +59,7 @@ onFlowStart:
     timeout: 20000
 - takeScreenshot: f4-editor
 - tapOn:
-    id: flow-field-Step text
+    id: flow-field-text
 - inputText: " ${RUN}"
 - hideKeyboard
 - extendedWaitUntil:
