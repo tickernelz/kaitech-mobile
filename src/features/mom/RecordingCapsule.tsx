@@ -4,23 +4,22 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
+import { railWidth } from '../../layout/NavRail';
 import { pillCover } from '../../layout/tabBar';
 import { routes } from '../../layout/tabs';
 import { useWindowClass } from '../../layout/windowClass';
 import { radius, space, useTheme } from '../../theme';
 import { GlassCapsule } from '../../ui/GlassCapsule';
-import { fabClearance } from '../../ui/fabSpace';
+import { fabClearance, fabSize } from '../../ui/fabSpace';
 import { glassMaterial } from '../../ui/glassMaterial';
 import { useBottomInset } from '../../ui/insets';
-import { glassEdge } from '../../ui/pill';
+import { callPillThickness, glassEdge, pill } from '../../ui/pill';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
-import { useUndo } from '../../ui/undo';
+import { useUndo, useUndoBarHeight } from '../../ui/undo';
 import { clock, useRecorderClock, useRecording } from './recorder';
 
 const tabHrefs: ReadonlySet<string> = new Set(Object.values(routes).map((route) => route.href));
-const railWidth = 88;
-const undoHeight = 48;
 
 export function RecordingCapsule() {
   const { t } = useTranslation();
@@ -33,18 +32,20 @@ export function RecordingCapsule() {
   const recording = useRecording();
   const keyboardVisible = useKeyboardState((state) => state.isVisible);
   const undo = useUndo();
-  const live = useRecorderClock(recording?.phase === 'recording', 1);
+  const undoHeight = useUndoBarHeight();
   const bottomInset = useBottomInset(0);
-  const clear = useBottomInset(space.lg);
-  if (!recording || recording.phase === 'saving' || recording.account !== activeId || pathname === '/mom/record' || keyboardVisible) return null;
+  const shown = recording !== null && recording.phase !== 'saving' && recording.account === activeId && pathname !== '/mom/record' && !keyboardVisible;
+  const live = useRecorderClock(shown && recording?.phase === 'recording', 1, 1000);
+  if (!shown || !recording) return null;
   const compact = windowClass === 'compact';
-  const base = compact ? pillCover(bottomInset) + space.sm : clear;
-  const bottom = undo ? base + undoHeight + space.sm : base;
+  let bottom = compact ? pillCover(bottomInset) + space.sm : bottomInset + space.lg + fabSize + space.sm;
+  if (pathname.startsWith('/call/')) bottom = Math.max(bottom, bottomInset + space.lg + callPillThickness(pill.call.button) + space.sm);
+  if (undo) bottom += undoHeight + space.sm;
   const paddingLeft = insets.left + space.lg + (!compact && tabHrefs.has(pathname) ? railWidth : 0);
   const time = clock(recording.phase === 'recording' ? live.durationMs : recording.durationMs);
   const status = recording.phase === 'paused' ? t('mom.pausedNow', { time }) : t('mom.recordingNow', { time });
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom, paddingLeft, paddingRight: insets.right + fabClearance }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom, paddingLeft, paddingRight: insets.right + fabClearance }]} testID="recording-capsule-wrap">
       <GlassCapsule
         liquid
         thickness="thick"

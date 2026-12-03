@@ -60,7 +60,7 @@ export function NavRail() {
   );
 }
 
-const railWidth = 88;
+export const railWidth = 88;
 
 const styles = StyleSheet.create({
   rail: { flexDirection: 'column', justifyContent: 'flex-start', gap: space.md, borderRightWidth: stroke.hairline },
