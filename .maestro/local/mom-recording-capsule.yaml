@@ -37,6 +37,7 @@ name: The floating capsule follows every screen but the recorder, opens the reco
 - tapOn:
     id: conversation-.*
     index: 0
+- hideKeyboard
 - extendedWaitUntil:
     visible:
       id: recording-capsule
@@ -54,8 +55,7 @@ name: The floating capsule follows every screen but the recorder, opens the reco
     file: ../shared/screenshot.yaml
     env:
       SCREEN: c4-capsule-thread-landscape
-- tapOn:
-    id: header-back
+- back
 - extendedWaitUntil:
     visible:
       id: recording-capsule
