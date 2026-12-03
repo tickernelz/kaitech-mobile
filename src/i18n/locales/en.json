@@ -443,6 +443,7 @@
     "recordingNow": "Recording · {{time}}",
     "pausedNow": "Paused · {{time}}",
     "openRecorder": "Open the recorder",
+    "capsuleLabel": "Open the recorder, {{title}}, {{status}}",
     "more": "Show more",
     "noneTitle": "No recorded meetings yet",
     "meetingLine": "{{day}} · {{programme}}",

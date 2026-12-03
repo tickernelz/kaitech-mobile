@@ -2,18 +2,36 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## 0.26.2 - 2026-12-03
+## 0.27.1 - 2026-12-03
 
 ### Fixed
 
-- A new poll or location sent at the bottom of a chat shows whole above the message field. Android can report the taller list in a scroll event before the list reports its new size; a bubble taller than 200 dp then took the chat off the bottom, the list stopped following, and the bubble stayed under the message field until you scrolled. A scroll event in which only the list grew no longer does that. The CI E2E step that scrolled the location bubble into the middle before tapping it is removed. Scrolling did not get slower: in the fling check of the CI chat cells, run on a local API 35 phone emulator, the median of 3 rounds was 94.0 % janky frames against 96.3 % on 0.26.1, a 90th percentile frame of 125 ms against 129 ms and a 99th of 150 ms on both (#273, ZHA-8836).
+- A running recording capsule no longer covers the last chat bubble or the last row of a scrolling screen: the capsule publishes its measured height and bottom offset, and the chat thread, chat list, MoM home, MoM records, both activity lists, Discovery home, client home, chat info, Search, Users and Screen add the same bottom room, so the last item scrolls above the capsule plus 12 dp. On a thread the capsule follows the composer overlap; on pushed screens it sits above the safe area instead of tab-bar height (#279, ZHA-9025).
 
 ### Known gaps
 
-- The wrong order of events was seen only on the slow CI emulator (runs 46692006536 and 46807912397); five local emulator runs, one of them on two CPU cores, never produced it, so the fix is proven there by the unit test and the CI chat cells without the scroll step. Checked on Android only; iOS is not checked on a device (#273, ZHA-8836).
-- There is no Mblu 21 number for this release yet (#273, ZHA-8836).
+- Checked on Android (Mblu 21) only; iOS is not checked on a device (#279, ZHA-9025).
+- The capsule still floats over the middle of a list while scrolling; only the last item is guaranteed to scroll clear of it (#279, ZHA-9025).
 
-The reference screens are unchanged.
+The reference screens are unchanged: they are taken with no recording running.
+
+## 0.27.0 - 2026-12-03
+
+### Added
+
+- A recording that is still running shows a floating capsule on every screen except the recorder itself: the red dot, the meeting title and the running time, and one tap brings the recorder back. It sits above the tab bar and clears the message field, the new chat button, the navigation rail and the undo bar, steps aside while the keyboard is up, and reads the clock once a second. Android picture-in-picture is video-only, so this is its in-app equivalent; the recording itself keeps running in the background as before (#274, ZHA-8956).
+
+### Fixed
+
+- A new poll or location sent at the bottom of a chat shows whole above the message field. Android can report the taller list in a scroll event before the list reports its new size; a bubble taller than 200 dp then took the chat off the bottom, the list stopped following, and the bubble stayed under the message field until you scrolled. A scroll event in which only the list grew no longer does that, and the CI E2E step that scrolled the location bubble into the middle before tapping it is gone. Scrolling did not get slower: in the fling check of the CI chat cells, run on a local API 35 phone emulator, the median of 3 rounds was 94.0 % janky frames against 96.3 % on 0.26.1, a 90th percentile frame of 125 ms against 129 ms and a 99th of 150 ms on both (#273, ZHA-8836).
+
+### Known gaps
+
+- The wrong order of events was seen only on the slow CI emulator (runs 46692006536 and 46807912397); five local emulator runs, one of them on two CPU cores, never produced it, so the fix is proven there by the unit test and the CI chat cells without the scroll step which passed in four cells of run 47016262258. The same journey ran on the Mblu 21 with the branch bundle: 88 steps, none failed (#273, ZHA-8836).
+- Checked on Android only; iOS is not checked on a device (#273, ZHA-8836; #274, ZHA-8956).
+- Pause and stop stay on the recorder screen; the capsule only pauses and stops nothing (#274, ZHA-8956).
+
+The reference screens are unchanged: they are taken with no recording running.
 
 ## 0.26.1 - 2026-12-02
 

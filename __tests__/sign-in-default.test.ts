@@ -1,5 +1,6 @@
-import { createElement } from 'react';
+import { createElement, type ReactElement } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockExtra: Record<string, unknown> = {};
 const mockPush = jest.fn();
@@ -51,6 +52,13 @@ require('../src/i18n');
 const Welcome = (require('../src/app/welcome') as typeof import('../src/app/welcome')).default;
 const { SignInForm } = require('../src/screens/SignInForm') as typeof import('../src/screens/SignInForm');
 
+const frame = { x: 0, y: 0, width: 390, height: 844 };
+const insets = { top: 47, bottom: 34, left: 0, right: 0 };
+
+function renderWithInsets(element: ReactElement) {
+  return render(createElement(SafeAreaProvider, { initialMetrics: { frame, insets } }, element));
+}
+
 function openedUrl(): URL {
   return new URL(mockOpen.mock.calls[0][0] as string);
 }
@@ -69,7 +77,7 @@ describe('sign-in with a build default server', () => {
   beforeEach(() => configure({ linkHost: 'lab0.kaitech.io', defaultDatabase: 'lab0' }));
 
   it('opens the default server page from the welcome button without asking for anything', async () => {
-    await render(createElement(Welcome));
+    await renderWithInsets(createElement(Welcome));
     await fireEvent.press(screen.getByTestId('welcome-sign-in'));
     await waitFor(() => expect(screen.getByTestId('welcome-error')).toHaveTextContent('Sign-in was cancelled.'));
     expect(mockPush).not.toHaveBeenCalled();
@@ -78,7 +86,7 @@ describe('sign-in with a build default server', () => {
   });
 
   it('checks a custom server and database before the browser opens, then goes back to the default', async () => {
-    await render(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
+    await renderWithInsets(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
     await fireEvent.changeText(screen.getByTestId('sign-in-server'), 'http://erp.example.com');
     await fireEvent.press(screen.getByTestId('sign-in-continue'));
     await waitFor(() => expect(screen.getByTestId('sign-in-server-error')).toHaveTextContent('The server must use a secure connection (https).'));
@@ -97,7 +105,7 @@ describe('sign-in with a build default server', () => {
   });
 
   it('signs in to a valid custom server and database', async () => {
-    await render(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
+    await renderWithInsets(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
     await fireEvent.changeText(screen.getByTestId('sign-in-server'), 'erp.example.com');
     await fireEvent.changeText(screen.getByTestId('sign-in-database'), 'erp_main');
     await fireEvent.press(screen.getByTestId('sign-in-continue'));
@@ -111,7 +119,7 @@ describe('sign-in to a server with one database', () => {
   beforeEach(() => configure({ linkHost: 'lab0.kaitech.io', defaultDatabase: 'lab0' }));
 
   it('opens the custom server without a database when the field is left empty', async () => {
-    await render(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
+    await renderWithInsets(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
     await fireEvent.changeText(screen.getByTestId('sign-in-server'), 'erp.example.com');
     await fireEvent.press(screen.getByTestId('sign-in-continue'));
     await waitFor(() => expect(mockOpen).toHaveBeenCalledTimes(1));
@@ -123,7 +131,7 @@ describe('sign-in when the build has no default database', () => {
   beforeEach(() => configure({ linkHost: 'lab0.kaitech.io' }));
 
   it('sends the welcome button to the server form', async () => {
-    await render(createElement(Welcome));
+    await renderWithInsets(createElement(Welcome));
     expect(screen.queryByTestId('welcome-other-server')).toBeNull();
     await fireEvent.press(screen.getByTestId('welcome-sign-in'));
     expect(mockPush).toHaveBeenCalledWith('/sign-in');
@@ -131,7 +139,7 @@ describe('sign-in when the build has no default database', () => {
   });
 
   it('shows the server form without a way back to a default', async () => {
-    await render(createElement(SignInForm, { onDone: jest.fn(), onBack: jest.fn() }));
+    await renderWithInsets(createElement(SignInForm, { onDone: jest.fn(), onBack: jest.fn() }));
     expect(screen.getByTestId('sign-in-server')).toBeTruthy();
     expect(screen.queryByTestId('sign-in-use-default')).toBeNull();
     expect(screen.queryByTestId('sign-in-other-server')).toBeNull();

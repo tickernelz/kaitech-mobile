@@ -8,6 +8,8 @@ import { ApiError } from '../../api/odoo';
 import { useResource } from '../../api/resource';
 import { roles, type Role } from '../../auth/access';
 import { useSession } from '../../auth/session';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
+import { useBottomInset } from '../../ui/insets';
 import { readableWidth } from '../../layout/windowClass';
 import { PushHeader } from '../../ui/PushHeader';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -137,6 +139,8 @@ export function UsersScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const inset = useBottomInset(0);
+  const listBottom = useCapsulePadding(space.xxxl, inset);
   const online = useOnline();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
@@ -215,7 +219,7 @@ export function UsersScreen() {
         }
         refreshControl={<Refresh onRefresh={refresh} />}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
       />
       {inviting ? (
         <InviteSheet

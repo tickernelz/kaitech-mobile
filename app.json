@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kaitech",
     "slug": "kaitech-mobile",
-    "version": "0.26.2",
+    "version": "0.27.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -71,7 +71,10 @@
         {
           "photosPermission": "Kaitech shows your photos when you choose one to send.",
           "savePhotosPermission": "Kaitech saves photos and videos from chats when you tap Save.",
-          "granularPermissions": ["photo", "video"]
+          "granularPermissions": [
+            "photo",
+            "video"
+          ]
         }
       ],
       [

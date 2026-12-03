@@ -10,6 +10,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
 import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
+import { useBottomInset } from '../../ui/insets';
 import { Panes } from '../../layout/Panes';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
@@ -47,6 +49,8 @@ export function MomHome() {
   const { active } = useSession();
   const { windowClass } = useWindowClass();
   const expanded = windowClass === 'expanded';
+  const inset = useBottomInset(0);
+  const listBottom = useCapsulePadding(space.xxl + tabSpace, expanded ? inset : 0);
   const [limit, setLimit] = useState(boardPageSize);
   const [selection, setSelection] = useState<{ account: string; meeting: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -104,7 +108,7 @@ export function MomHome() {
         }
       />
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: space.xxl + tabSpace }]}
+        contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={meetings.refresh} testID="mom-refresh" />}
         showsVerticalScrollIndicator={false}
         testID="mom-home">
