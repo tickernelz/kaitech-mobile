@@ -196,6 +196,13 @@ export function layoutFrom(value: unknown): Layout {
   };
 }
 
+export function docOf(body: Record<string, unknown>): unknown {
+  if ('steps' in body || 'lanes' in body || 'layouts' in body) return body;
+  const nested = body.flow;
+  if (nested !== null && typeof nested === 'object' && 'flow' in nested) return nested;
+  return nested;
+}
+
 export function flowFrom(value: unknown): FlowDoc {
   if (!isRecord(value)) throw new Error('flow_invalid');
   const flow = value.flow;

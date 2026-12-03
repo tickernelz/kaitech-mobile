@@ -2,7 +2,7 @@ import { ApiError, bearer } from '../../api/odoo';
 import { AppError } from '../../auth/errors';
 import { call, headers, type Account } from '../../auth/oauth';
 import { markExpired, tokenFor } from '../../auth/session';
-import { flowFrom, streamsFrom, versionsFrom, type FlowDoc, type Streams, type Version } from './model';
+import { docOf, flowFrom, streamsFrom, versionsFrom, type FlowDoc, type Streams, type Version } from './model';
 import { answerFrom, conflictsFrom, wireOps, type Conflict, type Op, type SaveAnswer } from './ops';
 
 export type Imported = { flows: { id: number; code: string; title: string }[]; warnings: string[] };
@@ -25,6 +25,8 @@ async function tokenOf(account: Account): Promise<string> {
 }
 
 export type Post = { ok: true; body: Raw } | { ok: false; code: string; status: number; body: Raw | null };
+
+
 
 async function post(account: Account, path: string, payload: unknown): Promise<Post> {
   let answer: { status: number; body: unknown };
@@ -70,14 +72,14 @@ export async function save(account: Account, id: number, baseVersion: number, op
 export async function create(account: Account, programmeId: number, code: string, title: string): Promise<FlowDoc> {
   const answer = await post(account, base, { programme_id: programmeId, code, title });
   if (!answer.ok) throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
-  return flowFrom(answer.body.flow);
+  return flowFrom(docOf(answer.body));
 }
 
 export type LockResult = { kind: 'ok'; doc: FlowDoc } | { kind: 'not_approver' } | { kind: 'stale' };
 
 export async function lock(account: Account, id: number, baseVersion: number, signer: { name: string; role: string; date: string }): Promise<LockResult> {
   const answer = await post(account, `${base}/${id}/lock`, { base_version: baseVersion, name: signer.name, role_label: signer.role, date: signer.date });
-  if (answer.ok) return { kind: 'ok', doc: flowFrom(answer.body.flow) };
+  if (answer.ok) return { kind: 'ok', doc: flowFrom(docOf(answer.body)) };
   if (answer.code === 'not_approver') return { kind: 'not_approver' };
   if (answer.code === 'stale_version') return { kind: 'stale' };
   throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
@@ -85,7 +87,7 @@ export async function lock(account: Account, id: number, baseVersion: number, si
 
 export async function unlock(account: Account, id: number, baseVersion: number): Promise<LockResult> {
   const answer = await post(account, `${base}/${id}/unlock`, { base_version: baseVersion });
-  if (answer.ok) return { kind: 'ok', doc: flowFrom(answer.body.flow) };
+  if (answer.ok) return { kind: 'ok', doc: flowFrom(docOf(answer.body)) };
   if (answer.code === 'not_approver') return { kind: 'not_approver' };
   if (answer.code === 'stale_version') return { kind: 'stale' };
   throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);

@@ -1,4 +1,4 @@
-import { menuTrail, flowFrom, mayEdit, mayLock, mayUnlock, nextNo, streamsFrom, statusOf } from '../src/features/flow/model';
+import { docOf, menuTrail, flowFrom, mayEdit, mayLock, mayUnlock, nextNo, streamsFrom, statusOf } from '../src/features/flow/model';
 
 const doc = {
   flow: { id: 12, code: 'TD-01', reference: 'BPM-FIN-PBH-02', title: 'Penerimaan barang', stream: 'Transdis', status: 'locked', version: 4, updated_at: '2026-12-03 08:00:00', locked: { on: '2026-12-03', by: 'Mas Khusnul', role: 'Manager' }, may: { edit: false, lock: false, unlock: true, explain: true, export: true } },
@@ -35,6 +35,16 @@ describe('flow document', () => {
   it('keeps unknown steps out instead of failing the whole flow', () => {
     const parsed = flowFrom({ ...doc, steps: [...doc.steps, { text: 'no id' }] });
     expect(parsed.steps).toHaveLength(2);
+  });
+});
+
+describe('write answers', () => {
+  it('reads a document returned at the root and one nested under flow', () => {
+    const flat = docOf({ flow: { id: 12 }, steps: [], lanes: [] });
+    expect(flat).toHaveProperty('steps');
+    const wrapped = docOf({ flow: { flow: { id: 12 }, lanes: [], steps: [], layouts: {} } });
+    expect(wrapped).toHaveProperty('flow');
+    expect((wrapped as { steps?: unknown }).steps).toEqual([]);
   });
 });
 
