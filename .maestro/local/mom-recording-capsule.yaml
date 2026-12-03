@@ -35,9 +35,12 @@ name: The floating capsule follows every screen but the recorder, opens the reco
 - tapOn:
     id: tab-button-chat
 - tapOn:
-    id: conversation-.*
+    text: general
     index: 0
-- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: thread-list
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: recording-capsule
@@ -47,6 +50,10 @@ name: The floating capsule follows every screen but the recorder, opens the reco
     env:
       SCREEN: c3-capsule-on-thread
 - setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible:
+      id: thread-list
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: recording-capsule
