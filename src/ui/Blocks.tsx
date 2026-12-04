@@ -48,6 +48,7 @@ export function Segmented<T extends string>({
   testID?: string;
 }) {
   const { colors } = useTheme();
+  const scrolling = inset !== undefined;
   const track = (
     <View accessibilityRole="tablist" style={[styles.track, { backgroundColor: colors.surface2 }]} testID={testID}>
       {options.map((option) => {
@@ -58,7 +59,8 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && { backgroundColor: colors.surface }]}
+            hitSlop={{ top: space.xs, bottom: space.xs }}
+            style={[scrolling ? styles.segmentFitted : styles.segment, selected && { backgroundColor: colors.surface }]}
             testID={testID ? `${testID}-${option.value}` : undefined}>
             <Text variant="button" numberOfLines={1} maxFontSizeMultiplier={1.3} tone={selected ? 'ink' : 'inkSoft'}>
               {option.label}
@@ -68,7 +70,7 @@ export function Segmented<T extends string>({
       })}
     </View>
   );
-  if (inset === undefined) return track;
+  if (!scrolling) return track;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroller} contentContainerStyle={[styles.scrolled, { paddingHorizontal: inset }]}>
       {track}
@@ -170,6 +172,7 @@ export const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3 },
   track: { flexDirection: 'row', flexGrow: 1, gap: 2, padding: space.xs, borderRadius: radius.field },
   segment: { flexGrow: 1, flexBasis: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },
+  segmentFitted: { flexGrow: 0, flexShrink: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },
   scroller: { flexGrow: 0 },
   scrolled: { flexGrow: 1 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.sm },

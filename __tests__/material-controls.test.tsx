@@ -202,7 +202,11 @@ describe('the shared filled text field', () => {
     const label = screen.getByText('Name');
     expect(label).toBeTruthy();
     const field = screen.getByTestId('name-field');
-    expect(StyleSheet.flatten(field.props.style)).toMatchObject({ paddingHorizontal: 16, borderRadius: 10 });
+    expect(StyleSheet.flatten(field.props.style)).toMatchObject({ minHeight: 60, borderRadius: 10 });
+    const input = screen.getByTestId('name');
+    expect(StyleSheet.flatten(input.props.style)).toMatchObject({ minHeight: 58, paddingHorizontal: 16 });
+    expect(StyleSheet.flatten(label.props.style)).toMatchObject({ position: 'absolute' });
+    expect(label.props.pointerEvents ?? 'none').toBe('none');
   });
 
   test('focus draws the primary edge and keeps the label visible', async () => {

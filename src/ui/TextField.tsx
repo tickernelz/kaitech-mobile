@@ -7,6 +7,8 @@ export type TextFieldRef = ComponentRef<typeof TextInput>;
 
 export const fieldHeight = 60;
 
+const labelInset = space.md + 2;
+
 export function TextField({
   label,
   hint,
@@ -23,7 +25,7 @@ export function TextField({
   return (
     <View style={styles.wrap}>
       <View style={[styles.field, { backgroundColor: colors.surface, borderColor: edge }]} testID={props.testID ? `${props.testID}-field` : undefined}>
-        <Text variant="label" tone={error ? 'dangerInk' : 'inkSoft'} importantForAccessibility="no" numberOfLines={1}>
+        <Text variant="label" tone={error ? 'dangerInk' : 'inkSoft'} importantForAccessibility="no" numberOfLines={1} style={styles.label}>
           {label}
         </Text>
         <TextInput
@@ -65,6 +67,7 @@ export function TextField({
 
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
-  field: { minHeight: fieldHeight, borderRadius: radius.field, justifyContent: 'center', borderWidth: 1, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: 2 },
-  input: { padding: 0, margin: 0 },
+  field: { minHeight: fieldHeight, borderRadius: radius.field, borderWidth: 1 },
+  input: { minHeight: fieldHeight - 2, paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.sm },
+  label: { position: 'absolute', top: space.sm, left: labelInset, right: space.lg },
 });
