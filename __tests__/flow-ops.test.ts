@@ -1,5 +1,5 @@
 import { flowFrom, type FlowDoc } from '../src/features/flow/model';
-import { answerFrom, applyLocal, insertAfter, invert, remapLink, restoredLinks, wireOp, type Op } from '../src/features/flow/ops';
+import { answerFrom, applyLocal, insertAfter, invert, remapLane, remapLink, restoredLanes, restoredLinks, wireOp, type Op } from '../src/features/flow/ops';
 
 function doc(): FlowDoc {
   return flowFrom({
@@ -54,7 +54,7 @@ describe('invert', () => {
   const create: Op = { op: 'step.create', after_step: 8, lane_id: 'L1', step: { text: 'Baru', kind: 'step', system: null, system_name: '', menu_path: '', explanation: '' } };
 
   it('turns a create into a delete of the id the server reported', () => {
-    const entry = invert(doc(), [create], [{ index: 0, stepId: 31, linkId: null }], 'Tambah langkah');
+    const entry = invert(doc(), [create], [{ index: 0, stepId: 31, linkId: null, laneId: null }], 'Tambah langkah');
     expect(entry.inverse).toEqual([{ op: 'step.delete', step_id: 31 }]);
     expect(entry.label).toBe('Tambah langkah');
   });
@@ -64,7 +64,7 @@ describe('invert', () => {
   });
 
   it('restores a deleted step by the same id, as the server archives it', () => {
-    const entry = invert(doc(), [{ op: 'step.delete', step_id: 8 }], [{ index: 0, stepId: null, linkId: null }], 'Hapus');
+    const entry = invert(doc(), [{ op: 'step.delete', step_id: 8 }], [{ index: 0, stepId: null, linkId: null, laneId: null }], 'Hapus');
     expect(entry.inverse).toEqual([
       { op: 'step.create', after_step: 7, lane_id: 'L1', step_id: 8, step: { text: 'Catat', kind: 'step', system: null, system_name: '', menu_path: '', explanation: '' } },
     ]);
@@ -82,7 +82,7 @@ describe('invert', () => {
   });
 
   it('deletes a created link by its reported id', () => {
-    const entry = invert(doc(), [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes' }], [{ index: 0, stepId: null, linkId: 9 }], 'Hubungkan');
+    const entry = invert(doc(), [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes' }], [{ index: 0, stepId: null, linkId: 9, laneId: null }], 'Hubungkan');
     expect(entry.inverse).toEqual([{ op: 'link.delete', link_id: 9 }]);
   });
 
@@ -94,11 +94,38 @@ describe('invert', () => {
 
   it('moves every older reference to a recreated link onto the id the server gave it', () => {
     const sent: Op[] = [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes', restores: 3 }];
-    const pairs = restoredLinks(sent, [{ index: 0, stepId: null, linkId: 12 }]);
+    const pairs = restoredLinks(sent, [{ index: 0, stepId: null, linkId: 12, laneId: null }]);
     expect(pairs).toEqual([[3, 12]]);
     const stack = remapLink([{ ops: [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes' }], inverse: [{ op: 'link.delete', link_id: 3 }], label: 'Hubungkan' }], 3, 12);
     expect(stack[0].inverse).toEqual([{ op: 'link.delete', link_id: 12 }]);
-    expect(restoredLinks(sent, [{ index: 0, stepId: null, linkId: 3 }])).toEqual([]);
+    expect(restoredLinks(sent, [{ index: 0, stepId: null, linkId: 3, laneId: null }])).toEqual([]);
+  });
+});
+
+describe('lanes', () => {
+  it('adds, renames and removes a lane locally in order', () => {
+    const added = applyLocal(doc(), [{ op: 'lane.create', lane: { name: 'Treasury', role: 'Pusat' }, after_lane: 'L1' }]);
+    expect(added.lanes.map((lane) => lane.name)).toEqual(['Gudang', 'Treasury', 'Finance']);
+    const renamed = applyLocal(doc(), [{ op: 'lane.update', lane_id: 'L2', patch: { name: 'Keuangan' } }]);
+    expect(renamed.lanes[1]).toMatchObject({ id: 'L2', name: 'Keuangan' });
+    expect(applyLocal(doc(), [{ op: 'lane.delete', lane_id: 'L2' }]).lanes.map((lane) => lane.id)).toEqual(['L1']);
+  });
+
+  it('inverts a new lane by the id the server answered and a removed lane back into its place', () => {
+    const created = invert(doc(), [{ op: 'lane.create', lane: { name: 'Treasury' }, after_lane: 'L2' }], [{ index: 0, stepId: null, linkId: null, laneId: 'L9' }], 'Tambah lajur');
+    expect(created.inverse).toEqual([{ op: 'lane.delete', lane_id: 'L9' }]);
+    const renamed = invert(doc(), [{ op: 'lane.update', lane_id: 'L2', patch: { name: 'Keuangan' } }], [], 'Ubah lajur');
+    expect(renamed.inverse).toEqual([{ op: 'lane.update', lane_id: 'L2', patch: { name: 'Finance' } }]);
+    const removed = invert(doc(), [{ op: 'lane.delete', lane_id: 'L2' }], [], 'Hapus lajur');
+    expect(removed.inverse).toEqual([{ op: 'lane.create', lane: { name: 'Finance', role: 'Manager', unit: 'Keuangan' }, after_lane: 'L1', restores: 'L2' }]);
+    expect(wireOp(removed.inverse[0])).toEqual({ op: 'lane.create', lane: { name: 'Finance', role: 'Manager', unit: 'Keuangan' }, after_lane: 'L1' });
+  });
+
+  it('moves older references to a recreated lane onto its new id', () => {
+    const sent: Op[] = [{ op: 'lane.create', lane: { name: 'Finance' }, after_lane: 'L1', restores: 'L2' }];
+    expect(restoredLanes(sent, [{ index: 0, stepId: null, linkId: null, laneId: 'L7' }])).toEqual([['L2', 'L7']]);
+    const stack = remapLane([{ ops: [{ op: 'lane.create', lane: { name: 'Finance' }, after_lane: 'L1' }], inverse: [{ op: 'lane.delete', lane_id: 'L2' }], label: 'Tambah lajur' }], 'L2', 'L7');
+    expect(stack[0].inverse).toEqual([{ op: 'lane.delete', lane_id: 'L7' }]);
   });
 });
 
@@ -106,12 +133,12 @@ describe('answerFrom', () => {
   it('reads version, flow, applied ids and conflicts', () => {
     const answer = answerFrom({
       version: 4,
-      applied: [{ index: 0, step_id: 31, link_id: null }, { index: 1, step_id: null, link_id: 12 }],
+      applied: [{ index: 0, step_id: 31, link_id: null, lane_id: null }, { index: 1, step_id: null, link_id: 12, lane_id: 'L4' }],
       conflicts: [{ step_id: 8, field: 'text', mine: 'A', theirs: 'B' }],
       flow: { flow: { id: 12, version: 4 }, lanes: [], steps: [], layouts: {} },
     });
     expect(answer.version).toBe(4);
-    expect(answer.applied).toEqual([{ index: 0, stepId: 31, linkId: null }, { index: 1, stepId: null, linkId: 12 }]);
+    expect(answer.applied).toEqual([{ index: 0, stepId: 31, linkId: null, laneId: null }, { index: 1, stepId: null, linkId: 12, laneId: 'L4' }]);
     expect(answer.conflicts).toEqual([{ stepId: 8, field: 'text', mine: 'A', theirs: 'B' }]);
   });
 

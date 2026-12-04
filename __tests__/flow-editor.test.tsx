@@ -9,6 +9,7 @@ const mockDocument = jest.fn<Promise<FlowDoc>, []>();
 const mockSave = jest.fn();
 const mockNotify = jest.fn();
 const mockChoose = jest.fn();
+const mockPrompt = jest.fn();
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
@@ -43,7 +44,7 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
   return { __esModule: true, default: Control };
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true }));
-jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: jest.fn(), choose: () => mockChoose() }));
+jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: () => mockPrompt(), choose: () => mockChoose() }));
 jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined, subscribeRealtimeChannel: () => () => undefined }));
 jest.mock('../src/features/flow/api', () => ({
   document: () => mockDocument(),
@@ -70,7 +71,7 @@ function doc(version = 3, status: 'draft' | 'locked' = 'draft'): FlowDoc {
   };
 }
 
-function ok(next: FlowDoc, applied: { index: number; stepId: number | null; linkId: number | null }[] = []) {
+function ok(next: FlowDoc, applied: { index: number; stepId: number | null; linkId: number | null; laneId?: string | null }[] = []) {
   return { kind: 'ok', answer: { version: next.flow.version, doc: next, conflicts: [], applied } };
 }
 
@@ -78,7 +79,7 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u_edit${run}` };
-  [mockDocument, mockSave, mockNotify, mockChoose].forEach((mock) => mock.mockReset());
+  [mockDocument, mockSave, mockNotify, mockChoose, mockPrompt].forEach((mock) => mock.mockReset());
 });
 
 describe('flow editor', () => {
@@ -283,6 +284,29 @@ describe('flow editor', () => {
     const [, , base, ops] = mockSave.mock.calls[1] as [unknown, number, number, Op[]];
     expect(base).toBe(4);
     expect(ops).toEqual([{ op: 'step.update', step_id: 8, patch: { text: 'Delapan baru' } }]);
+  });
+
+  it('adds a named lane after the last one and refuses to remove a lane that still holds steps', async () => {
+    mockDocument.mockResolvedValue(doc());
+    mockPrompt.mockResolvedValueOnce('Treasury PLN Pusat').mockResolvedValueOnce('Pelanggan');
+    const added = doc(4);
+    added.lanes.push({ id: 'L3', name: 'Treasury PLN Pusat', role: 'Pelanggan', unit: '' });
+    mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: null, linkId: null, laneId: 'L3' }]));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-lanes')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lanes'));
+    await waitFor(() => expect(screen.getByTestId('flow-lane-add')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lane-add'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'lane.create', lane: { name: 'Treasury PLN Pusat', role: 'Pelanggan' }, after_lane: 'L2' }]);
+    await waitFor(() => expect(screen.getByTestId('flow-lane-row-L3')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lane-remove-L1'));
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    mockSave.mockResolvedValueOnce(ok(doc(5)));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect((mockSave.mock.calls[1] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'lane.delete', lane_id: 'L3' }]);
   });
 
   it('reports a server refusal on undo as stale, not offline', async () => {

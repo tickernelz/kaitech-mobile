@@ -5,7 +5,7 @@ import { AppError } from '../../auth/errors';
 import { useSession } from '../../auth/session';
 import { onRealtimeNotifications, subscribeRealtimeChannel } from '../chat/chat';
 import { mayEdit, type FlowDoc } from './model';
-import { applyLocal, invert, remapLink, restoredLinks, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
+import { applyLocal, invert, remapLane, remapLink, restoredLanes, restoredLinks, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
 import { document as fetchDocument, save } from './api';
 
 export function useFlowDoc(id: number | null): Resource<FlowDoc> {
@@ -187,6 +187,10 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
         for (const [old, made] of restoredLinks(entry.inverse, answer.answer.applied)) {
           undone.current = remapLink(undone.current, old, made);
           redone.current = remapLink(redone.current, old, made);
+        }
+        for (const [old, made] of restoredLanes(entry.inverse, answer.answer.applied)) {
+          undone.current = remapLane(undone.current, old, made);
+          redone.current = remapLane(redone.current, old, made);
         }
         to.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
         settle();

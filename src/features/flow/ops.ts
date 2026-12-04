@@ -1,4 +1,4 @@
-import { flowFrom, type FlowDoc, type Step, type StepKind, type StepLink, type StepSystem } from './model';
+import { flowFrom, type FlowDoc, type Lane, type Step, type StepKind, type StepLink, type StepSystem } from './model';
 
 export type StepPatch = Partial<Pick<Step, 'text' | 'kind' | 'system' | 'systemName' | 'menuPath' | 'explanation' | 'laneId'>>;
 
@@ -11,7 +11,12 @@ export type Op =
   | { op: 'step.move'; step_id: number; lane_id: string; after_step?: number | null; before_step?: number | null }
   | { op: 'link.create'; from_step: number; to_step: number | null; to_flow: number | null; label: string; kind: StepLink['kind']; restores?: number }
   | { op: 'link.delete'; link_id: number }
-  | { op: 'flow.update'; patch: { title?: string; code?: string; reference?: string } };
+  | { op: 'flow.update'; patch: { title?: string; code?: string; reference?: string } }
+  | { op: 'lane.create'; lane: LaneSpec; after_lane: string | null; restores?: string }
+  | { op: 'lane.update'; lane_id: string; patch: LaneSpec }
+  | { op: 'lane.delete'; lane_id: string };
+
+export type LaneSpec = { name?: string; role?: string; unit?: string };
 
 const patchFields: Record<keyof StepPatch, string> = {
   text: 'text',
@@ -33,6 +38,7 @@ export function wireOp(op: Op): Record<string, unknown> {
     return { op: op.op, step_id: op.step_id, patch };
   }
   if (op.op === 'link.create') return { op: op.op, from_step: op.from_step, to_step: op.to_step, to_flow: op.to_flow, label: op.label, kind: op.kind };
+  if (op.op === 'lane.create') return { op: op.op, lane: op.lane, after_lane: op.after_lane };
   return { ...op };
 }
 
@@ -53,9 +59,18 @@ export function insertAfter(steps: Step[], afterStep: number | null, step: Step)
   return [...steps.slice(0, at), step, ...steps.slice(at)];
 }
 
+let temporaryLane = 0;
+
+function insertLane(lanes: Lane[], after: string | null, lane: Lane): Lane[] {
+  const at = after === null ? lanes.length : lanes.findIndex((item) => item.id === after) + 1;
+  if (at <= 0) return [...lanes, lane];
+  return [...lanes.slice(0, at), lane, ...lanes.slice(at)];
+}
+
 export function applyLocal(doc: FlowDoc, ops: Op[]): FlowDoc {
   let steps = doc.steps;
   let flow = doc.flow;
+  let lanes = doc.lanes;
   for (const op of ops) {
     if (op.op === 'step.create') {
       const created: Step = {
@@ -92,16 +107,23 @@ export function applyLocal(doc: FlowDoc, ops: Op[]): FlowDoc {
       steps = steps.map((step) => ({ ...step, links: step.links.filter((link) => link.id !== op.link_id) }));
     } else if (op.op === 'flow.update') {
       flow = { ...flow, ...op.patch };
+    } else if (op.op === 'lane.create') {
+      temporaryLane -= 1;
+      lanes = insertLane(lanes, op.after_lane, { id: `new${temporaryLane}`, name: op.lane.name ?? '', role: op.lane.role ?? '', unit: op.lane.unit ?? '' });
+    } else if (op.op === 'lane.update') {
+      lanes = lanes.map((lane) => (lane.id === op.lane_id ? { ...lane, ...op.patch } : lane));
+    } else if (op.op === 'lane.delete') {
+      lanes = lanes.filter((lane) => lane.id !== op.lane_id);
     }
   }
-  return { ...doc, flow, steps };
+  return { ...doc, flow, steps, lanes };
 }
 
 export function isTemporary(value: { id: number }): boolean {
   return value.id < 0;
 }
 
-export type Applied = { index: number; stepId: number | null; linkId: number | null };
+export type Applied = { index: number; stepId: number | null; linkId: number | null; laneId: string | null };
 
 export function appliedFrom(value: unknown): Applied[] {
   if (!Array.isArray(value)) return [];
@@ -109,7 +131,14 @@ export function appliedFrom(value: unknown): Applied[] {
     if (item === null || typeof item !== 'object') return [];
     const raw = item as Record<string, unknown>;
     if (typeof raw.index !== 'number') return [];
-    return [{ index: raw.index, stepId: typeof raw.step_id === 'number' ? raw.step_id : null, linkId: typeof raw.link_id === 'number' ? raw.link_id : null }];
+    return [
+      {
+        index: raw.index,
+        stepId: typeof raw.step_id === 'number' ? raw.step_id : null,
+        linkId: typeof raw.link_id === 'number' ? raw.link_id : null,
+        laneId: typeof raw.lane_id === 'string' && raw.lane_id ? raw.lane_id : null,
+      },
+    ];
   });
 }
 
@@ -196,9 +225,45 @@ export function invert(before: FlowDoc, ops: Op[], applied: Applied[], label: st
       if (op.patch.code !== undefined) patch.code = before.flow.code;
       if (op.patch.reference !== undefined) patch.reference = before.flow.reference;
       inverse.unshift({ op: 'flow.update', patch });
+    } else if (op.op === 'lane.create') {
+      const id = made?.laneId ?? null;
+      if (id !== null) inverse.unshift({ op: 'lane.delete', lane_id: id });
+    } else if (op.op === 'lane.update') {
+      const lane = before.lanes.find((item) => item.id === op.lane_id);
+      if (lane) {
+        const patch: LaneSpec = {};
+        for (const field of Object.keys(op.patch) as (keyof LaneSpec)[]) patch[field] = lane[field];
+        inverse.unshift({ op: 'lane.update', lane_id: op.lane_id, patch });
+      }
+    } else if (op.op === 'lane.delete') {
+      const at = before.lanes.findIndex((item) => item.id === op.lane_id);
+      const lane = before.lanes[at];
+      if (lane) inverse.unshift({ op: 'lane.create', lane: { name: lane.name, role: lane.role, unit: lane.unit }, after_lane: at > 0 ? before.lanes[at - 1].id : null, restores: op.lane_id });
     }
   });
   return { ops, inverse, label };
+}
+
+export function restoredLanes(sent: Op[], applied: Applied[]): [string, string][] {
+  const pairs: [string, string][] = [];
+  sent.forEach((op, index) => {
+    if (op.op !== 'lane.create' || op.restores === undefined) return;
+    const made = applied.find((item) => item.index === index)?.laneId ?? null;
+    if (made !== null && made !== op.restores) pairs.push([op.restores, made]);
+  });
+  return pairs;
+}
+
+function relaned(op: Op, from: string, to: string): Op {
+  if ((op.op === 'lane.update' || op.op === 'lane.delete') && op.lane_id === from) return { ...op, lane_id: to };
+  if (op.op === 'lane.create') return { ...op, after_lane: op.after_lane === from ? to : op.after_lane, restores: op.restores === from ? to : op.restores };
+  if ((op.op === 'step.create' || op.op === 'step.move') && op.lane_id === from) return { ...op, lane_id: to };
+  if (op.op === 'step.update' && op.patch.laneId === from) return { ...op, patch: { ...op.patch, laneId: to } };
+  return op;
+}
+
+export function remapLane(entries: Invertible[], from: string, to: string): Invertible[] {
+  return entries.map((entry) => ({ ...entry, ops: entry.ops.map((op) => relaned(op, from, to)), inverse: entry.inverse.map((op) => relaned(op, from, to)) }));
 }
 
 export function restoredLinks(sent: Op[], applied: Applied[]): [number, number][] {
