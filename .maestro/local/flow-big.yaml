@@ -1,0 +1,57 @@
+appId: io.kaitech.mobile
+name: Open a flow of 30 or more steps and pan its canvas
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- scrollUntilVisible:
+    element:
+      id: flow-row-${FLOW}
+    timeout: 30000
+- tapOn:
+    id: flow-row-${FLOW}
+- extendedWaitUntil:
+    visible:
+      id: flow-canvas
+    timeout: 30000
+- takeScreenshot: f15-big
+- swipe:
+    start: 80%, 55%
+    end: 20%, 55%
+    duration: 600
+- swipe:
+    start: 20%, 55%
+    end: 80%, 55%
+    duration: 600
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+    duration: 600
+- swipe:
+    start: 50%, 40%
+    end: 50%, 70%
+    duration: 600
+- takeScreenshot: f16-big-panned

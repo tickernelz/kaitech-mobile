@@ -1855,6 +1855,7 @@
     "emptyTitle": "No flows yet",
     "emptyBody": "Flows appear here once the team creates one, on the web or from this phone.",
     "lockedBy": "Locked by {{name}} on {{date}}",
+    "lockedByUndated": "Locked by {{name}}",
     "kind": {
       "start": "Start",
       "step": "Step",
@@ -1864,9 +1865,10 @@
     "noExplanation": "No explanation yet.",
     "links": "Branches",
     "linkKind": {
-      "branch": "Branch",
-      "flow": "Other flow",
-      "next": "Next"
+      "flow": "Next",
+      "yes": "Yes",
+      "no": "No",
+      "exception": "Exception"
     },
     "openFlow": "Open flow {{id}}",
     "openFlowHint": "Opening another flow from a step arrives with the editor update.",
@@ -1960,6 +1962,7 @@
       "size": "Each file must stay under 25 MB."
     },
     "branchTitle": "Branch label",
+    "branchNext": "Next",
     "branchYes": "Ya",
     "branchNo": "Tidak",
     "linkToFlow": "Link to flow {{code}}"

@@ -1855,6 +1855,7 @@
     "emptyTitle": "Belum ada flow",
     "emptyBody": "Flow muncul di sini setelah tim membuatnya, di web atau dari HP ini.",
     "lockedBy": "Dikunci {{name}} pada {{date}}",
+    "lockedByUndated": "Dikunci {{name}}",
     "kind": {
       "start": "Mulai",
       "step": "Langkah",
@@ -1864,9 +1865,10 @@
     "noExplanation": "Belum ada penjelasan.",
     "links": "Cabang",
     "linkKind": {
-      "branch": "Cabang",
-      "flow": "Flow lain",
-      "next": "Lanjut"
+      "flow": "Lanjut",
+      "yes": "Ya",
+      "no": "Tidak",
+      "exception": "Pengecualian"
     },
     "openFlow": "Buka flow {{id}}",
     "openFlowHint": "Membuka flow lain dari sebuah langkah menyusul bersama pembaruan editor.",
@@ -1960,6 +1962,7 @@
       "size": "Tiap berkas paling besar 25 MB."
     },
     "branchTitle": "Label cabang",
+    "branchNext": "Lanjut",
     "branchYes": "Ya",
     "branchNo": "Tidak",
     "linkToFlow": "Tautkan ke flow {{code}}"

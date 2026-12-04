@@ -18,7 +18,7 @@ import { choose, confirm } from '../../ui/dialog';
 import { useResource } from '../../api/resource';
 import { streams } from './api';
 import { FlowCanvas } from './FlowCanvas';
-import { laneById, mayEdit, nextNo, type Level, type Step, type StepKind } from './model';
+import { laneById, mayEdit, nextNo, type Level, type Step, type StepKind, type StepLink } from './model';
 import { neighbors, type Op } from './ops';
 import { useFlowDoc, useFlowEditor, useFlowRealtime } from './useFlow';
 
@@ -99,25 +99,28 @@ export function FlowEditorScreen({ id }: { id: number }) {
     void run([{ op: 'step.move', step_id: step.id, lane_id: laneId, after_step: near.before }], t('flow.undoMove'));
   };
 
-  const branchLabel = async () => {
+  const branchKind = async (): Promise<{ kind: StepLink['kind']; label: string } | null> => {
     const answer = await choose({
       title: t('flow.branchTitle'),
       choices: [
+        { key: 'next', label: t('flow.branchNext') },
         { key: 'ya', label: t('flow.branchYes') },
         { key: 'tidak', label: t('flow.branchNo') },
       ],
       cancel: t('flow.cancel'),
       testID: 'flow-branch-label',
     });
-    if (!answer) return null;
-    return answer === 'ya' ? t('flow.branchYes') : t('flow.branchNo');
+    if (answer === 'ya') return { kind: 'yes', label: t('flow.branchYes') };
+    if (answer === 'tidak') return { kind: 'no', label: t('flow.branchNo') };
+    if (answer === 'next') return { kind: 'flow', label: '' };
+    return null;
   };
 
   const link = async (toStep: number) => {
     if (!doc || !step) return;
-    const label = await branchLabel();
-    if (label === null) return;
-    void run([{ op: 'link.create', from_step: step.id, to_step: toStep, to_flow: null, label, kind: 'branch' }], t('flow.undoLink'));
+    const branch = await branchKind();
+    if (branch === null) return;
+    void run([{ op: 'link.create', from_step: step.id, to_step: toStep, to_flow: null, label: branch.label, kind: branch.kind }], t('flow.undoLink'));
     setLinkFrom(null);
   };
 

@@ -20,7 +20,7 @@ export type FlowMeta = {
 
 export type Lane = { id: string; name: string; role: string; unit: string };
 
-export type StepLink = { id: number; toStep: number | null; toFlow: number | null; label: string; kind: 'branch' | 'flow' | 'next' };
+export type StepLink = { id: number; toStep: number | null; toFlow: number | null; label: string; kind: 'flow' | 'yes' | 'no' | 'exception' };
 
 export type Step = {
   id: number;
@@ -64,7 +64,7 @@ type Raw = Record<string, unknown>;
 const statuses: readonly FlowStatus[] = ['draft', 'explained', 'locked'];
 const kinds: readonly StepKind[] = ['start', 'step', 'decision', 'end'];
 const systems: readonly StepSystem[] = ['odoo', 'external'];
-const linkKinds: readonly StepLink['kind'][] = ['branch', 'flow', 'next'];
+const linkKinds: readonly StepLink['kind'][] = ['flow', 'yes', 'no', 'exception'];
 export const levels: readonly Level[] = ['executive', 'detail', 'swimlane'];
 
 export const emptyLayout: Layout = { width: 0, height: 0, editable: false, lanes: [], boxes: {}, edges: [] };
@@ -131,7 +131,7 @@ function linkFrom(value: unknown): StepLink | null {
     toStep: typeof value.to_step === 'number' ? value.to_step : null,
     toFlow: typeof value.to_flow === 'number' ? value.to_flow : null,
     label: text(value.label),
-    kind: linkKinds.find((kind) => kind === value.kind) ?? (typeof value.to_flow === 'number' ? 'flow' : 'next'),
+    kind: linkKinds.find((kind) => kind === value.kind) ?? 'flow',
   };
 }
 

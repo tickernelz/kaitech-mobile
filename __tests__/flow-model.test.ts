@@ -4,7 +4,7 @@ const doc = {
   flow: { id: 12, code: 'TD-01', reference: 'BPM-FIN-PBH-02', title: 'Penerimaan barang', stream: 'Transdis', status: 'locked', version: 4, updated_at: '2026-12-03 08:00:00', locked: { on: '2026-12-03', by: 'Mas Khusnul', role: 'Manager' }, may: { edit: false, lock: false, unlock: true, explain: true, export: true } },
   lanes: [{ id: 'L1', name: 'Gudang', role: 'Staff', unit: 'Logistik' }],
   steps: [
-    { id: 7, no: 1, text: 'Terima barang', kind: 'start', system: 'odoo', system_name: 'Odoo', menu_path: 'Inventory > Receipts > New', explanation: 'Barang dicatat', lane_id: 'L1', links: [{ link_id: 3, to_step: 8, label: 'Ya', kind: 'branch' }, { link_id: 4, to_flow: 21, label: 'TD-02', kind: 'flow' }] },
+    { id: 7, no: 1, text: 'Terima barang', kind: 'start', system: 'odoo', system_name: 'Odoo', menu_path: 'Inventory > Receipts > New', explanation: 'Barang dicatat', lane_id: 'L1', links: [{ link_id: 3, to_step: 8, label: 'Ya', kind: 'yes' }, { link_id: 4, to_flow: 21, label: 'TD-02', kind: 'flow' }] },
     { id: 8, no: null, text: '', kind: 'decision', system: null, system_name: '', menu_path: '', explanation: '', lane_id: 'L1', links: [] },
   ],
   layouts: {
@@ -26,6 +26,13 @@ describe('flow document', () => {
     expect(parsed.layouts.swimlane.width).toBe(300);
     expect(parsed.layouts.detail.editable).toBe(true);
     expect(parsed.layouts.executive.edges[0].points).toEqual([[1, 1], [2, 2]]);
+  });
+
+  it('reads the server link kinds and treats an unknown one as a plain next link', () => {
+    const steps = [{ ...doc.steps[1], links: [{ link_id: 5, to_step: 7, label: '', kind: 'no' }, { link_id: 6, to_step: 7, label: '', kind: 'exception' }, { link_id: 7, to_step: 7, label: '', kind: 'branch' }] }];
+    const parsed = flowFrom({ ...doc, steps });
+    expect(parsed.steps[0].links.map((link) => link.kind)).toEqual(['no', 'exception', 'flow']);
+    expect(flowFrom(doc).steps[0].links.map((link) => link.kind)).toEqual(['yes', 'flow']);
   });
 
   it('rejects a payload without a flow object', () => {
