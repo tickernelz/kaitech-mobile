@@ -40,6 +40,7 @@ type MockSwipeableProps = {
   children: unknown;
   testID: string;
   onSwipeableOpenStartDrag?: () => void;
+  onSwipeableClose?: () => void;
   renderLeftActions?: (...args: unknown[]) => unknown;
   renderRightActions?: (...args: unknown[]) => unknown;
   ref?: unknown;
@@ -51,13 +52,14 @@ jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   return {
     __esModule: true,
     default: function MockSwipeable(props: MockSwipeableProps) {
-      const { children, testID, onSwipeableOpenStartDrag, renderLeftActions, renderRightActions, ref } = props;
+      const { children, testID, onSwipeableOpenStartDrag, onSwipeableClose, renderLeftActions, renderRightActions, ref } = props;
       mockSwipeProps.current = props;
       React.useImperativeHandle(ref, () => methods);
       return React.createElement(
         View,
         null,
         React.createElement(Pressable, { testID: `${testID}-drag`, onPress: () => onSwipeableOpenStartDrag?.() }),
+        React.createElement(Pressable, { testID: `${testID}-close`, onPress: () => onSwipeableClose?.() }),
         renderLeftActions?.(null, null, methods),
         children,
         renderRightActions?.(null, null, methods),
@@ -145,6 +147,15 @@ describe('row actions', () => {
     await render(row(actions, ['read'], ['archive', 'more']));
     expect(screen.queryByTestId('conversation-4-swipe-archive', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByTestId('conversation-4-swipe-end', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('takes the swipe buttons away once the row closes, so a tap on a closed row reaches the row and not a hidden button', async () => {
+    await render(row(actions, ['read'], ['archive', 'more']));
+    await act(async () => fireEvent.press(screen.getByTestId('conversation-4-swipeable-drag', { includeHiddenElements: true })));
+    expect(screen.getByTestId('conversation-4-swipe-archive', { includeHiddenElements: true })).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId('conversation-4-swipeable-close', { includeHiddenElements: true })));
+    expect(screen.queryByTestId('conversation-4-swipe-archive', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('conversation-4-swipe-read', { includeHiddenElements: true })).toBeNull();
   });
 
   it('closes a half-open row and its sheet when the list reuses the cell for another conversation', async () => {

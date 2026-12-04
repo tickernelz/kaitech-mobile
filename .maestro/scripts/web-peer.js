@@ -155,9 +155,10 @@ if (ACTION === 'conversation') {
 }
 
 if (ACTION === 'conversationGone') {
-  var left = callKw('ck.conversation', 'search_count', [[['id', '=', Number(TARGET)], ['active', 'in', [true, false]]]]);
-  if (left !== 0) throw new Error('conversation ' + TARGET + ' still exists');
-  output.peer = { gone: Number(TARGET) };
+  var left = callKw('ck.conversation', 'search_count', [[['id', '=', Number(TARGET)]]]);
+  if (left !== 0) throw new Error('conversation ' + TARGET + ' is still listed');
+  var archived = callKw('ck.conversation', 'search_count', [[['id', '=', Number(TARGET)], ['active', '=', false]]]);
+  output.peer = { gone: Number(TARGET), archived: archived };
 }
 
 if (ACTION === 'tidy') {
@@ -190,5 +191,11 @@ if (ACTION === 'tidy') {
     '&', ['channel_id.name', 'ilike', 'E2E'], ['channel_id.create_date', '<', hourAgo],
   ]], { fields: ['channel_id'] });
   for (var g = 0; g < memberships.length; g++) callKw('discuss.channel', 'action_unfollow', [[memberships[g].channel_id[0]]]);
-  output.peer = { tidied: stale.length, left: memberships.length };
+  var conversations = callKw('ck.conversation', 'search', [[
+    ['create_uid', '=', me],
+    '|', '|', ['name', '=', 'Uji baris ' + RUN], ['name', '=', 'Uji ganti ' + RUN.slice(-6)],
+    '&', ['create_date', '<', hourAgo], '|', ['name', '=like', 'Uji baris E2E%'], ['name', '=like', 'Uji ganti %'],
+  ]]);
+  for (var c = 0; c < conversations.length; c++) callKw('ck.conversation', 'action_archive_or_unlink', [[conversations[c]]]);
+  output.peer = { tidied: stale.length, left: memberships.length, putAway: conversations.length };
 }
