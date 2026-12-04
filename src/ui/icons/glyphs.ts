@@ -27,6 +27,17 @@ function square(x: number, y: number, side: number): string {
   return `M${x} ${y}h${side}v${side}h${-side}Z`;
 }
 
+function gear(teeth: number, outer: number, inner: number): string {
+  const step = (2 * Math.PI) / teeth;
+  const at = (r: number, a: number) => `${+(12 + r * Math.cos(a)).toFixed(2)} ${+(12 + r * Math.sin(a)).toFixed(2)}`;
+  let d = '';
+  for (let i = 0; i < teeth; i++) {
+    const c = i * step - Math.PI / 2;
+    d += `${i ? 'A' + inner + ' ' + inner + ' 0 0 1 ' : 'M'}${at(inner, c - step * 0.3)}L${at(outer, c - step * 0.17)}L${at(outer, c + step * 0.17)}L${at(inner, c + step * 0.3)}`;
+  }
+  return `${d}A${inner} ${inner} 0 0 1 ${at(inner, -Math.PI / 2 - step * 0.3)}Z`;
+}
+
 const bubble = 'M3 21V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8Z';
 const page = 'M5 21V6a3 3 0 0 1 3-3h6l5 5v10a3 3 0 0 1-3 3Z';
 const fold = 'M14 3v5h5';
@@ -53,6 +64,11 @@ const peopleParts = [
 const faceParts = [body(circle(12, 12, 9)), cut('M8.5 14.5a4.5 4.5 0 0 0 7 0'), cutDot(`${circle(9, 10, 1.25)}${circle(15, 10, 1.25)}`)];
 const starParts = [body('M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z')];
 const bulbParts = [body('M9 17.5v-2.7A6.5 6.5 0 1 1 15 14.8v2.7Z'), line('M10 21h4')];
+const eyeParts = [body('M2.5 12C5 7.5 8.2 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.5-9.5 6.5S5 16.5 2.5 12Z'), cut(circle(12, 12, 3))];
+const locationParts = [body('M12 21.5 6.8 14.2A7 7 0 1 1 17.2 14.2Z'), cut(circle(12, 9.5, 2.5))];
+const leaveParts = [line('M13 4H6v16h7'), line('M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5')];
+const wifiParts = [line('M2.5 9a13.5 13.5 0 0 1 19 0'), line('M5.75 12.5a9 9 0 0 1 12.5 0'), line('M9 16a4.5 4.5 0 0 1 6 0'), dot(circle(12, 19.5, 1.5))];
+const viewfinder = line('M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5');
 
 export const lockShackleDrop = 3.6;
 export const trashLidHinge = { x: 20.5, y: 6 };
@@ -99,14 +115,16 @@ export const glyphs = {
   image: { parts: [body(tile(3, 4, 21, 20)), cut('M3.5 17.5l5-5 5 5M12 16l2.5-2.5 6 6'), cutDot(circle(15.5, 8.5, 1.75))] },
   file: { parts: [body(page), cut(fold)] },
   audioFile: { parts: [body(page), cut(fold), cut('M11.5 17v-6.5l4 1.5'), cutDot(circle(10, 17, 1.75))] },
-  location: { parts: [body('M12 21.5 6.8 14.2A7 7 0 1 1 17.2 14.2Z'), cut(circle(12, 9.5, 2.5))] },
+  location: { parts: locationParts },
   poll: { parts: [body(tile(3, 3, 21, 21)), cut('M8 17v-5M12 17V7M16 17v-8')] },
   contact: { parts: [body(circle(12, 8, 4)), body('M4.5 21v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1Z')] },
   doc: { parts: [body(page), cut(fold), cut('M8.5 12.5h7M8.5 16.5h4.5')] },
   minutes: { parts: [body(page), cut(fold), cut('M9 13v3M12 11v7M15 13v3')] },
   meeting: { parts: [body(tile(3, 5, 21, 21)), line('M8 3v4M16 3v4'), cut('M3 10h18'), cutDot(square(7, 13, 3))] },
   steps: { parts: [line('M9 6h12M9 12h12M9 18h12'), dot(square(3, 4.5, 3)), dot(square(3, 10.5, 3)), dot(square(3, 16.5, 3))] },
-  tasks: { parts: [body(tile(3, 3.5, 8, 8.5, 1.5)), body(tile(3, 9.5, 8, 14.5, 1.5)), body(tile(3, 15.5, 8, 20.5, 1.5)), line('M11 6h10M11 12h10M11 18h10')] },
+  tasks: {
+    parts: [body('M5 21.5V6a2 2 0 0 1 2-2h2.5V2.5h5V4H17a2 2 0 0 1 2 2v15.5Z'), cut('M8 11l1.75 1.75L13 9.25M8 17l1.75 1.75L13 15.25'), cut('M14.5 11.5H16M14.5 17.5H16')],
+  },
   work: { parts: [body(tile(3, 3, 10.5, 10.5, 2)), body(tile(3, 13.5, 10.5, 21, 2)), body(tile(13.5, 13.5, 21, 21, 2)), body('M17.25 2.5 21.5 6.75 17.25 11 13 6.75Z')] },
   more: { parts: [dot(square(3.5, 10.5, 3)), dot(square(10.5, 10.5, 3)), dot(square(17.5, 10.5, 3))] },
   copy: { parts: [body(tile(9, 9, 21, 21)), line('M15 6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9h3')] },
@@ -151,7 +169,7 @@ export const glyphs = {
   checkDouble: { parts: [line('M2 12.5l5 5L16.5 8'), line('M10.5 16.5l1 1L21 8')] },
   clock: { parts: [body(circle(12, 12, 9)), cut('M12 7v5l3.5 3.5')] },
   alert: { parts: [body(circle(12, 12, 9)), cut('M12 7v6.5'), cutDot(square(11, 15.5, 2))] },
-  eye: { parts: [body('M2.5 12C5 7.5 8.2 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.5-9.5 6.5S5 16.5 2.5 12Z'), cut(circle(12, 12, 3))] },
+  eye: { parts: eyeParts },
   bell: { parts: bell },
   bellOff: { parts: [...bell, fullSlash] },
   retry: { parts: [line('M18.5 8.25A7.5 7.5 0 1 1 12 4.5'), dot('M12 2l3.5 2.5L12 7Z')] },
@@ -182,7 +200,63 @@ export const glyphs = {
   pinOff: { parts: [...pinParts, fullSlash] },
   archive: { parts: [...archiveParts, line('M10 12.5h4')] },
   unarchive: { parts: [...archiveParts, line('M12 17.5V12M9.5 14.5 12 12l2.5 2.5')] },
-  leave: { parts: [line('M13 4H6v16h7'), line('M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5')] },
+  leave: { parts: leaveParts },
+  checkOut: { parts: leaveParts },
+  checkIn: { parts: [line('M11 4h7v16h-7'), line('M3.5 12H14M10.5 8.5 14 12l-3.5 3.5')] },
+  hourglass: { parts: [body('M6 3h12v2a6 6 0 0 1-4 5.66v2.68A6 6 0 0 1 18 19v2H6v-2a6 6 0 0 1 4-5.66v-2.68A6 6 0 0 1 6 5Z'), cut('M9.5 18.5h5')] },
+  alarm: { parts: [body(circle(12, 13, 7.5)), cut('M12 9.5V13l2.5 2'), line('M3 6.5 6.5 3M21 6.5 17.5 3')] },
+  mention: { parts: [line(circle(12, 12, 3.5)), line('M15.5 8.5v5a2.5 2.5 0 0 0 5 0V12A8.5 8.5 0 1 0 17 18.9')] },
+  bot: {
+    parts: [body(tile(4.5, 8, 19.5, 20, 3)), line('M12 8V5.5M2.5 12.5v3.5M21.5 12.5v3.5'), dot(circle(12, 3.75, 1.5)), cutDot(`${square(8, 11.5, 2.5)}${square(13.5, 11.5, 2.5)}`), cut('M9.5 16.5h5')],
+  },
+  slashCommand: { parts: [body(tile(3, 3, 21, 21)), cut('M14.5 7.5l-5 9')] },
+  kaitech: { parts: [body(tile(3, 3, 21, 21, 4)), cut('M8.5 7v10'), cutDot(square(13, 7, 3.5)), cut('M11 11a6 6 0 0 0 6 6')] },
+  eyeOff: { parts: [...eyeParts, fullSlash] },
+  shield: { parts: [body('M12 2.5 19.5 5.5V11c0 4.8-3.1 8.6-7.5 10.5C7.6 19.6 4.5 15.8 4.5 11V5.5Z'), cut('M8.75 11.75 11 14l4.25-4.5')] },
+  key: { parts: [body(circle(7.5, 16.5, 4.5)), line('M10.7 13.3 20 4M17 7l2.5 2.5M14.5 9.5l2 2'), cutDot(circle(7.5, 16.5, 1.25))] },
+  qrScan: { parts: [viewfinder, dot(`${square(7, 7, 4)}${square(13, 7, 4)}${square(7, 13, 4)}${square(13, 13, 2)}${square(15, 15, 2)}`)] },
+  faceScan: { parts: [viewfinder, dot(`${square(8, 8.5, 2)}${square(14, 8.5, 2)}`), line('M8.5 14.5a5 5 0 0 0 7 0')] },
+  fingerprint: { parts: [line('M4 15v-3a8 8 0 0 1 16 0v1'), line('M8 20v-8a4 4 0 0 1 8 0v3.5c0 1.5.4 3 1 4.5'), line('M12 11v4c0 2.3.8 4.4 2 6')] },
+  geofence: {
+    parts: [body('M12 16.5 8.4 11.4A4.75 4.75 0 1 1 15.6 11.4Z'), cutDot(circle(12, 8.3, 1.5)), line('M7 16.2C4.6 16.7 3 17.5 3 18.5c0 1.7 4 3 9 3s9-1.3 9-3c0-1-1.6-1.8-4-2.3')],
+  },
+  locationOff: { parts: [...locationParts, fullSlash] },
+  timeEdit: { parts: [line('M18 10.5A7.5 7.5 0 1 0 10.5 18'), line('M10.5 6.5v4l2.5 2.5'), body('M13 21v-2.5l6-6 2.5 2.5-6 6Z')] },
+  vacation: { parts: [body('M3.5 11a8.5 8.5 0 0 1 17 0Z'), cut('M8.5 11c0-3.5 1.2-6.5 3.5-8.5M15.5 11c0-3.5-1.2-6.5-3.5-8.5'), line('M12 11v9.5M5 21h14')] },
+  substitute: { parts: [line(circle(8.5, 8, 3.5)), line('M2.5 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1'), line('M15.5 5.5H21M18.5 3 21 5.5 18.5 8'), line('M21 11h-5.5M18 8.5 15.5 11l2.5 2.5')] },
+  approval: { parts: [body('M10 11V8.4a3.5 3.5 0 1 1 4 0V11h4.5a2 2 0 0 1 2 2v3h-17v-3a2 2 0 0 1 2-2Z'), line('M4 20.5h16')] },
+  folder: { parts: [body('M3 17.5v-11a2 2 0 0 1 2-2h4.5l2 2.5H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'), cut('M3 10.5h18')] },
+  upload: { parts: [line('M12 15V4'), line('M7.5 8.5 12 4l4.5 4.5'), line('M4 17v3h16v-3')] },
+  access: { parts: [line(circle(9, 7.5, 3.5)), line('M3 20v-1a5 5 0 0 1 5-5h3'), body(tile(14, 14.5, 21, 21, 1.5)), line('M15.5 14.5V13a2 2 0 0 1 4 0v1.5')] },
+  kanban: { parts: [body(tile(3, 3, 7, 17, 1.5)), body(tile(10, 3, 14, 12, 1.5)), body(tile(17, 3, 21, 21, 1.5))] },
+  gallery: { parts: [body(tile(3, 3, 11, 21, 2)), body(tile(14, 3, 21, 10.5, 2)), body(tile(14, 13.5, 21, 21, 2))] },
+  rowAdd: { parts: [line('M3 6h18M3 12h9M3 18h7'), line('M17.5 13v8M13.5 17h8')] },
+  inbox: {
+    parts: [body('M3 13.5 5.5 5.5A2 2 0 0 1 7.4 4.1h9.2a2 2 0 0 1 1.9 1.4L21 13.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'), cut('M3 13.5h5l1.5 2.5h5l1.5-2.5h5')],
+  },
+  sync: { parts: [line('M4.5 12A7.5 7.5 0 0 1 17.3 6.7'), dot('M19.5 3.5V9H14Z'), line('M19.5 12A7.5 7.5 0 0 1 6.7 17.3'), dot('M4.5 20.5V15H10Z')] },
+  automation: { parts: [body('M13.5 2.5 5 13.5h6l-1 8 9-11.5h-6Z')] },
+  settings: { parts: [body(gear(8, 9.5, 7)), cut(circle(12, 12, 3))] },
+  contract: { parts: [body(page), cut(fold), cut('M8.5 11h7M8.5 14.5h4'), cut('M8 18.5l1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5')] },
+  compare: { parts: [body(tile(3, 4, 21, 20, 2.5)), cut('M12 4v16'), line('M12 1.5V4M12 20v2.5')] },
+  wifi: { parts: wifiParts },
+  wifiOff: { parts: [...wifiParts, fullSlash] },
+  unplug: { parts: [line('M9 2.5V7M15 2.5V7'), body('M6 7h12v3.5a6 6 0 0 1-12 0Z'), line('M12 16.5v5'), fullSlash] },
+  checkboxEmpty: { parts: [line(tile(4, 4, 20, 20, 3))] },
+  checkCircle: { parts: [body(circle(12, 12, 9)), cut('M7.5 12.5l3 3 6-6.5')] },
+  addCircle: { parts: [body(circle(12, 12, 9)), cut('M12 7.5v9M7.5 12h9')] },
+  info: { parts: [body(circle(12, 12, 9)), cut('M12 10.5V17'), cutDot(square(11, 7, 2))] },
+  warning: { parts: [body('M12 3 21.5 20h-19Z'), cut('M12 9v5.5'), cutDot(square(11, 16.5, 2))] },
+  moreVertical: { parts: [dot(square(10.5, 3.5, 3)), dot(square(10.5, 10.5, 3)), dot(square(10.5, 17.5, 3))] },
+  sort: { parts: [line('M7.5 20.5V4M3 8.5 7.5 4 12 8.5'), line('M16.5 3.5V20M12 15.5l4.5 4.5 4.5-4.5')] },
+  undo: { parts: [line('M10.5 2.5 4 9l6.5 6.5'), line('M4 9h10a5.75 5.75 0 0 1 0 11.5H10')] },
+  quote: { parts: [body('M4 6h6v6l-3 6H4.5l2-6H4Z'), body('M14 6h6v6l-3 6h-2.5l2-6H14Z')] },
+  chatHelp: { parts: [body(bubble), cut('M10 8.75a2 2 0 1 1 2.75 1.85c-.45.2-.75.65-.75 1.15v.5'), cutDot(square(11.125, 13.25, 1.75))] },
+  docAdd: { parts: [body(page), cut(fold), cut('M12 11v7M8.5 14.5h7')] },
+  docTable: { parts: [body(page), cut(fold), cut('M8 11.5h8v6.5H8ZM8 14.75h8M12 11.5v6.5')] },
+  pdf: { parts: [body(page), cut(fold), cutDot(tile(7.5, 13, 16.5, 18, 1))] },
+  tune: { parts: [line('M3 7h3M12 7h9M3 17h9M18 17h3'), body(circle(9, 7, 2.25)), body(circle(15, 17, 2.25))] },
+  question: { parts: [body(circle(12, 12, 9)), cut('M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6'), cutDot(square(11, 16, 2))] },
 } satisfies Record<string, Glyph>;
 
 export type IconName = keyof typeof glyphs;
