@@ -2,6 +2,25 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.29.2 - 2026-12-04
+
+### Added
+
+- The flow editor on the phone edits lanes: a Lanes button in the editor header opens a sheet that adds a lane with its name and role after the last one, renames a lane, and removes an empty one; every change can be undone. A flow created on the phone had only the Start lane before, so the swimlane flows of the reference PDFs could not be drawn by hand. On the Mblu 21, TD-01 was rebuilt by hand with three lanes and eight steps in 384 s (#286, ZHA-8995).
+
+### Fixed
+
+- A step field typed and then left without tapping another field now saves: hiding the keyboard with Back, closing the step sheet or opening another step kept the text on the phone and never sent it to the server. A field also no longer carries its unsaved text into the next step. On the Mblu 21 the text, menu path and explanation of a new step all reached the server (#286, ZHA-8995).
+- Two quick edits no longer collide: saves, undo and redo run one after another, each on the version the server last answered, so the second edit is not refused as a conflict (#286, ZHA-8995).
+
+### Known gaps
+
+- The exported PDF draws only lanes that hold steps, and keeps the menu-path separator as typed (`>`), where the reference PDFs use `›` (#286, ZHA-8995).
+- A successful lock by a client approver, opening a flow of 30 or more steps in under a second, and rebuilding AR 3.2.2-1 by hand are not checked on a phone yet (#286, ZHA-8995).
+- The gaps listed under 0.29.0 still hold.
+
+The reference screens are unchanged: the flow screens open from Programme sections, which the reference set does not include.
+
 ## 0.29.1 - 2026-12-04
 
 ### Fixed
