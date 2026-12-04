@@ -359,7 +359,7 @@ if [ -n "${E2E_MOTION_FLOW:-}" ] && [ -n "${E2E_BASELINE_APK:-}" ]; then
       adb shell rm -f /sdcard/baseline-fling.mp4
       node scripts/frame-flicker.mjs "$baseline_rec/baseline-fling.mp4" "$baseline_box" --out "$out/motion-fling-baseline.json" > "$out/motion-fling-baseline.txt" 2>&1 || true
       cat "$out/motion-fling-baseline.txt"
-      baseline_half="$(node -e "try{process.stdout.write(String(require('$out/motion-fling-baseline.json').halfBlank))}catch{process.stdout.write('')}" 2>/dev/null)"
+      baseline_half="$(node -e "try{process.stdout.write(String(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).halfBlank))}catch{process.stdout.write('')}" "$out/motion-fling-baseline.json" 2>/dev/null)"
       echo "baseline half-blank = ${baseline_half:-unreadable} (box $baseline_box)" | tee -a "$out/motion-fling-baseline.txt"
       rm -rf "$baseline_rec"
       adb install -r -d "$apk" > /dev/null 2>&1 || { echo "::error::the pull-request APK did not install again after the baseline"; status=1; }
