@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Add 20 steps from the phone and undo them all
+name: Add 20 steps from the phone, undo them all, redo three and undo those again
 tags:
   - local
 onFlowStart:
@@ -79,3 +79,35 @@ onFlowStart:
       - tapOn:
           id: flow-undo
 - takeScreenshot: f9-undone
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: flow-redo
+            enabled: true
+          timeout: 20000
+      - tapOn:
+          id: flow-redo
+- extendedWaitUntil:
+    visible:
+      id: flow-undo
+      enabled: true
+    timeout: 20000
+- takeScreenshot: f9b-redone
+- repeat:
+    times: 3
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: flow-undo
+            enabled: true
+          timeout: 20000
+      - tapOn:
+          id: flow-undo
+- extendedWaitUntil:
+    visible:
+      id: flow-redo
+      enabled: true
+    timeout: 20000
+- takeScreenshot: f9c-undone-again

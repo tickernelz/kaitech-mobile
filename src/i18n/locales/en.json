@@ -1952,6 +1952,7 @@
     "importCamera": "Take a photo",
     "importAction": "Import",
     "importNothing": "The server read the file but found no flow in it.",
+    "importLeftOut": "One import holds 25 MB in total, so these files were left out: {{names}}",
     "importProblem": {
       "empty": "Nothing was chosen.",
       "count": "At most 10 files per import.",

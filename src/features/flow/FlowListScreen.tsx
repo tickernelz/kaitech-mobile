@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -19,8 +19,9 @@ import { Chip, StateView, useErrorText } from '../discovery/ui';
 import { ApiError } from '../../api/odoo';
 import { create, importFrom, streams } from './api';
 import { useFlowListRealtime } from './useFlow';
-import { documentsOf, importBytes, importProblem, type ImportPick } from './import';
-import { localFile } from '../chat/files';
+import { documentsOf, importBytes, importPlan, importSignature, type ImportPick } from './import';
+import { dropFile, localFile } from '../chat/files';
+import { AppError } from '../../auth/errors';
 import { pickAttachments, type AttachSource } from '../chat/ui/attach';
 import type { FlowRow, FlowStatus, Stream } from './model';
 
@@ -36,6 +37,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
   const { t } = useTranslation();
   const { t: chat } = useTranslation('chat');
   const [importing, setImporting] = useState(false);
+  const pending = useRef<{ signature: string; key: string } | null>(null);
   const router = useRouter();
   const { colors } = useTheme();
   const { active } = useSession();
@@ -62,22 +64,28 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
     });
     if (!source) return;
     const picks = await pickAttachments(source as AttachSource, chat, importBytes, (bytes) => `${Math.round(bytes / (1024 * 1024))} MB`);
-    const problem = importProblem(picks as ImportPick[]);
-    if (problem) {
-      notify(t(`flow.importProblem.${problem}` as never));
-      return;
-    }
-    setImporting(true);
     try {
-      const documents = await documentsOf(picks, async (uri) => localFile(uri).base64());
-      const answer = await importFrom(active, programme, documents, randomUUID());
+      const plan = importPlan(picks as ImportPick[]);
+      if (plan.problem) {
+        notify(t(`flow.importProblem.${plan.problem}` as never));
+        return;
+      }
+      if (plan.refused.length) notify(t('flow.importLeftOut', { names: plan.refused.map((pick) => pick.name).join(', ') }));
+      const signature = `${programme}#${importSignature(plan.kept)}`;
+      if (pending.current?.signature !== signature) pending.current = { signature, key: randomUUID() };
+      setImporting(true);
+      const documents = await documentsOf(plan.kept, async (uri) => localFile(uri).base64());
+      const answer = await importFrom(active, programme, documents, pending.current.key);
+      pending.current = null;
       const first = answer.flows[0];
       if (first) router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme), flow: String(first.id) } });
       else notify(t('flow.importNothing'));
       if (answer.warnings.length) notify(answer.warnings.slice(0, 2).join(' · '));
     } catch (error) {
+      if (!(error instanceof AppError && error.code === 'network')) pending.current = null;
       notify(error instanceof ApiError && error.detail ? error.detail : errorText(error));
     } finally {
+      picks.forEach((pick) => dropFile(pick.uri));
       setImporting(false);
     }
   };

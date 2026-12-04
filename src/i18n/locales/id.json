@@ -1952,6 +1952,7 @@
     "importCamera": "Ambil foto",
     "importAction": "Impor",
     "importNothing": "Server membaca berkasnya tetapi tidak menemukan flow di dalamnya.",
+    "importLeftOut": "Satu impor paling besar 25 MB total, jadi berkas ini tidak ikut: {{names}}",
     "importProblem": {
       "empty": "Belum ada berkas yang dipilih.",
       "count": "Paling banyak 10 berkas sekali impor.",

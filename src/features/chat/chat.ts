@@ -345,19 +345,22 @@ export function onRealtimeNotifications(listener: (notification: Notification) =
   return () => realtimeListeners.delete(listener);
 }
 
-const extraChannels = new Map<string, number>();
+const extraChannels = new Map<string, Map<string, number>>();
 
-export function subscribeRealtimeChannel(channel: string): () => void {
-  extraChannels.set(channel, (extraChannels.get(channel) ?? 0) + 1);
-  realtime?.listen(channel);
+export function subscribeRealtimeChannel(accountId: string, channel: string): () => void {
+  const held = extraChannels.get(accountId) ?? new Map<string, number>();
+  extraChannels.set(accountId, held);
+  held.set(channel, (held.get(channel) ?? 0) + 1);
+  if (state.accountId === accountId) realtime?.listen(channel);
   return () => {
-    const left = (extraChannels.get(channel) ?? 1) - 1;
+    const left = (held.get(channel) ?? 1) - 1;
     if (left > 0) {
-      extraChannels.set(channel, left);
+      held.set(channel, left);
       return;
     }
-    extraChannels.delete(channel);
-    realtime?.forget(channel);
+    held.delete(channel);
+    if (!held.size) extraChannels.delete(accountId);
+    if (state.accountId === accountId) realtime?.forget(channel);
   };
 }
 
@@ -664,7 +667,7 @@ export function startChat(account: Account) {
   outbox.load(pending);
   active = userInApp(AppState.currentState);
   realtime = new Realtime(current, onNotifications, onRealtimeState);
-  for (const channel of extraChannels.keys()) realtime.listen(channel);
+  for (const channel of extraChannels.get(account.id)?.keys() ?? []) realtime.listen(channel);
   if (active) realtime.start();
   void refreshConversations();
   void flush();

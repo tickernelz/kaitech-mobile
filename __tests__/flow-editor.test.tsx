@@ -116,6 +116,68 @@ describe('flow editor', () => {
     expect(ops).toEqual([{ op: 'step.delete', step_id: 99 }]);
   });
 
+  it('redoes an undone add by reviving the same step and keeps the next undo valid', async () => {
+    mockDocument.mockResolvedValue(doc());
+    const added = doc(4);
+    added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-add-first'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    mockSave.mockResolvedValueOnce(ok(doc(5)));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    const revived = doc(6);
+    revived.steps.push({ ...added.steps[1] });
+    mockSave.mockResolvedValueOnce(ok(revived, [{ index: 0, stepId: 99, linkId: null }]));
+    await waitFor(() => expect(screen.getByTestId('flow-redo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-redo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(3));
+    const [, , redoBase, redoOps] = mockSave.mock.calls[2] as [unknown, number, number, Op[]];
+    expect(redoBase).toBe(5);
+    expect(redoOps).toHaveLength(1);
+    expect(redoOps[0]).toMatchObject({ op: 'step.create', after_step: 7, lane_id: 'L1', step_id: 99 });
+    mockSave.mockResolvedValueOnce(ok(doc(7)));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(4));
+    expect((mockSave.mock.calls[3] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.delete', step_id: 99 }]);
+  });
+
+  it('redoes an undone text edit with the new text, and undo after it restores the old one', async () => {
+    mockDocument.mockResolvedValue(doc());
+    const edited = doc(4);
+    edited.steps[0] = { ...edited.steps[0], text: 'Terima barang' };
+    mockSave.mockResolvedValueOnce(ok(edited));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Terima barang');
+    await fireEvent(screen.getByTestId('flow-field-text'), 'endEditing');
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Terima barang' } }]);
+    mockSave.mockResolvedValueOnce(ok(doc(5)));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect((mockSave.mock.calls[1] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Terima' } }]);
+    const redone = doc(6);
+    redone.steps[0] = { ...redone.steps[0], text: 'Terima barang' };
+    mockSave.mockResolvedValueOnce(ok(redone));
+    await waitFor(() => expect(screen.getByTestId('flow-redo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-redo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(3));
+    expect((mockSave.mock.calls[2] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Terima barang' } }]);
+    mockSave.mockResolvedValueOnce(ok(doc(7)));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(4));
+    expect((mockSave.mock.calls[3] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Terima' } }]);
+  });
+
   it('creates a branch with the Ya label chosen in the dialog', async () => {
     mockDocument.mockResolvedValue(doc());
     const added = doc(4);

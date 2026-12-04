@@ -13,13 +13,14 @@ export function useFlowDoc(id: number | null): Resource<FlowDoc> {
 }
 
 export function useFlowRealtime(id: number | null, refresh: () => Promise<void>, version: number) {
+  const accountId = useSession().active?.id ?? null;
   const seen = useRef(version);
   useEffect(() => {
     seen.current = version;
   }, [version]);
   useEffect(() => {
-    if (id === null) return undefined;
-    const stopChannel = subscribeRealtimeChannel(`ck.flow/${id}`);
+    if (id === null || accountId === null) return undefined;
+    const stopChannel = subscribeRealtimeChannel(accountId, `ck.flow/${id}`);
     const stopListener = onRealtimeNotifications((notification) => {
       if (notification.type !== 'flow.changed') return;
       const payload = notification.payload;
@@ -34,13 +35,14 @@ export function useFlowRealtime(id: number | null, refresh: () => Promise<void>,
       stopListener();
       stopChannel();
     };
-  }, [id, refresh]);
+  }, [id, accountId, refresh]);
 }
 
 export function useFlowListRealtime(programme: number | null, refresh: () => Promise<void>) {
+  const accountId = useSession().active?.id ?? null;
   useEffect(() => {
-    if (programme === null) return undefined;
-    const stopChannel = subscribeRealtimeChannel(`ck.programme/${programme}`);
+    if (programme === null || accountId === null) return undefined;
+    const stopChannel = subscribeRealtimeChannel(accountId, `ck.programme/${programme}`);
     const stopListener = onRealtimeNotifications((notification) => {
       if (notification.type !== 'flow.list.changed') return;
       const payload = notification.payload;
@@ -52,7 +54,7 @@ export function useFlowListRealtime(programme: number | null, refresh: () => Pro
       stopListener();
       stopChannel();
     };
-  }, [programme, refresh]);
+  }, [programme, accountId, refresh]);
 }
 
 export type Notice = 'offline' | 'locked' | 'stale' | 'conflict' | null;
@@ -158,7 +160,7 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
       }
       update(key, () => answer.answer.doc);
       undone.current.pop();
-      redone.current.push({ ops: entry.inverse, inverse: entry.ops, label: entry.label });
+      redone.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
       settle();
     } catch {
       setNotice('offline');
@@ -170,7 +172,7 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
   const redo = useCallback(async () => {
     const current = latest.current;
     const entry = redone.current[redone.current.length - 1];
-    if (!active || !current || !key || !entry) return;
+    if (!active || !current || !key || !entry || entry.inverse.length === 0) return;
     if (!online || !networkOnline()) {
       setNotice('offline');
       return;
@@ -178,14 +180,18 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
     setBusy(true);
     setNotice(null);
     try {
-      const answer = await save(active, current.flow.id, current.flow.version, entry.ops);
+      const answer = await save(active, current.flow.id, current.flow.version, entry.inverse);
       if (answer.kind !== 'ok') {
         setNotice(answer.kind === 'conflict' ? 'conflict' : answer.kind === 'locked' ? 'locked' : 'stale');
+        if (answer.kind === 'conflict') {
+          update(key, () => answer.answer.doc);
+          setConflicts(answer.answer.conflicts);
+        }
         return;
       }
       update(key, () => answer.answer.doc);
       redone.current.pop();
-      undone.current.push(entry);
+      undone.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
       settle();
     } catch {
       setNotice('offline');

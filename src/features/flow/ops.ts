@@ -2,10 +2,10 @@ import { flowFrom, type FlowDoc, type Step, type StepKind, type StepLink, type S
 
 export type StepPatch = Partial<Pick<Step, 'text' | 'kind' | 'system' | 'systemName' | 'menuPath' | 'explanation' | 'laneId'>>;
 
-export type Created = { text: string; kind: StepKind; system: StepSystem | null; system_name: string; menu_path: string; explanation: string; step_id?: number };
+export type Created = { text: string; kind: StepKind; system: StepSystem | null; system_name: string; menu_path: string; explanation: string };
 
 export type Op =
-  | { op: 'step.create'; after_step: number | null; lane_id: string; step: Created }
+  | { op: 'step.create'; after_step: number | null; lane_id: string; step: Created; step_id?: number }
   | { op: 'step.update'; step_id: number; patch: StepPatch }
   | { op: 'step.delete'; step_id: number }
   | { op: 'step.move'; step_id: number; lane_id: string; after_step?: number | null; before_step?: number | null }
@@ -58,7 +58,7 @@ export function applyLocal(doc: FlowDoc, ops: Op[]): FlowDoc {
   for (const op of ops) {
     if (op.op === 'step.create') {
       const created: Step = {
-        id: op.step.step_id ?? temporaryId(),
+        id: op.step_id ?? temporaryId(),
         no: null,
         text: op.step.text,
         kind: op.step.kind,
@@ -157,7 +157,6 @@ export function stepContent(step: Step): Created {
     system_name: step.systemName,
     menu_path: step.menuPath,
     explanation: step.explanation,
-    step_id: step.id,
   };
 }
 
@@ -172,14 +171,14 @@ export function invert(before: FlowDoc, ops: Op[], applied: Applied[], label: st
   ops.forEach((op, index) => {
     const made = applied.find((item) => item.index === index);
     if (op.op === 'step.create') {
-      const id = made?.stepId ?? op.step.step_id ?? null;
+      const id = made?.stepId ?? op.step_id ?? null;
       if (id !== null) inverse.unshift({ op: 'step.delete', step_id: id });
     } else if (op.op === 'step.update') {
       const step = before.steps.find((item) => item.id === op.step_id);
       if (step) inverse.unshift({ op: 'step.update', step_id: op.step_id, patch: pick(step, op.patch) });
     } else if (op.op === 'step.delete') {
       const step = before.steps.find((item) => item.id === op.step_id);
-      if (step) inverse.unshift({ op: 'step.create', after_step: neighbors(before, op.step_id).before, lane_id: step.laneId, step: stepContent(step) });
+      if (step) inverse.unshift({ op: 'step.create', after_step: neighbors(before, op.step_id).before, lane_id: step.laneId, step_id: op.step_id, step: stepContent(step) });
     } else if (op.op === 'step.move') {
       const step = before.steps.find((item) => item.id === op.step_id);
       if (step) inverse.unshift({ op: 'step.move', step_id: op.step_id, lane_id: step.laneId, after_step: neighbors(before, op.step_id).before });

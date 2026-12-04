@@ -1,5 +1,5 @@
 import { flowFrom, type FlowDoc } from '../src/features/flow/model';
-import { answerFrom, applyLocal, insertAfter, invert, type Op } from '../src/features/flow/ops';
+import { answerFrom, applyLocal, insertAfter, invert, wireOp, type Op } from '../src/features/flow/ops';
 
 function doc(): FlowDoc {
   return flowFrom({
@@ -66,8 +66,9 @@ describe('invert', () => {
   it('restores a deleted step by the same id, as the server archives it', () => {
     const entry = invert(doc(), [{ op: 'step.delete', step_id: 8 }], [{ index: 0, stepId: null, linkId: null }], 'Hapus');
     expect(entry.inverse).toEqual([
-      { op: 'step.create', after_step: 7, lane_id: 'L1', step: { text: 'Catat', kind: 'step', system: null, system_name: '', menu_path: '', explanation: '', step_id: 8 } },
+      { op: 'step.create', after_step: 7, lane_id: 'L1', step_id: 8, step: { text: 'Catat', kind: 'step', system: null, system_name: '', menu_path: '', explanation: '' } },
     ]);
+    expect(wireOp(entry.inverse[0])).toMatchObject({ op: 'step.create', step_id: 8 });
   });
 
   it('restores the previous text and lane of an update', () => {
