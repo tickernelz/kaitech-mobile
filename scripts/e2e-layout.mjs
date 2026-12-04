@@ -124,7 +124,7 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   for (const [name, node] of [['search', search], ['profile', profile]].filter(([, node]) => node)) {
     if (Math.abs(node.right - node.left - (node.bottom - node.top)) > 2 || node.left < 0 || node.right > screenWidth) failures.push(`${tab}: ${name} ${box(node)} is cut off`);
   }
-  const content = [...walk(screen)].filter((node) => inside(node) && node.top >= bar.bottom && node.bottom > node.top && (node.text || node.clickable)).sort((a, b) => a.top - b.top)[0];
+  const content = [...walk(screen)].filter((node) => inside(node) && node.top >= bar.bottom && node.bottom > node.top && (node.text || node.clickable || node.id?.endsWith('-card'))).sort((a, b) => a.top - b.top)[0];
   if (!content) failures.push(`${tab}: nothing under the bar`);
   else {
     const gap = dp(content.top - bar.bottom);

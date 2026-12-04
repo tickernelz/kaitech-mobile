@@ -46,10 +46,10 @@ function Tile({ module }: { module: Module }) {
   );
 }
 
-function Group({ title, modules }: { title: string; modules: Module[] }) {
+function Group({ title, modules, testID }: { title: string; modules: Module[]; testID: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+    <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={testID}>
       <Text variant="headline" accessibilityRole="header">
         {title}
       </Text>
@@ -87,8 +87,8 @@ export function WorkScreen() {
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">
       <TopAppBar title={t('tabs.work')} actions={<HeaderActions />} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
-        <Group title={t('work.meetings')} modules={meetings} />
-        <Group title={t('work.filesAndData')} modules={data} />
+        <Group title={t('work.meetings')} modules={meetings} testID="work-meetings-card" />
+        <Group title={t('work.filesAndData')} modules={data} testID="work-data-card" />
       </ScrollView>
     </SafeAreaView>
   );
