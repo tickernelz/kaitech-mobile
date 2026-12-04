@@ -1864,9 +1864,10 @@
     "noExplanation": "Belum ada penjelasan.",
     "links": "Cabang",
     "linkKind": {
-      "branch": "Cabang",
-      "flow": "Flow lain",
-      "next": "Lanjut"
+      "flow": "Lanjut",
+      "yes": "Ya",
+      "no": "Tidak",
+      "exception": "Pengecualian"
     },
     "openFlow": "Buka flow {{id}}",
     "openFlowHint": "Membuka flow lain dari sebuah langkah menyusul bersama pembaruan editor.",
@@ -1960,6 +1961,7 @@
       "size": "Tiap berkas paling besar 25 MB."
     },
     "branchTitle": "Label cabang",
+    "branchNext": "Lanjut",
     "branchYes": "Ya",
     "branchNo": "Tidak",
     "linkToFlow": "Tautkan ke flow {{code}}"

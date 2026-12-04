@@ -182,7 +182,7 @@ describe('flow editor', () => {
     const linked = (version: number, linkId: number | null) => {
       const next = doc(version);
       next.steps.push({ id: 8, no: 2, text: 'Catat', kind: 'step', system: 'odoo', systemName: 'Odoo', menuPath: '', explanation: '', laneId: 'L1', links: [] });
-      if (linkId !== null) next.steps[0] = { ...next.steps[0], links: [{ id: linkId, toStep: 8, toFlow: null, label: 'Ya', kind: 'branch' }] };
+      if (linkId !== null) next.steps[0] = { ...next.steps[0], links: [{ id: linkId, toStep: 8, toFlow: null, label: 'Ya', kind: 'yes' }] };
       return next;
     };
     mockDocument.mockResolvedValue(linked(3, null));
@@ -206,7 +206,7 @@ describe('flow editor', () => {
     await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
     fireEvent.press(screen.getByTestId('flow-undo'));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(3));
-    expect((mockSave.mock.calls[2] as [unknown, number, number, Op[]])[3]).toMatchObject([{ op: 'link.create', from_step: 7, to_step: 8, label: 'Ya', kind: 'branch' }]);
+    expect((mockSave.mock.calls[2] as [unknown, number, number, Op[]])[3]).toMatchObject([{ op: 'link.create', from_step: 7, to_step: 8, label: 'Ya', kind: 'yes' }]);
     mockSave.mockResolvedValueOnce(ok(linked(7, null)));
     await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
     fireEvent.press(screen.getByTestId('flow-undo'));
@@ -247,7 +247,25 @@ describe('flow editor', () => {
     fireEvent.press(screen.getByTestId('flow-link-target-7'));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
     const [, , , ops] = mockSave.mock.calls[1] as [unknown, number, number, Op[]];
-    expect(ops).toEqual([{ op: 'link.create', from_step: 99, to_step: 7, to_flow: null, label: 'Ya', kind: 'branch' }]);
+    expect(ops).toEqual([{ op: 'link.create', from_step: 99, to_step: 7, to_flow: null, label: 'Ya', kind: 'yes' }]);
+  });
+
+  it('links the next step without a label when Next is chosen', async () => {
+    mockDocument.mockResolvedValue(doc());
+    const added = doc(4);
+    added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
+    mockChoose.mockResolvedValue('next');
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-add-first'));
+    await waitFor(() => expect(screen.getByTestId('flow-add-link')).toBeTruthy());
+    mockSave.mockResolvedValueOnce(ok(added));
+    fireEvent.press(screen.getByTestId('flow-add-link'));
+    await waitFor(() => expect(screen.getByTestId('flow-link-target-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-link-target-7'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect((mockSave.mock.calls[1] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'link.create', from_step: 99, to_step: 7, to_flow: null, label: '', kind: 'flow' }]);
   });
 
   it('tells the user when the server keeps another editor version', async () => {

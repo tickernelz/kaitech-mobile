@@ -6,7 +6,7 @@ function doc(): FlowDoc {
     flow: { id: 12, code: 'TD-01', title: 'A', status: 'draft', version: 3, may: { edit: true, lock: true, unlock: false, explain: true, export: true } },
     lanes: [{ id: 'L1', name: 'Gudang', role: 'Staff', unit: 'Logistik' }, { id: 'L2', name: 'Finance', role: 'Manager', unit: 'Keuangan' }],
     steps: [
-      { id: 7, no: 1, text: 'Terima', kind: 'step', system: 'odoo', system_name: 'Odoo', menu_path: 'Inventory > Receipts', explanation: '', lane_id: 'L1', links: [{ link_id: 3, to_step: 8, label: 'Ya', kind: 'branch' }] },
+      { id: 7, no: 1, text: 'Terima', kind: 'step', system: 'odoo', system_name: 'Odoo', menu_path: 'Inventory > Receipts', explanation: '', lane_id: 'L1', links: [{ link_id: 3, to_step: 8, label: 'Ya', kind: 'yes' }] },
       { id: 8, no: 2, text: 'Catat', kind: 'step', system: null, system_name: '', menu_path: '', explanation: '', lane_id: 'L1', links: [] },
     ],
     layouts: {},
@@ -38,7 +38,7 @@ describe('applyLocal', () => {
   });
 
   it('creates and deletes links', () => {
-    const linked = applyLocal(doc(), [{ op: 'link.create', from_step: 8, to_step: 7, to_flow: null, label: 'Tidak', kind: 'branch' }]);
+    const linked = applyLocal(doc(), [{ op: 'link.create', from_step: 8, to_step: 7, to_flow: null, label: 'Tidak', kind: 'yes' }]);
     expect(linked.steps[1].links).toHaveLength(1);
     expect(linked.steps[1].links[0].id).toBeLessThan(0);
     const unlinked = applyLocal(doc(), [{ op: 'link.delete', link_id: 3 }]);
@@ -82,21 +82,21 @@ describe('invert', () => {
   });
 
   it('deletes a created link by its reported id', () => {
-    const entry = invert(doc(), [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch' }], [{ index: 0, stepId: null, linkId: 9 }], 'Hubungkan');
+    const entry = invert(doc(), [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes' }], [{ index: 0, stepId: null, linkId: 9 }], 'Hubungkan');
     expect(entry.inverse).toEqual([{ op: 'link.delete', link_id: 9 }]);
   });
 
   it('recreates a deleted link with the same endpoints', () => {
     const entry = invert(doc(), [{ op: 'link.delete', link_id: 3 }], [], 'Hapus cabang');
-    expect(entry.inverse).toEqual([{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch', restores: 3 }]);
-    expect(wireOp(entry.inverse[0])).toEqual({ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch' });
+    expect(entry.inverse).toEqual([{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes', restores: 3 }]);
+    expect(wireOp(entry.inverse[0])).toEqual({ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes' });
   });
 
   it('moves every older reference to a recreated link onto the id the server gave it', () => {
-    const sent: Op[] = [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch', restores: 3 }];
+    const sent: Op[] = [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes', restores: 3 }];
     const pairs = restoredLinks(sent, [{ index: 0, stepId: null, linkId: 12 }]);
     expect(pairs).toEqual([[3, 12]]);
-    const stack = remapLink([{ ops: [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch' }], inverse: [{ op: 'link.delete', link_id: 3 }], label: 'Hubungkan' }], 3, 12);
+    const stack = remapLink([{ ops: [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'yes' }], inverse: [{ op: 'link.delete', link_id: 3 }], label: 'Hubungkan' }], 3, 12);
     expect(stack[0].inverse).toEqual([{ op: 'link.delete', link_id: 12 }]);
     expect(restoredLinks(sent, [{ index: 0, stepId: null, linkId: 3 }])).toEqual([]);
   });
