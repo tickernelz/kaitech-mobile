@@ -42,7 +42,8 @@ jest.mock('expo-router/ui', () => ({
 jest.mock('expo-haptics', () => ({ selectionAsync: async () => undefined, performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
 jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: false, height: 0 }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
-jest.mock('../src/features/activity/useActivityOverview', () => ({ usePendingActivities: () => 0 }));
+jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => 0 }));
+jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: 0, more: false }) }));
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
@@ -70,7 +71,6 @@ jest.mock('../src/features/chat/starred', () => ({ refreshStarred: async () => u
 jest.mock('../src/features/chat/push', () => ({ pushSupported: true }));
 jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/features/chat/ui/thread/ListSheets', () => ({ StarredSheet: () => null }));
-jest.mock('../src/features/chat/ui/coworker/Tickets', () => ({ TicketsSheet: () => null }));
 jest.mock('../src/ui/Refresh', () => ({ Refresh: () => null }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: () => null }));
 jest.mock('../src/features/chat/ui/VoiceNote', () => ({ VoiceMiniBar: () => null }));

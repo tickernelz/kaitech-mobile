@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { space } from '../theme';
@@ -10,6 +11,7 @@ export function PushHeader({
   subtitle,
   back = true,
   onBack,
+  fallback,
   actions,
   testID,
 }: {
@@ -17,12 +19,13 @@ export function PushHeader({
   subtitle?: string;
   back?: boolean;
   onBack?: () => void;
+  fallback?: Href;
   actions?: ReactNode;
   testID?: string;
 }) {
   return (
     <View style={styles.header} testID={testID}>
-      {back ? <BackButton onPress={onBack} /> : null}
+      {back ? <BackButton onPress={onBack} fallback={fallback} /> : null}
       <View style={[styles.titles, !back && styles.titleInset]}>
         <Text variant="title" accessibilityRole="header" numberOfLines={2}>
           {title}

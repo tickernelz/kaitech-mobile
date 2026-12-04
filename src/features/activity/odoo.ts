@@ -134,8 +134,8 @@ export function groupsFrom(value: unknown): { groups: ActivityGroup[]; meetings:
   return { groups, meetings };
 }
 
-export function pendingCount(groups: ActivityGroup[]): number {
-  return groups.reduce((sum, group) => sum + group.overdue + group.today, 0);
+export function lateCount(groups: ActivityGroup[]): number {
+  return groups.reduce((sum, group) => sum + group.overdue, 0);
 }
 
 export function filtered(activities: Activity[], filter: Filter): Activity[] {
@@ -146,22 +146,6 @@ export function tally(activities: Activity[]): Record<Filter, number> {
   const counts: Record<Filter, number> = { all: activities.length, overdue: 0, today: 0, planned: 0 };
   for (const activity of activities) counts[activity.state] += 1;
   return counts;
-}
-
-export type Section = { key: string; title: string; data: Activity[] };
-
-export function byModel(activities: Activity[], groups: ActivityGroup[]): Section[] {
-  const titles = new Map<string, string>();
-  for (const group of groups) titles.set(group.model, titles.has(group.model) ? `${titles.get(group.model)} · ${group.name}` : group.name);
-  const sections = new Map<string, Section>();
-  for (const activity of activities) {
-    const section = sections.get(activity.resModel) ?? { key: activity.resModel, title: titles.get(activity.resModel) ?? activity.modelName, data: [] };
-    section.data.push(activity);
-    sections.set(activity.resModel, section);
-  }
-  const order = groups.map((group) => group.model);
-  const rank = (model: string) => (order.includes(model) ? order.indexOf(model) : order.length);
-  return [...sections.values()].sort((a, b) => rank(a.key) - rank(b.key) || a.title.localeCompare(b.title));
 }
 
 export function isoDay(day: Date): string {
@@ -210,6 +194,22 @@ export async function overview(account: Account): Promise<Overview> {
     }),
   ]);
   return { groups, meetings, activities: rows.map(activityFrom).filter((row): row is Activity => row !== null), truncated: rows.length >= overviewLimit };
+}
+
+export async function assignedByMe(account: Account): Promise<Activity[]> {
+  const rows = await rpc<Record<string, unknown>[]>(account, 'mail.activity', 'search_read', [[['create_uid', '=', account.userId], ['user_id', '!=', account.userId]]], {
+    fields: activityFields,
+    order: 'date_deadline asc, id asc',
+    limit: overviewLimit,
+  });
+  return rows.map(activityFrom).filter((row): row is Activity => row !== null);
+}
+
+export type DueSection = { key: ActivityState; data: Activity[] };
+
+export function byDue(activities: Activity[]): DueSection[] {
+  const order: ActivityState[] = ['overdue', 'today', 'planned'];
+  return order.map((key) => ({ key, data: activities.filter((activity) => activity.state === key) })).filter((section) => section.data.length > 0);
 }
 
 export async function activityTypes(account: Account, model: string | null): Promise<ActivityType[]> {

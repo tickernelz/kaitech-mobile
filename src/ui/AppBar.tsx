@@ -6,16 +6,22 @@ import { Text } from './Text';
 
 export const appBarHeight = 56;
 
-export function TopAppBar({ title, navigation, actions }: { title: string; navigation?: ReactNode; actions?: ReactNode }) {
+export function TopAppBar({ title, navigation, actions, switcher }: { title: string; navigation?: ReactNode; actions?: ReactNode; switcher?: ReactNode }) {
   const { material } = useTheme();
   const { top } = useSafeAreaInsets();
   return (
     <View style={{ paddingTop: top, backgroundColor: material.background }} testID="app-bar-surface">
       <View style={styles.bar} testID="app-bar">
         {navigation}
-        <Text variant="title" accessibilityRole="header" numberOfLines={1} style={[styles.title, !navigation && styles.titleInset, { color: material.onSurface }]} testID="app-bar-title">
-          {title}
-        </Text>
+        {switcher ? (
+          <View style={[styles.title, !navigation && styles.titleInset]} accessibilityLabel={title} testID="app-bar-switcher">
+            {switcher}
+          </View>
+        ) : (
+          <Text variant="title" accessibilityRole="header" numberOfLines={1} style={[styles.title, !navigation && styles.titleInset, { color: material.onSurface }]} testID="app-bar-title">
+            {title}
+          </Text>
+        )}
         {actions}
       </View>
     </View>

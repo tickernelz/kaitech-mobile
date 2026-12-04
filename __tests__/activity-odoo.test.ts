@@ -4,14 +4,15 @@ import { iconOfActivity, iconOfCategory } from '../src/features/activity/icons';
 import { monthCells, offersDaily, orderedTypes } from '../src/features/activity/rules';
 import {
   activityFrom,
-  byModel,
   defaultDeadline,
   groupsFrom,
   markDone,
   markDoneAndNext,
   noteHtml,
   overview,
-  pendingCount,
+  lateCount,
+  assignedByMe,
+  byDue,
   plainNote,
   schedule,
   snoozeDay,
@@ -89,7 +90,7 @@ describe('row icons', () => {
 });
 
 describe('systray groups', () => {
-  it('separates today\'s meetings from activity groups and counts only late and today as pending', () => {
+  it('separates today\'s meetings from activity groups and counts only late activities for the badge', () => {
     const { groups, meetings } = groupsFrom([
       { type: 'meeting', model: 'calendar.event', meetings: [{ id: 5, name: 'Standup', start: '2026-11-22 02:00:00', allday: false }] },
       { model: 'crm.lead', name: 'Lead', overdue_count: 2, today_count: 1, planned_count: 4, total_count: 7 },
@@ -97,24 +98,20 @@ describe('systray groups', () => {
     ]);
     expect(meetings).toEqual([{ id: 5, name: 'Standup', start: '2026-11-22 02:00:00', allDay: false }]);
     expect(groups.map((group) => group.model)).toEqual(['crm.lead', 'project.task']);
-    expect(pendingCount(groups)).toBe(4);
+    expect(lateCount(groups)).toBe(2);
   });
+});
 
-  it('groups activities by record model in systray order and names a model split in two groups by both', () => {
+describe('due sections', () => {
+  it('puts late first, then today, then upcoming, and leaves out empty sections', () => {
     const activities = [
-      activityFrom(row({ id: 1, res_model: 'project.task', res_model_id: [3, 'Task'] })),
-      activityFrom(row({ id: 2 })),
-      activityFrom(row({ id: 3, res_model: 'project.task', res_model_id: [3, 'Task'] })),
+      activityFrom(row({ id: 1, state: 'planned' })),
+      activityFrom(row({ id: 2, state: 'overdue' })),
+      activityFrom(row({ id: 3, state: 'planned' })),
     ] as Activity[];
-    const groups = groupsFrom([
-      { model: 'crm.lead', name: 'Lead' },
-      { model: 'project.task', name: 'To-Do' },
-      { model: 'project.task', name: 'Task' },
-    ]).groups;
-    const sections = byModel(activities, groups);
-    expect(sections.map((section) => [section.title, section.data.map((activity) => activity.id)])).toEqual([
-      ['Lead', [2]],
-      ['To-Do · Task', [1, 3]],
+    expect(byDue(activities).map((section) => [section.key, section.data.map((activity) => activity.id)])).toEqual([
+      ['overdue', [2]],
+      ['planned', [1, 3]],
     ]);
   });
 });
@@ -178,8 +175,8 @@ describe('empty and refused answers', () => {
     mockAnswers.push({ Store: {} }, []);
     expect(await overview(account)).toEqual({ groups: [], meetings: [], activities: [], truncated: false });
     expect(groupsFrom(undefined)).toEqual({ groups: [], meetings: [] });
-    expect(pendingCount([])).toBe(0);
-    expect(byModel([], [])).toEqual([]);
+    expect(lateCount([])).toBe(0);
+    expect(byDue([])).toEqual([]);
   });
 
   it('skips rows the server answers without an id or a record model', () => {
@@ -206,6 +203,13 @@ describe('server calls', () => {
     expect(result.truncated).toBe(false);
   });
 
+  it('reads what I assigned to others, never my own activities', async () => {
+    mockAnswers.push([row({ id: 4, user_id: [12, 'Sari'] })]);
+    const rows = await assignedByMe(account);
+    expect(mockCalls[0]).toMatchObject({ kind: 'rpc', target: 'mail.activity', method: 'search_read', args: [[['create_uid', '=', 9], ['user_id', '!=', 9]]] });
+    expect(rows.map((activity) => [activity.id, activity.userName])).toEqual([[4, 'Sari']]);
+  });
+
   it('says when the list stops at the limit instead of hiding the rest', async () => {
     mockAnswers.push({}, Array.from({ length: 500 }, (_, index) => row({ id: index + 1 })));
     expect((await overview(account)).truncated).toBe(true);
@@ -214,7 +218,7 @@ describe('server calls', () => {
   it('loads only the systray counts for the tab badge', async () => {
     mockAnswers.push({ Store: { activityGroups: [{ model: 'crm.lead', name: 'Lead', overdue_count: 2, today_count: 1 }] } });
     const { groups } = await systray(account);
-    expect(pendingCount(groups)).toBe(3);
+    expect(lateCount(groups)).toBe(2);
     expect(mockCalls.map((call) => call.target)).toEqual(['/mail/data']);
   });
 

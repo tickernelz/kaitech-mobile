@@ -17,6 +17,9 @@ import { search, type SearchHits } from '../discovery/api';
 import { openConversation, rememberProgramme, useLastProgramme } from '../discovery/store';
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
+import { BackButton } from '../../ui/BackButton';
+import { useActivityOverview } from '../activity/useActivityOverview';
+import { tasksMatching } from './tasks';
 import { StateView } from '../../ui/Blocks';
 import { joinChannel, preview, searchDirectory, type DirectoryHits } from './people';
 import { ChipRow, FilterChip } from '../../ui/Chips';
@@ -27,7 +30,7 @@ import { Avatar } from '../chat/ui/Avatar';
 import { chatRow } from '../chat/ui/chatRow';
 import type { Photo } from '../people/photo';
 
-type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people';
+type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people' | 'tasks';
 type Face = { name: string; seed: number; icon?: IconName; partnerId?: number; photo?: Photo | null };
 type Hit = { key: string; icon: IconName; face?: Face; title: string; detail: string; open: () => void; more?: boolean };
 
@@ -42,7 +45,7 @@ function faceOf(conversation: Conversation): Face {
   };
 }
 
-const filters: Filter[] = ['all', 'people', 'chat', 'discovery', 'mom'];
+const filters: Filter[] = ['all', 'chat', 'people', 'tasks', 'discovery', 'mom'];
 
 const debounceMs = 300;
 const maxLength = 64;
@@ -62,6 +65,8 @@ export function SearchScreen() {
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const words = q.trim();
+  const mine = useActivityOverview();
+  const taskHits = useMemo(() => tasksMatching(mine.data?.activities ?? [], words), [mine.data, words]);
   const conversations = useChat((state) => state.conversations);
   const known = useMemo(() => new Map(conversations.map((conversation) => [conversation.id, conversation])), [conversations]);
   const faceFor = (id: number, name: string, icon?: IconName): Face => {
@@ -106,6 +111,17 @@ export function SearchScreen() {
   };
   const sections = shownHits
     ? [
+        {
+          key: 'tasks' as const,
+          title: t('search.groups.tasks'),
+          data: taskHits.map<Hit>((activity) => ({
+            key: 'task-' + activity.id,
+            icon: activity.state === 'overdue' ? 'flag' : 'task',
+            title: activity.summary || activity.typeName,
+            detail: [t(`tasks.state.${activity.state}`), activity.resName].filter(Boolean).join(' · '),
+            open: () => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } }),
+          })),
+        },
         {
           key: 'people' as const,
           title: t('search.groups.people'),
@@ -187,11 +203,13 @@ export function SearchScreen() {
     chat: shownHits?.chat.length ?? 0,
     discovery: shownHits?.discovery.length ?? 0,
     mom: shownHits?.mom.length ?? 0,
+    tasks: shownHits ? taskHits.length : 0,
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="search">
       <View style={styles.head}>
+        <BackButton fallback="/home" />
         <SearchField
           label={t('search.placeholder')}
           autoFocus
@@ -202,7 +220,7 @@ export function SearchScreen() {
           testID="search-input"
           style={styles.fill}
         />
-        <IconButton icon="close" label={t('search.close')} onPress={() => router.back()} testID="search-close" />
+        {q ? <IconButton icon="close" label={t('search.clear')} onPress={() => setQ('')} testID="search-clear" /> : null}
       </View>
       <View style={styles.filters}>
         <ChipRow inset={space.lg} role="tablist" testID="search-filter">

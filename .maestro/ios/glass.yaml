@@ -96,7 +96,7 @@ onFlowStart:
     env:
       SCREEN: g6-search-${APPEARANCE}
 - tapOn:
-    id: search-close
+    id: header-back
 - tapOn:
     id: open-settings
 - extendedWaitUntil:

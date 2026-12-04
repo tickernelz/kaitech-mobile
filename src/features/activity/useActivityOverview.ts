@@ -2,7 +2,7 @@ import { update, useResource } from '../../api/resource';
 import type { Account } from '../../auth/oauth';
 import { accountKnown } from '../../auth/session';
 import { useCan } from '../../auth/useAccess';
-import { overview, pendingCount, systray } from './odoo';
+import { assignedByMe, lateCount, overview, systray } from './odoo';
 
 const systrayPath = 'activity.systray';
 
@@ -16,7 +16,11 @@ export function useActivityOverview() {
   return useResource('activity.odoo', overviewAndBadge, 60_000, true);
 }
 
-export function usePendingActivities(): number {
+export function useAssignedByMe(enabled: boolean) {
+  return useResource(enabled ? 'activity.assigned' : null, assignedByMe, 60_000, true);
+}
+
+export function useLateActivities(): number {
   const counts = useResource(useCan('team') ? systrayPath : null, systray, 60_000);
-  return counts.data ? pendingCount(counts.data.groups) : 0;
+  return counts.data ? lateCount(counts.data.groups) : 0;
 }

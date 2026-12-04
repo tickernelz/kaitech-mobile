@@ -1,10 +1,15 @@
 import { useMemo } from 'react';
-import { usePendingActivities } from '../features/activity/useActivityOverview';
+import { useLateActivities } from '../features/activity/useActivityOverview';
 import { useUnreadConversations } from '../features/chat/unread';
-import type { TabName } from './tabs';
+import { useWaitingTickets } from '../features/tasks/TicketsPane';
+import { noCount, type TabCount, type TabName } from './tabs';
 
-export function useTabCounts(): Record<TabName, number> {
+export function useTabCounts(): Record<TabName, TabCount> {
   const chat = useUnreadConversations();
-  const tasks = usePendingActivities();
-  return useMemo(() => ({ home: 0, chat, tasks, work: 0 }), [chat, tasks]);
+  const late = useLateActivities();
+  const waiting = useWaitingTickets();
+  return useMemo(
+    () => ({ home: noCount, chat: { count: chat, more: false }, tasks: { count: late + waiting.count, more: waiting.more }, work: noCount }),
+    [chat, late, waiting.count, waiting.more],
+  );
 }
