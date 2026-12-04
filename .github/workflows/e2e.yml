@@ -338,6 +338,26 @@ jobs:
         with:
           name: e2e-apk-x86_64
           path: dist
+      - id: baseline
+        if: matrix.size == 'phone' && github.event_name != 'schedule'
+        name: Baseline APK from the last nightly on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/e2e.yml/runs?event=schedule&branch=main&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          if [ -z "$run_id" ]; then
+            echo "::error::no nightly run on main to take the baseline APK from"
+            exit 1
+          fi
+          gh run download "$run_id" -n e2e-apk-x86_64 -D dist-baseline
+          apk="$(find dist-baseline -name '*-x86_64.apk' | head -1)"
+          if [ -z "$apk" ]; then
+            echo "::error::the nightly run $run_id has no x86_64 APK artifact"
+            exit 1
+          fi
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
+          echo "baseline $apk from nightly run $run_id"
       - uses: ./.github/actions/android-e2e
         with:
           apk-dir: dist
@@ -348,6 +368,7 @@ jobs:
           orientations: ${{ matrix.orientations }}
           flows: .maestro/signed-in/message-actions.yaml .maestro/signed-in/thread-actions.yaml .maestro/signed-in/composer-extras.yaml .maestro/signed-in/composer-voice.yaml .maestro/signed-in/new-conversation.yaml .maestro/signed-in/chat-media.yaml .maestro/signed-in/chat-rich.yaml
           motion-flow: ${{ matrix.size == 'phone' && '.maestro/signed-in/chat-motion' || '' }}
+          baseline-apk: ${{ matrix.size == 'phone' && github.event_name != 'schedule' && steps.baseline.outputs.path || '' }}
           runner: maestro
           audio: 'true'
           undo-window-ms: '30000'
