@@ -178,6 +178,59 @@ describe('flow editor', () => {
     expect((mockSave.mock.calls[3] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Terima' } }]);
   });
 
+  it('undoes a recreated link by the id the server gave it', async () => {
+    const linked = (version: number, linkId: number | null) => {
+      const next = doc(version);
+      next.steps.push({ id: 8, no: 2, text: 'Catat', kind: 'step', system: 'odoo', systemName: 'Odoo', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+      if (linkId !== null) next.steps[0] = { ...next.steps[0], links: [{ id: linkId, toStep: 8, toFlow: null, label: 'Ya', kind: 'branch' }] };
+      return next;
+    };
+    mockDocument.mockResolvedValue(linked(3, null));
+    mockChoose.mockResolvedValue('ya');
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-add-link')).toBeTruthy());
+    mockSave.mockResolvedValueOnce(ok(linked(4, 50), [{ index: 0, stepId: null, linkId: 50 }]));
+    fireEvent.press(screen.getByTestId('flow-add-link'));
+    await waitFor(() => expect(screen.getByTestId('flow-link-target-8')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-link-target-8'));
+    await waitFor(() => expect(screen.getByTestId('flow-unlink-50')).toBeTruthy());
+    mockSave.mockResolvedValueOnce(ok(linked(5, null)));
+    fireEvent.press(screen.getByTestId('flow-unlink-50'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect((mockSave.mock.calls[1] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'link.delete', link_id: 50 }]);
+    mockSave.mockResolvedValueOnce(ok(linked(6, 51), [{ index: 0, stepId: null, linkId: 51 }]));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(3));
+    expect((mockSave.mock.calls[2] as [unknown, number, number, Op[]])[3]).toMatchObject([{ op: 'link.create', from_step: 7, to_step: 8, label: 'Ya', kind: 'branch' }]);
+    mockSave.mockResolvedValueOnce(ok(linked(7, null)));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(4));
+    expect((mockSave.mock.calls[3] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'link.delete', link_id: 51 }]);
+  });
+
+  it('reports a server refusal on undo as stale, not offline', async () => {
+    const { ApiError } = jest.requireActual('../src/api/odoo');
+    mockDocument.mockResolvedValue(doc());
+    const added = doc(4);
+    added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-add-first'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    mockSave.mockRejectedValueOnce(new ApiError('step_invalid', 400, null));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(screen.getByTestId('flow-notice')).toBeTruthy());
+    expect(screen.getByTestId('flow-notice')).toHaveTextContent(/saved first/);
+  });
+
   it('creates a branch with the Ya label chosen in the dialog', async () => {
     mockDocument.mockResolvedValue(doc());
     const added = doc(4);

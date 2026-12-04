@@ -1,5 +1,5 @@
 import { flowFrom, type FlowDoc } from '../src/features/flow/model';
-import { answerFrom, applyLocal, insertAfter, invert, wireOp, type Op } from '../src/features/flow/ops';
+import { answerFrom, applyLocal, insertAfter, invert, remapLink, restoredLinks, wireOp, type Op } from '../src/features/flow/ops';
 
 function doc(): FlowDoc {
   return flowFrom({
@@ -88,7 +88,17 @@ describe('invert', () => {
 
   it('recreates a deleted link with the same endpoints', () => {
     const entry = invert(doc(), [{ op: 'link.delete', link_id: 3 }], [], 'Hapus cabang');
-    expect(entry.inverse).toEqual([{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch' }]);
+    expect(entry.inverse).toEqual([{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch', restores: 3 }]);
+    expect(wireOp(entry.inverse[0])).toEqual({ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch' });
+  });
+
+  it('moves every older reference to a recreated link onto the id the server gave it', () => {
+    const sent: Op[] = [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch', restores: 3 }];
+    const pairs = restoredLinks(sent, [{ index: 0, stepId: null, linkId: 12 }]);
+    expect(pairs).toEqual([[3, 12]]);
+    const stack = remapLink([{ ops: [{ op: 'link.create', from_step: 7, to_step: 8, to_flow: null, label: 'Ya', kind: 'branch' }], inverse: [{ op: 'link.delete', link_id: 3 }], label: 'Hubungkan' }], 3, 12);
+    expect(stack[0].inverse).toEqual([{ op: 'link.delete', link_id: 12 }]);
+    expect(restoredLinks(sent, [{ index: 0, stepId: null, linkId: 3 }])).toEqual([]);
   });
 });
 

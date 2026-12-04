@@ -9,7 +9,7 @@ export type Op =
   | { op: 'step.update'; step_id: number; patch: StepPatch }
   | { op: 'step.delete'; step_id: number }
   | { op: 'step.move'; step_id: number; lane_id: string; after_step?: number | null; before_step?: number | null }
-  | { op: 'link.create'; from_step: number; to_step: number | null; to_flow: number | null; label: string; kind: StepLink['kind'] }
+  | { op: 'link.create'; from_step: number; to_step: number | null; to_flow: number | null; label: string; kind: StepLink['kind']; restores?: number }
   | { op: 'link.delete'; link_id: number }
   | { op: 'flow.update'; patch: { title?: string; code?: string; reference?: string } };
 
@@ -32,6 +32,7 @@ export function wireOp(op: Op): Record<string, unknown> {
     }
     return { op: op.op, step_id: op.step_id, patch };
   }
+  if (op.op === 'link.create') return { op: op.op, from_step: op.from_step, to_step: op.to_step, to_flow: op.to_flow, label: op.label, kind: op.kind };
   return { ...op };
 }
 
@@ -188,7 +189,7 @@ export function invert(before: FlowDoc, ops: Op[], applied: Applied[], label: st
     } else if (op.op === 'link.delete') {
       const owner = before.steps.find((step) => step.links.some((link) => link.id === op.link_id));
       const link = owner?.links.find((item) => item.id === op.link_id);
-      if (owner && link) inverse.unshift({ op: 'link.create', from_step: owner.id, to_step: link.toStep, to_flow: link.toFlow, label: link.label, kind: link.kind });
+      if (owner && link) inverse.unshift({ op: 'link.create', from_step: owner.id, to_step: link.toStep, to_flow: link.toFlow, label: link.label, kind: link.kind, restores: op.link_id });
     } else if (op.op === 'flow.update') {
       const patch: { title?: string; code?: string; reference?: string } = {};
       if (op.patch.title !== undefined) patch.title = before.flow.title;
@@ -198,6 +199,26 @@ export function invert(before: FlowDoc, ops: Op[], applied: Applied[], label: st
     }
   });
   return { ops, inverse, label };
+}
+
+export function restoredLinks(sent: Op[], applied: Applied[]): [number, number][] {
+  const pairs: [number, number][] = [];
+  sent.forEach((op, index) => {
+    if (op.op !== 'link.create' || op.restores === undefined) return;
+    const made = applied.find((item) => item.index === index)?.linkId ?? null;
+    if (made !== null && made !== op.restores) pairs.push([op.restores, made]);
+  });
+  return pairs;
+}
+
+function relinked(op: Op, from: number, to: number): Op {
+  if (op.op === 'link.delete' && op.link_id === from) return { ...op, link_id: to };
+  if (op.op === 'link.create' && op.restores === from) return { ...op, restores: to };
+  return op;
+}
+
+export function remapLink(entries: Invertible[], from: number, to: number): Invertible[] {
+  return entries.map((entry) => ({ ...entry, ops: entry.ops.map((op) => relinked(op, from, to)), inverse: entry.inverse.map((op) => relinked(op, from, to)) }));
 }
 
 function pick(step: Step, patch: StepPatch): StepPatch {

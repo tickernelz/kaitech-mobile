@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { invalidate, update, useResource, type Resource } from '../../api/resource';
 import { networkOnline, useOnline } from '../../api/network';
 import { AppError } from '../../auth/errors';
 import { useSession } from '../../auth/session';
 import { onRealtimeNotifications, subscribeRealtimeChannel } from '../chat/chat';
 import { mayEdit, type FlowDoc } from './model';
-import { applyLocal, invert, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
+import { applyLocal, invert, remapLink, restoredLinks, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
 import { document as fetchDocument, save } from './api';
 
 export function useFlowDoc(id: number | null): Resource<FlowDoc> {
@@ -138,67 +138,46 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
     [active, key, online, refresh, settle],
   );
 
-  const undo = useCallback(async () => {
-    const current = latest.current;
-    const entry = undone.current[undone.current.length - 1];
-    if (!active || !current || !key || !entry || entry.inverse.length === 0) return;
-    if (!online || !networkOnline()) {
-      setNotice('offline');
-      return;
-    }
-    setBusy(true);
-    setNotice(null);
-    try {
-      const answer = await save(active, current.flow.id, current.flow.version, entry.inverse);
-      if (answer.kind !== 'ok') {
-        setNotice(answer.kind === 'conflict' ? 'conflict' : answer.kind === 'locked' ? 'locked' : 'stale');
-        if (answer.kind === 'conflict') {
-          update(key, () => answer.answer.doc);
-          setConflicts(answer.answer.conflicts);
-        }
+  const replay = useCallback(
+    async (from: RefObject<Invertible[]>, to: RefObject<Invertible[]>) => {
+      const current = latest.current;
+      const entry = from.current[from.current.length - 1];
+      if (!active || !current || !key || !entry || entry.inverse.length === 0) return;
+      if (!online || !networkOnline()) {
+        setNotice('offline');
         return;
       }
-      update(key, () => answer.answer.doc);
-      undone.current.pop();
-      redone.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
-      settle();
-    } catch {
-      setNotice('offline');
-    } finally {
-      setBusy(false);
-    }
-  }, [active, key, online, settle]);
+      setBusy(true);
+      setNotice(null);
+      try {
+        const answer = await save(active, current.flow.id, current.flow.version, entry.inverse);
+        if (answer.kind !== 'ok') {
+          setNotice(answer.kind === 'conflict' ? 'conflict' : answer.kind === 'locked' ? 'locked' : 'stale');
+          if (answer.kind === 'conflict') {
+            update(key, () => answer.answer.doc);
+            setConflicts(answer.answer.conflicts);
+          }
+          return;
+        }
+        update(key, () => answer.answer.doc);
+        from.current.pop();
+        for (const [old, made] of restoredLinks(entry.inverse, answer.answer.applied)) {
+          undone.current = remapLink(undone.current, old, made);
+          redone.current = remapLink(redone.current, old, made);
+        }
+        to.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
+        settle();
+      } catch (error) {
+        setNotice(error instanceof AppError && error.code === 'network' ? 'offline' : 'stale');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [active, key, online, settle],
+  );
 
-  const redo = useCallback(async () => {
-    const current = latest.current;
-    const entry = redone.current[redone.current.length - 1];
-    if (!active || !current || !key || !entry || entry.inverse.length === 0) return;
-    if (!online || !networkOnline()) {
-      setNotice('offline');
-      return;
-    }
-    setBusy(true);
-    setNotice(null);
-    try {
-      const answer = await save(active, current.flow.id, current.flow.version, entry.inverse);
-      if (answer.kind !== 'ok') {
-        setNotice(answer.kind === 'conflict' ? 'conflict' : answer.kind === 'locked' ? 'locked' : 'stale');
-        if (answer.kind === 'conflict') {
-          update(key, () => answer.answer.doc);
-          setConflicts(answer.answer.conflicts);
-        }
-        return;
-      }
-      update(key, () => answer.answer.doc);
-      redone.current.pop();
-      undone.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
-      settle();
-    } catch {
-      setNotice('offline');
-    } finally {
-      setBusy(false);
-    }
-  }, [active, key, online, settle]);
+  const undo = useCallback(() => replay(undone, redone), [replay]);
+  const redo = useCallback(() => replay(redone, undone), [replay]);
 
   const dismiss = useCallback(() => {
     setNotice(null);
