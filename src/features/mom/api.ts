@@ -156,7 +156,10 @@ export async function board(account: Account, limit = boardPageSize, programme =
       limit,
       ...(programme ? { engagement_id: programme } : {}),
     }),
-    rpc<{ documents: FinalRow[] }>(account, 'ck.mom.document', 'final_board', [], { limit }),
+    rpc<{ documents: FinalRow[] }>(account, 'ck.mom.document', 'final_board', [], {
+      limit,
+      ...(programme ? { engagement_id: programme } : {}),
+    }),
   ]);
   const byMeeting = new Map(finals.documents.map((row) => [row.meetingId, row]));
   return {

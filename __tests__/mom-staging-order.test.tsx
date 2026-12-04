@@ -41,12 +41,12 @@ function mockAccount() {
   return account;
 }
 
-// Meetings 1-30 official, 31-40 draft, 38 failed: the drawn order (review,
-// draft, official) differs from the server order (newest first).
-const meetings = Array.from({ length: 40 }, (_, index) => {
+const OFFICIAL_UNTIL = 30;
+const FAILED_ID = 38;
+const meetingsInServerOrder = Array.from({ length: 40 }, (_, index) => {
   const id = index + 1;
-  const failed = id === 38;
-  const official = !failed && id <= 30;
+  const failed = id === FAILED_ID;
+  const official = !failed && id <= OFFICIAL_UNTIL;
   return {
     id,
     name: `Meeting ${id}`,
@@ -65,7 +65,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockFocused = false;
   mockBoard.mockReset();
-  mockBoard.mockResolvedValue({ programmes: [{ id: 1, name: 'P' }], meetings, total: 40 });
+  mockBoard.mockResolvedValue({ programmes: [{ id: 1, name: 'P' }], meetings: meetingsInServerOrder, total: 40 });
   (global as { requestIdleCallback?: unknown }).requestIdleCallback = (callback: () => void) => setTimeout(callback, 1);
   (global as { cancelIdleCallback?: unknown }).cancelIdleCallback = (id: ReturnType<typeof setTimeout>) => clearTimeout(id);
 });
@@ -96,7 +96,6 @@ it('staged rows keep the drawn order, so a batch never inserts above a row alrea
   const last = shown();
   expect(last.length).toBe(40);
   expect(last.slice(0, first.length)).toEqual(first);
-  // the review section still lands above the drafts it was drawn with
   expect(last.indexOf('Meeting 38')).toBeLessThan(last.indexOf('Meeting 31'));
 });
 
