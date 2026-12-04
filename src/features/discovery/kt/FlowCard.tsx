@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { useRouter } from 'expo-router';
 import { memo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ApiError, bearerHeaders } from '../../../api/odoo';
 import { AppError } from '../../../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../../../theme';
@@ -13,7 +13,6 @@ import { Text } from '../../../ui/Text';
 import { TextField } from '../../../ui/TextField';
 import { notify } from '../../../ui/dialog';
 import { downloadForOpening } from '../../chat/files';
-import { Zoomable } from '../../chat/ui/media/Zoomable';
 import { cardFilePath, pressCard, readCard, readFlowCard } from '../../flow/api';
 import {
   cardFrom,
@@ -164,19 +163,9 @@ function useWords() {
 function Lanes({ lanes, explain, testID }: { lanes: CardLane[]; explain: boolean; testID: string }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [width, setWidth] = useState(0);
-  const [height, setHeight] = useState(0);
   const words = { end: t('discovery.flowCard.link.end'), yes: t('discovery.flowCard.link.yes'), no: t('discovery.flowCard.link.no'), exception: t('discovery.flowCard.link.exception') };
   const markFill = { added: colors.okBand, changed: colors.infoBand, moved: colors.warnBand, '': 'transparent' } as const;
   const markInk = { added: colors.okInk, changed: colors.infoInk, moved: colors.warnInk, '': colors.inkSoft } as const;
-  const measureWidth = (event: LayoutChangeEvent) => {
-    const next = Math.floor(event.nativeEvent.layout.width);
-    setWidth((previous) => (Math.abs(previous - next) > 1 ? next : previous));
-  };
-  const measureHeight = (event: LayoutChangeEvent) => {
-    const next = Math.ceil(event.nativeEvent.layout.height);
-    setHeight((previous) => (Math.abs(previous - next) > 1 ? next : previous));
-  };
   const budget = { left: STEPS_SHOWN };
   const shown = lanes
     .map((lane) => {
@@ -187,7 +176,7 @@ function Lanes({ lanes, explain, testID }: { lanes: CardLane[]; explain: boolean
     .filter((lane) => lane.steps.length || lane.name);
   const hidden = Math.max(0, lanes.reduce((total, lane) => total + lane.steps.length, 0) - STEPS_SHOWN);
   const drawn = (
-    <View style={[styles.lanes, width ? { width } : null]} onLayout={measureHeight} testID={testID}>
+    <View style={styles.lanes} testID={testID}>
       {shown.map((lane, laneIndex) => (
         <View key={lane.id || laneIndex} style={[styles.lane, { borderColor: colors.line }]}>
           <Text variant="callout" style={styles.laneName}>
@@ -252,17 +241,7 @@ function Lanes({ lanes, explain, testID }: { lanes: CardLane[]; explain: boolean
       ) : null}
     </View>
   );
-  return (
-    <View style={styles.zoomFrame} onLayout={measureWidth} accessibilityHint={t('discovery.flowCard.pinch')}>
-      {width && height ? (
-        <Zoomable width={width} height={height} testID={`${testID}-zoom`}>
-          {drawn}
-        </Zoomable>
-      ) : (
-        drawn
-      )}
-    </View>
-  );
+  return drawn;
 }
 
 function Line({ icon, tone, children, alert }: { icon: IconName; tone: 'inkSoft' | 'warnInk' | 'dangerInk'; children: ReactNode; alert?: boolean }) {
@@ -573,7 +552,6 @@ const styles = StyleSheet.create({
   changeWord: { minWidth: 72 },
   changeText: { flex: 1 },
   found: { borderWidth: stroke.thin, borderRadius: radius.md, padding: space.md, gap: 2 },
-  zoomFrame: { overflow: 'hidden' },
   lanes: { gap: space.sm },
   lane: { borderWidth: stroke.thin, borderRadius: radius.md, padding: space.md, gap: space.sm },
   laneName: { fontWeight: '600' },

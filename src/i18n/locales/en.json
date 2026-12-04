@@ -402,7 +402,6 @@
       "tryAgain": "Try again",
       "failed": "The server could not be reached, so nothing changed.",
       "readAgain": "Read the card again",
-      "pinch": "Pinch or double-tap to zoom",
       "press": {
         "apply": "Apply",
         "import": "Import",
