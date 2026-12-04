@@ -1,0 +1,15 @@
+appId: io.kaitech.mobile
+name: Open a module from the Work tab (MODULE is discovery, mom or record)
+---
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- extendedWaitUntil:
+    visible:
+      id: work-${MODULE}
+    timeout: 15000
+- tapOn:
+    id: work-${MODULE}

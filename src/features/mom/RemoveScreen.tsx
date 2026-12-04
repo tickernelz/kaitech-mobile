@@ -10,7 +10,7 @@ import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { removalPreview, removeRecording } from './api';
 import { meetingRecordings } from './records';
 

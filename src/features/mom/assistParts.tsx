@@ -5,7 +5,7 @@ import type { Account } from '../../auth/oauth';
 import { useSession } from '../../auth/session';
 import { readableWidth } from '../../layout/windowClass';
 import { space } from '../../theme';
-import { useErrorText } from '../discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import type { AssistPart } from './assist';
 import { Refresh } from '../../ui/Refresh';
 import { notify } from '../../ui/dialog';

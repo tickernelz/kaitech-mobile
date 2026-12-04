@@ -4,7 +4,7 @@ import { radius, space, stroke, useTheme } from '../../../../theme';
 import { Icon } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
-import { platformReach, touchTarget } from '../../../../ui/touch';
+import { touchTarget } from '../../../../ui/touch';
 import { captionLimit } from '../../captions';
 import { LocalThumb } from '../media/FileThumb';
 
@@ -12,7 +12,7 @@ export type CaptionFile = { uri: string; name: string; mimetype: string; caption
 
 const tile = 72;
 const removeSize = 28;
-const removeOverhang = (platformReach - removeSize) / 2 + space.xs;
+const removeOverhang = (touchTarget - removeSize) / 2 + space.xs;
 
 export function CaptionStrip({
   files,
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   item: { width: tile + removeOverhang, paddingTop: removeOverhang, gap: space.xs },
   tile: { width: tile, height: tile, borderRadius: radius.md, borderWidth: stroke.thin, overflow: 'hidden' },
   tileActive: { borderWidth: 2 },
-  remove: { position: 'absolute', top: 0, right: 0, width: platformReach, height: platformReach, alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 0, right: 0, width: touchTarget, height: touchTarget, alignItems: 'center', justifyContent: 'center' },
   removeDot: { width: removeSize, height: removeSize, borderRadius: removeSize / 2, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
   under: { width: tile, textAlign: 'center' },
   field: { flexDirection: 'row', alignItems: 'flex-end', borderRadius: radius.md, borderWidth: stroke.thin, paddingLeft: space.md, minHeight: touchTarget },

@@ -23,7 +23,7 @@ name: The floating capsule follows every screen but the recorder, opens the reco
     env:
       SCREEN: c1-capsule-on-chat
 - tapOn:
-    id: tab-button-activity
+    id: tab-button-tasks
 - extendedWaitUntil:
     visible:
       id: recording-capsule

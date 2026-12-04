@@ -17,7 +17,7 @@ import { search, type SearchHits } from '../discovery/api';
 import { openConversation, rememberProgramme, useLastProgramme } from '../discovery/store';
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
-import { StateView } from '../discovery/ui';
+import { StateView } from '../../ui/Blocks';
 import { joinChannel, preview, searchDirectory, type DirectoryHits } from './people';
 import { ChipRow, FilterChip } from '../../ui/Chips';
 import { RowIcon } from '../../ui/RowIcon';

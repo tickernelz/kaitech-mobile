@@ -12,7 +12,7 @@ import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { Chip, StateView, useErrorText } from '../discovery/ui';
+import { Chip, StateView, useErrorText } from '../../ui/Blocks';
 import { signOff } from './api';
 import { useFinal } from './FinalPanel';
 

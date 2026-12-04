@@ -5,7 +5,7 @@ import { radius, space, stroke, useTheme } from '../../theme';
 import type { IconName } from '../../ui/icons';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Chip } from '../discovery/ui';
+import { Chip } from '../../ui/Blocks';
 import { dayFrom, isDay, urgencies, type FollowupRow, type Urgency } from './followups';
 import { Line, useMomFormat } from './parts';
 import { ChipChoices } from '../../ui/Chips';

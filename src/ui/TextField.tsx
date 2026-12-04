@@ -5,6 +5,10 @@ import { Text } from './Text';
 
 export type TextFieldRef = ComponentRef<typeof TextInput>;
 
+export const fieldHeight = 60;
+
+const labelInset = space.md + 2;
+
 export function TextField({
   label,
   hint,
@@ -17,34 +21,32 @@ export function TextField({
 }: Omit<TextInputProps, 'ref'> & { label: string; hint?: string; error?: string | null; ref?: Ref<TextFieldRef> }) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
-  const border = error ? colors.danger : focused ? colors.focus : colors.edge;
+  const edge = error ? colors.danger : focused ? colors.focus : colors.line;
   return (
     <View style={styles.wrap}>
-      <Text variant="label" tone="inkSoft">
-        {label}
-      </Text>
-      <TextInput
-        ref={ref}
-        accessibilityLabel={label}
-        accessibilityHint={hint}
-        placeholderTextColor={colors.inkFaint}
-        selectionColor={colors.focus}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        style={[
-          typography.body,
-          styles.input,
-          { color: colors.ink, backgroundColor: colors.surface, borderColor: border, borderWidth: focused || error ? 2 : 1 },
-          style,
-        ]}
-        {...props}
-      />
+      <View style={[styles.field, { backgroundColor: colors.surface, borderColor: edge }]} testID={props.testID ? `${props.testID}-field` : undefined}>
+        <Text variant="label" tone={error ? 'dangerInk' : 'inkSoft'} importantForAccessibility="no" numberOfLines={1} style={styles.label}>
+          {label}
+        </Text>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          placeholderTextColor={colors.inkFaint}
+          selectionColor={colors.focus}
+          cursorColor={colors.focus}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          style={[typography.body, styles.input, { color: colors.ink }, style]}
+          {...props}
+        />
+      </View>
       {error ? (
         <Text
           variant="footnote"
@@ -55,7 +57,7 @@ export function TextField({
           {error}
         </Text>
       ) : hint ? (
-        <Text variant="footnote" tone="inkFaint">
+        <Text variant="footnote" tone="inkSoft">
           {hint}
         </Text>
       ) : null}
@@ -64,6 +66,8 @@ export function TextField({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.xs + 2 },
-  input: { minHeight: 52, borderRadius: radius.field, paddingHorizontal: space.lg },
+  wrap: { gap: space.xs },
+  field: { minHeight: fieldHeight, borderRadius: radius.field, borderWidth: 1 },
+  input: { minHeight: fieldHeight - 2, paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.sm },
+  label: { position: 'absolute', top: space.sm, left: labelInset, right: space.lg },
 });

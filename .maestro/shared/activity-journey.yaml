@@ -1,8 +1,8 @@
 appId: io.kaitech.mobile
-name: Activity journey from a signed-in session - add a to-do, filter, reschedule, edit, mark done, cancel; Discovery list
+name: Activity journey from a signed-in session - add a to-do, filter, reschedule, edit, mark done, cancel; Discovery list on Home
 ---
 - tapOn:
-    id: tab-button-activity
+    id: tab-button-tasks
 - extendedWaitUntil:
     visible:
       id: activities-add-todo
@@ -169,16 +169,8 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
     notVisible:
       text: ${output.second}
     timeout: 15000
-- scrollUntilVisible:
-    element:
-      id: activities-filter
-    direction: UP
-- swipe:
-    from:
-      id: activities-filter
-    direction: RIGHT
 - tapOn:
-    id: activity-source-discovery
+    id: tab-button-home
 - extendedWaitUntil:
     visible:
       id: (activity-.*-[0-9]+|activity-empty)

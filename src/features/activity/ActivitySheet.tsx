@@ -11,7 +11,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { Icon, type IconName } from '../../ui/icons';
 import { coworkerFallbackBytes } from '../chat/uploadRule';
-import { useErrorText } from '../discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { DateGrid } from './DateGrid';
 import { useDueLabel } from './due';
 import { iconOfCategory } from './icons';

@@ -19,7 +19,7 @@ import {
   type Me,
   type MeChange,
 } from '../../features/account/odoo';
-import { useErrorText, StateView } from '../../features/discovery/ui';
+import { useErrorText, StateView } from '../../ui/Blocks';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { space, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';

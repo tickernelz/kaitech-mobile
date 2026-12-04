@@ -7,7 +7,7 @@ import { useSession } from '../../auth/session';
 import { deletePasskey, passkeys, renamePasskey, type Passkey } from '../../features/account/security';
 import { canCreatePasskey, createCredential, creationOptions, PasskeyError, savePasskey, startPasskey } from '../../features/account/passkey';
 import { useIdentity } from '../../features/account/useIdentity';
-import { StateView, useErrorText } from '../../features/discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { useFormatters } from '../../i18n';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { space } from '../../theme';

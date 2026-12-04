@@ -1,0 +1,51 @@
+appId: io.kaitech.mobile
+name: Segmented tabs and the record picker keep every label whole at 360 dp and 130% font (ZHA-9236)
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
+- extendedWaitUntil:
+    visible:
+      id: meeting-[0-9]+
+    timeout: 30000
+- tapOn:
+    id: meeting-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: meeting-tab-notes
+    timeout: 30000
+- takeScreenshot: segmented-meeting-tabs
+- tapOn:
+    id: meeting-tab-transcript
+- runFlow:
+    when:
+      visible:
+        id: meeting-recording
+    commands:
+      - takeScreenshot: segmented-recording-picker
+- tapOn:
+    id: header-back
+- extendedWaitUntil:
+    visible:
+      id: mom-menu
+    timeout: 15000
+- tapOn:
+    id: mom-menu
+- extendedWaitUntil:
+    visible:
+      id: mom-more-followups
+    timeout: 15000
+- tapOn:
+    id: mom-more-followups
+- extendedWaitUntil:
+    visible:
+      id: followups-view
+    timeout: 30000
+- takeScreenshot: segmented-followups

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { invalidate, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { IconButton } from '../../ui/IconButton';
-import { useErrorText } from '../discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { MoreSheet, type MoreGroup } from './MoreSheet';
 import { verbActions, type RecordingVerb } from './recordingActions';
 import { compareWithElevenLabs, meetingRecordings, transcribe, type RecordingCard } from './records';

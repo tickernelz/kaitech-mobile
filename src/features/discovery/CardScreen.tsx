@@ -14,7 +14,7 @@ import { card as readCard, openCards, type Card } from './api';
 import { DecisionCard } from './DecisionCard';
 import { PushHeader } from '../../ui/PushHeader';
 import { openConversation } from './store';
-import { StateView } from './ui';
+import { StateView } from '../../ui/Blocks';
 
 function CardDetail({ id, programme, conversation }: { id: number; programme?: number; conversation?: number }) {
   const { t } = useTranslation();

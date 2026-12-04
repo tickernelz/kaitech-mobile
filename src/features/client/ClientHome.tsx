@@ -26,7 +26,7 @@ import { Pressable } from '../../ui/Pressable';
 import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { openPdf } from '../chat/media/viewer';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { askCorrection, clientHome, handOver, interviewUrl, minutesFilePath, reportDone } from './api';
 import { dayLabel, documentWaits, isQuiet, todoWaits, type Minutes, type ProgrammeBlock } from './home';
 

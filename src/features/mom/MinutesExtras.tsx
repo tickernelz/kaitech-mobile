@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/icons';
 import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
-import { Card, useErrorText } from '../discovery/ui';
+import { Card, useErrorText } from '../../ui/Blocks';
 import type { Detail, Item } from './api';
 import { ChoiceRow } from './followupParts';
 import { generateMinutes, isGenerating, itemFilters, itemTypes, whyNot, type ItemFilter, type MinutesPart } from './minutes';

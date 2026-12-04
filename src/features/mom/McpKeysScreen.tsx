@@ -8,7 +8,7 @@ import { Button } from '../../ui/Button';
 import { Check, Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Card, StateView, useErrorText } from '../discovery/ui';
+import { Card, StateView, useErrorText } from '../../ui/Blocks';
 import { makeKey, mcpKeys, offeredProgrammes, revokeKey, type KeyShown } from './admin';
 import { Scroll } from './assistParts';
 import { SmallButton } from './parts';

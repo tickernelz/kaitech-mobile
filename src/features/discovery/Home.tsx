@@ -10,10 +10,11 @@ import { useSession } from '../../auth/session';
 import { useFormatters } from '../../i18n';
 import { Panes } from '../../layout/Panes';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
-import { useTabBarSpace } from '../../layout/tabBar';
+import { useBottomInset } from '../../ui/insets';
 import { useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
+import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { useArrival } from '../../theme/motion';
 import { Appear } from '../../ui/Appear';
@@ -31,7 +32,7 @@ import { openConversation, rememberProgramme, useLastProgramme, useOpenConversat
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
 import { Behind } from '../../ui/cover';
-import { Card, Chip, StateView } from './ui';
+import { Card, Chip, StateView } from '../../ui/Blocks';
 import { useLatestConversation } from './useLatestConversation';
 import { Refresh } from '../../ui/Refresh';
 
@@ -161,8 +162,7 @@ function AskBar({ name, onPress }: { name: string; onPress: () => void }) {
 export function DiscoveryHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const tabSpace = useTabBarSpace();
-  const listBottom = useCapsulePadding(space.xxl + tabSpace);
+  const listBottom = useCapsulePadding(space.xxl + useBottomInset(0));
   const router = useRouter();
   const { active } = useSession();
   const { windowClass } = useWindowClass();
@@ -228,7 +228,7 @@ export function DiscoveryHome() {
 
   const home = (
     <View style={styles.fill}>
-      <TopAppBar title={t('tabs.discovery')} actions={<HeaderActions />} />
+      <TopAppBar title={t('work.discovery')} navigation={<BackButton fallback="/work" />} actions={<HeaderActions />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={refresh} />}

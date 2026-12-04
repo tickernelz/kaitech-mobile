@@ -23,7 +23,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { ChipRow, FilterChip } from '../../ui/Chips';
 import { Avatar } from '../chat/ui/Avatar';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { findByEmail, invite, overview, pageSize } from './api';
 import { filters, type Filter, type Person } from './door';
 

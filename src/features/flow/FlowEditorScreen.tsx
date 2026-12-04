@@ -13,7 +13,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { Sheet } from '../../ui/Sheet';
 import { ChipChoices } from '../../ui/Chips';
-import { Chip, Segmented, StateView } from '../discovery/ui';
+import { Chip, Segmented, StateView } from '../../ui/Blocks';
 import { choose, confirm, notify, prompt } from '../../ui/dialog';
 import { useResource } from '../../api/resource';
 import { streams } from './api';

@@ -44,17 +44,16 @@ Pixel values from Z-images were measured with Pillow on the original JPEGs at 1.
 
 | Rule | Value | Reference |
 |---|---|---|
-| Radius scale (Android) | `sm` 8, `md` 12, `field` 14, `card` 16, `sheet` 28, `pill` 999 | tokens; M3 shape scale (small 8, medium 12, large 16, extra-large 28, full) |
-| Radius scale (iOS) | `sm` 6, `md` 10, others as Android | tokens |
+| Radius scale (both platforms) | `sm` 6, `md` 8, `card` 10, `field` 10, `fab` 16, `sheet` 28, `pill` 999 | tokens; the Kaitim design components on the Sistem page: card, button, field, filter chip and tile 10, segment 8, FAB 16, sheet top 28, tab indicator, status chip and switch full (ZHA-9236) |
 | Inline code and small marks inside text | 4 | M3 extra-small; form fields use `field`, see [Shape](#shape) |
 | Circles and capsules | `radius.pill`, or exactly half the element's size | |
-| Message bubble | `card` 16 | S `message_corner_radius` 18, T `bubbleRadius` 17; 16 is inside that band |
+| Message bubble | `card` 10 | S `message_corner_radius` 18, T `bubbleRadius` 17; 16 is inside that band |
 | Nested shapes | inner radius = outer radius minus the padding between them, floored at `sm` | M3 |
 | **lint** | a border radius literal must be on the scale or half the element's `width`/`height` | |
 
 ## Shape and colour language
 
-One family for the whole app, taken from the three pieces Zhafron approved on 28 Nov 2026 (ZHA-8126): the glass capsule tab bar, the pills, and the chat composer capsule. Those three keep their shape and colours; every other control follows them. Before this section the FAB was the only floating control with corners, and the send, mic and FAB buttons were the only solid `#441D65` / `#9358C7` fills next to translucent glass; Zhafron flagged both the shape and the purple.
+Kaitech Teduh (ZHA-9236, from the Kaitim Android design file) replaces the capsule family below wherever the two differ: the tab bar is a flat bar with pill indicators, buttons, chips, fields and cards use `radius.card` 10, the FAB is a solid primary rectangle with 16 dp corners and a label, and glass stays only on the chat composer. The screens move to it one by one in the tasks after ZHA-9236; the rest of this section describes the family it replaces. It was taken from the three pieces Zhafron approved on 28 Nov 2026 (ZHA-8126): the glass capsule tab bar, the pills, and the chat composer capsule. Those three keep their shape and colours; every other control follows them. Before this section the FAB was the only floating control with corners, and the send, mic and FAB buttons were the only solid `#441D65` / `#9358C7` fills next to translucent glass; Zhafron flagged both the shape and the purple.
 
 ### Shape
 
@@ -75,7 +74,7 @@ The M3 FAB keeps a rounded-square container (m3.material.io/components/floating-
 
 | Rule | Value | Reference |
 |---|---|---|
-| Floating controls | the tab bar's glass: `GlassCapsule` with `useGlassShadow`; FAB and lock pill `thick`, composer buttons the composer's own thickness | `PillBar.android.tsx`, `Controls.tsx` |
+| Floating controls | the composer's glass: `GlassCapsule` with `useGlassShadow`; lock pill `thick`, composer buttons the composer's own thickness; the FAB is solid primary | `Controls.tsx`, `Fab.tsx` |
 | Solid fallback | under Reduce Transparency or high contrast `GlassCapsule` draws its `solid` style: `surfaceContainer` (Android) or `surface` (iOS) with the same 1 dp glass edge (`glassMaterial(...).edge`), so high contrast never gets a weaker edge than glass; never a coloured fill | `glass.ts` |
 | Glass edge | `stroke.thin` in `lineStrong` on both platforms: 1.56 light / 2.12 dark against `canvas`, 1.18 / 1.56 against the glass body. `line` (Android before ZHA-8169) was 1.11 against the dark body, so the tab bar and FAB had no visible edge | `glassMaterial.ts` |
 | Glass inside glass | not allowed: a control inside a glass capsule is an icon on that capsule, not a second blur | |
@@ -136,8 +135,8 @@ Contrast of the roles, from the WCAG formula on the tokens. Glass is the `glass`
 | Border on any curved edge (radius above 0): cards, chips, bubbles, pills, fields | `stroke.thin` (1 dp rounded to the pixel, 2 px on the Mblu 21), never a one-pixel line | Z2: WhatsApp's unselected chip outline is 2 px at 1.70 px per dp (about 1 dp) and reads smooth; Z3: the Kaitech Tiket card outline is a single pixel (row 283 of `bd04be99`, one pixel at `#323136` between two background pixels), which aliases on the curve; ZHA-8109 moved every curved border to `stroke.thin` and proved it on the Mblu 21 |
 | Straight full-width divider (list separators, app bar bottom) | `stroke.hairline` (one pixel) allowed | S and T draw 1 px separators |
 | Selected, focused or error outline | 2 | M3 outlined text field; `TextField.android.tsx` |
-| Keyboard focus ring | 3, offset 2 | M3 focus indicator; `PillBar.android.tsx` |
-| Badge edge against the bar | 2 | `PillBadge.tsx` |
+| Keyboard focus ring | 3, offset 2 | M3 focus indicator; `NavRail.android.tsx` |
+| Badge edge against the bar | 2 | `TabBadge.tsx` |
 | **lint** | `StyleSheet.hairlineWidth` outside `src/theme`, or `stroke.hairline` in a style object that also sets a border radius, fails lint (`no-restricted-syntax`, ZHA-8109) | |
 
 ## Typography
@@ -170,21 +169,21 @@ Text goes through `<Text variant>` (`src/ui/Text.tsx`); `type` in `src/theme/ind
 
 | Layer | Light / dark | Elevation (Android) | Reference |
 |---|---|---|---|
-| canvas (screen background) | `#F4F4F5` / `#100F11` | 0 | tokens |
-| surface (cards, sheets, bubbles from others) | `#FFFFFF` / `#1C1B1F` | 0; separation by tone and a 1 dp `line` border | M3 level 0 to 1 |
-| surface2 (chips, wells, pressed rows) | `#EFEFF1` / `#28272B` | 0 | tokens |
-| navigation bar | `surfaceContainer` | 3 | M3 navigation bar level 2; `PillBar.android.tsx` |
-| FAB | glass, as the navigation bar | 3, as the navigation bar | [Material](#material); replaces M3 FAB level 3 |
+| canvas (screen background) | `#F3F1F6` / `#17131E` | 0 | Teduh tokens |
+| surface (cards, sheets, bubbles from others) | `#FBFAFC` / `#1F1A27` | 0; separation by tone and a 1 dp `line` border | M3 level 0 to 1 |
+| surface2 (chips, wells, pressed rows) | `#ECE9F0` / `#2A2433` | 0 | Teduh tokens |
+| navigation bar | `surface` with a 1 dp `line` top edge | 0 | Kaitim design; `NavBar.tsx` |
+| FAB | `primary` | 3 | `Fab.tsx` |
 | bottom sheet | surface plus scrim | 1 | M3 |
 | dialog | surface plus scrim | 6 | M3 level 3 |
-| scrim | `#00000073` / `#0000009E` | | tokens |
+| scrim | `#2A213466` / `#00000080` | | Teduh tokens |
 
 | Rule | Value | Reference |
 |---|---|---|
 | Allowed elevations | 0, 1, 3, 6, 8, 12 | M3 levels 0 to 5 |
 | Stacking order | `zIndex`, not elevation; elevation above 12 draws a heavy shadow on Android | |
-| Adjacent surfaces | each step differs by at least 1.10:1 luminance in both themes | today canvas to surface 1.10 / 1.12, surface to surface2 1.15 / 1.15 |
-| iOS shadow | one recipe: `0 6 20 -4`, black at 18% light / 45% dark | `glassMaterial.ts`; `PillBar.tsx` uses a second recipe (0, 6, blur 16, 12% / 45%) and is an audit item |
+| Adjacent surfaces | each step differs by at least 1.10:1 luminance in both themes, or carries a full 1 dp `line` edge where the Kaitim design keeps the two tones close | Teduh (ZHA-9236): canvas to surface 1.08 / 1.08 (the design separates a card by its 10 dp corner and 1 dp `line` edge, not by tone), surface to surface2 1.15 / 1.13 |
+| iOS shadow | one recipe: `0 6 20 -4`, black at 18% light / 45% dark | `glassMaterial.ts`; the removed pill tab bar used a second recipe (0, 6, blur 16, 12% / 45%) |
 | Cards | a card only where the item is a separate object; never a card inside a card; no coloured stripe on one side | ZHA-8110 design rules |
 | **lint** | elevation literals off the levels; colour literals outside `src/theme` except the wallpaper and icon mask files | |
 
@@ -262,16 +261,16 @@ White on `danger` is 4.23 light and 3.15 dark, so it stays behind icons only (ca
 
 | Rule | Value | Reference |
 |---|---|---|
-| Reach | 48 on Android, 44 on iOS; the visible shape may be smaller, `hitSlop` or `reach()` makes up the rest | M3; Apple HIG; W 2.5.8 floor 24 |
+| Reach | 48 on both platforms (`touch.min`); the visible shape may be smaller, `hitSlop` or `reach()` makes up the rest | M3; the design brief of ZHA-9236; W 2.5.8 floor 24 |
 | Space between targets | 8, or their reaches must not overlap | M3 |
-| Chips | 32 to 36 visible, reach to 48 | M3 filter chip 32; Z2 WhatsApp chips 31 to 32 dp; ours are 36 (`chipHeight`), which passes; the reach stops at 44 through `touchTarget`, the gap below |
+| Chips | 32 to 36 visible, reach to 48 | M3 filter chip 32; Z2 WhatsApp chips 31 to 32 dp; ours are 36 (`chipHeight`), which passes; the reach goes to 48 through `touchTarget` |
 | List rows | 72 minimum for two-line rows | Z1 WhatsApp row pitch 130 px = 76 dp; T `heightDefault` 70 plus separator; ours 76 |
 | Search field | 48 | Z2 WhatsApp 48 dp |
 | FAB | 56, circle | Z1 WhatsApp 55 dp; ours 56 (Z3); shape in [Shape](#shape) |
 
-`touchTarget` in `src/ui/touch.ts` is 44 on both platforms, so `reach()` stops at 44 on Android. That is a token-rooted gap against the 48 dp Android rule; the audit measures which controls end below 48 before the value changes. `platformReach` (48 on Android, 44 on iOS) is the reach of the controls already moved to the rule: the emoji, sticker and GIF tabs, the emoji category tabs and the GIF category chips of the composer panel take it as the last argument of `reach()` or `reachBelow()` (ZHA-8171).
+`touchTarget` in `src/ui/touch.ts` reads `touch.min` (48) from the theme on both platforms since ZHA-9236, so `reach()`, `reachBelow()` and every control sized by `touchTarget` reach 48; until then it was 44 and only the composer panel tabs and chips took 48 through `platformReach`, which is gone (ZHA-8171).
 
-`hitSlop` is not a reliable reach next to an edge or a sibling. Measured by tapping on the Mblu 21 (ZHA-8448): the 28 dp remove button of the caption strip with `reach(28)` answered only on about 28 x 35 dp, because the strip's `ScrollView` cut the slop above and beside it and taps in the slop on the tile side went to the tile. When a reach would cross a clipping ancestor or overlap a sibling, make the `Pressable` itself `platformReach` square and draw the smaller shape inside it, as `CaptionStrip` does.
+`hitSlop` is not a reliable reach next to an edge or a sibling. Measured by tapping on the Mblu 21 (ZHA-8448): the 28 dp remove button of the caption strip with `reach(28)` answered only on about 28 x 35 dp, because the strip's `ScrollView` cut the slop above and beside it and taps in the slop on the tile side went to the tile. When a reach would cross a clipping ancestor or overlap a sibling, make the `Pressable` itself `touchTarget` square and draw the smaller shape inside it, as `CaptionStrip` does.
 
 ## Measured today
 

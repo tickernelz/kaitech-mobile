@@ -15,7 +15,7 @@ import { MediaPreview } from './Preview';
 import { GifCell } from './StickerCell';
 import { PanelState, Skeleton } from './states';
 import { problemOf } from './logic';
-import { platformReach, touchTarget } from '../../../../../ui/touch';
+import { touchTarget } from '../../../../../ui/touch';
 
 export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: string; onPick: (gif: GifMedia) => void; onSearching: (searching: boolean) => void }) {
   const { t } = useTranslation('chat');
@@ -63,12 +63,12 @@ export function GifTab({ initialQuery, onPick, onSearching }: { initialQuery: st
         testID="gif-search"
       />
       {!query.trim() ? (
-        <ChipRow inset={space.sm} reach={platformReach} role="tablist" style={styles.bar} testID="gif-chips">
-          <FilterChip reach={platformReach} label={t('panel.trending')} selected={!category} onPress={() => setCategory(null)} testID="gif-chip-trending" />
+        <ChipRow inset={space.sm} reach={touchTarget} role="tablist" style={styles.bar} testID="gif-chips">
+          <FilterChip reach={touchTarget} label={t('panel.trending')} selected={!category} onPress={() => setCategory(null)} testID="gif-chip-trending" />
           {categories.map((item) => (
             <FilterChip
               key={item.query}
-              reach={platformReach}
+              reach={touchTarget}
               label={item.name}
               lead={item.preview?.url ? <Image source={{ uri: item.preview.url }} cachePolicy="memory" style={styles.thumb} accessible={false} /> : null}
               selected={category?.query === item.query}

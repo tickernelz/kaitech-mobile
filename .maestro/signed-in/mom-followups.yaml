@@ -13,8 +13,10 @@ onFlowStart:
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow: ../shared/pick-test-programme.yaml
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
 - extendedWaitUntil:
     visible:
       id: mom-record
@@ -203,8 +205,10 @@ onFlowStart:
     commands:
       - tapOn:
           id: header-back
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
 - repeat:
     while:
       notVisible:

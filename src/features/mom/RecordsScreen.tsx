@@ -10,7 +10,7 @@ import { readableWidth } from '../../layout/windowClass';
 import { space, useTheme } from '../../theme';
 import { SearchField } from '../../ui/SearchField';
 import { PushHeader } from '../../ui/PushHeader';
-import { StateView } from '../discovery/ui';
+import { StateView } from '../../ui/Blocks';
 import { ChoiceRow } from './followupParts';
 import { Line, SmallButton } from './parts';
 import { recordPage, type RecordKind } from './records';

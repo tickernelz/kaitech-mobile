@@ -7,7 +7,7 @@ name: Internal account - no Users entry in Settings
       id: tab-chat
     timeout: 30000
 - assertVisible:
-    id: tab-button-mom
+    id: tab-button-work
 - assertNotVisible:
     id: tab-button-home
 - tapOn:

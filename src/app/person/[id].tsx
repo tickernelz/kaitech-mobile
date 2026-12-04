@@ -7,7 +7,7 @@ import { useSession } from '../../auth/session';
 import { useCan } from '../../auth/useAccess';
 import { Avatar } from '../../features/chat/ui/Avatar';
 import { idParam } from '../../features/discovery/params';
-import { StateView, useErrorText } from '../../features/discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { chatWith, openChat, personCard, type Presence } from '../../features/people/card';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { RowIcon } from '../../ui/RowIcon';

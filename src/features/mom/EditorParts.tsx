@@ -10,7 +10,7 @@ import { Check, Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, StateView } from '../discovery/ui';
+import { Card, StateView } from '../../ui/Blocks';
 import { applyDoubts, editor, mapSpeakers, setSpeakerPerson, settleDoubt, speakerMappings, undoRelabel, validateSpeaker, type EditorSpeaker, type EditorView } from './editor';
 import { editorKey, useEditorRun } from './EditorScreen';
 import { MoreSheet } from './MoreSheet';

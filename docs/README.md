@@ -10,6 +10,7 @@
 | [App identity](app-identity.md) | application ids, certificate fingerprint, `assetlinks.json` |
 | [Branding](branding.md) | logo source, app icon, adaptive and themed icons, iOS Icon Composer package, splash, regenerating the assets |
 | [Reference screens](screens/README.md) | how the main screens look on the test phone at the latest release, light and dark, and how to refresh them |
+| [Design index](design/screens.md) | every page, section and frame of the Kaitim Android design file with size and node id; tokens in `src/theme/kaitech.json` |
 | [Design quality](design-quality.md) | measurable visual rules: spacing, radius, line width, type, surfaces, icons, states, motion, contrast, touch targets, and today's violation counts |
 | [Development](development.md) | setup and commands, languages, sign-in, icons and splash |
 | [CI](ci.md) | workflows, artifacts, fast path and cache, performance gate, release steps, GitHub secrets |

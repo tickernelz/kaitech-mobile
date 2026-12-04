@@ -16,7 +16,7 @@ export function glassMaterial(scheme: Scheme, thickness: Thickness = 'regular', 
   const colors = colorsFor(scheme);
   const material = materialColors(scheme);
   const android = os === 'android';
-  const white = colorsFor('light').surface;
+  const white = colorsFor('light').onFill;
   return {
     tint: `${android ? material.surfaceContainerHighest : colors.glass}${body[thickness][scheme]}`,
     edge: colors.lineStrong,

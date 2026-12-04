@@ -22,7 +22,7 @@ import { Icon, type IconName } from '../../ui/icons';
 import { setDailyBriefing, type Briefing, type BriefingItem } from '../discovery/api';
 import { parseServerDate } from '../discovery/dates';
 import { openConversation, rememberProgramme } from '../discovery/store';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { offersDaily } from './rules';
 
 type Filter = 'waiting' | 'all';
@@ -42,7 +42,7 @@ export function DiscoveryActivities({
   sources,
 }: {
   items: Resource<Briefing>;
-  sources: ReactNode;
+  sources?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -103,8 +103,12 @@ export function DiscoveryActivities({
       ListHeaderComponent={
         <View style={styles.head}>
           <ChipRow inset={space.lg} testID="activity-filter">
-            <ChipGroup testID="activity-sources">{sources}</ChipGroup>
-            <ChipSeparator />
+            {sources ? (
+              <>
+                <ChipGroup testID="activity-sources">{sources}</ChipGroup>
+                <ChipSeparator />
+              </>
+            ) : null}
             <ChipGroup testID="activity-filters">
               {filters.map((key) => (
                 <FilterChip key={key} label={t(`activity.${key}`)} selected={key === filter} onPress={() => setFilter(key)} testID={`activity-filter-${key}`} />

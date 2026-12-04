@@ -10,7 +10,7 @@ import type { DirectoryPerson } from '../../directory';
 import { loadDirectory, openChatWith } from '../../newConversation';
 import { failureText } from '../actions/failure';
 import { Avatar } from '../Avatar';
-import { StateView } from '../../../discovery/ui';
+import { StateView } from '../../../../ui/Blocks';
 
 export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpen: (id: number) => void }) {
   const { t } = useTranslation('chat');

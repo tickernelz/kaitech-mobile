@@ -21,7 +21,7 @@ import { findingTone, FindingView } from './FindingView';
 import { PushHeader } from '../../ui/PushHeader';
 import { sourceIcon, sourceLabelKey } from './sources';
 import { Icon } from '../../ui/icons';
-import { Chip, Segmented, StateView } from './ui';
+import { Chip, Segmented, StateView } from '../../ui/Blocks';
 
 type View_ = 'findings' | 'evidence';
 

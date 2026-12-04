@@ -18,7 +18,7 @@ import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import {
   correct,
   editor,

@@ -8,8 +8,10 @@ name: Coworker quick replies - a kt-block reply is drawn as buttons and a tap se
       id: welcome-sign-in
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: programme-summary

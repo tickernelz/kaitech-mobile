@@ -7,7 +7,7 @@ import { useSession } from '../../auth/session';
 import { apiKeyDurations, apiKeyFrom, apiKeys, makeApiKey, openApiKey, removeApiKey, type ApiKey } from '../../features/account/security';
 import { parseServerDate } from '../../features/discovery/dates';
 import { useIdentity } from '../../features/account/useIdentity';
-import { StateView, useErrorText } from '../../features/discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { useFormatters } from '../../i18n';
 import { teamOnly } from '../../screens/Gate';
 import { SettingsPage } from '../../screens/SettingsPage';

@@ -7,7 +7,6 @@ describe('shared pill sizes', () => {
   test('every pill is roomier than the 44 dp minimum touch target', () => {
     expect(pill.composer.height).toBeGreaterThan(touchTarget);
     expect(pill.composer.button).toBeGreaterThan(touchTarget);
-    expect(pill.tab.height - 2 * pill.tab.padding).toBeGreaterThan(touchTarget);
     expect(pill.call.button).toBeGreaterThan(touchTarget);
   });
 

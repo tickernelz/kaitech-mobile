@@ -1,8 +1,10 @@
 appId: io.kaitech.mobile
 name: Make the seeded test programme the current one, from the MoM record setup
 ---
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: open-work-module.yaml
+    env:
+      MODULE: mom
 - extendedWaitUntil:
     visible:
       id: mom-record

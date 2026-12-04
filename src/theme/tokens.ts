@@ -1,55 +1,52 @@
-import { PixelRatio, Platform, StyleSheet } from 'react-native';
+import { PixelRatio, Platform, StyleSheet, type TextStyle } from 'react-native';
+import kaitech from './kaitech.json';
 
 export type Scheme = 'light' | 'dark';
 
-const accents = {
-  android: {
-    primary: ['#705289', '#DDB9F8'],
-    primaryPressed: ['#7E6395', '#CDAAE8'],
-    onPrimary: ['#FFFFFF', '#3F2358'],
-    link: ['#705289', '#DDB9F8'],
-  },
-  ios: {
-    primary: ['#5F2E91', '#C4A8EE'],
-    primaryPressed: ['#5F2E91', '#C4A8EE'],
-    onPrimary: ['#FFFFFF', '#151418'],
-    link: ['#5F2E91', '#C4A8EE'],
-  },
-} as const;
+const design = kaitech.colors;
+
+function teduh(name: keyof typeof design): readonly [string, string] {
+  return [design[name].teduhLight, design[name].teduhDark];
+}
+
+export const corrections = { inkFaint: { dark: '#9D95A8' }, danger: { dark: '#D2332F' } } as const;
 
 const pairs = {
-  canvas: ['#F4F4F5', '#100F11'],
-  surface: ['#FFFFFF', '#1C1B1F'],
-  surface2: ['#EFEFF1', '#28272B'],
-  glass: ['#D5D1DF', '#343238'],
-  line: ['#E2E1E5', '#343238'],
-  lineStrong: ['#C6C5CA', '#4A4850'],
-  edge: ['#7F7D85', '#85838B'],
-  ink: ['#151418', '#F1F0F3'],
-  inkSoft: ['#55535B', '#B6B4BB'],
-  inkFaint: ['#67656D', '#95939B'],
-  ...accents[Platform.OS === 'android' ? 'android' : 'ios'],
+  canvas: teduh('canvas'),
+  surface: teduh('surface'),
+  surface2: teduh('surface2'),
+  glass: ['#DCD6E4', '#342D3E'],
+  line: teduh('line'),
+  lineStrong: ['#C9C3D0', '#4A4356'],
+  edge: ['#7F7788', '#8A8296'],
+  ink: teduh('ink'),
+  inkSoft: teduh('inkSoft'),
+  inkFaint: [design.inkFaint.teduhLight, corrections.inkFaint.dark],
+  primary: teduh('primary'),
+  primaryPressed: ['#5A2C82', '#A98DC6'],
+  onPrimary: teduh('onPrimary'),
+  link: teduh('primary'),
   onFill: ['#FFFFFF', '#FFFFFF'],
-  onDanger: ['#FFFFFF', '#100F11'],
-  select: ['#EDE7F5', '#2D2739'],
-  selectInk: ['#2B1542', '#EEE9F6'],
-  focus: ['#7A4DB0', '#A889DC'],
-  ok: ['#2A9754', '#4DBF74'],
-  okInk: ['#0D6332', '#7FDC9A'],
-  okBand: ['#DCF7E2', '#15291B'],
-  warnInk: ['#7D4A07', '#FAC871'],
-  warnBand: ['#FFEECB', '#33260F'],
-  danger: ['#E5383B', '#F75D59'],
-  dangerInk: ['#B91C1E', '#FF9E96'],
-  dangerBand: ['#FFE7E6', '#3D1C1B'],
+  onDanger: teduh('onDanger'),
+  select: teduh('select'),
+  selectInk: teduh('selectInk'),
+  focus: teduh('primaryDot'),
+  ok: teduh('ok'),
+  okInk: teduh('okInk'),
+  okBand: teduh('okBand'),
+  warnInk: teduh('warnInk'),
+  warnBand: teduh('warnBand'),
+  danger: [design.danger.teduhLight, corrections.danger.dark],
+  dangerInk: teduh('dangerInk'),
+  dangerBand: teduh('dangerBand'),
   infoInk: ['#225899', '#9DC7FE'],
   infoBand: ['#E4F0FF', '#16273A'],
-  wordmark: ['#200C30', '#F1F0F3'],
-  scrim: ['#00000073', '#0000009E'],
+  wordmark: ['#200C30', design.ink.teduhDark],
+  scrim: teduh('scrim'),
   stage: ['#000000', '#000000'],
   onStage: ['#FFFFFF', '#FFFFFF'],
   stageScrim: ['#0000008C', '#0000008C'],
-} as const;
+} as const satisfies Record<string, readonly [string, string]>;
 
 export type ColorName = keyof typeof pairs;
 export type Colors = Record<ColorName, string>;
@@ -91,5 +88,39 @@ export const stroke = { hairline: StyleSheet.hairlineWidth, thin: PixelRatio.rou
 
 export const disabledOpacity = 0.38;
 
-export const radius =
-  Platform.OS === 'android' ? ({ sm: 8, md: 12, card: 16, field: 14, sheet: 28, pill: 999 } as const) : ({ sm: 6, md: 10, card: 16, field: 14, sheet: 28, pill: 999 } as const);
+export const radius = { sm: 6, md: 8, card: 10, field: 10, fab: 16, sheet: 28, pill: 999 } as const;
+
+export const elevation = { flat: 0, raised: 1, floating: 3 } as const;
+
+export const touch = { min: 48 } as const;
+
+type DesignText = (typeof kaitech.text)[keyof typeof kaitech.text];
+
+const bundledFaces: Partial<Record<string, string>> = { '600': 'SemiBold', '700': 'Bold', '800': 'ExtraBold' };
+
+function face({ fontWeight, fontSize, lineHeight }: DesignText): TextStyle & { fontSize: number; lineHeight: number } {
+  const weight = fontWeight as NonNullable<TextStyle['fontWeight']>;
+  const bundled = bundledFaces[fontWeight];
+  const family: TextStyle = !bundled
+    ? { fontWeight: weight }
+    : Platform.OS === 'ios'
+      ? { fontFamily: `PlusJakartaSans-${bundled}` }
+      : { fontFamily: 'Plus Jakarta Sans', fontWeight: weight };
+  return { ...family, fontSize, lineHeight };
+}
+
+const text = kaitech.text;
+
+export const type = {
+  timer: face(text.timer),
+  display: face(text.stat),
+  hero: face(text.hero),
+  title: face(text.bar),
+  headline: face(text.title),
+  row: face(text.row),
+  body: face(text.body),
+  button: face(text.label),
+  callout: face(text.small),
+  footnote: face(text.meta),
+  label: face(text.cap),
+} satisfies Record<string, TextStyle>;

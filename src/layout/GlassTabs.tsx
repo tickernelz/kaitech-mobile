@@ -11,9 +11,8 @@ import { useTabCounts } from './useTabCounts';
 const glyphs: Record<TabName, { default: ImageSourcePropType; selected: ImageSourcePropType }> = {
   home: { default: require('../../assets/tabs/home-line.png'), selected: require('../../assets/tabs/home-fill.png') },
   chat: { default: require('../../assets/tabs/chat-line.png'), selected: require('../../assets/tabs/chat-fill.png') },
-  discovery: { default: require('../../assets/tabs/discovery-line.png'), selected: require('../../assets/tabs/discovery-fill.png') },
-  mom: { default: require('../../assets/tabs/mom-line.png'), selected: require('../../assets/tabs/mom-fill.png') },
-  activity: { default: require('../../assets/tabs/activity-line.png'), selected: require('../../assets/tabs/activity-fill.png') },
+  tasks: { default: require('../../assets/tabs/tasks-line.png'), selected: require('../../assets/tabs/tasks-fill.png') },
+  work: { default: require('../../assets/tabs/work-line.png'), selected: require('../../assets/tabs/work-fill.png') },
 };
 
 const brand = DynamicColorIOS({ light: colorsFor('light').primary, dark: colorsFor('dark').primary });

@@ -12,8 +12,10 @@ onFlowStart:
       id: welcome-sign-in
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: programme-summary
@@ -183,9 +185,9 @@ onFlowStart:
 - tapOn:
     id: search-close
 - tapOn:
-    id: tab-button-activity
+    id: tab-button-tasks
 - tapOn:
-    id: activity-source-discovery
+    id: tab-button-home
 - extendedWaitUntil:
     visible:
       id: (activity-.*-[0-9]+|activity-empty)

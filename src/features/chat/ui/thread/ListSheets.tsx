@@ -16,7 +16,7 @@ import { useOpenAttachment } from '../useOpenAttachment';
 import { failureText } from '../actions/failure';
 import { confirm } from '../../../../ui/dialog';
 import type { IconName } from '../../../../ui/icons';
-import { StateView } from '../../../discovery/ui';
+import { StateView } from '../../../../ui/Blocks';
 
 function useLoad<T>(load: (channelId: number) => Promise<Result<T>>, channelId: number) {
   const [result, setResult] = useState<Result<T> | null>(null);

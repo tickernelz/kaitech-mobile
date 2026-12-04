@@ -49,8 +49,10 @@ onFlowStart:
     notVisible:
       id: row-sheet
     timeout: 10000
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: tab-discovery
@@ -59,8 +61,10 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: g3-discovery-${APPEARANCE}
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
 - extendedWaitUntil:
     visible:
       id: tab-mom
@@ -70,10 +74,10 @@ onFlowStart:
     env:
       SCREEN: g4-mom-${APPEARANCE}
 - tapOn:
-    id: tab-button-activity
+    id: tab-button-tasks
 - extendedWaitUntil:
     visible:
-      id: tab-activity
+      id: tab-tasks
     timeout: 30000
 - runFlow:
     file: ../shared/screenshot.yaml

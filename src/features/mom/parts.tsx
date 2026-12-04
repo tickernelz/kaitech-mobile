@@ -9,7 +9,7 @@ import { Icon, type IconName } from '../../ui/icons';
 import type { RowBind } from '../../ui/RowActions';
 import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
-import { Chip } from '../discovery/ui';
+import { Chip } from '../../ui/Blocks';
 import type { MeetingRow } from './api';
 import { clock, useRecorderClock, type Recording } from './recorder';
 import { isPending, sentBytes, type Upload } from './upload';

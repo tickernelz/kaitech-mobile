@@ -17,7 +17,7 @@ import { putAwayConversation, renameConversation, type Conversation } from './ap
 import { parseServerDate } from './dates';
 import { PushHeader } from '../../ui/PushHeader';
 import { openConversation, useOpenConversation } from './store';
-import { StateView } from './ui';
+import { StateView } from '../../ui/Blocks';
 import { useLatestConversation } from './useLatestConversation';
 
 export function ConversationsScreen({ programme }: { programme: number }) {

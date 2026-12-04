@@ -13,7 +13,7 @@ import { Icon } from '../../ui/icons';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { PushHeader } from '../../ui/PushHeader';
-import { Chip, StateView } from '../discovery/ui';
+import { Chip, StateView } from '../../ui/Blocks';
 import { getViews, loadAction, readGroups, searchRecords, specOf, type Fields, type Group, type RecordValues, type Spec, type WindowAction } from './api';
 import { andDomains, defaultFilters, filtersDomain, textDomain } from './domain';
 import { contextOf, domainOf, textOfValue, visible, scopeOf } from './model';

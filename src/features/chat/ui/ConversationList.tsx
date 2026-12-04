@@ -40,7 +40,7 @@ import { TicketsSheet } from './coworker/Tickets';
 import { ChatShortcuts } from './ChatShortcuts';
 import { chatRow } from './chatRow';
 import { ChipRow, FilterChip } from '../../../ui/Chips';
-import { StateView } from '../../discovery/ui';
+import { StateView } from '../../../ui/Blocks';
 
 const badgeEnter = FadeIn.duration(duration.quick);
 const listEnter = FadeIn.duration(duration.base);

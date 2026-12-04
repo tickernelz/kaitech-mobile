@@ -9,7 +9,7 @@ import { radius, space, stroke, useTheme } from '../../theme';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, Chip, Segmented, StateView } from '../discovery/ui';
+import { Card, Chip, Segmented, StateView } from '../../ui/Blocks';
 import { minutesDetail, secondsOf, transcript, type Detail, type Item } from './api';
 import { FinalPanel } from './FinalPanel';
 import { MeetingMenu } from './MeetingMenu';

@@ -1,7 +1,7 @@
-import { Platform, type Insets, type ViewStyle } from 'react-native';
+import type { Insets, ViewStyle } from 'react-native';
+import { touch } from '../theme/tokens';
 
-export const touchTarget = 44;
-export const platformReach = Platform.OS === 'android' ? 48 : 44;
+export const touchTarget = touch.min;
 
 export function shortfall(size: number, target: number = touchTarget): number {
   return Math.max(0, Math.ceil((target - size) / 2));

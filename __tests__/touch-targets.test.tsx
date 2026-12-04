@@ -42,22 +42,23 @@ describe('a settings switch row', () => {
 });
 
 describe('touch reach', () => {
-  test('a control shorter than 44 dp is reached evenly on both sides', () => {
-    expect(shortfall(36)).toBe(4);
-    expect(reach(32, 36)).toEqual({ top: 6, bottom: 6, left: 4, right: 4 });
+  test('a control shorter than 48 dp is reached evenly on both sides', () => {
+    expect(touchTarget).toBe(48);
+    expect(shortfall(36)).toBe(6);
+    expect(reach(32, 36)).toEqual({ top: 8, bottom: 8, left: 6, right: 6 });
     expect(32 + 2 * shortfall(32)).toBeGreaterThanOrEqual(touchTarget);
     expect(27 + 2 * shortfall(27)).toBeGreaterThanOrEqual(touchTarget);
   });
 
   test('a control right under another one reaches up only to the gap and takes the rest below', () => {
-    expect(reachBelow(32, 4)).toEqual({ top: 4, bottom: 8, left: 0, right: 0 });
-    expect(reachBelow(44, 4)).toEqual({ top: 4, bottom: 0, left: 0, right: 0 });
+    expect(reachBelow(32, 4)).toEqual({ top: 4, bottom: 12, left: 0, right: 0 });
+    expect(reachBelow(48, 4)).toEqual({ top: 4, bottom: 0, left: 0, right: 0 });
     expect(reachBelow(32, 4, 48)).toEqual({ top: 4, bottom: 12, left: 0, right: 0 });
     expect(reach(40, 64, 48)).toEqual({ top: 4, bottom: 4, left: 0, right: 0 });
   });
 
-  test('a control already 44 dp or larger gets no extra reach', () => {
-    expect(reach(44)).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+  test('a control already 48 dp or larger gets no extra reach', () => {
+    expect(reach(48)).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
     expect(reach(60, 120)).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
   });
 });

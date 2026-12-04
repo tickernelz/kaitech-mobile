@@ -41,7 +41,7 @@ jest.mock('../src/features/discovery/api', () => ({ briefing: jest.fn() }));
 
 require('../src/i18n');
 const i18n = require('../src/i18n').default as typeof import('../src/i18n').default;
-const { ActivityScreen } = require('../src/features/activity/ActivityScreen') as typeof import('../src/features/activity/ActivityScreen');
+const { TasksScreen } = require('../src/features/activity/TasksScreen') as typeof import('../src/features/activity/TasksScreen');
 const { ChatHome } = require('../src/features/chat/ui/ChatHome') as typeof import('../src/features/chat/ui/ChatHome');
 const { ClientHome } = require('../src/features/client/ClientHome') as typeof import('../src/features/client/ClientHome');
 const { TopAppBar } = require('../src/ui/AppBar') as typeof import('../src/ui/AppBar');
@@ -60,10 +60,10 @@ describe('top app bar', () => {
   test('a tab screen has one title, and it sits in the bar row with Search and the profile avatar', async () => {
     await render(
       <SafeAreaProvider initialMetrics={{ frame, insets }}>
-        <ActivityScreen />
+        <TasksScreen />
       </SafeAreaProvider>,
     );
-    const title = i18n.t('tabs.activity');
+    const title = i18n.t('tabs.tasks');
     const headers = screen.getAllByRole('header', { name: title });
     expect(headers).toHaveLength(1);
 
@@ -71,7 +71,7 @@ describe('top app bar', () => {
     expect(within(bar).getByRole('header')).toBe(headers[0]);
     expect(within(bar).getByTestId('open-search')).toBeTruthy();
     expect(within(bar).getByTestId('open-settings')).toBeTruthy();
-    expect(style('app-bar')).toMatchObject({ flexDirection: 'row', alignItems: 'center', height: 64 });
+    expect(style('app-bar')).toMatchObject({ flexDirection: 'row', alignItems: 'center', height: 56 });
     expect(style('app-bar').position).toBeUndefined();
     expect(within(screen.getByTestId('app-bar-surface')).getByTestId('app-bar')).toBe(bar);
     expect(style('app-bar-title').opacity ?? 1).toBe(1);
@@ -81,13 +81,13 @@ describe('top app bar', () => {
   test('the bar surface reaches under the status bar, so both bands share one colour, and the screen adds no second top inset', async () => {
     await render(
       <SafeAreaProvider initialMetrics={{ frame, insets }}>
-        <ActivityScreen />
+        <TasksScreen />
       </SafeAreaProvider>,
     );
     expect(style('app-bar-surface').paddingTop).toBe(insets.top);
     expect(style('app-bar-surface').backgroundColor).toBeTruthy();
     expect(style('app-bar').backgroundColor).toBeUndefined();
-    expect(screen.getByTestId('tab-activity').props.edges.top).toBe('off');
+    expect(screen.getByTestId('tab-tasks').props.edges.top).toBe('off');
   });
 
   test('the Chat tab leaves the top inset to its bar as well', async () => {

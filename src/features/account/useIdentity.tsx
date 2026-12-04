@@ -8,7 +8,7 @@ import { Button } from '../../ui/Button';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { useErrorText } from '../discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { confirmIdentity, identityOf, type Step } from './security';
 
 type Pending = { checkId: number; resume: (result: unknown) => void; cancel: () => void };

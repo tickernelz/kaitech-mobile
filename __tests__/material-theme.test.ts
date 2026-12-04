@@ -33,16 +33,21 @@ const pairs: [MaterialRole, MaterialRole][] = [
 ];
 
 describe('Material 3 colour roles', () => {
-  test.each(schemes)('%s: the accent roles come from the Kaitech seed, and Android tokens draw with them', (scheme) => {
+  test.each(schemes)('%s: Material accent roles draw with the Kaitech Teduh tokens on both platforms', (scheme) => {
     expect(seedColor).toBe('#441D65');
     const roles = materialColors(scheme);
-    for (const role of ['primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'inversePrimary', 'surfaceTint'] as const) expect(roles[role]).toBe(seedPalettes[scheme][role]);
-    jest.isolateModules(() => {
-      const { Platform } = require('react-native') as typeof import('react-native');
-      Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
-      const android = (require('../src/theme/tokens') as typeof import('../src/theme/tokens')).colorsFor(scheme);
-      expect([android.primary, android.onPrimary, android.link]).toEqual([roles.primary, roles.onPrimary, roles.primary]);
-    });
+    const colors = colorsFor(scheme);
+    expect([roles.primary, roles.onPrimary, roles.surfaceTint]).toEqual([colors.primary, colors.onPrimary, colors.primary]);
+    expect([roles.primaryContainer, roles.onPrimaryContainer]).toEqual([colors.select, colors.selectInk]);
+    expect(roles.inversePrimary).toBe(seedPalettes[scheme].inversePrimary);
+    for (const os of ['android', 'ios']) {
+      jest.isolateModules(() => {
+        const { Platform } = require('react-native') as typeof import('react-native');
+        Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
+        const drawn = (require('../src/theme/tokens') as typeof import('../src/theme/tokens')).colorsFor(scheme);
+        expect([drawn.primary, drawn.onPrimary, drawn.link]).toEqual([colors.primary, colors.onPrimary, colors.primary]);
+      });
+    }
   });
 
   test.each(schemes)('%s: surfaces and error stay on the Kaitech tokens', (scheme) => {
@@ -63,14 +68,17 @@ describe('Material 3 colour roles', () => {
     expect(failing).toEqual([]);
   });
 
-  test('Android titles keep Plus Jakarta Sans while body text takes the M3 scale', () => {
+  test.each(['android', 'ios'])('%s: the type scale is the Kaitim text styles, bold faces in Plus Jakarta Sans and regular text in the system face', (os) => {
     jest.isolateModules(() => {
       const { Platform } = require('react-native') as typeof import('react-native');
-      Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+      Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
       const { type } = require('../src/theme') as typeof import('../src/theme');
-      expect(type.display.fontFamily).toBe('Plus Jakarta Sans');
-      expect(type.title.fontFamily).toBe('Plus Jakarta Sans');
-      expect(type.body).toMatchObject({ fontSize: 16, lineHeight: 24 });
+      const kaitech = require('../src/theme/kaitech.json') as typeof import('../src/theme/kaitech.json');
+      expect(type.title).toMatchObject({ fontSize: kaitech.text.bar.fontSize, lineHeight: kaitech.text.bar.lineHeight });
+      expect(type.headline).toMatchObject({ fontSize: kaitech.text.title.fontSize, lineHeight: kaitech.text.title.lineHeight });
+      expect(type.body).toMatchObject({ fontSize: kaitech.text.body.fontSize, lineHeight: kaitech.text.body.lineHeight, fontWeight: '400' });
+      expect(type.label).toMatchObject({ fontSize: kaitech.text.cap.fontSize, lineHeight: kaitech.text.cap.lineHeight });
+      expect(type.title.fontFamily).toBe(os === 'ios' ? 'PlusJakartaSans-Bold' : 'Plus Jakarta Sans');
       expect('fontFamily' in type.body).toBe(false);
     });
   });

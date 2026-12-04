@@ -20,7 +20,7 @@ import { textActions } from '../../ui/textActions';
 import { Text } from '../../ui/Text';
 import { Icon } from '../../ui/icons';
 import { rememberProgramme } from '../discovery/store';
-import { StateView } from '../discovery/ui';
+import { StateView } from '../../ui/Blocks';
 import { ActivitySheet } from './ActivitySheet';
 import { useDueLabel } from './due';
 import { iconOfActivity } from './icons';
@@ -34,7 +34,7 @@ export function OdooActivities({
   sources,
 }: {
   items: Resource<Overview>;
-  sources: ReactNode;
+  sources?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
@@ -87,8 +87,12 @@ export function OdooActivities({
         ListHeaderComponent={
           <View style={styles.head}>
             <ChipRow inset={space.lg} testID="activities-filter">
-              <ChipGroup testID="activity-sources">{sources}</ChipGroup>
-              <ChipSeparator />
+              {sources ? (
+                <>
+                  <ChipGroup testID="activity-sources">{sources}</ChipGroup>
+                  <ChipSeparator />
+                </>
+              ) : null}
               <ChipGroup testID="activities-filters">
                 {filters.map((key) => (
                   <FilterChip

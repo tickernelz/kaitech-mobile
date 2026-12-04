@@ -6,6 +6,7 @@ import { Icon, type IconName } from './icons';
 import { Pressable } from './Pressable';
 import { Reveal } from './Reveal';
 import { Text } from './Text';
+import { touchTarget } from './touch';
 
 const tones = { warn: { band: 'warnBand', ink: 'warnInk' }, info: { band: 'infoBand', ink: 'infoInk' } } as const;
 
@@ -60,8 +61,8 @@ export function ConnectionBanner({ notice, onRetry, parentGap, testID }: { notic
 }
 
 const styles = StyleSheet.create({
-  banner: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm + 2, borderRadius: radius.field },
   text: { flex: 1 },
-  action: { borderRadius: radius.pill, minHeight: 44, justifyContent: 'center', paddingHorizontal: space.xs },
+  action: { borderRadius: radius.pill, minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: space.xs },
   strong: { fontWeight: '600' },
 });

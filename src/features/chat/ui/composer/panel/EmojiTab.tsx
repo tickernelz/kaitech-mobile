@@ -14,13 +14,13 @@ import type { Sticker } from '../../../types';
 import { StickerCell } from './StickerCell';
 import { emojiColumns, emojiRows, sectionAt, type EmojiRow, type EmojiSection } from './logic';
 import { useWhenPanelShows } from './paging';
-import { platformReach, reachBelow, touchTarget } from '../../../../../ui/touch';
+import { touchTarget, reachBelow } from '../../../../../ui/touch';
 
 const toneLabels = ['panel.tone0', 'panel.tone1', 'panel.tone2', 'panel.tone3', 'panel.tone4', 'panel.tone5'] as const;
 const cellSize = 46;
 const categoryWidth = 36;
 const categoryHeight = 32;
-const categorySlop = reachBelow(categoryHeight, space.xs, platformReach);
+const categorySlop = reachBelow(categoryHeight, space.xs, touchTarget);
 const headerHeight = 32;
 const holdMs = 420;
 

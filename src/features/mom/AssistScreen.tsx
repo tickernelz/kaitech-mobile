@@ -13,7 +13,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { localFile } from '../chat/files';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, Chip, StateView, useErrorText } from '../discovery/ui';
+import { Card, Chip, StateView, useErrorText } from '../../ui/Blocks';
 import {
   acceptTask,
   attachToNote,

@@ -15,7 +15,7 @@ import { Refresh } from '../../ui/Refresh';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { choose, prompt, notify } from '../../ui/dialog';
-import { Chip, StateView, useErrorText } from '../discovery/ui';
+import { Chip, StateView, useErrorText } from '../../ui/Blocks';
 import { ApiError } from '../../api/odoo';
 import { create, importFrom, streams } from './api';
 import { useFlowListRealtime } from './useFlow';

@@ -11,6 +11,11 @@ function rolesFor(scheme: Scheme): MaterialColors {
   const dark = scheme === 'dark';
   return {
     ...seedPalettes[scheme],
+    primary: c.primary,
+    onPrimary: c.onPrimary,
+    primaryContainer: c.select,
+    onPrimaryContainer: c.selectInk,
+    surfaceTint: c.primary,
     secondaryContainer: c.select,
     onSecondaryContainer: c.selectInk,
     background: c.canvas,

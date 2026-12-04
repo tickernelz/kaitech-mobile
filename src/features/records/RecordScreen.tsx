@@ -12,7 +12,7 @@ import { IconButton } from '../../ui/IconButton';
 import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { PushHeader } from '../../ui/PushHeader';
-import { Chip, StateView } from '../discovery/ui';
+import { Chip, StateView } from '../../ui/Blocks';
 import {
   callButton,
   getViews,
