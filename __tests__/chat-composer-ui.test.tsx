@@ -532,7 +532,7 @@ describe('slash commands', () => {
   it('tells the field that / opens commands and lists them only while a command is being typed', async () => {
     await show();
     const input = screen.getByTestId('composer-input');
-    expect(input.props.placeholder).toBe('Write a message, / for commands');
+    expect(input.props.placeholder).toBe('Type / for commands');
     await fireEvent.changeText(input, '/');
     expect(screen.getByTestId('slash-poll')).toBeTruthy();
     expect(screen.getByTestId('slash-location').props.accessibilityLabel).toBe('/location, Share a location');

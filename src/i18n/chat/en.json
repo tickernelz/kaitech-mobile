@@ -196,7 +196,7 @@
     },
     "cameraHint": "Hold to open the gallery",
     "pickerNote": "Photos and videos are picked with the system photo picker. Kaitech does not ask for access to your whole gallery.",
-    "placeholderCommands": "Write a message, / for commands"
+    "placeholderCommands": "Type / for commands"
   },
   "voice": {
     "play": "Play voice message",

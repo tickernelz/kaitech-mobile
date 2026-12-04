@@ -196,7 +196,7 @@
     },
     "cameraHint": "Tahan untuk membuka galeri",
     "pickerNote": "Foto dan video dipilih lewat pemilih foto sistem. Kaitech tidak meminta akses ke seluruh galeri.",
-    "placeholderCommands": "Tulis pesan, / untuk perintah"
+    "placeholderCommands": "Ketik / untuk perintah"
   },
   "voice": {
     "play": "Putar pesan suara",
