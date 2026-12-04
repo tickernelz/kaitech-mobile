@@ -1,7 +1,5 @@
 import type { ImportDocument } from './api';
 
-export const importReady = false;
-
 export const importBytes = 25 * 1024 * 1024;
 export const importCount = 10;
 export const importTypes = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'] as const;

@@ -28,15 +28,21 @@ export type Post = { ok: true; body: Raw } | { ok: false; code: string; status: 
 
 
 
-async function post(account: Account, path: string, payload: unknown): Promise<Post> {
+export const importDeadlineMs = 200_000;
+
+async function post(account: Account, path: string, payload: unknown, deadlineMs?: number): Promise<Post> {
   let answer: { status: number; body: unknown };
   try {
-    answer = await call(`${account.origin}${path}`, {
-      method: 'POST',
-      credentials: 'omit',
-      headers: headers(account.db, await tokenOf(account)),
-      body: JSON.stringify(payload),
-    });
+    answer = await call(
+      `${account.origin}${path}`,
+      {
+        method: 'POST',
+        credentials: 'omit',
+        headers: headers(account.db, await tokenOf(account)),
+        body: JSON.stringify(payload),
+      },
+      deadlineMs,
+    );
   } catch {
     throw new AppError('network');
   }
@@ -104,7 +110,7 @@ export async function version(account: Account, id: number, number: number): Pro
 export type ImportDocument = { name: string; mimetype: string; data: string };
 
 export async function importFrom(account: Account, programmeId: number, documents: ImportDocument[], idempotencyKey: string): Promise<Imported> {
-  const answer = await post(account, `${base}/import`, { programme_id: programmeId, documents, idempotency_key: idempotencyKey });
+  const answer = await post(account, `${base}/import`, { programme_id: programmeId, documents, idempotency_key: idempotencyKey }, importDeadlineMs);
   if (!answer.ok) throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
   const flows = Array.isArray(answer.body.flows)
     ? answer.body.flows.flatMap((item) => {

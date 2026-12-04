@@ -3,7 +3,7 @@ import { invalidate, update, useResource, type Resource } from '../../api/resour
 import { networkOnline, useOnline } from '../../api/network';
 import { AppError } from '../../auth/errors';
 import { useSession } from '../../auth/session';
-import { onRealtimeNotifications } from '../chat/chat';
+import { onRealtimeNotifications, subscribeRealtimeChannel } from '../chat/chat';
 import { mayEdit, type FlowDoc } from './model';
 import { applyLocal, invert, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
 import { document as fetchDocument, save } from './api';
@@ -19,7 +19,8 @@ export function useFlowRealtime(id: number | null, refresh: () => Promise<void>,
   }, [version]);
   useEffect(() => {
     if (id === null) return undefined;
-    return onRealtimeNotifications((notification) => {
+    const stopChannel = subscribeRealtimeChannel(`ck.flow/${id}`);
+    const stopListener = onRealtimeNotifications((notification) => {
       if (notification.type !== 'flow.changed') return;
       const payload = notification.payload;
       if (payload === null || typeof payload !== 'object') return;
@@ -29,19 +30,28 @@ export function useFlowRealtime(id: number | null, refresh: () => Promise<void>,
       invalidate(`flow.doc.${id}`);
       void refresh();
     });
+    return () => {
+      stopListener();
+      stopChannel();
+    };
   }, [id, refresh]);
 }
 
 export function useFlowListRealtime(programme: number | null, refresh: () => Promise<void>) {
   useEffect(() => {
     if (programme === null) return undefined;
-    return onRealtimeNotifications((notification) => {
+    const stopChannel = subscribeRealtimeChannel(`ck.programme/${programme}`);
+    const stopListener = onRealtimeNotifications((notification) => {
       if (notification.type !== 'flow.list.changed') return;
       const payload = notification.payload;
       if (payload === null || typeof payload !== 'object') return;
       if ((payload as { programme_id?: unknown }).programme_id !== programme) return;
       void refresh();
     });
+    return () => {
+      stopListener();
+      stopChannel();
+    };
   }, [programme, refresh]);
 }
 

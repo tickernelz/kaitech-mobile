@@ -44,7 +44,7 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true }));
 jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: jest.fn(), choose: () => mockChoose() }));
-jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined }));
+jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined, subscribeRealtimeChannel: () => () => undefined }));
 jest.mock('../src/features/flow/api', () => ({
   document: () => mockDocument(),
   save: (...args: unknown[]) => mockSave(...args),
