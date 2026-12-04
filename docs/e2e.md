@@ -51,6 +51,8 @@ Flows on the phone (ZHA-8995): `.maestro/local/flow-*.yaml` start from a session
 
 Flow cards in the Coworker chat (ZHA-9150): `.maestro/local/flow-chat-*.yaml` also start from the session on the phone. Each one opens a new Coworker conversation from the Discovery home through `flow-chat-ask.yaml`, sends `-e QUESTION=<request>`, waits up to 300 s for a flow card, then presses it: `flow-chat-create` applies a proposed new flow, `flow-chat-change` applies a change and undoes it, `flow-chat-export` shares the PDF of an export card, `flow-chat-lock` locks a flow from its lock card (the account must be its approver or an Odoo administrator), and `flow-chat-import` opens the conversation `-e CONVERSATION=<id>` in which a PDF was already sent to the Coworker with an import card waiting, presses Import and waits up to 220 s. The import flow does not pick the file itself: on the shared phone the system picker lists the owner's own recent files, and a mis-tap there staged one of them. Name a fresh flow code per run in the questions, and delete the flows those runs made afterwards.
 
+Chat design on the phone (ZHA-9243): `.maestro/local/chat-design.yaml` starts from the session on the phone and changes nothing on the server. It walks the Mentions, Groups and Bots chips, opens the Coworker row and goes back, opens the conversation `-e CHANNEL=<id>`, types `/` and opens the poll sheet from `/poll` (then closes it), long-presses a message for the actions sheet, and opens the Coworker from the Discovery ask bar.
+
 ## Device matrix
 
 The superapp must be responsive on phones and tablets, Android and iOS, portrait and landscape. Every Android cell is its own job with its own emulator, so all eight cells run in parallel.

@@ -6,13 +6,14 @@ import '../src/i18n';
 const mockSend = jest.fn(async () => 'key');
 const mockSendFeel = jest.fn();
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
-jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel() } }));
+jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel(), tick: () => undefined } }));
 const mockSendVoice = jest.fn();
 const mockDiscard = jest.fn();
 const mockStartLocked = jest.fn();
 const mockKeyboard = { isVisible: false, height: 0 };
 let mockVoiceState: { phase: string; locked?: boolean; reason?: string | null } = { phase: 'idle' };
 let mockSeeThrough = true;
+let mockFeatures: Record<string, unknown> = { on: [], isAdmin: false, urgentLeft: null };
 let mockInsetBottom = 0;
 
 jest.mock('react-native-reanimated', () => {
@@ -66,7 +67,7 @@ jest.mock('../src/features/chat/chat', () => ({
   chatClient: () => null,
   notifyTyping: jest.fn(),
   send: (...args: unknown[]) => mockSend(...(args as [])),
-  useChat: (select: (state: unknown) => unknown) => select({ features: { on: [], isAdmin: false, urgentLeft: null }, origin: 'https://lab0.test' }),
+  useChat: (select: (state: unknown) => unknown) => select({ features: mockFeatures, origin: 'https://lab0.test' }),
 }));
 jest.mock('../src/features/chat/drafts', () => ({ readDraft: () => ({ text: '', mentions: [], parentId: null }), writeDraft: jest.fn(), clearDraft: jest.fn() }));
 jest.mock('../src/features/chat/push', () => ({ askForPushOnce: jest.fn() }));
@@ -133,6 +134,7 @@ function visible(testID: string): boolean {
 }
 
 beforeEach(() => {
+  mockFeatures = { on: [], isAdmin: false, urgentLeft: null };
   mockVoiceState = { phase: 'idle' };
   mockKeyboard.isVisible = false;
   mockKeyboard.height = 0;
@@ -515,7 +517,57 @@ describe('captions for several files', () => {
     expect(screen.queryByTestId('caption-strip')).toBeNull();
     expect(screen.getByTestId('staged-file')).toBeTruthy();
     expect(screen.getByTestId('composer-input').props.value).toBe('Pintu masuk');
-    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Message');
+    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Write a message');
   });
 });
 
+
+describe('slash commands', () => {
+  const said = { id: 41, channelId: 12, authorId: 7, author: 'Budi', body: '<p>Stok selisih 12 unit</p>', date: 1, type: 'comment', attachments: [], parentId: null, reactions: [] };
+
+  async function showWith(props: Record<string, unknown>) {
+    await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn(), ...props }), createElement(DialogLayer, { root: true })));
+  }
+
+  it('tells the field that / opens commands and lists them only while a command is being typed', async () => {
+    await show();
+    const input = screen.getByTestId('composer-input');
+    expect(input.props.placeholder).toBe('Type / for commands');
+    await fireEvent.changeText(input, '/');
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+    expect(screen.getByTestId('slash-location').props.accessibilityLabel).toBe('/location, Share a location');
+    expect(screen.queryByTestId('slash-task')).toBeNull();
+    await fireEvent.changeText(input, '/po');
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+    expect(screen.queryByTestId('slash-location')).toBeNull();
+    await fireEvent.changeText(input, '/zz');
+    expect(screen.queryByTestId('slash-suggestions')).toBeNull();
+    await fireEvent.changeText(input, '/poll now');
+    expect(screen.queryByTestId('slash-suggestions')).toBeNull();
+  });
+
+  it('opens the poll sheet from /poll and leaves an empty field instead of sending the command', async () => {
+    await show();
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/po');
+    await fireEvent.press(screen.getByTestId('slash-poll'));
+    expect(screen.getByTestId('poll-sheet')).toBeTruthy();
+    expect(screen.getByTestId('composer-input').props.value).toBe('');
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('hands the message the thread offers a task for to the task sheet from /task', async () => {
+    const onTask = jest.fn();
+    await showWith({ messages: [said], taskMessage: said, onTask });
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    await fireEvent.press(screen.getByTestId('slash-task'));
+    expect(onTask).toHaveBeenCalledWith(said);
+    expect(screen.getByTestId('composer-input').props.value).toBe('');
+  });
+
+  it('offers no /task when the thread offers no task for any message', async () => {
+    await showWith({ messages: [said], taskMessage: null, onTask: jest.fn() });
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    expect(screen.queryByTestId('slash-task')).toBeNull();
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+  });
+});
