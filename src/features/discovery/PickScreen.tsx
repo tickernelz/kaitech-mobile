@@ -10,7 +10,7 @@ import { RowActions } from '../../ui/RowActions';
 import { PushHeader } from '../../ui/PushHeader';
 import { useCurrentProgramme } from './Home';
 import { rememberProgramme } from './store';
-import { Chip, StateView } from './ui';
+import { Chip, StateView } from '../../ui/Blocks';
 
 export function PickScreen() {
   const { t } = useTranslation();

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { markExpired, useSession } from '../../auth/session';
 import { changePassword, openPasswordChange } from '../../features/account/security';
 import { useIdentity } from '../../features/account/useIdentity';
-import { useErrorText } from '../../features/discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { teamOnly } from '../../screens/Gate';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { space } from '../../theme';

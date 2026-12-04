@@ -10,7 +10,7 @@ import { Text } from '../ui/Text';
 import { hideWhen, useCovered } from '../ui/cover';
 import { useReduceMotion } from '../theme/reduceMotion';
 import { useAccess } from '../auth/useAccess';
-import { PillBadge } from './PillBadge';
+import { TabBadge } from './TabBadge';
 import { badgeText, tabIcons, tabSpoken, tabsFor, type TabName } from './tabs';
 import { useTab } from './useTab';
 import { useTabCounts } from './useTabCounts';
@@ -40,14 +40,7 @@ function RailItem({ name, count }: { name: TabName; count: number }) {
           style={[styles.indicator, focused && { backgroundColor: material.secondaryContainer }, keyboardFocus && { borderColor: material.secondary, borderWidth: 3 }]}>
           <Icon name={tabIcons[name]} color={focused ? material.onSecondaryContainer : material.onSurfaceVariant} variant={focused ? 'fill' : 'line'} />
         </Pressable>
-        <PillBadge
-          name={name}
-          text={badgeText(count)}
-          fill={name === 'activity' ? material.error : material.primary}
-          ink={name === 'activity' ? material.onError : material.onPrimary}
-          reduceMotion={reduceMotion}
-          style={styles.badge}
-        />
+        <TabBadge name={name} text={badgeText(count)} reduceMotion={reduceMotion} style={styles.badge} />
       </View>
       <Text variant="label" numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, { color: focused ? material.onSurface : material.onSurfaceVariant }]}>
         {t(`tabs.${name}`)}

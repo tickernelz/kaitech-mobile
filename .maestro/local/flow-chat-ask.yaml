@@ -4,10 +4,12 @@ name: Ask the Coworker from the session on the phone and wait for its flow card 
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: tab-button-discovery
+      id: tab-button-work
     timeout: 30000
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: discovery-home

@@ -19,8 +19,10 @@ name: Go back until the MoM home with its menu shows
             notVisible:
               id: header-back
           commands:
-            - tapOn:
-                id: tab-button-mom
+            - runFlow:
+                file: open-work-module.yaml
+                env:
+                  MODULE: mom
             - swipe:
                 start: 22%, 30%
                 end: 22%, 80%

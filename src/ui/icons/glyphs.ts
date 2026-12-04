@@ -106,6 +106,8 @@ export const glyphs = {
   minutes: { parts: [body(page), cut(fold), cut('M9 13v3M12 11v7M15 13v3')] },
   meeting: { parts: [body(tile(3, 5, 21, 21)), line('M8 3v4M16 3v4'), cut('M3 10h18'), cutDot(square(7, 13, 3))] },
   steps: { parts: [line('M9 6h12M9 12h12M9 18h12'), dot(square(3, 4.5, 3)), dot(square(3, 10.5, 3)), dot(square(3, 16.5, 3))] },
+  tasks: { parts: [body(tile(3, 3.5, 8, 8.5, 1.5)), body(tile(3, 9.5, 8, 14.5, 1.5)), body(tile(3, 15.5, 8, 20.5, 1.5)), line('M11 6h10M11 12h10M11 18h10')] },
+  work: { parts: [body(tile(3, 3, 10.5, 10.5, 2)), body(tile(3, 13.5, 10.5, 21, 2)), body(tile(13.5, 13.5, 21, 21, 2)), body('M17.25 2.5 21.5 6.75 17.25 11 13 6.75Z')] },
   more: { parts: [dot(square(3.5, 10.5, 3)), dot(square(10.5, 10.5, 3)), dot(square(17.5, 10.5, 3))] },
   copy: { parts: [body(tile(9, 9, 21, 21)), line('M15 6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v9h3')] },
   edit: { parts: [body('M4 20v-4L15 5l4 4L8 20Z'), cut('M12.5 7.5l4 4')] },

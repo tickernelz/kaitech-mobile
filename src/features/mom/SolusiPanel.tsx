@@ -12,7 +12,7 @@ import { Button } from '../../ui/Button';
 import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Card, Chip, StateView } from '../discovery/ui';
+import { Card, Chip, StateView } from '../../ui/Blocks';
 import {
   draftOf,
   isLive,

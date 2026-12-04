@@ -113,11 +113,7 @@ module.exports = {
   'src/layout/NavRail.android.tsx': {
     spacing: [4],
   },
-  'src/layout/PillBadge.tsx': {
-    'font-size': [10],
-    spacing: [4],
-  },
-  'src/layout/PillBar.tsx': {
+  'src/layout/TabBadge.tsx': {
     'font-size': [10],
     spacing: [4],
   },

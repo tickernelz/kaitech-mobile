@@ -82,12 +82,11 @@
   },
   "tabs": {
     "chat": "Chat",
-    "discovery": "Discovery",
-    "mom": "MoM",
-    "activity": "Activity",
     "profile": "Profile and settings",
     "home": "Home",
-    "unread": "{{count}} unread"
+    "unread": "{{count}} unread",
+    "tasks": "Tasks",
+    "work": "Work"
   },
   "settings": {
     "title": "Settings",
@@ -2108,5 +2107,12 @@
     "branchYes": "Ya",
     "branchNo": "Tidak",
     "linkToFlow": "Link to flow {{code}}"
+  },
+  "work": {
+    "meetings": "Meetings",
+    "programmes": "Programmes",
+    "record": "Record",
+    "mom": "MoM",
+    "discovery": "Discovery"
   }
 }

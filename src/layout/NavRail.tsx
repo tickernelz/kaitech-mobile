@@ -11,7 +11,7 @@ import { Icon } from '../ui/icons';
 import { Pressable } from '../ui/Pressable';
 import { Text } from '../ui/Text';
 import { useAccess } from '../auth/useAccess';
-import { PillBadge } from './PillBadge';
+import { TabBadge } from './TabBadge';
 import { badgeText, tabIcons, tabSpoken, tabsFor, type TabName } from './tabs';
 import { useTab } from './useTab';
 import { useTabCounts } from './useTabCounts';
@@ -32,7 +32,7 @@ function RailItem({ name, count }: { name: TabName; count: number }) {
       <View collapsable={false} style={styles.pill}>
         <Animated.View style={[styles.indicator, { backgroundColor: colors.select }, indicator]} testID={`tab-highlight-${name}`} />
         <Icon name={tabIcons[name]} color={focused ? colors.selectInk : colors.inkSoft} variant={focused ? 'fill' : 'line'} />
-        <PillBadge name={name} text={badgeText(count)} fill={name === 'activity' ? colors.dangerInk : colors.primary} ink={name === 'activity' ? colors.onDanger : colors.onPrimary} edge={colors.surface} reduceMotion={reduceMotion} style={styles.badge} />
+        <TabBadge name={name} text={badgeText(count)} edge={colors.surface} reduceMotion={reduceMotion} style={styles.badge} />
       </View>
       {focused ? (
         <Text variant="label" numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.label, { color: colors.ink }]}>

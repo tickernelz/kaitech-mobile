@@ -16,7 +16,7 @@ import { Divider, Row, Section, ToggleRow } from '../../ui/List';
 import { Sheet, SheetItem } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { parseServerDate } from '../discovery/dates';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { deactivate, detail as readDetail, reactivate, setCapability, setRole } from './api';
 import { capabilitiesFor, capabilityKind, lastRoleChange, type Change, type Detail } from './door';
 import { RoleChip } from './UsersScreen';

@@ -23,7 +23,7 @@ jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync:
 require('../src/i18n');
 const { Button } = require('../src/ui/Button.android') as typeof import('../src/ui/Button.android');
 const { TextField } = require('../src/ui/TextField.android') as typeof import('../src/ui/TextField.android');
-const { Fab } = require('../src/ui/Fab.android') as typeof import('../src/ui/Fab.android');
+const { Fab } = require('../src/ui/Fab') as typeof import('../src/ui/Fab');
 const { switchLook } = require('../src/ui/Switch.android') as typeof import('../src/ui/Switch.android');
 const { contrast, materialColors } = require('../src/theme') as typeof import('../src/theme');
 const { Pressable: RipplePressable, stateLayerInk } = require('../src/ui/Pressable.android') as typeof import('../src/ui/Pressable.android');
@@ -97,7 +97,7 @@ describe('Android pressables', () => {
         <Probe name="own" android_ripple={{ color: '#FF0000' }} onPress={() => undefined} />
       </>,
     );
-    expect(drawn.plain.props.android_ripple).toEqual({ color: '#1514181A' });
+    expect(drawn.plain.props.android_ripple).toEqual({ color: '#2A21341A' });
     expect(drawn.own.props.android_ripple).toEqual({ color: '#FF0000' });
   });
 
@@ -137,22 +137,22 @@ describe('Android pressables', () => {
         <Probe name="shadowed" style={{ shadowRadius: 16, borderRadius: 0 }} onPress={() => undefined} />
       </>,
     );
-    expect(drawn.circle.props.android_ripple).toEqual({ color: '#1514181A', radius: 22 });
-    expect(drawn.pill.props.android_ripple).toEqual({ color: '#F1F0F31A', radius: 18 });
-    expect(drawn.card.props.android_ripple).toEqual({ color: '#1514181A', radius: 24 });
-    expect(drawn.wide.props.android_ripple).toEqual({ color: '#1514181A', radius: 20 });
-    expect(drawn.square.props.android_ripple).toEqual({ color: '#1514181A' });
-    expect(drawn.shadowed.props.android_ripple).toEqual({ color: '#1514181A' });
+    expect(drawn.circle.props.android_ripple).toEqual({ color: '#2A21341A', radius: 22 });
+    expect(drawn.pill.props.android_ripple).toEqual({ color: '#E4DFEA1A', radius: 18 });
+    expect(drawn.card.props.android_ripple).toEqual({ color: '#2A21341A', radius: 24 });
+    expect(drawn.wide.props.android_ripple).toEqual({ color: '#2A21341A', radius: 20 });
+    expect(drawn.square.props.android_ripple).toEqual({ color: '#2A21341A' });
+    expect(drawn.shadowed.props.android_ripple).toEqual({ color: '#2A21341A' });
     for (const name of ['circle', 'card', 'square']) expect(StyleSheet.flatten(drawn[name].props.style as object)).not.toHaveProperty('overflow');
   });
 });
 
 describe('Android state layer colour', () => {
   test('the pressed layer takes the content colour of its container, as M3 asks', () => {
-    expect(stateLayerInk('#441D65', '#151418')).toBe('#F1F0F3');
-    expect(stateLayerInk('#B91C1E', '#151418')).toBe('#F1F0F3');
-    expect(stateLayerInk('#FFFFFF', '#F1F0F3')).toBe('#151418');
-    expect(stateLayerInk('#EDE7F5', '#F1F0F3')).toBe('#151418');
+    expect(stateLayerInk('#441D65', '#151418')).toBe('#E4DFEA');
+    expect(stateLayerInk('#B91C1E', '#151418')).toBe('#E4DFEA');
+    expect(stateLayerInk('#FFFFFF', '#E4DFEA')).toBe('#2A2134');
+    expect(stateLayerInk('#EDE7F5', '#E4DFEA')).toBe('#2A2134');
   });
 
   test('no container, a see-through one or a named colour keeps the theme colour', () => {
@@ -174,8 +174,8 @@ describe('Android state layer colour', () => {
         <Probe name="plain" style={{ padding: 4 }} onPress={() => undefined} />
       </>,
     );
-    expect(drawn.filled.props.android_ripple).toEqual({ color: '#F1F0F31A' });
-    expect(drawn.plain.props.android_ripple).toEqual({ color: '#1514181A' });
+    expect(drawn.filled.props.android_ripple).toEqual({ color: '#E4DFEA1A' });
+    expect(drawn.plain.props.android_ripple).toEqual({ color: '#2A21341A' });
   });
 });
 

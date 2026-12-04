@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useTheme } from '../theme';
 import { Text } from './Text';
 
-export const appBarHeight = 64;
+export const appBarHeight = 56;
 
 export function TopAppBar({ title, navigation, actions }: { title: string; navigation?: ReactNode; actions?: ReactNode }) {
   const { material } = useTheme();

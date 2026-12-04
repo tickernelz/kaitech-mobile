@@ -109,38 +109,38 @@ test('switching tabs re-renders neither screen; a screen whose route changes ren
 });
 
 test('a tab first opened after launch shows its frame at once and its content on the next frame', async () => {
-  const routes = [route('index'), route('discovery')];
+  const routes = [route('index'), route('work')];
   const view = await render(frame(<Slot routes={routes} focused="index" loaded={['index']} />));
-  await view.rerender(frame(<Slot routes={routes} focused="discovery" loaded={['index', 'discovery']} />));
+  await view.rerender(frame(<Slot routes={routes} focused="work" loaded={['index', 'work']} />));
   expect(screen.getByTestId('tab-placeholder')).toBeTruthy();
-  expect(screen.getByText('Discovery')).toBeTruthy();
-  expect(screen.queryByTestId('content-discovery')).toBeNull();
+  expect(screen.getByText('Work')).toBeTruthy();
+  expect(screen.queryByTestId('content-work')).toBeNull();
   await act(async () => {
     jest.advanceTimersByTime(50);
   });
   expect(screen.queryByTestId('tab-placeholder')).toBeNull();
-  expect(screen.getByTestId('content-discovery')).toBeTruthy();
+  expect(screen.getByTestId('content-work')).toBeTruthy();
 });
 
 test('after launch the team tabs mount hidden, one per idle moment, without a placeholder', async () => {
-  const routes = ['home', 'index', 'discovery', 'mom', 'activity'].map(route);
+  const routes = ['home', 'index', 'tasks', 'work'].map(route);
   await render(frame(<Slot routes={routes} focused="index" loaded={['index']} />));
   expect(Object.keys(renders())).toEqual(['index']);
   await act(async () => {
     jest.advanceTimersByTime(2500);
   });
   await idle(2);
-  expect(Object.keys(renders()).sort()).toEqual(['discovery', 'index']);
+  expect(Object.keys(renders()).sort()).toEqual(['home', 'index']);
   await idle(3);
-  expect(Object.keys(renders()).sort()).toEqual(['activity', 'discovery', 'index', 'mom']);
-  expect(mockPrefetch.mock.calls).toEqual([['/'], ['/discovery'], ['/mom'], ['/activity']]);
+  expect(Object.keys(renders()).sort()).toEqual(['home', 'index', 'tasks', 'work']);
+  expect(mockPrefetch.mock.calls).toEqual([['/home'], ['/'], ['/tasks'], ['/work']]);
   expect(screen.queryByTestId('tab-placeholder')).toBeNull();
-  expect(screen.getByTestId('screen-mom', { includeHiddenElements: true }).props.style).toEqual({ display: 'none' });
+  expect(screen.getByTestId('screen-work', { includeHiddenElements: true }).props.style).toEqual({ display: 'none' });
 });
 
 test('a client account mounts only its own tabs in the background', async () => {
   mockAccess = { role: null, capabilities: ['client.home'] };
-  const routes = ['home', 'index', 'discovery', 'mom', 'activity'].map(route);
+  const routes = ['home', 'index', 'tasks', 'work'].map(route);
   await render(frame(<Slot routes={routes} focused="index" loaded={['index']} />));
   await act(async () => {
     jest.advanceTimersByTime(2500);

@@ -1,7 +1,7 @@
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
+import { BarTabs } from './BarTabs';
 import { GlassTabs } from './GlassTabs';
-import { PillTabs } from './PillTabs';
 
 export function AppTabs() {
-  return isLiquidGlassAvailable() ? <GlassTabs /> : <PillTabs />;
+  return isLiquidGlassAvailable() ? <GlassTabs /> : <BarTabs />;
 }

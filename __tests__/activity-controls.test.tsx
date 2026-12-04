@@ -42,78 +42,62 @@ jest.mock('../src/layout/windowClass', () => ({
 }));
 
 require('../src/i18n');
-const { ActivityScreen } = require('../src/features/activity/ActivityScreen') as typeof import('../src/features/activity/ActivityScreen');
+const { TasksScreen } = require('../src/features/activity/TasksScreen') as typeof import('../src/features/activity/TasksScreen');
+const { TeamHome } = require('../src/features/home/TeamHome') as typeof import('../src/features/home/TeamHome');
 
 const frame = { x: 0, y: 0, width: 360, height: 800 };
 const insets = { top: 24, right: 0, bottom: 24, left: 0 };
 
-function show() {
-  return render(
-    <SafeAreaProvider initialMetrics={{ frame, insets }}>
-      <ActivityScreen />
-    </SafeAreaProvider>,
-  );
+function show(screenElement = <TasksScreen />) {
+  return render(<SafeAreaProvider initialMetrics={{ frame, insets }}>{screenElement}</SafeAreaProvider>);
 }
 
 function selected(testID: string): boolean {
   return Boolean(screen.getByTestId(testID).props.accessibilityState?.selected);
 }
 
-function oneSelectedPerTablist() {
-  const row = screen.getByTestId(screen.queryByTestId('activities-filter') ? 'activities-filter' : 'activity-filter');
-  expect(row.props.accessibilityRole).toBeUndefined();
-  const lists = within(row).getAllByTestId(/^activit(y|ies)-(sources|filters)$/);
-  expect(lists).toHaveLength(2);
-  for (const list of lists) {
-    expect(list.props.accessibilityRole).toBe('tablist');
-    expect(within(list).getAllByRole('tab', { selected: true })).toHaveLength(1);
-  }
+function oneSelected(testID: string) {
+  const list = screen.getByTestId(testID);
+  expect(list.props.accessibilityRole).toBe('tablist');
+  expect(within(list).getAllByRole('tab', { selected: true })).toHaveLength(1);
 }
 
 beforeEach(() => {
   mockWindow.short = false;
 });
 
-test('one chip row holds the source and its filters as two tab lists, and every former source and filter pair can be chosen', async () => {
+test('Tugas lists my Odoo to-dos under one filter row, with no Discovery source to switch to', async () => {
   await show();
-  const mine = screen.getByTestId('activities-filter');
-  for (const id of ['activity-source-odoo', 'activity-source-discovery', 'activities-filter-all', 'activities-filter-overdue', 'activities-filter-today', 'activities-filter-planned']) {
-    expect(within(mine).getByTestId(id)).toBeTruthy();
-  }
-  expect(screen.queryByTestId('activity-source')).toBeNull();
+  const row = screen.getByTestId('activities-filter');
+  for (const key of ['all', 'overdue', 'today', 'planned']) expect(within(row).getByTestId('activities-filter-' + key)).toBeTruthy();
+  expect(screen.queryByTestId('activity-sources')).toBeNull();
+  expect(screen.queryByTestId('activity-source-discovery')).toBeNull();
   for (const key of ['overdue', 'today', 'planned', 'all']) {
-    await fireEvent.press(screen.getByTestId(`activities-filter-${key}`));
-    expect(selected('activity-source-odoo')).toBe(true);
-    expect(selected(`activities-filter-${key}`)).toBe(true);
-    oneSelectedPerTablist();
+    await fireEvent.press(screen.getByTestId('activities-filter-' + key));
+    expect(selected('activities-filter-' + key)).toBe(true);
+    oneSelected('activities-filters');
   }
-
-  await fireEvent.press(screen.getByTestId('activity-source-discovery'));
-  const discovery = screen.getByTestId('activity-filter');
-  for (const id of ['activity-source-odoo', 'activity-source-discovery', 'activity-filter-waiting', 'activity-filter-all']) {
-    expect(within(discovery).getByTestId(id)).toBeTruthy();
-  }
-  expect(selected('activity-filter-waiting')).toBe(true);
-  await fireEvent.press(screen.getByTestId('activity-filter-all'));
-  expect(selected('activity-source-discovery')).toBe(true);
-  expect(selected('activity-filter-all')).toBe(true);
-  oneSelectedPerTablist();
-  await fireEvent.press(screen.getByTestId('activity-filter-waiting'));
-  expect(selected('activity-filter-waiting')).toBe(true);
-  oneSelectedPerTablist();
 });
 
-test('Add a to-do floats as the glass button on Mine only', async () => {
+test('Beranda shows a team member what waits on them from Discovery, waiting first, and can show every item', async () => {
+  await show(<TeamHome />);
+  expect(screen.getByTestId('tab-home')).toBeTruthy();
+  expect(screen.queryByTestId('activity-sources')).toBeNull();
+  expect(selected('activity-filter-waiting')).toBe(true);
+  await fireEvent.press(screen.getByTestId('activity-filter-all'));
+  expect(selected('activity-filter-all')).toBe(true);
+  oneSelected('activity-filters');
+});
+
+test('Add a to-do floats as the labelled button on Tugas', async () => {
   await show();
-  expect(screen.getByTestId('activities-add-todo-glass')).toBeTruthy();
+  expect(screen.getByTestId('activities-add-todo-surface')).toBeTruthy();
   expect(screen.getByTestId('activities-add-todo').props.accessibilityLabel).toBeTruthy();
-  await fireEvent.press(screen.getByTestId('activity-source-discovery'));
-  expect(screen.queryByTestId('activities-add-todo')).toBeNull();
 });
 
 test('on a short window Add a to-do moves into the app bar, as New chat does', async () => {
   mockWindow.short = true;
   await show();
   expect(within(screen.getByTestId('app-bar')).getByTestId('activities-add-todo')).toBeTruthy();
-  expect(screen.queryByTestId('activities-add-todo-glass')).toBeNull();
+  expect(screen.queryByTestId('activities-add-todo-surface')).toBeNull();
 });

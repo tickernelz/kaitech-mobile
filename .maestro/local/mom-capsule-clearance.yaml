@@ -74,8 +74,10 @@ name: Recording capsule leaves room on thread, chat list and MoM list, portrait 
     file: ../shared/screenshot.yaml
     env:
       SCREEN: a3-chat-list-bottom-landscape
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
 - extendedWaitUntil:
     visible:
       id: mom-home

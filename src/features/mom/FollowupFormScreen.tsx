@@ -11,7 +11,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { useCurrentProgramme } from '../discovery/Home';
 import { PushHeader } from '../../ui/PushHeader';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { DueField, PickRow, UrgencyChoice } from './followupParts';
 import { followupBoard, followupItem, isDay, raiseFollowup, saveDetails, type FollowupItem, type Urgency } from './followups';
 import { MoreSheet } from './MoreSheet';

@@ -12,7 +12,7 @@ import { finding as readFinding, type Finding } from './api';
 import { parseServerDate } from './dates';
 import { sourceIcon, sourceLabelKey } from './sources';
 import { Icon } from '../../ui/icons';
-import { Chip, StateView } from './ui';
+import { Chip, StateView } from '../../ui/Blocks';
 
 export function findingTone(row: Finding): 'warn' | 'ok' | 'info' {
   if (row.kind === 'conflict') return 'warn';

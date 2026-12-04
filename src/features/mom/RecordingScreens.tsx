@@ -8,7 +8,7 @@ import { useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Check, Row, Section } from '../../ui/List';
 import { PushHeader } from '../../ui/PushHeader';
-import { StateView, useErrorText } from '../discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { Scroll } from './assistParts';
 import { fileUnderDepartment, meetingRecordings, recordingHistory, setClientDepartments, type MeetingRecordings, type RecordingCard } from './records';
 import { notify } from '../../ui/dialog';

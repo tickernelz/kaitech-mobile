@@ -16,8 +16,10 @@ onFlowStart:
         id: welcome-sign-in
     commands:
       - runFlow: ../shared/sign-in.yaml
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: programme-summary

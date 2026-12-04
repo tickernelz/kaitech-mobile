@@ -13,7 +13,7 @@ import { Row, Section, ToggleRow } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, StateView, useErrorText } from '../discovery/ui';
+import { Card, StateView, useErrorText } from '../../ui/Blocks';
 import {
   decideProject,
   importOverview,

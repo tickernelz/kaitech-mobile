@@ -47,8 +47,10 @@ onFlowStart:
       id: row-sheet
     timeout: 10000
 - runFlow: ../shared/no-ring.yaml
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: tab-discovery
@@ -63,8 +65,10 @@ onFlowStart:
     env:
       SCREEN: ${THEME}-t3-discovery
 - runFlow: ../shared/no-ring.yaml
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
 - extendedWaitUntil:
     visible:
       id: tab-mom
@@ -76,10 +80,10 @@ onFlowStart:
       SCREEN: ${THEME}-t4-mom
 - runFlow: ../shared/no-ring.yaml
 - tapOn:
-    id: tab-button-activity
+    id: tab-button-tasks
 - extendedWaitUntil:
     visible:
-      id: tab-activity
+      id: tab-tasks
     timeout: 30000
 - runFlow: ../shared/no-ring.yaml
 - runFlow:

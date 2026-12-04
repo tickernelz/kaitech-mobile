@@ -9,7 +9,7 @@ import { Button } from '../../ui/Button';
 import { Text } from '../../ui/Text';
 import { answer, type Card } from './api';
 import { Icon } from '../../ui/icons';
-import { Chip, useErrorText } from './ui';
+import { Chip, useErrorText } from '../../ui/Blocks';
 
 export function isOpen(card: Card): boolean {
   return !card.settled && !card.withdrawn;

@@ -14,7 +14,7 @@ import { Slider } from '../../ui/Slider';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, StateView, useErrorText } from '../discovery/ui';
+import { Card, StateView, useErrorText } from '../../ui/Blocks';
 import { StatusChip, useDueLabel } from './followupParts';
 import { agree, archive, canWork, followupItem, markDone, recordProgress, type FollowupItem } from './followups';
 import { MoreSheet } from './MoreSheet';

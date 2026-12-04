@@ -8,7 +8,7 @@ import { useSession } from '../../auth/session';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Icon } from '../../ui/icons';
 import { Text } from '../../ui/Text';
-import { useErrorText } from '../discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { MoreSheet, type MoreAction } from './MoreSheet';
 import { meetingOfRecording, processingSummary, type StatusItem } from './records';
 

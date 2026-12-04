@@ -13,10 +13,10 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { Panes } from '../../layout/Panes';
-import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
+import { BackButton } from '../../ui/BackButton';
 import { space, useTheme } from '../../theme';
 import { useArrival } from '../../theme/motion';
 import { Appear } from '../../ui/Appear';
@@ -24,7 +24,7 @@ import { Button } from '../../ui/Button';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
-import { StateView } from '../discovery/ui';
+import { StateView } from '../../ui/Blocks';
 import { board, boardPageSize, type Board } from './api';
 import { MeetingView } from './MeetingView';
 import { useCurrentProgramme } from '../discovery/Home';
@@ -42,7 +42,6 @@ export function MomHome() {
   const { t } = useTranslation();
   const { t: tChat } = useTranslation('chat');
   const { colors } = useTheme();
-  const tabSpace = useTabBarSpace();
   const router = useRouter();
   const format = useMomFormat();
   const { current } = useCurrentProgramme();
@@ -50,7 +49,7 @@ export function MomHome() {
   const { windowClass } = useWindowClass();
   const expanded = windowClass === 'expanded';
   const inset = useBottomInset(0);
-  const listBottom = useCapsulePadding(space.xxl + tabSpace, expanded ? inset : 0);
+  const listBottom = useCapsulePadding(space.xxl + (expanded ? 0 : inset), expanded ? inset : 0);
   const [limit, setLimit] = useState(boardPageSize);
   const [selection, setSelection] = useState<{ account: string; meeting: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -98,8 +97,8 @@ export function MomHome() {
   const list = (
     <View style={styles.fill}>
       <TopAppBar
-        title={t('tabs.mom')}
-       
+        title={t('work.mom')}
+        navigation={<BackButton fallback="/work" />}
         actions={
           <>
             {menu}

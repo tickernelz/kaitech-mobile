@@ -15,7 +15,7 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { notify } from '../../ui/dialog';
-import { Segmented, StateView } from '../discovery/ui';
+import { Segmented, StateView } from '../../ui/Blocks';
 import { exportName, exportPath, lock, unlock, versions } from './api';
 import { FlowCanvas } from './FlowCanvas';
 import { answeredOn, laneById, mayLock, mayUnlock, menuTrail, stepById, type FlowDoc, type Level, type Step, type Version } from './model';

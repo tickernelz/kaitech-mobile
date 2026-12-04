@@ -7,7 +7,7 @@ import { useSession } from '../../auth/session';
 import { readMe } from '../../features/account/odoo';
 import { disableTotp, enableTotp, openTotp, totpSecretGroups, totpSetup, type TotpSetup } from '../../features/account/security';
 import { useIdentity } from '../../features/account/useIdentity';
-import { StateView, useErrorText } from '../../features/discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';

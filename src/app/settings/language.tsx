@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { choices, readMe, writeMe } from '../../features/account/odoo';
-import { useErrorText } from '../../features/discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { LanguageChoices } from '../../screens/LanguageChoices';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { Check, Row, Section } from '../../ui/List';

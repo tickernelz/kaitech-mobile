@@ -82,12 +82,11 @@
   },
   "tabs": {
     "chat": "Chat",
-    "discovery": "Discovery",
-    "mom": "MoM",
-    "activity": "Aktivitas",
     "profile": "Profil dan pengaturan",
     "home": "Beranda",
-    "unread": "{{count}} belum dibaca"
+    "unread": "{{count}} belum dibaca",
+    "tasks": "Tugas",
+    "work": "Kerja"
   },
   "settings": {
     "title": "Pengaturan",
@@ -2108,5 +2107,12 @@
     "branchYes": "Ya",
     "branchNo": "Tidak",
     "linkToFlow": "Tautkan ke flow {{code}}"
+  },
+  "work": {
+    "meetings": "Rapat",
+    "programmes": "Program",
+    "record": "Rekam",
+    "mom": "MoM",
+    "discovery": "Discovery"
   }
 }

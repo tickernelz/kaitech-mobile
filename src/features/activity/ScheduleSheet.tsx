@@ -9,7 +9,7 @@ import { Sheet, SheetItem } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
-import { useErrorText } from '../discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { DateGrid } from './DateGrid';
 import { useDueLabel } from './due';
 import { orderedTypes } from './rules';

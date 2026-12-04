@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Pressable } from './Pressable';
-import { pillCover } from '../layout/tabBar';
+import { tabBarCover } from '../layout/tabBar';
 import { useWindowClass } from '../layout/windowClass';
 import { radius, space, useTheme } from '../theme';
 import { useBottomInset } from './insets';
@@ -31,7 +31,7 @@ function Bar({ shown, clearTabs }: { shown: NonNullable<UndoState>; clearTabs: b
   const { windowClass } = useWindowClass();
   const glass = useSurface() === 'glass';
   const ink = glass ? colors.ink : colors.canvas;
-  const bottom = clearTabs && windowClass === 'compact' ? pillCover(bottomInset) + space.sm : clear;
+  const bottom = clearTabs && windowClass === 'compact' ? tabBarCover(bottomInset) + space.sm : clear;
   const plain = shown.failed || shown.notice;
   useEffect(() => () => setUndoBarHeight(undoBarMinHeight), []);
   return (

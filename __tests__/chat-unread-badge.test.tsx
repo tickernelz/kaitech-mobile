@@ -98,8 +98,7 @@ require('../src/i18n');
 const { unreadCount } = require('../src/features/chat/listFilters') as typeof import('../src/features/chat/listFilters');
 const { noFeatures } = require('../src/features/chat/features') as typeof import('../src/features/chat/features');
 const { ConversationList } = require('../src/features/chat/ui/ConversationList') as typeof import('../src/features/chat/ui/ConversationList');
-const { PillTabs } = require('../src/layout/PillTabs') as typeof import('../src/layout/PillTabs');
-const { PillBar: MaterialPill } = require('../src/layout/PillBar.android') as typeof import('../src/layout/PillBar.android');
+const { NavBar } = require('../src/layout/NavBar') as typeof import('../src/layout/NavBar');
 const { NavRail: MaterialRail } = require('../src/layout/NavRail.android') as typeof import('../src/layout/NavRail.android');
 const { NavRail } = require('../src/layout/NavRail') as typeof import('../src/layout/NavRail');
 const { GlassTabs } = require('../src/layout/GlassTabs') as typeof import('../src/layout/GlassTabs');
@@ -170,15 +169,14 @@ describe('Chat tab badge on the iOS 26 native tab bar', () => {
     await render(screenWith(<GlassTabs />));
     expect(within(screen.getByTestId('tab-button-chat')).getByTestId('native-badge').props.children).toBe('2');
     expect(count('chat-filter-unread')).toBe('2');
-    expect(within(screen.getByTestId('tab-button-activity')).queryByTestId('native-badge')).toBeNull();
+    expect(within(screen.getByTestId('tab-button-tasks')).queryByTestId('native-badge')).toBeNull();
     await act(async () => update([conversation(1, 0), conversation(2, 0)]));
     expect(within(screen.getByTestId('tab-button-chat')).queryByTestId('native-badge')).toBeNull();
   });
 });
 
 describe.each([
-  ['floating pill', () => <PillTabs />],
-  ['Material pill', () => <MaterialPill />],
+  ['bottom bar', () => <NavBar />],
   ['Material rail', () => <MaterialRail />],
   ['rail', () => <NavRail />],
 ])('Chat tab badge on the %s and the Unread chip', (_, bar) => {

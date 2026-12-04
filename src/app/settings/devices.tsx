@@ -6,7 +6,7 @@ import { useCan } from '../../auth/useAccess';
 import { appDevices, devices, revokeAllDevices, revokeAppDevice, revokeDevice, type AppDevice, type Device } from '../../features/account/security';
 import { useIdentity } from '../../features/account/useIdentity';
 import { parseServerDate } from '../../features/discovery/dates';
-import { StateView, useErrorText } from '../../features/discovery/ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { useFormatters } from '../../i18n';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { RowIcon } from '../../ui/RowIcon';

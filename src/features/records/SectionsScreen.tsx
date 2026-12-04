@@ -12,7 +12,7 @@ import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { PushHeader } from '../../ui/PushHeader';
-import { StateView } from '../discovery/ui';
+import { StateView } from '../../ui/Blocks';
 import { useSession } from '../../auth/session';
 import { loadAction, sectionGroups, type SectionGroup, type SectionLink } from './api';
 import { useFailureAlert } from './Chatter';

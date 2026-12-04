@@ -1,1 +1,1 @@
-export { PillTabs as AppTabs } from './PillTabs';
+export { BarTabs as AppTabs } from './BarTabs';

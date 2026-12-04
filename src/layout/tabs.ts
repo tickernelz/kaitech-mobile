@@ -2,29 +2,28 @@ import type { TFunction } from 'i18next';
 import { can, type Access } from '../auth/access';
 import type { IconName } from '../ui/icons';
 
-export type TabName = 'home' | 'chat' | 'discovery' | 'mom' | 'activity';
+export type TabName = 'home' | 'chat' | 'tasks' | 'work';
 
-export const allTabs: TabName[] = ['home', 'chat', 'discovery', 'mom', 'activity'];
+export const allTabs: TabName[] = ['home', 'chat', 'tasks', 'work'];
 
-export const routes: Record<TabName, { name: string; href: '/home' | '/' | '/discovery' | '/mom' | '/activity' }> = {
+export const routes: Record<TabName, { name: string; href: '/home' | '/' | '/tasks' | '/work' }> = {
   home: { name: 'home', href: '/home' },
   chat: { name: 'index', href: '/' },
-  discovery: { name: 'discovery', href: '/discovery' },
-  mom: { name: 'mom', href: '/mom' },
-  activity: { name: 'activity', href: '/activity' },
+  tasks: { name: 'tasks', href: '/tasks' },
+  work: { name: 'work', href: '/work' },
 };
 
-export const tabIcons = { home: 'home', chat: 'chat', discovery: 'compass', mom: 'minutes', activity: 'bell' } as const satisfies Record<TabName, IconName>;
+export const tabIcons = { home: 'home', chat: 'chat', tasks: 'tasks', work: 'work' } as const satisfies Record<TabName, IconName>;
 
 export function tabsFor(access: Access): TabName[] {
   return allTabs.filter((name) => {
     if (name === 'chat') return true;
-    if (name === 'home') return can(access, 'client.home');
+    if (name === 'home') return can(access, 'client.home') || can(access, 'team');
     return can(access, 'team');
   });
 }
 
-const countKeys = { home: null, chat: 'tabs.unread', discovery: null, mom: null, activity: 'activities.pending' } as const satisfies Record<TabName, string | null>;
+const countKeys = { home: null, chat: 'tabs.unread', tasks: 'activities.pending', work: null } as const satisfies Record<TabName, string | null>;
 
 export function tabSpoken(t: TFunction, name: TabName, count: number): string {
   const label = t(`tabs.${name}`);

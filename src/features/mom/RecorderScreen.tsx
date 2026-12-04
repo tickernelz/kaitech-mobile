@@ -10,7 +10,7 @@ import { radius, space, stroke, type as typography, useTheme } from '../../theme
 import { Text } from '../../ui/Text';
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
-import { Chip } from '../discovery/ui';
+import { Chip } from '../../ui/Blocks';
 import { useMomFormat, Waveform } from './parts';
 import {
   bitRate,

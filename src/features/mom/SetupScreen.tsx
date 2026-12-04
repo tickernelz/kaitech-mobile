@@ -17,7 +17,7 @@ import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
 import { useCurrentProgramme } from '../discovery/Home';
 import { Icon } from '../../ui/icons';
-import { Segmented, StateView, useErrorText } from '../discovery/ui';
+import { Segmented, StateView, useErrorText } from '../../ui/Blocks';
 import { uploadOptions } from './api';
 import { useMomFormat } from './parts';
 import { start, type StartResult } from './recorder';

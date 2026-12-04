@@ -10,7 +10,7 @@ import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { parseServerDate } from '../discovery/dates';
-import { Segmented, useErrorText } from '../discovery/ui';
+import { Segmented, useErrorText } from '../../ui/Blocks';
 import { messages, postNote, type Message } from './api';
 import { plainOfHtml } from './model';
 import { notify } from '../../ui/dialog';

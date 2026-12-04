@@ -16,7 +16,7 @@ import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, Segmented, StateView, useErrorText } from '../discovery/ui';
+import { Card, Segmented, StateView, useErrorText } from '../../ui/Blocks';
 import {
   clientBoard,
   linkAlias,

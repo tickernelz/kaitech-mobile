@@ -13,7 +13,7 @@ import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { useCurrentProgramme } from '../discovery/Home';
 import { PushHeader } from '../../ui/PushHeader';
-import { Card, Segmented, StateView, useErrorText } from '../discovery/ui';
+import { Card, Segmented, StateView, useErrorText } from '../../ui/Blocks';
 import { ChoiceRow, FollowupLine } from './followupParts';
 import { followupBoard, followupStatuses, rescan, type FeedEntry, type FollowupBoard, type FollowupMeeting, type FollowupStatus } from './followups';
 import { MoreSheet } from './MoreSheet';

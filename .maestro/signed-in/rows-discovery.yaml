@@ -33,8 +33,10 @@ onFlowComplete:
       TITLE: ${'Uji baris ' + RUN}
 - evalScript: ${output.row = 'conversation-' + output.peer.conversation}
 - evalScript: ${output.renamed = 'Uji ganti ' + RUN.slice(-6)}
-- tapOn:
-    id: tab-button-discovery
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
 - extendedWaitUntil:
     visible:
       id: programme-summary
@@ -191,7 +193,7 @@ onFlowComplete:
 - tapOn:
     id: header-back
 - tapOn:
-    id: tab-button-activity
+    id: tab-button-tasks
 - extendedWaitUntil:
     visible:
       id: activities-add-todo
@@ -277,12 +279,8 @@ onFlowComplete:
     notVisible:
       text: ${output.todo}
     timeout: 15000
-- scrollUntilVisible:
-    element:
-      id: activity-source-discovery
-    direction: UP
 - tapOn:
-    id: activity-source-discovery
+    id: tab-button-home
 - tapOn:
     id: activity-filter-all
 - extendedWaitUntil:

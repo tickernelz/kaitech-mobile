@@ -6,7 +6,7 @@ import { useSession } from '../../auth/session';
 import { discussSettings, readMe, setChannelNotifications, writeMe, type ChannelNotifications } from '../../features/account/odoo';
 import { pictureInPictureSupported } from '../../features/call/call';
 import { setPictureInPictureAllowed, usePictureInPictureAllowed } from '../../features/call/pipSetting';
-import { useErrorText } from '../../features/discovery/ui';
+import { useErrorText } from '../../ui/Blocks';
 import { teamOnly } from '../../screens/Gate';
 import { SettingsPage } from '../../screens/SettingsPage';
 import { RowIcon } from '../../ui/RowIcon';

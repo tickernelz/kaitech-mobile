@@ -14,10 +14,12 @@ name: Android back and the header back on a MoM import run close the run panel b
           optional: true
 - extendedWaitUntil:
     visible:
-      id: tab-button-mom
+      id: tab-button-work
     timeout: 30000
-- tapOn:
-    id: tab-button-mom
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
 - extendedWaitUntil:
     visible:
       id: mom-menu

@@ -11,9 +11,9 @@ name: External account on the phone - Home, hand over a file, ask a correction, 
 - assertVisible:
     id: tab-button-chat
 - assertNotVisible:
-    id: tab-button-mom
+    id: tab-button-work
 - assertNotVisible:
-    id: tab-button-discovery
+    id: tab-button-tasks
 - assertNotVisible:
     id: open-search
 - extendedWaitUntil:

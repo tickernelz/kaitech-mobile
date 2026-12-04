@@ -17,7 +17,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/icons';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
-import { Card, Chip, StateView, useErrorText } from '../discovery/ui';
+import { Card, Chip, StateView, useErrorText } from '../../ui/Blocks';
 import { finalMinutes, type FinalView } from './api';
 import { Refresh } from '../../ui/Refresh';
 import { confirm, notify } from '../../ui/dialog';

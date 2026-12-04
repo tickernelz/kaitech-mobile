@@ -57,12 +57,12 @@ describe('tabs per capability', () => {
   });
 
   it('gives the team the four team tabs and no Home', () => {
-    expect(tabsFor(internal)).toEqual(['chat', 'discovery', 'mom', 'activity']);
-    expect(tabsFor(admin)).toEqual(['chat', 'discovery', 'mom', 'activity']);
+    expect(tabsFor(internal)).toEqual(['home', 'chat', 'tasks', 'work']);
+    expect(tabsFor(admin)).toEqual(['home', 'chat', 'tasks', 'work']);
   });
 
   it('keeps the team tabs for an account signed in before the server sent capabilities', () => {
-    expect(tabsFor(legacyAccess)).toEqual(['chat', 'discovery', 'mom', 'activity']);
+    expect(tabsFor(legacyAccess)).toEqual(['home', 'chat', 'tasks', 'work']);
   });
 });
 

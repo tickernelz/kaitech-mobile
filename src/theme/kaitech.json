@@ -1,0 +1,317 @@
+{
+  "source": {
+    "file": "Kaitim-Android.figcraft",
+    "sha256": "68a6ad735b2c91dcabf777241c963acf2c6db9a2f70134ff67a5094bffb97948",
+    "collection": "Kaitech"
+  },
+  "modes": [
+    {
+      "key": "teduhLight",
+      "name": "Teduh Terang"
+    },
+    {
+      "key": "teduhDark",
+      "name": "Teduh Gelap"
+    },
+    {
+      "key": "resmiLight",
+      "name": "Resmi Terang"
+    },
+    {
+      "key": "resmiDark",
+      "name": "Resmi Gelap"
+    }
+  ],
+  "colors": {
+    "canvas": {
+      "teduhLight": "#F3F1F6",
+      "teduhDark": "#17131E",
+      "resmiLight": "#FAF9FC",
+      "resmiDark": "#110B18"
+    },
+    "surface": {
+      "teduhLight": "#FBFAFC",
+      "teduhDark": "#1F1A27",
+      "resmiLight": "#FFFFFF",
+      "resmiDark": "#1A1322"
+    },
+    "surface2": {
+      "teduhLight": "#ECE9F0",
+      "teduhDark": "#2A2433",
+      "resmiLight": "#F5F3F8",
+      "resmiDark": "#241C2E"
+    },
+    "line": {
+      "teduhLight": "#DFDBE4",
+      "teduhDark": "#3A3344",
+      "resmiLight": "#E3E0E7",
+      "resmiDark": "#342C3F"
+    },
+    "ink": {
+      "teduhLight": "#2A2134",
+      "teduhDark": "#E4DFEA",
+      "resmiLight": "#11051B",
+      "resmiDark": "#F0EDF4"
+    },
+    "inkSoft": {
+      "teduhLight": "#5F5769",
+      "teduhDark": "#B3ABBE",
+      "resmiLight": "#5C5466",
+      "resmiDark": "#B5ADC1"
+    },
+    "inkFaint": {
+      "teduhLight": "#6B6375",
+      "teduhDark": "#9A92A5",
+      "resmiLight": "#6E667A",
+      "resmiDark": "#8F879B"
+    },
+    "primary": {
+      "teduhLight": "#441D65",
+      "teduhDark": "#BCA2D6",
+      "resmiLight": "#441D65",
+      "resmiDark": "#B18BD3"
+    },
+    "onPrimary": {
+      "teduhLight": "#FBFAFC",
+      "teduhDark": "#241536",
+      "resmiLight": "#FFFFFF",
+      "resmiDark": "#11051B"
+    },
+    "select": {
+      "teduhLight": "#E9E2F2",
+      "teduhDark": "#352A44",
+      "resmiLight": "#F0E7FC",
+      "resmiDark": "#36244A"
+    },
+    "selectInk": {
+      "teduhLight": "#441D65",
+      "teduhDark": "#E4DFEA",
+      "resmiLight": "#441D65",
+      "resmiDark": "#F0EDF4"
+    },
+    "ok": {
+      "teduhLight": "#2E8A52",
+      "teduhDark": "#7CC796",
+      "resmiLight": "#2A9754",
+      "resmiDark": "#4DBF74"
+    },
+    "warn": {
+      "teduhLight": "#C98A1E",
+      "teduhDark": "#E2B25E",
+      "resmiLight": "#EFA831",
+      "resmiDark": "#F5AE39"
+    },
+    "danger": {
+      "teduhLight": "#A8201F",
+      "teduhDark": "#E89A94",
+      "resmiLight": "#B91C1E",
+      "resmiDark": "#FF9E96"
+    },
+    "okBand": {
+      "teduhLight": "#DDF0E2",
+      "teduhDark": "#1C3325",
+      "resmiLight": "#DCF7E2",
+      "resmiDark": "#14301C"
+    },
+    "okInk": {
+      "teduhLight": "#11592F",
+      "teduhDark": "#8FD3A6",
+      "resmiLight": "#0D6332",
+      "resmiDark": "#7FDC9A"
+    },
+    "warnBand": {
+      "teduhLight": "#F8EBCF",
+      "teduhDark": "#3A2C16",
+      "resmiLight": "#FFEECB",
+      "resmiDark": "#3A270B"
+    },
+    "warnInk": {
+      "teduhLight": "#75480B",
+      "teduhDark": "#EBC57E",
+      "resmiLight": "#7D4A07",
+      "resmiDark": "#FAC871"
+    },
+    "dangerBand": {
+      "teduhLight": "#F8E3E2",
+      "teduhDark": "#44262A",
+      "resmiLight": "#FFE7E6",
+      "resmiDark": "#481B19"
+    },
+    "dangerInk": {
+      "teduhLight": "#A8201F",
+      "teduhDark": "#F0A8A2",
+      "resmiLight": "#B91C1E",
+      "resmiDark": "#FF9E96"
+    },
+    "neutralBand": {
+      "teduhLight": "#ECE9F0",
+      "teduhDark": "#2A2433",
+      "resmiLight": "#F5F3F8",
+      "resmiDark": "#241C2E"
+    },
+    "neutralInk": {
+      "teduhLight": "#5F5769",
+      "teduhDark": "#B3ABBE",
+      "resmiLight": "#5C5466",
+      "resmiDark": "#B5ADC1"
+    },
+    "spine": {
+      "teduhLight": "#FBFAFC",
+      "teduhDark": "#1F1A27",
+      "resmiLight": "#11051B",
+      "resmiDark": "#0B0610"
+    },
+    "onSpine": {
+      "teduhLight": "#2A2134",
+      "teduhDark": "#E4DFEA",
+      "resmiLight": "#F5F2F8",
+      "resmiDark": "#F0EDF4"
+    },
+    "spineSoft": {
+      "teduhLight": "#5F5769",
+      "teduhDark": "#B3ABBE",
+      "resmiLight": "#C9C1D2",
+      "resmiDark": "#B5ADC1"
+    },
+    "spineChip": {
+      "teduhLight": "#ECE9F0",
+      "teduhDark": "#2A2433",
+      "resmiLight": "#2B2036",
+      "resmiDark": "#241C2E"
+    },
+    "gesture": {
+      "teduhLight": "#2A2134",
+      "teduhDark": "#E4DFEA",
+      "resmiLight": "#11051B",
+      "resmiDark": "#F0EDF4"
+    },
+    "scrim": {
+      "teduhLight": "#2A213466",
+      "teduhDark": "#00000080",
+      "resmiLight": "#11051B66",
+      "resmiDark": "#00000080"
+    },
+    "camera": {
+      "teduhLight": "#17131E",
+      "teduhDark": "#0E0B13",
+      "resmiLight": "#11051B",
+      "resmiDark": "#0B0610"
+    },
+    "onCamera": {
+      "teduhLight": "#F3F1F6",
+      "teduhDark": "#E4DFEA",
+      "resmiLight": "#F5F2F8",
+      "resmiDark": "#F0EDF4"
+    },
+    "kmark": {
+      "teduhLight": "#FFFFFF",
+      "teduhDark": "#FFFFFF",
+      "resmiLight": "#FFFFFF",
+      "resmiDark": "#FFFFFF"
+    },
+    "kmarkBg": {
+      "teduhLight": "#441D65",
+      "teduhDark": "#441D65",
+      "resmiLight": "#441D65",
+      "resmiDark": "#441D65"
+    },
+    "primaryDot": {
+      "teduhLight": "#7A4FA3",
+      "teduhDark": "#BCA2D6",
+      "resmiLight": "#B18BD3",
+      "resmiDark": "#B18BD3"
+    },
+    "onDanger": {
+      "teduhLight": "#FFFFFF",
+      "teduhDark": "#2A1012",
+      "resmiLight": "#FFFFFF",
+      "resmiDark": "#2A1012"
+    },
+    "deviceBody": {
+      "teduhLight": "#17131E",
+      "teduhDark": "#2A2433",
+      "resmiLight": "#17131E",
+      "resmiDark": "#2A2433"
+    },
+    "deviceEdge": {
+      "teduhLight": "#3A3344",
+      "teduhDark": "#4A4356",
+      "resmiLight": "#3A3344",
+      "resmiDark": "#4A4356"
+    }
+  },
+  "text": {
+    "timer": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "700",
+      "fontSize": 46,
+      "lineHeight": 54
+    },
+    "stat": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "700",
+      "fontSize": 28,
+      "lineHeight": 34
+    },
+    "hero": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "700",
+      "fontSize": 22,
+      "lineHeight": 28
+    },
+    "bar": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "700",
+      "fontSize": 19,
+      "lineHeight": 26
+    },
+    "title": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "700",
+      "fontSize": 17,
+      "lineHeight": 24
+    },
+    "row": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "600",
+      "fontSize": 15,
+      "lineHeight": 21
+    },
+    "body": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "400",
+      "fontSize": 15,
+      "lineHeight": 22
+    },
+    "bodyM": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "500",
+      "fontSize": 15,
+      "lineHeight": 22
+    },
+    "small": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "400",
+      "fontSize": 14,
+      "lineHeight": 20
+    },
+    "label": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "600",
+      "fontSize": 14,
+      "lineHeight": 20
+    },
+    "meta": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "500",
+      "fontSize": 13,
+      "lineHeight": 18
+    },
+    "cap": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fontWeight": "600",
+      "fontSize": 12,
+      "lineHeight": 16
+    }
+  }
+}

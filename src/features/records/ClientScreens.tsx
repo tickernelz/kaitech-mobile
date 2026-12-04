@@ -16,7 +16,7 @@ import { parseServerDate } from '../discovery/dates';
 import { PushHeader } from '../../ui/PushHeader';
 import { KtBlockView } from '../discovery/KtBlockView';
 import { KtDiagram } from '../discovery/kt/Diagram';
-import { Chip, StateView } from '../discovery/ui';
+import { Chip, StateView } from '../../ui/Blocks';
 import { useFailureAlert } from './Chatter';
 import { architectureBlock, processBlock, type ArchitecturePayload, type DiagramPayload } from './shapes';
 import { stash } from './stash';

@@ -35,7 +35,7 @@ import { RichText } from '../chat/ui/RichText';
 import { flushDrafts, openConversation, readDraft, useOpenConversation, writeDraft } from './store';
 import { viewConversation } from './viewing';
 import { entriesOf, mergeItems, stepCount, stepLine, type Entry } from './thread';
-import { StateView, useErrorText } from './ui';
+import { StateView, useErrorText } from '../../ui/Blocks';
 import { notify } from '../../ui/dialog';
 import { touchTarget } from '../../ui/touch';
 import { hideWhen } from '../../ui/cover';

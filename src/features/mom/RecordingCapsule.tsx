@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { setCapsuleRoom, useThreadOverlap } from '../../layout/capsuleRoom';
 import { railWidth } from '../../layout/NavRail';
-import { pillCover } from '../../layout/tabBar';
+import { tabBarCover } from '../../layout/tabBar';
 import { routes } from '../../layout/tabs';
 import { useWindowClass } from '../../layout/windowClass';
 import { useSelectedChannel } from '../chat/selection';
@@ -49,7 +49,7 @@ export function RecordingCapsule() {
     ? composerOverlap + space.sm
     : tabHrefs.has(pathname)
       ? compact
-        ? pillCover(bottomInset) + space.sm
+        ? tabBarCover(bottomInset) + space.sm
         : bottomInset + space.lg + fabSize + space.sm
       : bottomInset + space.sm;
   if (pathname.startsWith('/call/')) bottom = Math.max(bottom, bottomInset + space.lg + callPillThickness(pill.call.button) + space.sm);
