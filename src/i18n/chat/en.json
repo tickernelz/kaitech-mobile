@@ -1013,5 +1013,22 @@
     "location": "Share a location",
     "urgent": "Send as urgent",
     "quick": "Quick replies"
+  },
+  "kaibot": {
+    "name": "KaiBot",
+    "subtitle": "Kaitim work assistant",
+    "start": "Ask KaiBot to prepare a task",
+    "newTask": "New task",
+    "confirm": "Create task",
+    "cancel": "Cancel",
+    "openTask": "Open task",
+    "note": "KaiBot uses your access rights. It cannot read HR or contract data.",
+    "state": {
+      "prepared": "Not created",
+      "done": "Created",
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "expired": "Expired"
+    }
   }
 }

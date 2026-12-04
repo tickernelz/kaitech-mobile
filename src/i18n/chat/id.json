@@ -1013,5 +1013,22 @@
     "location": "Kirim lokasi",
     "urgent": "Kirim sebagai mendesak",
     "quick": "Balasan cepat"
+  },
+  "kaibot": {
+    "name": "KaiBot",
+    "subtitle": "Asisten kerja Kaitim",
+    "start": "Minta KaiBot menyiapkan tugas",
+    "newTask": "Tugas baru",
+    "confirm": "Buat tugas",
+    "cancel": "Batal",
+    "openTask": "Buka tugas",
+    "note": "KaiBot memakai hak akses Anda. Data HR dan kontrak tidak bisa dibaca bot.",
+    "state": {
+      "prepared": "Belum dibuat",
+      "done": "Dibuat",
+      "cancelled": "Dibatalkan",
+      "failed": "Gagal",
+      "expired": "Kedaluwarsa"
+    }
   }
 }
