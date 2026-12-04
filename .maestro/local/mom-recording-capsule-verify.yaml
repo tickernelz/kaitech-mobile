@@ -1,0 +1,31 @@
+appId: io.kaitech.mobile
+name: After the screen went off and on, the recording still runs and the capsule is back (local only)
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c6-capsule-after-screen-off
+- tapOn:
+    id: recording-capsule
+- extendedWaitUntil:
+    visible:
+      id: recorder-time
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c7-recorder-after-screen-off
+- tapOn:
+    id: recorder-discard
+- tapOn:
+    id: recorder-discard-dialog-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: recording-capsule
+    timeout: 30000

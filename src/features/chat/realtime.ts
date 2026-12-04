@@ -8,6 +8,10 @@ const maxDelayMs = 30000;
 
 type SocketWithHeaders = new (url: string, protocols: string[] | null, options: { headers: Record<string, string> }) => WebSocket;
 
+export function subscribeFrame(channels: string[], last: number): string {
+  return JSON.stringify({ event_name: 'subscribe', data: { channels, last } });
+}
+
 export function notificationsFrom(raw: string): Notification[] {
   let parsed: unknown;
   try {
@@ -34,6 +38,7 @@ export class Realtime {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private running = false;
   private generation = 0;
+  private channels = new Set<string>();
 
   constructor(
     private readonly client: ChatClient,
@@ -56,6 +61,22 @@ export class Realtime {
     this.socket = null;
     socket?.close(1000);
     this.onState('closed', false);
+  }
+
+  listen(channel: string) {
+    if (this.channels.has(channel)) return;
+    this.channels.add(channel);
+    this.sendSubscribe();
+  }
+
+  forget(channel: string) {
+    if (this.channels.delete(channel)) this.sendSubscribe();
+  }
+
+  private sendSubscribe() {
+    const socket = this.socket;
+    if (!socket || socket.readyState !== 1) return;
+    socket.send(subscribeFrame([...this.channels], this.last));
   }
 
   reconnectNow() {
@@ -100,7 +121,7 @@ export class Realtime {
     socket.onopen = () => {
       if (generation !== this.generation) return;
       this.attempts = 0;
-      socket.send(JSON.stringify({ event_name: 'subscribe', data: { channels: [], last: this.last } }));
+      socket.send(subscribeFrame([...this.channels], this.last));
       this.onState('open', reconnected);
     };
     socket.onmessage = (event) => {

@@ -1,0 +1,68 @@
+appId: io.kaitech.mobile
+name: Flow list and reader from the session already on the phone, with the step sheet
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- extendedWaitUntil:
+    visible:
+      id: (flow-row-[0-9]+|flow-list-empty|flow-list-error)
+    timeout: 30000
+- takeScreenshot: f1-list
+- runFlow:
+    when:
+      visible:
+        id: flow-row-[0-9]+
+    commands:
+      - tapOn:
+          id: flow-row-[0-9]+
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: flow-screen
+          timeout: 30000
+      - takeScreenshot: f2-reader
+      - tapOn:
+          id: flow-mode-list
+      - extendedWaitUntil:
+          visible:
+            id: (flow-step-[0-9]+|flow-emptySteps)
+          timeout: 20000
+      - runFlow:
+          when:
+            visible:
+              id: flow-step-[0-9]+
+          commands:
+            - tapOn:
+                id: flow-step-[0-9]+
+                index: 0
+            - extendedWaitUntil:
+                visible:
+                  id: flow-step-sheet
+                timeout: 20000
+            - takeScreenshot: f3-step
+            - tapOn:
+                id: flow-step-close

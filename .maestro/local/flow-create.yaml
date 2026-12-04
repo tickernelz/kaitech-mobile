@@ -1,0 +1,58 @@
+appId: io.kaitech.mobile
+name: Create a flow from the phone and open it
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- extendedWaitUntil:
+    visible:
+      id: (flow-new|flow-list-error)
+    timeout: 30000
+- tapOn:
+    id: flow-new
+- extendedWaitUntil:
+    visible:
+      id: dialog-input
+    timeout: 20000
+- tapOn:
+    id: dialog-input
+- inputText: "${CODE}"
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    visible:
+      id: dialog-input
+    timeout: 20000
+- tapOn:
+    id: dialog-input
+- inputText: "${TITLE}"
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    visible:
+      id: (flow-screen|flow)
+    timeout: 30000
+- takeScreenshot: f0-created

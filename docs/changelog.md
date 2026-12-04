@@ -2,6 +2,76 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.29.1 - 2026-12-04
+
+### Fixed
+
+- Linking two flow steps from the phone saves again. 0.29.0 sent the link kind `branch`, which lab0 does not accept (it keeps `flow`, `yes`, `no` and `exception`), so every Ya or Tidak link failed. The link dialog now offers Next, Ya and Tidak and sends the server's kinds; a kind the phone does not know reads as a plain next link. On the Mblu 21 the link-and-undo journey passed in 81 s, and a 34-step flow opened and panned (#282, ZHA-8995).
+- The flow list no longer reads "Locked by ... on" under a flow that was unlocked: the approver line shows only while the flow is locked, without a date when the server has none (#282, ZHA-8995).
+
+### Known gaps
+
+- Opening a flow of 30 or more steps is not timed: screen recording and Android's frame statistics read nothing on the flow screen of the Mblu 21 (#282, ZHA-8995).
+- The gaps listed under 0.29.0 still hold.
+
+The reference screens are unchanged: the flow screens open from Programme sections, which the reference set does not include.
+
+## 0.29.0 - 2026-12-04
+
+### Added
+
+- Process flows per stream on the phone, against the same lab0 contract as the web editor (`/kaitech_mobile/flow/*`): the flow list per Programme and stream, a reader with pinch zoom, pan and the executive, detail and swimlane levels, a step list and a step sheet with system, menu path and explanation, and a touch editor that adds, edits, moves, links (Ya/Tidak branches and links to other flows) and deletes steps, with undo and redo through the server's version check and conflicts shown per field. Approvers lock a flow with name, role and date, an admin unlocks it into a new version, and the version history opens read-only. A flow PDF exports to the Android share sheet, and a PDF or photo imports into a server draft (one request holds 25 MB, waits up to 200 s and reads up to eight pages). Another person's change and a new or imported flow appear without a reload through the shared chat socket. On the Mblu 21 the read, edit, 20-step undo with redo, export and import journeys passed (51, 68, 246, 46 and 72 s) (#277, ZHA-8995).
+
+### Known gaps
+
+- A successful lock by a client approver has not run on a phone yet; the refusal shown to an account that is not an approver has (#277, ZHA-8995).
+- Two people editing the same flow at once has not been recorded on a device; it is covered by unit tests only (#277, ZHA-8995).
+- Opening a flow of 30 or more steps in under a second is not measured: lab0 had no flow that large when this was tested (#277, ZHA-8995).
+- Redrawing TD-01 and AR 3.2.2-1 by hand in the phone editor and comparing the exported PDF with the reference PDFs is not done yet (#277, ZHA-8995).
+- Importing a 23.4 MB PDF raised the app's memory from about 210 MB to a 471.5 MB peak, because the file travels as base64 inside JSON (#277, ZHA-8995).
+- Checked on Android (Mblu 21) only; iOS is not checked on a device (#277, ZHA-8995).
+
+The reference screens are unchanged: the flow screens open from Programme sections, which the reference set does not include.
+
+## 0.28.0 - 2026-12-03
+
+### Changed
+
+- Users (Settings) follows lab0's three roles: external, internal and admin, where admin is Odoo's Administrator and holds Odoo Settings and every key. The superadmin role, its filter and the "only a superadmin" messages are gone; an admin may change any role the server allows, another admin's included, and an option the server does not offer stays visible and disabled. The phone flow ran on the Mblu 21 with this branch's JS on the installed 0.26.1 build (#275, ZHA-8975).
+
+The reference screens are unchanged.
+
+## 0.27.1 - 2026-12-03
+
+### Fixed
+
+- A running recording capsule no longer covers the last chat bubble or the last row of a scrolling screen: the capsule publishes its measured height and bottom offset, and the chat thread, chat list, MoM home, MoM records, both activity lists, Discovery home, client home, chat info, Search, Users and Screen add the same bottom room, so the last item scrolls above the capsule plus 12 dp. On a thread the capsule follows the composer overlap; on pushed screens it sits above the safe area instead of tab-bar height (#279, ZHA-9025).
+
+### Known gaps
+
+- Checked on Android (Mblu 21) only; iOS is not checked on a device (#279, ZHA-9025).
+- The capsule still floats over the middle of a list while scrolling; only the last item is guaranteed to scroll clear of it (#279, ZHA-9025).
+
+The reference screens are unchanged: they are taken with no recording running.
+
+## 0.27.0 - 2026-12-03
+
+### Added
+
+- A recording that is still running shows a floating capsule on every screen except the recorder itself: the red dot, the meeting title and the running time, and one tap brings the recorder back. It sits above the tab bar and clears the message field, the new chat button, the navigation rail and the undo bar, steps aside while the keyboard is up, and reads the clock once a second. Android picture-in-picture is video-only, so this is its in-app equivalent; the recording itself keeps running in the background as before (#274, ZHA-8956).
+
+### Fixed
+
+- A new poll or location sent at the bottom of a chat shows whole above the message field. Android can report the taller list in a scroll event before the list reports its new size; a bubble taller than 200 dp then took the chat off the bottom, the list stopped following, and the bubble stayed under the message field until you scrolled. A scroll event in which only the list grew no longer does that, and the CI E2E step that scrolled the location bubble into the middle before tapping it is gone. Scrolling did not get slower: in the fling check of the CI chat cells, run on a local API 35 phone emulator, the median of 3 rounds was 94.0 % janky frames against 96.3 % on 0.26.1, a 90th percentile frame of 125 ms against 129 ms and a 99th of 150 ms on both (#273, ZHA-8836).
+
+### Known gaps
+
+- The wrong order of events was seen only on the slow CI emulator (runs 46692006536 and 46807912397); five local emulator runs, one of them on two CPU cores, never produced it, so the fix is proven there by the unit test and the CI chat cells without the scroll step which passed in four cells of run 47016262258. The same journey ran on the Mblu 21 with the branch bundle: 88 steps, none failed (#273, ZHA-8836).
+- Checked on Android only; iOS is not checked on a device (#273, ZHA-8836; #274, ZHA-8956).
+- Pause and stop stay on the recorder screen; the capsule only pauses and stops nothing (#274, ZHA-8956).
+
+The reference screens are unchanged: they are taken with no recording running.
+
 ## 0.26.1 - 2026-12-02
 
 ### Fixed

@@ -111,15 +111,15 @@ describe('rpc', () => {
             code: 200,
             data: {
               name: 'odoo.addons.kaitech_role.models.res_users.RoleRequired',
-              message: 'Hanya superadmin yang bisa menjadikan admin. Who can: Zhafron.',
-              context: { code: 'role_required', needed: 'superadmin' },
+              message: 'Hanya admin yang bisa mengubah peran. Who can: Zhafron.',
+              context: { code: 'role_required', needed: 'admin' },
             },
           },
         },
       }),
     ]);
     const failure = (await rpc(account, 'res.users', 'kaitech_set_role', [9, 'admin']).catch((error: unknown) => error)) as ApiError;
-    expect([failure.code, failure.detail, failure.reason]).toEqual(['role_required', 'Hanya superadmin yang bisa menjadikan admin. Who can: Zhafron.', 'superadmin']);
+    expect([failure.code, failure.detail, failure.reason]).toEqual(['role_required', 'Hanya admin yang bisa mengubah peran. Who can: Zhafron.', 'admin']);
   });
 });
 

@@ -1,0 +1,43 @@
+appId: io.kaitech.mobile
+name: Export a flow PDF and open the Android share sheet
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- extendedWaitUntil:
+    visible:
+      id: flow-row-[0-9]+
+    timeout: 30000
+- tapOn:
+    id: flow-row-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: flow-share
+    timeout: 30000
+- tapOn:
+    id: flow-share
+- takeScreenshot: f10-export

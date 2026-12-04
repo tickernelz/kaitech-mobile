@@ -1,4 +1,4 @@
-export type Role = 'external' | 'internal' | 'admin' | 'superadmin';
+export type Role = 'external' | 'internal' | 'admin';
 
 export type Capability =
   | 'team'
@@ -15,7 +15,7 @@ export type Capability =
 
 export type Access = { role: Role | null; capabilities: string[] };
 
-export const roles: readonly Role[] = ['external', 'internal', 'admin', 'superadmin'];
+export const roles: readonly Role[] = ['external', 'internal', 'admin'];
 
 export const legacyAccess: Access = { role: null, capabilities: ['team'] };
 

@@ -1,0 +1,83 @@
+appId: io.kaitech.mobile
+name: Link two steps with a Ya branch from the phone editor, then undo it
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- scrollUntilVisible:
+    element:
+      id: flow-row-${FLOW}
+    timeout: 30000
+- tapOn:
+    id: flow-row-${FLOW}
+- extendedWaitUntil:
+    visible:
+      id: flow-edit
+    timeout: 30000
+- tapOn:
+    id: flow-edit
+- extendedWaitUntil:
+    visible:
+      id: flow-editor
+    timeout: 30000
+- tapOn:
+    id: flow-editor-mode-list
+- scrollUntilVisible:
+    element:
+      id: flow-edit-step-${FROM}
+    timeout: 20000
+- tapOn:
+    id: flow-edit-step-${FROM}
+- extendedWaitUntil:
+    visible:
+      id: flow-add-link
+    timeout: 20000
+- tapOn:
+    id: flow-add-link
+- scrollUntilVisible:
+    element:
+      id: flow-link-target-${TO}
+    timeout: 20000
+- tapOn:
+    id: flow-link-target-${TO}
+- extendedWaitUntil:
+    visible:
+      id: flow-branch-label-ya
+    timeout: 20000
+- tapOn:
+    id: flow-branch-label-ya
+- extendedWaitUntil:
+    visible:
+      id: flow-unlink-[0-9]+
+    timeout: 30000
+- takeScreenshot: f13-linked
+- tapOn:
+    id: flow-sheet-undo
+- extendedWaitUntil:
+    notVisible:
+      id: flow-unlink-[0-9]+
+    timeout: 30000
+- takeScreenshot: f14-unlinked

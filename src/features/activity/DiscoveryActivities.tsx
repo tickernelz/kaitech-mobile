@@ -6,6 +6,7 @@ import { Pressable } from '../../ui/Pressable';
 import { update, type Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useFormatters } from '../../i18n';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -46,6 +47,7 @@ export function DiscoveryActivities({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
+  const listBottom = useCapsulePadding(space.lg + tabSpace);
   const router = useRouter();
   const { date } = useFormatters();
   const { active } = useSession();
@@ -95,7 +97,7 @@ export function DiscoveryActivities({
     <FlatList
       data={shown}
       keyExtractor={(item, index) => `${item.kind}-${item.packet_id ?? item.conversation_id ?? item.engagement_id}-${index}`}
-      contentContainerStyle={[styles.list, { paddingBottom: space.lg + tabSpace }]}
+      contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
       refreshControl={<Refresh onRefresh={items.refresh} />}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={

@@ -443,6 +443,7 @@
     "recordingNow": "Recording · {{time}}",
     "pausedNow": "Paused · {{time}}",
     "openRecorder": "Open the recorder",
+    "capsuleLabel": "Open the recorder, {{title}}, {{status}}",
     "more": "Show more",
     "noneTitle": "No recorded meetings yet",
     "meetingLine": "{{day}} · {{programme}}",
@@ -1656,7 +1657,7 @@
     },
     "admin": {
       "title": "This page is for admins.",
-      "body": "Ask an admin or a superadmin if you need a change to an account."
+      "body": "Ask an admin if you need a change to an account."
     },
     "back": "Go back",
     "toHome": "Go to Home",
@@ -1734,7 +1735,6 @@
     "saving": "Saving…",
     "filter": {
       "all": "All",
-      "superadmin": "Superadmin",
       "admin": "Admin",
       "internal": "Internal",
       "external": "External",
@@ -1742,7 +1742,6 @@
     },
     "none": {
       "all": "No users yet.",
-      "superadmin": "No superadmins.",
       "admin": "No admins yet.",
       "internal": "No internal users yet.",
       "external": "No external users yet.",
@@ -1752,36 +1751,31 @@
     "role": {
       "external": "External",
       "internal": "Internal",
-      "admin": "Admin",
-      "superadmin": "Superadmin"
+      "admin": "Admin"
     },
     "roleInline": {
       "external": "external",
       "internal": "internal",
-      "admin": "admin",
-      "superadmin": "superadmin"
+      "admin": "admin"
     },
     "roleHint": {
       "external": "Sees only the programmes they belong to",
       "internal": "Uses the team screens",
-      "admin": "Manages internal and external users",
-      "superadmin": "Holds Odoo Settings and every key"
+      "admin": "Holds Odoo Settings and manages every account"
     },
     "roleSection": "Role",
     "roleRow": "Role",
     "roleTitle": "Role of {{name}}",
     "roleNow": "Current role",
     "roleUnavailable": "Not available for this account",
-    "onlySuperadminMakes": "Only a superadmin can make someone {{role}}",
-    "roleLocked": "{{role}}. Only a superadmin changes an admin or a superadmin.",
-    "selfRole": "Your role is changed by an admin or a superadmin.",
+    "roleLocked": "{{role}}. Only an admin changes a role.",
+    "selfRole": "Your role is changed by an admin.",
     "confirmTitle": "Make {{name}} {{role}}?",
     "confirmAction": "Make {{role}}",
     "confirmBody": {
       "external": "They will see only the programmes they belong to, in the portal and the app.",
       "internal": "They will use the team screens: Discovery, MoM and Activity.",
-      "admin": "They will be able to manage internal and external users.",
-      "superadmin": "They will hold Odoo Settings, every key and every account."
+      "admin": "They will hold Odoo Settings, every key and every account."
     },
     "changed": "{{name}} is now {{role}}.",
     "changedBy": "The role was already changed by {{name}}.",
@@ -1836,9 +1830,141 @@
       "hint": {
         "external": "No email is sent. A consultant opens a programme for them with an access card.",
         "internal": "Odoo sends them an invitation email.",
-        "admin": "Odoo sends them an invitation email.",
-        "superadmin": "Odoo sends them an invitation email."
+        "admin": "Odoo sends them an invitation email."
       }
     }
+  },
+  "flow": {
+    "title": "Flow",
+    "subtitle": "Flows per stream",
+    "steps": "steps",
+    "flows": "flows",
+    "status": {
+      "draft": "Draft",
+      "explained": "Explained",
+      "locked": "Locked"
+    },
+    "newTitle": "New flow",
+    "newCode": "Process code",
+    "newName": "Flow title",
+    "newNameHint": "Goods receipt",
+    "newConfirm": "Create",
+    "newAction": "New flow",
+    "cancel": "Cancel",
+    "untitled": "Untitled flow",
+    "emptyTitle": "No flows yet",
+    "emptyBody": "Flows appear here once the team creates one, on the web or from this phone.",
+    "lockedBy": "Locked by {{name}} on {{date}}",
+    "lockedByUndated": "Locked by {{name}}",
+    "kind": {
+      "start": "Start",
+      "step": "Step",
+      "decision": "Decision",
+      "end": "End"
+    },
+    "noExplanation": "No explanation yet.",
+    "links": "Branches",
+    "linkKind": {
+      "flow": "Next",
+      "yes": "Yes",
+      "no": "No",
+      "exception": "Exception"
+    },
+    "openFlow": "Open flow {{id}}",
+    "openFlowHint": "Opening another flow from a step arrives with the editor update.",
+    "stepGone": "Step no longer exists",
+    "close": "Close",
+    "share": "Share",
+    "shareUnavailable": "Sharing is not available on this device.",
+    "exportFailed": "The PDF could not be downloaded.",
+    "canvas": "Canvas",
+    "list": "List",
+    "level": {
+      "executive": "Overview",
+      "detail": "Detail",
+      "swimlane": "Swimlane"
+    },
+    "canvasEmpty": "This flow has no layout yet.",
+    "canvasEmptySwimlane": "The swimlane is drawn in the web editor.",
+    "canvasFit": "Fit",
+    "canvasZoomedOut": "Zoomed out",
+    "lockedBanner": "Locked by {{name}} on {{date}}",
+    "readOnly": "You can read this flow but not change it.",
+    "emptySteps": "This flow has no steps yet.",
+    "entry": "Process flows",
+    "entryDetail": "Read, edit, explain and lock the flows of this programme",
+    "edit": "Edit",
+    "autoSave": "Saved as you go",
+    "undo": "Undo",
+    "redo": "Redo",
+    "undoEdit": "Edit step",
+    "undoAdd": "Add step",
+    "undoRemove": "Remove step",
+    "undoMove": "Move step",
+    "undoLink": "Add branch",
+    "undoUnlink": "Remove branch",
+    "removeTitle": "Remove this step?",
+    "remove": "Remove",
+    "defaultBranch": "Ya",
+    "pickTarget": "Connect to",
+    "stepNumber": "Step {{no}}",
+    "fieldText": "Step text",
+    "fieldMenu": "Menu path",
+    "fieldExplanation": "Explanation",
+    "fieldKind": "Kind",
+    "fieldSystem": "System",
+    "fieldLane": "Lane",
+    "addLink": "Add branch",
+    "addAfter": "Add after",
+    "addStep": "Add step",
+    "tapToEdit": "Tap a step to edit it, or add the first one.",
+    "unlink": "Remove branch",
+    "notice": {
+      "offline": "No network. The change was not saved and nothing was applied.",
+      "locked": "This flow is locked. Ask an admin to unlock it.",
+      "stale": "Someone else saved first. The flow was reloaded with their version.",
+      "conflict": "Another editor changed the same fields. Their values are kept."
+    },
+    "lockedTitle": "This flow is locked",
+    "noEditTitle": "Read only",
+    "noEditBody": "Your role can read this flow but not change it.",
+    "conflict": "{{field}}: yours {{mine}}, theirs {{theirs}}",
+    "system": {
+      "odoo": "Odoo",
+      "external": "External"
+    },
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "versions": "Versions",
+    "lockTitle": "Lock this flow",
+    "lockBody": "The approver signs with name and date. A locked flow cannot be edited until an admin unlocks it, and unlocking makes a new version.",
+    "signerName": "Approver name",
+    "signerRole": "Role",
+    "signerDate": "Date",
+    "lockConfirm": "Lock flow",
+    "notApprover": "Only an approver can lock or unlock this flow.",
+    "staleNotice": "The flow changed while you were deciding. It was reloaded.",
+    "offlineNotice": "No network. Nothing was sent.",
+    "versionLine": "Version {{version}} · {{state}}",
+    "noVersions": "No earlier version yet.",
+    "importTitle": "Import a flow",
+    "importBody": "A PDF or a photo. The server drafts the lanes, steps, branches, systems and menu paths for the team to edit.",
+    "importFiles": "Choose a PDF",
+    "importPhotos": "Choose a photo",
+    "importCamera": "Take a photo",
+    "importAction": "Import",
+    "importNothing": "The server read the file but found no flow in it.",
+    "importLeftOut": "One import holds 25 MB in total, so these files were left out: {{names}}",
+    "importProblem": {
+      "empty": "Nothing was chosen.",
+      "count": "At most 10 files per import.",
+      "type": "Only PDF, PNG, JPEG and WebP files are read.",
+      "size": "Each file must stay under 25 MB."
+    },
+    "branchTitle": "Branch label",
+    "branchNext": "Next",
+    "branchYes": "Ya",
+    "branchNo": "Tidak",
+    "linkToFlow": "Link to flow {{code}}"
   }
 }

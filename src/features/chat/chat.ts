@@ -345,6 +345,25 @@ export function onRealtimeNotifications(listener: (notification: Notification) =
   return () => realtimeListeners.delete(listener);
 }
 
+const extraChannels = new Map<string, Map<string, number>>();
+
+export function subscribeRealtimeChannel(accountId: string, channel: string): () => void {
+  const held = extraChannels.get(accountId) ?? new Map<string, number>();
+  extraChannels.set(accountId, held);
+  held.set(channel, (held.get(channel) ?? 0) + 1);
+  if (state.accountId === accountId) realtime?.listen(channel);
+  return () => {
+    const left = (held.get(channel) ?? 1) - 1;
+    if (left > 0) {
+      held.set(channel, left);
+      return;
+    }
+    held.delete(channel);
+    if (!held.size) extraChannels.delete(accountId);
+    if (state.accountId === accountId) realtime?.forget(channel);
+  };
+}
+
 function noteInvitations(store: unknown) {
   const channels = (store as { 'discuss.channel'?: { id?: unknown; invited_member_ids?: unknown }[] } | null)?.['discuss.channel'];
   if (!Array.isArray(channels)) return;
@@ -648,6 +667,7 @@ export function startChat(account: Account) {
   outbox.load(pending);
   active = userInApp(AppState.currentState);
   realtime = new Realtime(current, onNotifications, onRealtimeState);
+  for (const channel of extraChannels.get(account.id)?.keys() ?? []) realtime.listen(channel);
   if (active) realtime.start();
   void refreshConversations();
   void flush();

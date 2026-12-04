@@ -46,6 +46,34 @@ describe('following new messages at the bottom of a thread', () => {
     expect(result().away).toBe(false);
   });
 
+  it('follows a new bubble taller than the leave distance when the list reports its grown height before the size change', async () => {
+    const { scrollToEnd, arrive, result } = await followAt(now);
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        result().onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+      });
+    await scrolled(2200, 3000);
+    await act(async () => {
+      result().jump();
+      jest.advanceTimersByTime(1000);
+    });
+    scrollToEnd.mockClear();
+    await scrolled(2200, 3300);
+    await arrive('m2', 1000);
+    expect(result().away).toBe(false);
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the bottom when the user scrolls up past the leave distance', async () => {
+    const { result } = await followAt(now);
+    await act(async () => {
+      result().onScroll({ nativeEvent: { contentOffset: { y: 2200 }, contentSize: { height: 3000 }, layoutMeasurement: { height: 800 } } } as never);
+      result().onHand();
+      result().onScroll({ nativeEvent: { contentOffset: { y: 1900 }, contentSize: { height: 3000 }, layoutMeasurement: { height: 800 } } } as never);
+    });
+    expect(result().away).toBe(true);
+  });
+
   it('goes straight down without animation when two messages arrive within 300 ms', async () => {
     const { scrollToEnd, arrive } = await followAt(now);
     await arrive('m2', 0);

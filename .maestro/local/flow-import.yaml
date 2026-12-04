@@ -1,0 +1,53 @@
+appId: io.kaitech.mobile
+name: Import a flow PDF from the phone and open the drafted flow
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: open-sections
+- tapOn:
+    id: open-sections
+- extendedWaitUntil:
+    visible:
+      id: sections-flow
+    timeout: 30000
+- tapOn:
+    id: sections-flow
+- extendedWaitUntil:
+    visible:
+      id: flow-import
+    timeout: 30000
+- tapOn:
+    id: flow-import
+- extendedWaitUntil:
+    visible:
+      id: flow-import-source-files
+    timeout: 20000
+- tapOn:
+    id: flow-import-source-files
+- extendedWaitUntil:
+    visible:
+      text: ${FILE}
+    timeout: 30000
+- tapOn:
+    text: ${FILE}
+- takeScreenshot: f11-importing
+- extendedWaitUntil:
+    visible:
+      id: flow-screen
+    timeout: 220000
+- takeScreenshot: f12-imported

@@ -78,9 +78,9 @@ export function codeFromCallback(url: string, expected: { redirectUri: string; s
   return params.code;
 }
 
-export async function call(url: string, init: RequestInit): Promise<{ status: number; body: Record<string, unknown> | null }> {
+export async function call(url: string, init: RequestInit, deadlineMs = timeoutMs): Promise<{ status: number; body: Record<string, unknown> | null }> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), deadlineMs);
   let response: Response;
   try {
     response = await fetch(url, { ...init, signal: controller.signal });

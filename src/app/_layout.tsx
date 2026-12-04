@@ -11,6 +11,7 @@ import { getSession, useSession, verifyActiveSession } from '../auth/session';
 import { CallRuntime, CallStrip } from '../features/call/CallRuntime';
 import { setLocked } from '../features/call/call';
 import { ChatRuntime } from '../features/chat/ChatRuntime';
+import { RecordingCapsule } from '../features/mom/RecordingCapsule';
 import { LockScreen } from '../lock/LockScreen';
 import { useStackOptions } from '../layout/stackOptions';
 import { useLock } from '../lock/lock';
@@ -104,6 +105,7 @@ export default function RootLayout() {
         </Stack>
         <DialogLayer root />
         </SafeAreaProvider>
+        {signedIn && session.onboarded ? <RecordingCapsule /> : null}
       </View>
       <CallRuntime account={signedIn && session.onboarded ? session.active : null} />
       {locked ? <LockScreen /> : null}
