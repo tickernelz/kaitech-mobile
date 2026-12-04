@@ -24,7 +24,7 @@ const { plan, strokeFor, glyphs, lockShackleDrop, trashLidHinge } = require('../
 const { CallPill } = require('../src/features/call/ui/CallControls') as typeof import('../src/features/call/ui/CallControls');
 const { controlsFor } = require('../src/features/call/controls') as typeof import('../src/features/call/controls');
 const { IconButton } = require('../src/ui/IconButton') as typeof import('../src/ui/IconButton');
-const { HeaderActions } = require('../src/screens/HeaderActions') as typeof import('../src/screens/HeaderActions');
+const { SearchButton } = require('../src/ui/SearchButton') as typeof import('../src/ui/SearchButton');
 
 const sizes = [16, 20, 24, 32];
 const hidden = { includeHiddenElements: true };
@@ -176,7 +176,7 @@ describe('icon-only controls', () => {
   it('labels the icon button and the header search button', async () => {
     await render(createElement(IconButton, { icon: 'back', label: 'Back', onPress: () => undefined, testID: 'back' }));
     expectLabelled(screen.getByTestId('back'));
-    await render(createElement(HeaderActions));
+    await render(createElement(SearchButton));
     expectLabelled(screen.getByTestId('open-search'));
     expect(within(screen.getByTestId('open-search')).getByTestId('icon-search', hidden)).toBeTruthy();
   });

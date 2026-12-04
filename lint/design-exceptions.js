@@ -114,7 +114,6 @@ module.exports = {
     spacing: [4],
   },
   'src/layout/TabBadge.tsx': {
-    'font-size': [10],
     spacing: [4],
   },
   'src/ui/RowActions.tsx': {

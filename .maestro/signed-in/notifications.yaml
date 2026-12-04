@@ -8,7 +8,7 @@ onFlowStart:
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: (welcome-sign-in|open-settings)
+      id: (welcome-sign-in|tab-button-chat)
     timeout: 30000
 - runFlow:
     when:
@@ -16,8 +16,7 @@ onFlowStart:
         id: welcome-sign-in
     commands:
       - runFlow: ../shared/sign-in.yaml
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - tapOn:
     id: settings-notifications
 - extendedWaitUntil:

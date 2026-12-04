@@ -78,8 +78,7 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: 05-tabs
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - assertVisible:
     id: settings
 - runFlow:

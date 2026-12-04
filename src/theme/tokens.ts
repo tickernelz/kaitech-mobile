@@ -40,6 +40,10 @@ const pairs = {
   dangerBand: teduh('dangerBand'),
   neutralInk: teduh('neutralInk'),
   neutralBand: teduh('neutralBand'),
+  spine: teduh('spine'),
+  onSpine: teduh('onSpine'),
+  spineSoft: teduh('spineSoft'),
+  spineChip: teduh('spineChip'),
   kmark: teduh('kmark'),
   kmarkBg: teduh('kmarkBg'),
   infoInk: ['#225899', '#9DC7FE'],
@@ -93,7 +97,7 @@ export function avatarTint(seed: number, colors: Colors): { fill: string; ink: s
   return { fill: colors[fill], ink: colors[ink] };
 }
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 40 } as const;
+export const space = { xs: 4, x6: 6, sm: 8, x10: 10, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 40 } as const;
 
 export const stroke = { hairline: StyleSheet.hairlineWidth, thin: PixelRatio.roundToNearestPixel(1) } as const;
 

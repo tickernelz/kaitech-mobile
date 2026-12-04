@@ -4,10 +4,9 @@ name: Add a lab0 account from Settings on a phone that is already signed in
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: open-settings
+      id: tab-button-chat
     timeout: 30000
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - tapOn:
     id: settings-accounts
 - tapOn:

@@ -1,0 +1,11 @@
+appId: io.kaitech.mobile
+---
+- runFlow:
+    when:
+      notVisible:
+        id: open-settings
+    commands:
+      - tapOn:
+          id: tab-button-work
+- tapOn:
+    id: open-settings

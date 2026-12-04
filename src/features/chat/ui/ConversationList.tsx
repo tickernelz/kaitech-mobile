@@ -8,7 +8,7 @@ import { Pressable } from '../../../ui/Pressable';
 import { useCapsulePadding } from '../../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
-import { HeaderActions } from '../../../screens/HeaderActions';
+import { SearchButton } from '../../../ui/SearchButton';
 import { Banner } from '../../../ui/Banner';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { TopAppBar } from '../../../ui/AppBar';
@@ -382,8 +382,8 @@ export function ConversationList({
         actions={
           archive ? null : (
             <>
+              <SearchButton />
               <IconButton icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />
-              <HeaderActions />
             </>
           )
         }

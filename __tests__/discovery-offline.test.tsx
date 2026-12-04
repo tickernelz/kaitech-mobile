@@ -44,7 +44,6 @@ jest.mock('../src/features/discovery/store', () => ({
   useLastProgramme: () => null,
   useOpenConversation: () => null,
 }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: ({ children }: { children: (bind: object) => unknown }) => children({}) }));
 
 const programme = { id: 40, name: 'Penerapan Odoo PT Testing', client: 'PT Testing', state: 'discovery', state_label: 'Discovery', waiting: 0 };

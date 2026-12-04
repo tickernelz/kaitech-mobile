@@ -57,7 +57,7 @@ function style(testID: string) {
 }
 
 describe('top app bar', () => {
-  test('a tab screen has one title, and it sits in the bar row with Search and the profile avatar', async () => {
+  test('a tab screen has one title after the K mark, and it sits in the bar row with Search', async () => {
     await render(
       <SafeAreaProvider initialMetrics={{ frame, insets }}>
         <TasksScreen />
@@ -70,7 +70,8 @@ describe('top app bar', () => {
     const bar = screen.getByTestId('app-bar');
     expect(within(bar).getByRole('header')).toBe(headers[0]);
     expect(within(bar).getByTestId('open-search')).toBeTruthy();
-    expect(within(bar).getByTestId('open-settings')).toBeTruthy();
+    expect(within(bar).getByTestId('k-mark', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(bar).queryByTestId('open-settings')).toBeNull();
     expect(style('app-bar')).toMatchObject({ flexDirection: 'row', alignItems: 'center', height: 56 });
     expect(style('app-bar').position).toBeUndefined();
     expect(within(screen.getByTestId('app-bar-surface')).getByTestId('app-bar')).toBe(bar);
@@ -111,7 +112,7 @@ describe('top app bar', () => {
 });
 
 describe('pushed screen header', () => {
-  test('keeps the tab bar row, so moving between a tab and a pushed screen shifts neither the title size nor the row height', async () => {
+  test('keeps the tab bar row height and draws the design pushed title, 17/24 on the spine colour', async () => {
     function Bars() {
       return (
         <>
@@ -126,9 +127,10 @@ describe('pushed screen header', () => {
       </SafeAreaProvider>,
     );
     expect(style('push-header').minHeight).toBe(style('app-bar').height);
-    expect(style('push-header').paddingHorizontal).toBe(style('app-bar').paddingHorizontal);
+    expect(style('push-header').backgroundColor).toBe(style('app-bar-surface').backgroundColor);
     const [tab, pushed] = screen.getAllByRole('header');
-    expect(StyleSheet.flatten(pushed.props.style).fontSize).toBe(StyleSheet.flatten(tab.props.style).fontSize);
+    expect(StyleSheet.flatten(tab.props.style).fontSize).toBe(19);
+    expect(StyleSheet.flatten(pushed.props.style).fontSize).toBe(17);
     expect(screen.getByTestId('header-back')).toBeTruthy();
   });
 });

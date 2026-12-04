@@ -91,8 +91,7 @@ onFlowStart:
     env:
       SCREEN: ${THEME}-t5-activity
 - runFlow: ../shared/no-ring.yaml
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: settings

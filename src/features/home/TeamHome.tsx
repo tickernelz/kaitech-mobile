@@ -9,7 +9,7 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
+import { SearchButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
@@ -116,7 +116,7 @@ export function TeamHome() {
   const bell = (
     <View>
       <IconButton icon="bell" label={unread ? t(unreadMore ? 'notices.openUnreadMore' : 'notices.openUnread', { count: unread }) : t('notices.open')} onPress={() => router.push('/notifications')} testID="home-notifications" />
-      {unread ? <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.danger, borderColor: colors.canvas }]} testID="home-notifications-dot" /> : null}
+      {unread ? <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.danger }]} testID="home-notifications-dot" /> : null}
     </View>
   );
 
@@ -126,9 +126,9 @@ export function TeamHome() {
         title={t('tabs.home')}
         actions={
           <>
-            {bell}
             {short ? <IconButton icon="mic" label={t('home.record')} onPress={record} testID="home-record" /> : null}
-            <HeaderActions />
+            <SearchButton />
+            {bell}
           </>
         }
       />
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
   tile: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap', paddingVertical: 2 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.pill },
-  dot: { position: 'absolute', top: 8, right: 8, width: 10, height: 10, borderRadius: 5, borderWidth: 1.5 },
+  dot: { position: 'absolute', top: 12, left: 29, width: 9, height: 9, borderRadius: 4.5 },
   daily: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   hint: { padding: space.md },
   skeleton: { gap: space.md },

@@ -22,7 +22,6 @@ let mockProgrammes: { id: number }[] | undefined = undefined;
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads }));
 jest.mock('../src/api/resource', () => ({ useResource: () => ({ data: mockProgrammes }) }));
 jest.mock('../src/features/discovery/store', () => ({ useLastProgramme: () => 5 }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/features/client/ClientHome', () => ({ ClientHome: () => {
   const { Text } = require('react-native');
   return <Text testID="client-home">client</Text>;

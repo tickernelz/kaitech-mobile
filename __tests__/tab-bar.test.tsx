@@ -179,8 +179,15 @@ describe('Kaitech Teduh bottom tab bar', () => {
   test('tab screens get the space the bar covers, from one source', async () => {
     await render(tree());
     expect(screen.getByTestId('tab-space').props.children).toBe(String(tabBarCover(16)));
-    expect(tabBarCover(16)).toBe(16 + tabBarHeight);
+    expect(tabBarCover(16, 1)).toBe(16 + tabBarHeight);
     expect(flat('tab-bar').paddingBottom).toBe(16);
+  });
+
+  test('the bar is the design 62 dp at normal text and grows with the label up to 130%', () => {
+    expect(tabBarCover(0, 1)).toBe(62);
+    expect(tabBarCover(0, 0.85)).toBe(62);
+    expect(tabBarCover(0, 1.3)).toBe(67);
+    expect(tabBarCover(0, 2)).toBe(67);
   });
 
   test('screens outside the tabs get no tab bar space', async () => {
