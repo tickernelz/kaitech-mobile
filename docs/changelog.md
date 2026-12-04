@@ -2,6 +2,28 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.30.2 - 2026-12-04
+
+### Added
+
+- 41 glyphs drawn to the Kaitech icon spec for the redesigned tabs and module screens. No screen uses them yet (#292, ZHA-9254).
+- 15 more glyphs the redesign screens need, drawn to the same spec: Wi-Fi off, unplugged, empty and ticked checkbox, add, info, warning, vertical more, sort, undo, quote, chat help, new document, table document and PDF. No screen uses them yet (#294, ZHA-9254).
+
+### Changed
+
+- The Android E2E fling check compares a pull request with the last nightly build of `main`, recorded in the same cell on the same emulator, instead of with an absolute zero: the CI emulator's frame pacing varies more between jobs than between builds. The nightly run keeps the absolute zero as its alarm (#285, ZHA-8245, ZHA-9065).
+- The 0.30.0 section of this changelog names #288 for the flow form spacing, which it had folded into the #284 line (#289, ZHA-9223).
+
+### Fixed
+
+- A thread no longer adds older messages or recomputes which messages are on screen while it still moves after a fling. Older rows join, and the visible messages are taken, once the list stops, including when Android starts the momentum of a fling and never reports its end: the thread then settles 2 s after the momentum began (#285, ZHA-8245).
+
+### Known gaps
+
+- A fast fling through a long thread can still show part of the list empty for a moment on a slow device; this release does not change that. In twelve paired fling checks on the CI phone emulator, this build drew frames at least half empty in one cell (2 frames) and the nightly build in another (1 frame); the other ten had none in either (#285, ZHA-8245).
+
+The reference screens are unchanged: the thread picture shows no fling, and the new glyphs are on no screen yet.
+
 ## 0.30.1 - 2026-12-04
 
 ### Fixed
