@@ -2,6 +2,23 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.29.0 - 2026-12-04
+
+### Added
+
+- Process flows per stream on the phone, against the same lab0 contract as the web editor (`/kaitech_mobile/flow/*`): the flow list per Programme and stream, a reader with pinch zoom, pan and the executive, detail and swimlane levels, a step list and a step sheet with system, menu path and explanation, and a touch editor that adds, edits, moves, links (Ya/Tidak branches and links to other flows) and deletes steps, with undo and redo through the server's version check and conflicts shown per field. Approvers lock a flow with name, role and date, an admin unlocks it into a new version, and the version history opens read-only. A flow PDF exports to the Android share sheet, and a PDF or photo imports into a server draft (one request holds 25 MB, waits up to 200 s and reads up to eight pages). Another person's change and a new or imported flow appear without a reload through the shared chat socket. On the Mblu 21 the read, edit, 20-step undo with redo, export and import journeys passed (51, 68, 246, 46 and 72 s) (#277, ZHA-8995).
+
+### Known gaps
+
+- A successful lock by a client approver has not run on a phone yet; the refusal shown to an account that is not an approver has (#277, ZHA-8995).
+- Two people editing the same flow at once has not been recorded on a device; it is covered by unit tests only (#277, ZHA-8995).
+- Opening a flow of 30 or more steps in under a second is not measured: lab0 had no flow that large when this was tested (#277, ZHA-8995).
+- Redrawing TD-01 and AR 3.2.2-1 by hand in the phone editor and comparing the exported PDF with the reference PDFs is not done yet (#277, ZHA-8995).
+- Importing a 23.4 MB PDF raised the app's memory from about 210 MB to a 471.5 MB peak, because the file travels as base64 inside JSON (#277, ZHA-8995).
+- Checked on Android (Mblu 21) only; iOS is not checked on a device (#277, ZHA-8995).
+
+The reference screens are unchanged: the flow screens open from Programme sections, which the reference set does not include.
+
 ## 0.28.0 - 2026-12-03
 
 ### Changed
