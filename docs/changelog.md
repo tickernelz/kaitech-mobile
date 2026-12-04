@@ -10,7 +10,8 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Changed
 
-- The Coworker input on the phone is the chat composer's floating glass capsule, not a bordered box in a strip: the same 52 dp height, radius, inset, control gap, attach button inside and send button outside, drawn from one shared shell in `features/chat/ui/composer/Shell.tsx`. The flow editor's step sheet gives its fields, chip groups and footer buttons a 12 dp gap instead of packing them, and a test fails when a flow form packs its controls tighter than that (#284, ZHA-9150, ZHA-9204).
+- The Coworker input on the phone is the chat composer's floating glass capsule, not a bordered box in a strip: the same 52 dp height, radius, inset, control gap, attach button inside and send button outside, drawn from one shared shell in `features/chat/ui/composer/Shell.tsx` (#284, ZHA-9150).
+- Flow forms on the phone no longer pack their controls. The step sheet puts 12 dp between its fields, the lock sheet does the same for its three fields and for its footer buttons, and the type and system chips wrap instead of being cut at the right edge of a 360 dp screen. A test walks the render tree of the flow screens and fails when two form controls sit closer than 12 dp or a field misses its 16 dp page padding (#288, ZHA-9204).
 
 ### Known gaps
 
