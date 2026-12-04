@@ -11,7 +11,7 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
-import { Sheet } from '../../ui/Sheet';
+import { Sheet, SheetFields } from '../../ui/Sheet';
 import { ChipChoices } from '../../ui/Chips';
 import { Chip, Segmented, StateView } from '../discovery/ui';
 import { choose, confirm, notify, prompt } from '../../ui/dialog';
@@ -272,7 +272,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
               onClose={() => setLanesOpen(false)}
               testID="flow-lanes-sheet"
               footer={<Button kind="secondary" label={t('flow.laneAdd')} onPress={() => void addLane()} testID="flow-lane-add" />}>
-              <View style={styles.fields}>
+              <View style={styles.laneList}>
                 {doc.lanes.map((lane) => {
                   const count = doc.steps.filter((item) => item.laneId === lane.id).length;
                   return (
@@ -307,7 +307,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   </View>
                 </View>
               }>
-              <View style={styles.fields}>
+              <SheetFields>
                 <Field key={`${step.id}-text`} name="text" label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
                 <Field key={`${step.id}-menu`} name="menu" label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
                 <Field key={`${step.id}-explanation`} name="explanation" label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
@@ -315,7 +315,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldKind')}
                   </Text>
-                  <ChipChoices role="radio" options={kinds.map((item) => ({ value: item, label: t(`flow.kind.${item}` as never) }))} value={step.kind} onChange={(next) => patch('kind', next)} testID="flow-kind" />
+                  <ChipChoices role="radio" wrap options={kinds.map((item) => ({ value: item, label: t(`flow.kind.${item}` as never) }))} value={step.kind} onChange={(next) => patch('kind', next)} testID="flow-kind" />
                 </View>
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
@@ -323,6 +323,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   </Text>
                   <ChipChoices
                     role="radio"
+                    wrap
                     options={[
                       { value: 'odoo', label: t('flow.system.odoo') },
                       { value: 'external', label: t('flow.system.external') },
@@ -353,7 +354,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   ))}
                   <Button kind="secondary" label={t('flow.addLink')} onPress={() => setLinkFrom(step.id)} testID="flow-add-link" />
                 </View>
-              </View>
+              </SheetFields>
             </Sheet>
           ) : (
             <View style={[styles.emptyBar, { borderTopColor: colors.line }]}>
@@ -379,14 +380,14 @@ const styles = StyleSheet.create({
   banner: { marginHorizontal: space.lg, marginBottom: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: stroke.thin, gap: space.xs },
   sheet: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '62%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  fields: { flexGrow: 0 },
-  chipBlock: { gap: space.xs, paddingTop: space.sm },
+  laneList: { flexGrow: 0 },
+  chipBlock: { gap: space.sm },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
   laneRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingVertical: space.sm, borderBottomWidth: stroke.thin },
-  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  sheetFooter: { gap: space.sm },
+  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sheetFooter: { gap: space.md },
   picker: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '55%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   pickerList: { flexGrow: 0 },
   pickerRow: { minHeight: 48, justifyContent: 'center', borderBottomWidth: stroke.thin, paddingHorizontal: space.sm },
-  emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.sm },
+  emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.md },
 });

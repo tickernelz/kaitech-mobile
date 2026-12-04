@@ -97,6 +97,14 @@ export function Sheet({
   );
 }
 
+export function SheetFields({ children, testID }: { children: ReactNode; testID?: string }) {
+  return (
+    <View style={styles.fields} testID={testID}>
+      {children}
+    </View>
+  );
+}
+
 export function SheetItem({
   icon,
   label,
@@ -152,6 +160,7 @@ const styles = StyleSheet.create({
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg },
   body: { paddingHorizontal: space.lg, gap: space.xs },
+  fields: { gap: space.md, paddingTop: space.sm },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingLeft: space.sm, paddingBottom: space.sm },
   close: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -space.sm },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },

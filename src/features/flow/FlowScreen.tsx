@@ -22,7 +22,7 @@ import { answeredOn, laneById, mayLock, mayUnlock, menuTrail, stepById, type Flo
 import { update } from '../../api/resource';
 import { useFlowDoc, useFlowRealtime } from './useFlow';
 import { TextField } from '../../ui/TextField';
-import { Sheet } from '../../ui/Sheet';
+import { Sheet, SheetFields } from '../../ui/Sheet';
 
 const levelLabels: Level[] = ['executive', 'detail', 'swimlane'];
 
@@ -254,9 +254,11 @@ export function FlowScreen({ id }: { id: number }) {
           <Text variant="callout" tone="inkSoft">
             {t('flow.lockBody')}
           </Text>
-          <TextField label={t('flow.signerName')} value={signer.name} onChangeText={(name) => setSigner({ ...signer, name })} autoCapitalize="words" testID="flow-signer-name" />
-          <TextField label={t('flow.signerRole')} value={signer.role} onChangeText={(role) => setSigner({ ...signer, role })} testID="flow-signer-role" />
-          <TextField label={t('flow.signerDate')} value={signer.date} onChangeText={(date) => setSigner({ ...signer, date })} testID="flow-signer-date" />
+          <SheetFields>
+            <TextField label={t('flow.signerName')} value={signer.name} onChangeText={(name) => setSigner({ ...signer, name })} autoCapitalize="words" testID="flow-signer-name" />
+            <TextField label={t('flow.signerRole')} value={signer.role} onChangeText={(role) => setSigner({ ...signer, role })} testID="flow-signer-role" />
+            <TextField label={t('flow.signerDate')} value={signer.date} onChangeText={(date) => setSigner({ ...signer, date })} testID="flow-signer-date" />
+          </SheetFields>
         </Sheet>
       ) : null}
       {sheet === 'versions' ? (

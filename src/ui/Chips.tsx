@@ -97,6 +97,7 @@ export function ChipChoices<T extends string | number>({
   onChange,
   role,
   inset,
+  wrap,
   testID,
 }: {
   options: { value: T; label: string }[];
@@ -104,20 +105,29 @@ export function ChipChoices<T extends string | number>({
   onChange: (next: T) => void;
   role: 'tab' | 'radio';
   inset?: number;
+  wrap?: boolean;
   testID?: string;
 }) {
+  const chips = options.map((option) => (
+    <FilterChip
+      key={String(option.value)}
+      label={option.label}
+      selected={option.value === value}
+      onPress={() => onChange(option.value)}
+      role={role}
+      testID={testID ? `${testID}-${option.value}` : undefined}
+    />
+  ));
+  if (wrap) {
+    return (
+      <View accessibilityRole={role === 'tab' ? 'tablist' : 'radiogroup'} style={styles.wrap} testID={testID}>
+        {chips}
+      </View>
+    );
+  }
   return (
     <ChipRow inset={inset} role={role === 'tab' ? 'tablist' : 'radiogroup'}>
-      {options.map((option) => (
-        <FilterChip
-          key={String(option.value)}
-          label={option.label}
-          selected={option.value === value}
-          onPress={() => onChange(option.value)}
-          role={role}
-          testID={testID ? `${testID}-${option.value}` : undefined}
-        />
-      ))}
+      {chips}
     </ChipRow>
   );
 }
@@ -126,6 +136,7 @@ const styles = StyleSheet.create({
   bar: { flexGrow: 0 },
   chips: { gap: space.sm },
   group: { flexDirection: 'row', gap: space.sm },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   separator: { width: stroke.thin, alignSelf: 'stretch', marginVertical: space.sm, marginHorizontal: space.xs },
   chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin },
 });
