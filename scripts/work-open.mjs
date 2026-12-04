@@ -3,7 +3,13 @@ import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { install, parseGfxinfo } from './phone.mjs';
+import { parseGfxinfo } from './phone.mjs';
+
+function install(path) {
+  adb('install', '-r', '-d', path);
+  shell(`am start -W -n ${pkg}/.MainActivity >/dev/null`);
+  sleep(3000);
+}
 
 const usage = 'usage: work-open.mjs --module discovery|mom [--apk name=path ...] [--rounds 3] [--hold-ms 4000] [--serial S] [--out result.json] [--videos dir]';
 const pkg = 'io.kaitech.mobile';
@@ -176,7 +182,7 @@ const runs = [];
 for (let round = 1; round <= rounds; round += 1) {
   const order = round % 2 ? apks : [...apks].reverse();
   for (const build of order) {
-    install(build.path, serial);
+    install(build.path);
     const measured = measure(build.name, round);
     runs.push({ build: build.name, round, module, ...measured });
     console.log(JSON.stringify(runs.at(-1)));
