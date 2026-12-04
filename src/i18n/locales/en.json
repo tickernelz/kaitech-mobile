@@ -309,6 +309,132 @@
         "sealed": "Runs sealed: no network, no session, and links do not open."
       }
     },
+    "flowCard": {
+      "kind": {
+        "flow": "Flow",
+        "change": "Proposed change",
+        "create": "New flow",
+        "import": "Import",
+        "lock": "Lock",
+        "export": "PDF export"
+      },
+      "status": {
+        "draft": "Draft",
+        "explained": "Explained",
+        "locked": "Locked"
+      },
+      "version": "version {{version}}",
+      "lanes_one": "{{count}} lane",
+      "lanes_other": "{{count}} lanes",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "decisions_one": "{{count}} decision",
+      "decisions_other": "{{count}} decisions",
+      "unexplained_one": "1 step has no explanation yet",
+      "unexplained_other": "{{count}} steps have no explanation yet",
+      "busy": {
+        "apply": "Applying…",
+        "undo": "Undoing…",
+        "dismiss": "Setting aside…",
+        "lock": "Locking…",
+        "reload": "Reading the card again…"
+      },
+      "problem": {
+        "conflict": "Somebody changed this flow after the Coworker wrote this card, so nothing was applied.",
+        "stale_version": "The flow changed after this card was prepared.",
+        "flow_locked": "This flow is locked, so it takes no change until an administrator unlocks it.",
+        "already_locked": "This flow is already locked.",
+        "flow_not_found": "This flow no longer exists.",
+        "newer_version": "This shows an earlier version; the flow has moved on.",
+        "changed_since": "The flow changed after this card was applied, so undoing it would overwrite somebody's work.",
+        "not_approver": "Only an approver of this flow can lock it.",
+        "not_allowed": "You cannot do this on this programme.",
+        "code_taken": "That flow code is already used in this programme.",
+        "document_missing": "The document is no longer attached.",
+        "nothing_found": "No flow could be read from those pages.",
+        "unsupported_media": "That file is neither a PDF nor a picture.",
+        "versions": "Version {{since}} then, version {{now}} now.",
+        "refused": "The server refused this card: {{code}}"
+      },
+      "change": {
+        "step_added": "Added",
+        "step_removed": "Removed",
+        "step_moved": "Moved",
+        "step_changed": "Changed",
+        "step_explained": "Explained",
+        "link_added": "Linked",
+        "link_removed": "Unlinked",
+        "lane_added": "New lane",
+        "lane_removed": "Lane removed",
+        "lane_changed": "Lane renamed",
+        "flow_title": "Title",
+        "flow_code": "Code",
+        "flow_reference": "Reference"
+      },
+      "changeText": {
+        "stepIn": "{{no}}. {{text}} in {{lane}}",
+        "stepMoved": "{{no}}. {{text}} from {{before}} to {{lane}}",
+        "stepBecomes": "{{no}}. {{before}} becomes {{text}}",
+        "step": "{{no}}. {{text}}",
+        "link": "{{no}} to {{to}}{{label}}",
+        "laneBecomes": "{{before}} becomes {{lane}}"
+      },
+      "link": {
+        "yes": "Yes",
+        "no": "No",
+        "exception": "Exception",
+        "end": "End"
+      },
+      "mark": {
+        "added": "New in this change",
+        "changed": "Changed in this change",
+        "moved": "Moved in this change"
+      },
+      "moreChanges": "Show {{count}} more changes",
+      "pages_one": "{{paper}}, 1 page",
+      "pages_other": "{{paper}}, {{count}} pages",
+      "share": "Share PDF",
+      "shareFailed": "The PDF could not be downloaded. Try again.",
+      "lockOnly": "Only {{names}} can lock it: on this card when they are on the team, or on the flow in the Kaitech app.",
+      "lockNobody": "Nobody holds the approver role of this flow yet. An Odoo administrator can lock it, or name the approver in the sign-off matrix.",
+      "empty": "This flow has no steps yet. Tell the Coworker what happens first and who does it.",
+      "unread": "This flow card could not be read: it was removed, or it belongs to a programme you do not follow.",
+      "tryAgain": "Try again",
+      "failed": "The server could not be reached, so nothing changed.",
+      "readAgain": "Read the card again",
+      "pinch": "Pinch or double-tap to zoom",
+      "press": {
+        "apply": "Apply",
+        "import": "Import",
+        "rebase": "Apply to the latest version",
+        "lock": "Lock version {{version}}",
+        "undo": "Undo",
+        "unlock": "Unlock",
+        "dismiss": "Not now",
+        "change": "Change",
+        "open": "Open the flow",
+        "explain": "Explanations",
+        "hideExplain": "Hide explanations"
+      },
+      "ask": {
+        "label": "What should change?",
+        "placeholder": "For example: the manager approves before finance pays",
+        "send": "Send to the Coworker",
+        "cancel": "Cancel"
+      },
+      "decided": {
+        "applied": "Done by {{name}}",
+        "undone": "Undone by {{name}}",
+        "dismissed": "Set aside by {{name}}",
+        "locked": "Locked by {{name}}",
+        "unlocked": "Unlocked by {{name}}"
+      },
+      "import": {
+        "read": "{{name}} pages {{pages}}",
+        "pages": "Pages {{pages}}",
+        "firstPages": "From the first page, at most 8 pages per press"
+      }
+    },
     "card": {
       "title": "Decision card",
       "needsYou": "Needs your decision",

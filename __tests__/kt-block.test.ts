@@ -21,6 +21,18 @@ import i18n from '../src/i18n';
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }) }));
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });
+  return { __esModule: true, default: { View }, Easing: chain(), useReducedMotion: () => true, useSharedValue: (value: unknown) => ({ get: () => value, set: () => undefined, value }), useAnimatedStyle: (style: () => object) => style(), withTiming: (value: unknown) => value };
+});
+jest.mock('react-native-gesture-handler', () => {
+  const { View } = require('react-native');
+  const gesture = () => ({});
+  return { GestureDetector: ({ children }: { children: unknown }) => require('react').createElement(View, null, children), usePanGesture: gesture, usePinchGesture: gesture, useTapGesture: gesture, useSimultaneousGestures: gesture, useExclusiveGestures: gesture };
+});
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: () => undefined }));
 const webViews: Record<string, unknown>[] = [];
 let chartRenders = 0;
 jest.mock('../src/features/discovery/kt/Chart', () => {

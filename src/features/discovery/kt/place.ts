@@ -10,7 +10,7 @@ export type RecordCard = {
   defaults: string[];
 };
 export type FileCard = { readable: boolean; name: string; mimetype: string; size: number; picture: boolean; unique: string };
-export type BlockReads = { records: Record<string, RecordCard>; files: Record<string, FileCard> };
+export type BlockReads = { records: Record<string, RecordCard>; files: Record<string, FileCard>; flows?: Record<string, unknown> };
 
 export type Thread = {
   account: Account | null;
