@@ -2,6 +2,20 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.29.1 - 2026-12-04
+
+### Fixed
+
+- Linking two flow steps from the phone saves again. 0.29.0 sent the link kind `branch`, which lab0 does not accept (it keeps `flow`, `yes`, `no` and `exception`), so every Ya or Tidak link failed. The link dialog now offers Next, Ya and Tidak and sends the server's kinds; a kind the phone does not know reads as a plain next link. On the Mblu 21 the link-and-undo journey passed in 81 s, and a 34-step flow opened and panned (#282, ZHA-8995).
+- The flow list no longer reads "Locked by ... on" under a flow that was unlocked: the approver line shows only while the flow is locked, without a date when the server has none (#282, ZHA-8995).
+
+### Known gaps
+
+- Opening a flow of 30 or more steps is not timed: screen recording and Android's frame statistics read nothing on the flow screen of the Mblu 21 (#282, ZHA-8995).
+- The gaps listed under 0.29.0 still hold.
+
+The reference screens are unchanged: the flow screens open from Programme sections, which the reference set does not include.
+
 ## 0.29.0 - 2026-12-04
 
 ### Added
