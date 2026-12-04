@@ -8,7 +8,7 @@ import { Pressable } from '../../ui/Pressable';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
-import { radius, space, stroke, type as typography, useTheme } from '../../theme';
+import { radius, space, stroke, useTheme } from '../../theme';
 import { Text } from '../../ui/Text';
 import { localFile, dropFile } from '../chat/files';
 import { useUploadLimit } from '../chat/limits';
@@ -18,6 +18,8 @@ import { useChatFormat } from '../chat/ui/format';
 import { Icon } from '../../ui/icons';
 import { MicButton, RecordingStrip, StagedFile, UploadProgress } from '../chat/ui/MediaControls';
 import { AttachSheet } from '../chat/ui/composer/AttachSheet';
+import { useSolidCapsule } from '../chat/ui/composer/Controls';
+import { ComposerCapsule, ComposerSurface, RoundButton, composerStyles } from '../chat/ui/composer/Shell';
 import { Attachments } from '../chat/ui/MessageBubble';
 import { GalleryContext } from '../chat/ui/media/gallery';
 import { galleryItems } from '../chat/media/viewer';
@@ -33,7 +35,6 @@ import { RichText } from '../chat/ui/RichText';
 import { flushDrafts, openConversation, readDraft, useOpenConversation, writeDraft } from './store';
 import { viewConversation } from './viewing';
 import { entriesOf, mergeItems, stepCount, stepLine, type Entry } from './thread';
-import { IconButton } from '../../ui/IconButton';
 import { StateView, useErrorText } from './ui';
 import { notify } from '../../ui/dialog';
 import { touchTarget } from '../../ui/touch';
@@ -398,6 +399,7 @@ export function CoworkerThread({
   };
 
   const canSend = (draft.trim().length > 0 || files.length > 0) && !voice.recording;
+  const solid = useSolidCapsule();
   const empty = !conversation && !shownPending.length;
   return (
     <KeyboardAvoidingView key={width} behavior="padding" automaticOffset style={styles.fill} testID={testID}>
@@ -463,12 +465,16 @@ export function CoworkerThread({
           ))}
         </ScrollView>
       ) : null}
-      <View style={[styles.composer, { borderColor: colors.line, backgroundColor: colors.canvas }]} importantForAccessibility={hideWhen(sheet)}>
+      <ComposerSurface testID={`${testID}-composer`}>
+        <View style={composerStyles.row} importantForAccessibility={hideWhen(sheet)}>
         {voice.recording ? (
           <RecordingStrip recording={voice.recording} />
         ) : (
           <>
-            <IconButton ref={attachButton} icon="attach" label={t('discovery.thread.attach')} onPress={() => setSheet(true)} testID={`${testID}-attach`} />
+            <View style={composerStyles.group}>
+            <ComposerCapsule solid={solid}>
+            <RoundButton ref={attachButton} icon="attach" label={t('discovery.thread.attach')} inCapsule onPress={() => setSheet(true)} testID={`${testID}-attach`} />
+            <View style={composerStyles.field}>
             <TextInput
               ref={input}
               value={draft}
@@ -484,13 +490,17 @@ export function CoworkerThread({
               onSubmitEditing={submit}
               selectionColor={colors.focus}
               testID={`${testID}-input`}
-              style={[typography.body, styles.input, { color: colors.ink, backgroundColor: colors.surface, borderColor: colors.edge }]}
+              style={[composerStyles.input, { color: colors.ink }]}
             />
+            </View>
+            </ComposerCapsule>
+            </View>
           </>
         )}
-        {canSend ? <IconButton icon="send" label={t('discovery.thread.send')} filled onPress={submit} testID={`${testID}-send`} /> : null}
+        {canSend ? <RoundButton icon="send" label={t('discovery.thread.send')} filled inRow onPress={submit} testID={`${testID}-send`} /> : null}
         <MicButton voice={voice} hidden={canSend} testID={`${testID}-mic`} />
-      </View>
+        </View>
+      </ComposerSurface>
       {markup.showBar && !voice.recording ? (
         <View style={[styles.formatBar, { backgroundColor: colors.canvas }]} importantForAccessibility={hideWhen(sheet)}>
           <FormatBar onApply={markup.apply} />
@@ -518,13 +528,4 @@ const styles = StyleSheet.create({
   retry: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center' },
   working: { textAlign: 'center', paddingVertical: space.sm },
   formatBar: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: space.sm,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderTopWidth: stroke.hairline,
-  },
-  input: { flex: 1, minHeight: 44, maxHeight: 160, borderRadius: radius.field, borderWidth: stroke.thin, paddingHorizontal: space.lg, paddingVertical: space.md },
 });

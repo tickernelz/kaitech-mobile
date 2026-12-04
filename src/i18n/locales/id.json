@@ -309,6 +309,132 @@
         "sealed": "Berjalan tersegel: tanpa jaringan, tanpa sesi, dan tautan tidak terbuka."
       }
     },
+    "flowCard": {
+      "kind": {
+        "flow": "Flow",
+        "change": "Usulan perubahan",
+        "create": "Flow baru",
+        "import": "Impor",
+        "lock": "Kunci",
+        "export": "Ekspor PDF"
+      },
+      "status": {
+        "draft": "Draf",
+        "explained": "Sudah dijelaskan",
+        "locked": "Terkunci"
+      },
+      "version": "versi {{version}}",
+      "lanes_one": "{{count}} lajur",
+      "lanes_other": "{{count}} lajur",
+      "steps_one": "{{count}} langkah",
+      "steps_other": "{{count}} langkah",
+      "decisions_one": "{{count}} keputusan",
+      "decisions_other": "{{count}} keputusan",
+      "unexplained_one": "1 langkah belum punya penjelasan",
+      "unexplained_other": "{{count}} langkah belum punya penjelasan",
+      "busy": {
+        "apply": "Menerapkan…",
+        "undo": "Mengurungkan…",
+        "dismiss": "Menyisihkan…",
+        "lock": "Mengunci…",
+        "reload": "Membaca ulang kartu…"
+      },
+      "problem": {
+        "conflict": "Flow ini diubah orang lain setelah Coworker menulis kartu ini, jadi belum ada yang diterapkan.",
+        "stale_version": "Flow berubah setelah kartu ini disiapkan.",
+        "flow_locked": "Flow ini terkunci, jadi tidak bisa diubah sampai administrator membuka kuncinya.",
+        "already_locked": "Flow ini sudah terkunci.",
+        "flow_not_found": "Flow ini sudah tidak ada.",
+        "newer_version": "Ini versi lama; flow-nya sudah bergerak.",
+        "changed_since": "Flow berubah setelah kartu ini diterapkan, jadi mengurungkannya akan menimpa pekerjaan orang lain.",
+        "not_approver": "Hanya approver flow ini yang bisa menguncinya.",
+        "not_allowed": "Kamu tidak bisa melakukan ini di program ini.",
+        "code_taken": "Kode flow itu sudah dipakai di program ini.",
+        "document_missing": "Dokumennya sudah tidak terlampir.",
+        "nothing_found": "Tidak ada flow yang terbaca dari halaman itu.",
+        "unsupported_media": "Berkas itu bukan PDF atau gambar.",
+        "versions": "Dulu versi {{since}}, sekarang versi {{now}}.",
+        "refused": "Server menolak kartu ini: {{code}}"
+      },
+      "change": {
+        "step_added": "Ditambah",
+        "step_removed": "Dihapus",
+        "step_moved": "Dipindah",
+        "step_changed": "Diubah",
+        "step_explained": "Dijelaskan",
+        "link_added": "Ditautkan",
+        "link_removed": "Tautan dilepas",
+        "lane_added": "Lajur baru",
+        "lane_removed": "Lajur dihapus",
+        "lane_changed": "Lajur diganti nama",
+        "flow_title": "Judul",
+        "flow_code": "Kode",
+        "flow_reference": "Rujukan"
+      },
+      "changeText": {
+        "stepIn": "{{no}}. {{text}} di {{lane}}",
+        "stepMoved": "{{no}}. {{text}} dari {{before}} ke {{lane}}",
+        "stepBecomes": "{{no}}. {{before}} menjadi {{text}}",
+        "step": "{{no}}. {{text}}",
+        "link": "{{no}} ke {{to}}{{label}}",
+        "laneBecomes": "{{before}} menjadi {{lane}}"
+      },
+      "link": {
+        "yes": "Ya",
+        "no": "Tidak",
+        "exception": "Pengecualian",
+        "end": "Selesai"
+      },
+      "mark": {
+        "added": "Baru di perubahan ini",
+        "changed": "Diubah di perubahan ini",
+        "moved": "Dipindah di perubahan ini"
+      },
+      "moreChanges": "Tampilkan {{count}} perubahan lagi",
+      "pages_one": "{{paper}}, 1 halaman",
+      "pages_other": "{{paper}}, {{count}} halaman",
+      "share": "Bagikan PDF",
+      "shareFailed": "PDF tidak bisa diunduh. Coba lagi.",
+      "lockOnly": "Hanya {{names}} yang bisa menguncinya: di kartu ini bila ia anggota tim, atau di flow pada aplikasi Kaitech.",
+      "lockNobody": "Belum ada yang memegang peran approver flow ini. Administrator Odoo bisa menguncinya, atau tunjuk approver di matriks persetujuan.",
+      "empty": "Flow ini belum punya langkah. Ceritakan ke Coworker apa yang terjadi pertama dan siapa yang mengerjakannya.",
+      "unread": "Kartu flow ini tidak bisa dibaca: sudah dihapus, atau milik program yang tidak kamu ikuti.",
+      "tryAgain": "Coba lagi",
+      "failed": "Server tidak terjangkau, jadi tidak ada yang berubah.",
+      "readAgain": "Baca ulang kartu",
+      "press": {
+        "apply": "Terapkan",
+        "import": "Impor",
+        "rebase": "Terapkan ke versi terbaru",
+        "lock": "Kunci versi {{version}}",
+        "undo": "Urungkan",
+        "unlock": "Buka kunci",
+        "dismiss": "Nanti saja",
+        "change": "Ubah",
+        "open": "Buka flow",
+        "explain": "Penjelasan",
+        "hideExplain": "Sembunyikan penjelasan"
+      },
+      "ask": {
+        "label": "Apa yang perlu diubah?",
+        "placeholder": "Misalnya: manajer menyetujui sebelum keuangan membayar",
+        "send": "Kirim ke Coworker",
+        "cancel": "Batal"
+      },
+      "decided": {
+        "applied": "Diselesaikan oleh {{name}}",
+        "undone": "Diurungkan oleh {{name}}",
+        "dismissed": "Disisihkan oleh {{name}}",
+        "locked": "Dikunci oleh {{name}}",
+        "unlocked": "Dibuka kuncinya oleh {{name}}"
+      },
+      "import": {
+        "read": "{{name}} halaman {{pages}}",
+        "pages": "Halaman {{pages}}",
+        "firstPages": "Dari halaman pertama, paling banyak 8 halaman per tekan"
+      },
+      "moreSteps": "{{count}} langkah lain ada di flow; buka flow untuk melihat semuanya."
+    },
     "card": {
       "title": "Kartu keputusan",
       "needsYou": "Butuh keputusan Anda",

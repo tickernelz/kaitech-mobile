@@ -1,0 +1,32 @@
+appId: io.kaitech.mobile
+name: Flow card in the Coworker chat - the lock card locks the flow for an approver, or names the approvers to anyone else
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- runFlow: flow-chat-ask.yaml
+- scrollUntilVisible:
+    element:
+      text: "(Kunci versi [0-9]+|Lock version [0-9]+|Hanya .* yang bisa menguncinya.*|Only .* can lock it.*|Belum ada yang memegang peran approver.*|Nobody holds the approver role.*)"
+    direction: UP
+    timeout: 20000
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "(Kunci versi [0-9]+|Lock version [0-9]+|Hanya .* yang bisa menguncinya.*|Only .* can lock it.*|Belum ada yang memegang peran approver.*|Nobody holds the approver role.*)"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: c6-lock-card
+- runFlow:
+    when:
+      visible:
+        id: flow-card-card-[0-9]+-lock
+    commands:
+      - tapOn:
+          id: flow-card-card-[0-9]+-lock
+      - extendedWaitUntil:
+          visible:
+            text: (Dikunci oleh|Locked by) .*
+          timeout: 60000
+      - takeScreenshot: c7-locked

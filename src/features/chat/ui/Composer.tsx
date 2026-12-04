@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef, type Ref } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type TextInputSelectionChangeEvent } from 'react-native';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -8,14 +8,15 @@ import { KeyboardController, useKeyboardState, useReanimatedKeyboardAnimation } 
 import { useWindowClass } from '../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { duration, easing, spring, useMotion } from '../../../theme/motion';
-import { GlassCapsule, useGlassShadow } from '../../../ui/GlassCapsule';
+import { GlassCapsule } from '../../../ui/GlassCapsule';
 import { haptic } from '../../../ui/haptic';
 import { Text } from '../../../ui/Text';
 import { fileBubbles } from '../captions';
 import { chatClient, notifyTyping, send, useChat, type Outgoing } from '../chat';
 import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, type Canned } from '../composerExtras';
 import { hasFeature } from '../features';
-import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, controlGap, useSolidCapsule } from './composer/Controls';
+import { composerStyles, RoundButton } from './composer/Shell';
+import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
 import { sendModeOf } from './composer/gesture';
 import { useVoiceRecorder, type Voice } from './composer/useVoiceRecorder';
 import { DiscardAnimation, InterruptionBanner, VoiceRow, voiceRowPhase } from './composer/VoiceBar';
@@ -37,7 +38,7 @@ import { Avatar } from './Avatar';
 import { photoFrom } from '../../people/photo';
 import { notePhotoList } from '../../people/photos';
 import { useChatFormat } from './format';
-import { Icon, type IconName } from '../../../ui/icons';
+import { Icon } from '../../../ui/icons';
 import { StagedFile } from './MediaControls';
 import { CaptionStrip } from './composer/CaptionStrip';
 import { AttachSheet, type Extra } from './composer/AttachSheet';
@@ -46,8 +47,6 @@ import { PollSheet } from './composer/PollSheet';
 import { richLabel } from './RichMedia';
 import { FormatBar, useMarkup } from './FormatBar';
 import { useBottomInset } from '../../../ui/insets';
-import { glassEdge, pill } from '../../../ui/pill';
-import { touchTarget } from '../../../ui/touch';
 import { hideWhen } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
 import { useReduceMotion } from '../../../theme/reduceMotion';
@@ -56,7 +55,6 @@ type Staged = Outgoing['files'][number];
 
 export type ComposerHandle = { reply(message: Message): void; edit(message: Message): void; restore(body: string, partnerIds: number[]): void; focus(): void; closePanel(): void };
 
-const inputLine = 22;
 const now = () => Date.now();
 const clock = () => performance.now();
 
@@ -70,40 +68,6 @@ export function mentionQuery(text: string, cursor: number): { start: number; que
   return { start: at, query };
 }
 
-function RoundButton({
-  icon,
-  label,
-  onPress,
-  filled,
-  inRow,
-  inCapsule,
-  testID,
-  ref,
-}: {
-  icon: IconName;
-  label: string;
-  onPress?: () => void;
-  filled?: boolean;
-  inRow?: boolean;
-  inCapsule?: boolean;
-  testID?: string;
-  ref?: Ref<ComponentRef<typeof View>>;
-}) {
-  const { colors } = useTheme();
-  const lift = useGlassShadow('thick', true);
-  return (
-    <Pressable
-      ref={ref}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      testID={testID}
-      hitSlop={4}
-      style={({ pressed }) => [styles.round, inRow && styles.rowButton, inCapsule && styles.capsuleButton, filled && inRow && lift, { backgroundColor: filled ? colors.primary : 'transparent', opacity: pressed ? 0.75 : 1 }]}>
-      <Icon name={icon} color={filled ? colors.onPrimary : colors.inkSoft} />
-    </Pressable>
-  );
-}
 
 export const Composer = forwardRef<
   ComposerHandle,
@@ -479,7 +443,7 @@ export const Composer = forwardRef<
 
   return (
     <>
-    <Animated.View pointerEvents="box-none" style={[styles.container, liftStyle]} testID="composer">
+    <Animated.View pointerEvents="box-none" style={[composerStyles.container, liftStyle]} testID="composer">
       {queryText !== null && suggestions.length ? (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="mention-suggestions">
           {suggestions.map((person) => (
@@ -563,18 +527,18 @@ export const Composer = forwardRef<
           </ScrollView>
         ) : null}
         {voice.state.phase === 'paused' ? <InterruptionBanner reason={voice.state.reason} /> : null}
-        <View style={styles.row} testID="composer-row">
+        <View style={composerStyles.row} testID="composer-row">
           {voicePhase ? (
-            <Animated.View key="voice" style={styles.group} entering={voiceIn} exiting={groupOut}>
-              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={styles.capsule} testID="composer-voice-capsule">
+            <Animated.View key="voice" style={composerStyles.group} entering={voiceIn} exiting={groupOut}>
+              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={composerStyles.capsule} testID="composer-voice-capsule">
                 <VoiceRow voice={voice} channelId={channelId} />
               </GlassCapsule>
             </Animated.View>
           ) : (
-            <Animated.View key="compose" style={styles.group} entering={composeIn} exiting={groupOut}>
-              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={styles.capsule} testID="composer-capsule">
+            <Animated.View key="compose" style={composerStyles.group} entering={composeIn} exiting={groupOut}>
+              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={composerStyles.capsule} testID="composer-capsule">
                 {editing ? null : <RoundButton ref={attachButton} icon="attach" label={t('composer.attach')} inCapsule onPress={() => setSheet(true)} testID="composer-attach" />}
-                <View style={[styles.field, editing && styles.fieldAlone]} testID="composer-field">
+                <View style={[composerStyles.field, editing && composerStyles.fieldAlone]} testID="composer-field">
                   <TextInput
                     ref={input}
                     value={text}
@@ -603,7 +567,7 @@ export const Composer = forwardRef<
                     onSubmitEditing={hardwareSubmit ? submit : undefined}
                     accessibilityLabel={inputLabel}
                     testID="composer-input"
-                    style={[styles.input, { color: colors.ink }]}
+                    style={[composerStyles.input, { color: colors.ink }]}
                   />
                   <FieldButton
                     icon={panel ? 'keyboard' : 'emoji'}
@@ -683,18 +647,8 @@ export const Composer = forwardRef<
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   strong: { fontWeight: '600' },
-  container: { paddingTop: space.sm, paddingHorizontal: space.sm, gap: space.sm },
   float: { gap: space.sm },
-  capsule: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', minHeight: pill.composer.height, borderRadius: pill.composer.height / 2, borderWidth: glassEdge, borderColor: 'transparent' },
-  fieldAlone: { paddingLeft: pill.composer.inset },
-  row: { flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
-  group: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
   panelClip: { overflow: 'hidden', marginHorizontal: -space.sm, marginTop: -space.sm },
-  round: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, alignItems: 'center', justifyContent: 'center' },
-  rowButton: { width: pill.composer.button, height: pill.composer.button, borderRadius: pill.composer.button / 2 },
-  capsuleButton: { width: pill.composer.inside, height: pill.composer.inside, borderRadius: pill.composer.inside / 2 },
-  field: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', minHeight: pill.composer.inside },
-  input: { flex: 1, fontSize: 16, lineHeight: inputLine, maxHeight: 132, minHeight: pill.composer.inside, textAlignVertical: 'bottom', paddingTop: (pill.composer.inside - inputLine) / 2, paddingBottom: (pill.composer.inside - inputLine) / 2 },
   suggestions: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md },
   replyBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.sm, paddingLeft: space.md },
