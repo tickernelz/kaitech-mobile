@@ -55,7 +55,7 @@ const noCards: AgentCard = { packets: [], wardmote: null, handedBy: null, said: 
 const ticket = { id: 5, number: 'TK-2', name: 'Daftar periksa', state: 'done' } as unknown as Ticket;
 
 describe('message groups', () => {
-  it('shows the name on the first bubble of a run and the photo and tail on its last', () => {
+  it('shows the name on the first bubble of a run and the photo on its last', () => {
     const rows = buildRows([message(1), message(2), message(3), message(4, { authorId: 41, author: 'Rina' })], [], [], day).filter((row) => row.kind === 'message');
     expect(rows.map((row) => row.kind === 'message' && [row.showAuthor, row.endsGroup, row.follows?.id ?? null])).toEqual([
       [true, false, null],
@@ -98,7 +98,7 @@ describe('message groups', () => {
   });
 });
 
-function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, last: boolean) {
+function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean) {
   return (
     <MessageBubble
       key={'b' + id}
@@ -106,7 +106,6 @@ function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, las
       mine={mine}
       showAuthor={first && face !== 'none'}
       face={face}
-      tail={last}
       startsGroup={first}
       readState={null}
       quote={null}
@@ -134,11 +133,11 @@ describe('message lane', () => {
     act(() => {
       rendered = create(
         <View>
-          {bubble(1, false, 'space', true, false)}
-          {bubble(2, false, 'show', false, true)}
+          {bubble(1, false, 'space', true)}
+          {bubble(2, false, 'show', false)}
           <MessageCards messageId={2} urls={['u5']} mine={false} indent agents={null} records={records} onOpen={() => undefined} />
-          {bubble(3, false, 'show', true, true)}
-          {bubble(4, true, 'none', true, true)}
+          {bubble(3, false, 'show', true)}
+          {bubble(4, true, 'none', true)}
           <MessageCards messageId={4} urls={['u6']} mine indent={false} agents={null} records={records} onOpen={() => undefined} />
         </View>,
       );
@@ -170,7 +169,7 @@ describe('message lane', () => {
     expect(box['bubble-2'].left - (face.left + face.width + slop.right)).toBeGreaterThanOrEqual(8);
   });
 
-  it('sets the photo beside the bottom of the last bubble, where its tail points', () => {
+  it('sets the photo beside the bottom of the last bubble', () => {
     const face = box['message-2-author'];
     expect(face.top + face.height).toBe(box['bubble-2'].top + box['bubble-2'].height);
     expect(box['message-1-author']).toBeUndefined();

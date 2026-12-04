@@ -508,9 +508,11 @@ export function ThreadView({
       if (item.kind === 'day') {
         return (
           <View style={styles.day} accessibilityRole="header">
-            <Text variant="label" tone="inkSoft" style={[styles.dayPill, { backgroundColor: colors.surface2 }]}>
+            <View style={[styles.dayRule, { backgroundColor: colors.line }]} />
+            <Text variant="footnote" tone="inkFaint" testID="thread-day">
               {dayLabel(item.date)}
             </Text>
+            <View style={[styles.dayRule, { backgroundColor: colors.line }]} />
           </View>
         );
       }
@@ -549,7 +551,6 @@ export function ThreadView({
             mine={mine}
             showAuthor={startsGroup && !twoPeople}
             face={twoPeople ? 'none' : endsGroup ? 'show' : 'space'}
-            tail={endsGroup}
             startsGroup={startsGroup}
             readState={ticks}
             quote={quoteOf(message)}
@@ -826,7 +827,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   content: { paddingVertical: space.md },
-  day: { alignItems: 'center', paddingVertical: space.sm },
+  day: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, paddingHorizontal: space.lg },
+  dayRule: { flex: 1, height: stroke.thin },
   dayPill: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, overflow: 'hidden' },
   highlight: { borderRadius: radius.md },
   older: { padding: space.md },
