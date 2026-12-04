@@ -197,7 +197,7 @@ export function TeamHome() {
             {deadlines.length ? (
               <Group testID="home-deadlines">
                 {deadlines.slice(0, shownPerSection).map((activity, index) => (
-                  <DeadlineLine key={activity.id} activity={activity} first={index === 0} when={due(activity.deadline)} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } })} />
+                  <DeadlineLine key={activity.id} activity={activity} first={index === 0} when={due(activity.deadline, true)} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } })} />
                 ))}
               </Group>
             ) : (

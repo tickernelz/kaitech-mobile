@@ -141,7 +141,7 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
         renderItem={({ item, index, section }) => (
           <TaskLine
             activity={item}
-            when={due(item.deadline)}
+            when={due(item.deadline, true)}
             showOwner={side === 'assigned'}
             first={index === 0}
             last={index === section.data.length - 1}

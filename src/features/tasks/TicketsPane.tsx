@@ -139,6 +139,7 @@ export function TicketsPane() {
               options={segments.map((name) => ({ value: name, label: t(`tickets.scope.${name}`) }))}
               value={scope}
               onChange={choose}
+              inset={space.lg}
               testID="tickets-scope"
             />
             <ConnectionBanner notice={connection.notice} onRetry={() => void page.refresh()} parentGap={space.md} testID="tickets-connection" />

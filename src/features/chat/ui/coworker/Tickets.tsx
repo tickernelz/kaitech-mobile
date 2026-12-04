@@ -184,6 +184,6 @@ const styles = StyleSheet.create({
   card: { borderWidth: stroke.thin, borderRadius: radius.card, padding: space.md, gap: space.sm },
   askText: { gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.pill, borderWidth: stroke.thin },
+  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.pill, borderWidth: stroke.thin },
   options: { gap: space.sm, padding: space.lg },
 });
