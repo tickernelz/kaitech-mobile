@@ -22,6 +22,16 @@ name: Kerja hub opens MoM with its sections and a meeting, Recordings, and the p
 - tapOn:
     id: mom-stage-all
 - tapOn:
+    id: mom-programme
+- tapOn:
+    id: mom-programme-sheet-all
+- tapOn:
+    id: mom-programme
+- tapOn:
+    id: mom-programme-sheet-1
+    optional: true
+
+- tapOn:
     id: meeting-[0-9]+
     index: 0
 - extendedWaitUntil:

@@ -7,7 +7,7 @@ import { Text } from '../../ui/Text';
 
 export type TableTone = 'ok' | 'warn' | 'danger' | 'info' | 'neutral';
 export type TableColumn = { key: string; label: string };
-export type TableRow = { id: number; cells: string[]; status?: { label: string; tone: TableTone } };
+export type TableCell = { cells: string[]; status?: { label: string; tone: TableTone } };
 
 const paint: Record<TableTone, [keyof Colors, keyof Colors]> = {
   ok: ['okBand', 'okInk'],
@@ -42,9 +42,11 @@ export function StatusPill({ label, tone }: { label: string; tone: TableTone }) 
   );
 }
 
-export function TableReader({
+export function TableReader<T>({
   columns,
-  rows,
+  items,
+  keyOf,
+  cellsOf,
   statusLabel,
   onOpen,
   onEndReached,
@@ -56,9 +58,11 @@ export function TableReader({
   testID,
 }: {
   columns: TableColumn[];
-  rows: TableRow[];
+  items: T[];
+  keyOf: (item: T) => string;
+  cellsOf: (item: T) => TableCell;
   statusLabel?: string;
-  onOpen?: (row: TableRow) => void;
+  onOpen?: (item: T) => void;
   onEndReached?: () => void;
   empty?: ReactElement;
   header?: ReactElement;
@@ -71,7 +75,7 @@ export function TableReader({
   const head = (
     <>
       {header}
-      {rows.length ? (
+      {items.length ? (
         <View style={[styles.head, { backgroundColor: colors.surface2, borderColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {columns.map((column, index) => (
             <Text key={column.key} variant="label" tone="inkSoft" numberOfLines={1} style={index ? styles.cell : styles.first}>
@@ -89,8 +93,8 @@ export function TableReader({
   );
   return (
     <FlashList
-      data={rows}
-      keyExtractor={(row) => String(row.id)}
+      data={items}
+      keyExtractor={keyOf}
       ListHeaderComponent={head}
       ListFooterComponent={footer}
       ListEmptyComponent={empty}
@@ -100,15 +104,16 @@ export function TableReader({
       contentContainerStyle={styles.content}
       testID={testID}
       renderItem={({ item, index }) => {
-        const last = index === rows.length - 1;
-        const label = [...item.cells.map((cell, at) => (cell ? `${columns[at]?.label ?? ''}: ${cell}` : '')), item.status ? `${statusLabel ?? ''}: ${item.status.label}` : ''].filter(Boolean).join(', ');
+        const cells = cellsOf(item);
+        const last = index === items.length - 1;
+        const label = [...cells.cells.map((cell, at) => (cell ? `${columns[at]?.label ?? ''}: ${cell}` : '')), cells.status ? `${statusLabel ?? ''}: ${cells.status.label}` : ''].filter(Boolean).join(', ');
         return (
           <Pressable
             accessibilityRole={onOpen ? 'button' : undefined}
             accessibilityLabel={label}
             disabled={!onOpen}
             onPress={onOpen ? () => onOpen(item) : undefined}
-            testID={`${rowTestID}-${item.id}`}
+            testID={`${rowTestID}-${keyOf(item)}`}
             style={({ pressed }) => [
               styles.row,
               { borderColor: colors.line, backgroundColor: pressed ? colors.surface2 : colors.surface },
@@ -116,10 +121,10 @@ export function TableReader({
             ]}>
             {columns.map((column, at) => (
               <Text key={column.key} variant={at ? 'footnote' : 'callout'} tone={at ? 'inkSoft' : 'ink'} numberOfLines={2} style={at ? styles.cell : [styles.first, styles.strong]}>
-                {item.cells[at] ?? ''}
+                {cells.cells[at] ?? ''}
               </Text>
             ))}
-            {statusLabel ? <View style={styles.status}>{item.status ? <StatusPill label={item.status.label} tone={item.status.tone} /> : null}</View> : null}
+            {statusLabel ? <View style={styles.status}>{cells.status ? <StatusPill label={cells.status.label} tone={cells.status.tone} /> : null}</View> : null}
           </Pressable>
         );
       }}

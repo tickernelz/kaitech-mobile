@@ -1394,8 +1394,6 @@
     "stageDraft": "Draf",
     "stageFinal": "Resmi",
     "stageReview": "Perlu ditinjau",
-    "stageDraftCount": "Draf {{n}}",
-    "stageFinalCount": "Resmi {{n}}",
     "allProgrammes": "Semua program",
     "pickProgramme": "Pilih program",
     "compare": {

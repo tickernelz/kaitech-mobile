@@ -84,7 +84,7 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
             {kind === 'recordings' ? (
               <View style={styles.actions}>
                 <Button label={t('mom.record')} onPress={() => router.push('/mom/new')} testID="records-record" style={styles.flex} />
-                <Button kind="secondary" label={t('mom.setup.uploadFile')} onPress={() => router.push('/mom/new')} testID="records-upload" style={styles.flex} />
+                <Button kind="secondary" label={t('mom.setup.uploadFile')} onPress={() => router.push({ pathname: '/mom/new', params: { start: 'file' } })} testID="records-upload" style={styles.flex} />
               </View>
             ) : null}
             {pending.length ? (

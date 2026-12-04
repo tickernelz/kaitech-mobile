@@ -39,9 +39,10 @@ import { StarredSheet } from './thread/ListSheets';
 import { TicketsSheet } from './coworker/Tickets';
 import { ChatShortcuts } from './ChatShortcuts';
 import { useLastProgramme } from '../../discovery/store';
-import { readProgrammes } from '../../discovery/programmes';
-import { useResource } from '../../../api/resource';
+import type { Programme } from '../../discovery/api';
+import { peek } from '../../../api/resource';
 import { useCan } from '../../../auth/useAccess';
+import { useSession } from '../../../auth/session';
 import { chatRow } from './chatRow';
 import { ChipRow, FilterChip } from '../../../ui/Chips';
 import { StateView } from '../../../ui/Blocks';
@@ -244,9 +245,10 @@ export function ConversationList({
   const starred = useChat((state) => state.starred);
   const accountId = useChat((state) => state.accountId);
   const team = useCan('team');
-  const programmes = useResource(team ? 'discovery.programmes' : null, readProgrammes, 60_000, true);
+  const active = useSession().active;
+  const cachedProgrammes = team && active ? peek<Programme[]>(active, 'discovery.programmes') : undefined;
   const lastProgramme = useLastProgramme(accountId ?? null);
-  const coworkerProgramme = (programmes.data ?? []).find((row) => row.id === lastProgramme)?.id ?? programmes.data?.[0]?.id ?? null;
+  const coworkerProgramme = cachedProgrammes?.find((row) => row.id === lastProgramme)?.id ?? cachedProgrammes?.[0]?.id ?? null;
   useEffect(() => {
     if (accountId) void refreshStarred();
   }, [accountId]);

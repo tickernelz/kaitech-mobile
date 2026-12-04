@@ -29,7 +29,6 @@ import { Icon } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { board, boardPageSize, type Board } from './api';
 import { MeetingView } from './MeetingView';
-import { useCurrentProgramme } from '../discovery/Home';
 import { MeetingChip, MeetingStatusIcon, RecordingCard, SmallButton, UploadCard, needsAction, finalOf, statusTone, useMomFormat, useStatusLabel } from './parts';
 import { RecorderBar } from './RecorderScreen';
 import { RemoveRecording } from './RemoveRecording';
@@ -46,7 +45,6 @@ export function MomHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const programmes = useCurrentProgramme().list;
   const { active } = useSession();
   const { windowClass } = useWindowClass();
   const expanded = windowClass === 'expanded';
@@ -61,7 +59,8 @@ export function MomHome() {
   const momAdmin = useCan('mom.admin');
   const [removing, setRemoving] = useState<{ meeting: number; title: string } | null>(null);
   const selected = selection && selection.account === active?.id ? selection.meeting : null;
-  const meetings = useResource(`mom.board.${limit}`, (account) => board(account, limit), undefined, limit === boardPageSize);
+  const meetings = useResource(`mom.board.${programmeId === 'all' ? 0 : programmeId}.${limit}`, (account) => board(account, limit, programmeId === 'all' ? 0 : Number(programmeId)), undefined, limit === boardPageSize);
+  const programmes = { data: meetings.data?.programmes };
   const uploads = useUploads(active?.id ?? null);
   const recording = useRecording();
   const ownRecording = recording && recording.account === active?.id ? recording : null;
@@ -86,10 +85,9 @@ export function MomHome() {
   const remove = useCallback((meeting: number, title: string) => setRemoving({ meeting, title }), []);
 
   const rows = meetings.data?.meetings ?? [];
-  const shown = rows.filter((row) => programmeId === 'all' || String(row.programme.id) === programmeId);
-  const review = shown.filter(needsAction);
-  const drafts = shown.filter((row) => !needsAction(row) && !finalOf(row));
-  const finals = shown.filter((row) => !!finalOf(row));
+  const review = rows.filter(needsAction);
+  const drafts = rows.filter((row) => !needsAction(row) && !finalOf(row));
+  const finals = rows.filter((row) => !!finalOf(row));
   const sections: { key: string; title: string; rows: Board['meetings'] }[] =
     stage === 'all'
       ? [
@@ -100,16 +98,17 @@ export function MomHome() {
       : stage === 'draft'
         ? [{ key: 'draft', title: t('mom.stageDraft'), rows: [...review, ...drafts] }]
         : [{ key: 'final', title: t('mom.stageFinal'), rows: finals }];
+  const ordered = sections.flatMap((one) => one.rows);
   const [shownOnce, setShownOnce] = useState(false);
   useFocusEffect(useCallback(() => setShownOnce(true), []));
-  const staged = useStaged(shownOnce ? shown.length : Math.min(shown.length, firstRows), firstRows, laterRows);
-  const visible = shown.slice(0, staged);
+  const staged = useStaged(shownOnce ? ordered.length : Math.min(ordered.length, firstRows), firstRows, laterRows);
+  const visible = new Set(ordered.slice(0, staged));
   const visibleSections = sections
-    .map((one) => ({ ...one, rows: one.rows.filter((row) => visible.includes(row)) }))
+    .map((one) => ({ ...one, total: one.rows.length, rows: one.rows.filter((row) => visible.has(row)) }))
     .filter((one) => one.rows.length);
   const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
-  const connection = useConnection({ shown: shown.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
+  const connection = useConnection({ shown: rows.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
   const programmeName = programmeId === 'all' ? t('mom.allProgrammes') : programmes?.data?.find((row) => String(row.id) === programmeId)?.name ?? t('mom.allProgrammes');
   const menu = <IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="mom-menu" />;
   const picker = (
@@ -137,8 +136,8 @@ export function MomHome() {
       <Segmented
         options={[
           { value: 'all', label: t('mom.stageAll') },
-          { value: 'draft', label: t('mom.stageDraftCount', { n: review.length + drafts.length }) },
-          { value: 'final', label: t('mom.stageFinalCount', { n: finals.length }) },
+          { value: 'draft', label: t('mom.stageDraft') },
+          { value: 'final', label: t('mom.stageFinal') },
         ]}
         value={stage}
         onChange={setStage}
@@ -160,7 +159,7 @@ export function MomHome() {
         {uploads.map((upload) => (
           <UploadCard key={upload.key} upload={upload} />
         ))}
-        {shown.length ? (
+        {rows.length ? (
           <Appear animate={arrive} style={styles.stack}>
             {visibleSections.map((section) => (
               <View key={section.key}>
@@ -169,7 +168,7 @@ export function MomHome() {
                     {section.title}
                   </Text>
                   <Text variant="footnote" tone="inkSoft">
-                    {section.rows.length}
+                    {section.total}
                   </Text>
                 </View>
                 <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>

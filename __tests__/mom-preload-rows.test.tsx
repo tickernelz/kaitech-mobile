@@ -58,7 +58,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockFocused = false;
   mockBoard.mockReset();
-  mockBoard.mockResolvedValue({ meetings, total: 40 });
+  mockBoard.mockResolvedValue({ programmes: [], meetings, total: 40 });
   (global as { requestIdleCallback?: unknown }).requestIdleCallback = (callback: () => void) => setTimeout(callback, 1);
   (global as { cancelIdleCallback?: unknown }).cancelIdleCallback = (id: ReturnType<typeof setTimeout>) => clearTimeout(id);
 });

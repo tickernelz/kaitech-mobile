@@ -1394,8 +1394,6 @@
     "stageDraft": "Draft",
     "stageFinal": "Official",
     "stageReview": "Needs review",
-    "stageDraftCount": "Draft {{n}}",
-    "stageFinalCount": "Official {{n}}",
     "allProgrammes": "All programmes",
     "pickProgramme": "Pick a programme",
     "compare": {

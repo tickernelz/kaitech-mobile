@@ -15,7 +15,7 @@ export type MeetingRow = {
 
 export type FinalRow = { documentId: number; meetingId: number; state: string; status: string };
 
-export type Board = { meetings: (MeetingRow & { final?: FinalRow })[]; total: number };
+export type Board = { programmes: { id: number; name: string }[]; meetings: (MeetingRow & { final?: FinalRow })[]; total: number };
 
 export type UploadOptions = {
   now: string;
@@ -150,13 +150,17 @@ export type Recipient = {
 
 export const boardPageSize = 40;
 
-export async function board(account: Account, limit = boardPageSize): Promise<Board> {
+export async function board(account: Account, limit = boardPageSize, programme = 0): Promise<Board> {
   const [minutes, finals] = await Promise.all([
-    rpc<{ meetings: MeetingRow[]; total: number }>(account, 'ck.mom.document', 'minutes_board', [], { limit }),
+    rpc<{ programmes: { id: number; name: string }[]; meetings: MeetingRow[]; total: number }>(account, 'ck.mom.document', 'minutes_board', [], {
+      limit,
+      ...(programme ? { engagement_id: programme } : {}),
+    }),
     rpc<{ documents: FinalRow[] }>(account, 'ck.mom.document', 'final_board', [], { limit }),
   ]);
   const byMeeting = new Map(finals.documents.map((row) => [row.meetingId, row]));
   return {
+    programmes: minutes.programmes,
     meetings: minutes.meetings.map((row) => ({ ...row, final: byMeeting.get(row.id) })),
     total: minutes.total,
   };
