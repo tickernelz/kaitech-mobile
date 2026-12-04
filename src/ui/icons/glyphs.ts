@@ -67,6 +67,7 @@ const bulbParts = [body('M9 17.5v-2.7A6.5 6.5 0 1 1 15 14.8v2.7Z'), line('M10 21
 const eyeParts = [body('M2.5 12C5 7.5 8.2 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.5-9.5 6.5S5 16.5 2.5 12Z'), cut(circle(12, 12, 3))];
 const locationParts = [body('M12 21.5 6.8 14.2A7 7 0 1 1 17.2 14.2Z'), cut(circle(12, 9.5, 2.5))];
 const leaveParts = [line('M13 4H6v16h7'), line('M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5')];
+const wifiParts = [line('M2.5 9a13.5 13.5 0 0 1 19 0'), line('M5.75 12.5a9 9 0 0 1 12.5 0'), line('M9 16a4.5 4.5 0 0 1 6 0'), dot(circle(12, 19.5, 1.5))];
 const viewfinder = line('M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5');
 
 export const lockShackleDrop = 3.6;
@@ -238,7 +239,22 @@ export const glyphs = {
   settings: { parts: [body(gear(8, 9.5, 7)), cut(circle(12, 12, 3))] },
   contract: { parts: [body(page), cut(fold), cut('M8.5 11h7M8.5 14.5h4'), cut('M8 18.5l1.5-1.5 1.5 1.5 1.5-1.5 1.5 1.5')] },
   compare: { parts: [body(tile(3, 4, 21, 20, 2.5)), cut('M12 4v16'), line('M12 1.5V4M12 20v2.5')] },
-  wifi: { parts: [line('M2.5 9a13.5 13.5 0 0 1 19 0'), line('M5.75 12.5a9 9 0 0 1 12.5 0'), line('M9 16a4.5 4.5 0 0 1 6 0'), dot(circle(12, 19.5, 1.5))] },
+  wifi: { parts: wifiParts },
+  wifiOff: { parts: [...wifiParts, fullSlash] },
+  unplug: { parts: [line('M9 2.5V7M15 2.5V7'), body('M6 7h12v3.5a6 6 0 0 1-12 0Z'), line('M12 16.5v5'), fullSlash] },
+  checkboxEmpty: { parts: [line(tile(4, 4, 20, 20, 3))] },
+  checkCircle: { parts: [body(circle(12, 12, 9)), cut('M7.5 12.5l3 3 6-6.5')] },
+  addCircle: { parts: [body(circle(12, 12, 9)), cut('M12 7.5v9M7.5 12h9')] },
+  info: { parts: [body(circle(12, 12, 9)), cut('M12 10.5V17'), cutDot(square(11, 7, 2))] },
+  warning: { parts: [body('M12 3 21.5 20h-19Z'), cut('M12 9v5.5'), cutDot(square(11, 16.5, 2))] },
+  moreVertical: { parts: [dot(square(10.5, 3.5, 3)), dot(square(10.5, 10.5, 3)), dot(square(10.5, 17.5, 3))] },
+  sort: { parts: [line('M7.5 20.5V4M3 8.5 7.5 4 12 8.5'), line('M16.5 3.5V20M12 15.5l4.5 4.5 4.5-4.5')] },
+  undo: { parts: [line('M10.5 2.5 4 9l6.5 6.5'), line('M4 9h10a5.75 5.75 0 0 1 0 11.5H10')] },
+  quote: { parts: [body('M4 6h6v6l-3 6H4.5l2-6H4Z'), body('M14 6h6v6l-3 6h-2.5l2-6H14Z')] },
+  chatHelp: { parts: [body(bubble), cut('M10 8.75a2 2 0 1 1 2.75 1.85c-.45.2-.75.65-.75 1.15v.5'), cutDot(square(11.125, 13.25, 1.75))] },
+  docAdd: { parts: [body(page), cut(fold), cut('M12 11v7M8.5 14.5h7')] },
+  docTable: { parts: [body(page), cut(fold), cut('M8 11.5h8v6.5H8ZM8 14.75h8M12 11.5v6.5')] },
+  pdf: { parts: [body(page), cut(fold), cutDot(tile(7.5, 13, 16.5, 18, 1))] },
   tune: { parts: [line('M3 7h3M12 7h9M3 17h9M18 17h3'), body(circle(9, 7, 2.25)), body(circle(15, 17, 2.25))] },
   question: { parts: [body(circle(12, 12, 9)), cut('M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6'), cutDot(square(11, 16, 2))] },
 } satisfies Record<string, Glyph>;
