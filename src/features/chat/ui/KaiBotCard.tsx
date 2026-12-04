@@ -5,6 +5,7 @@ import { radius, space, stroke, useTheme } from '../../../theme';
 import { Chip } from '../../../ui/Blocks';
 import { Button } from '../../../ui/Button';
 import { haptic } from '../../../ui/haptic';
+import { Icon } from '../../../ui/icons';
 import { Text } from '../../../ui/Text';
 import { onRealtimeNotifications } from '../chat';
 import { createCardStore, type CardStore } from '../coworker';
@@ -76,6 +77,7 @@ export const KaiBotCard = memo(function KaiBotCard({
       <View style={styles.column}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={`kaibot-card-${card.id}`}>
           <View style={styles.head}>
+            <Icon name="task" size={16} color={colors.inkSoft} />
             <Text variant="callout" style={[styles.flex, styles.strong]}>
               {t('kaibot.newTask')}
             </Text>
@@ -95,7 +97,7 @@ export const KaiBotCard = memo(function KaiBotCard({
           {open ? (
             <View style={styles.row}>
               <Button label={t('kaibot.confirm')} busy={busy === 'confirm'} disabled={busy !== null} onPress={() => void decide(true)} style={styles.flex} testID={`kaibot-confirm-${card.id}`} />
-              <Button label={t('kaibot.cancel')} kind="outline" busy={busy === 'cancel'} disabled={busy !== null} onPress={() => void decide(false)} style={styles.flex} testID={`kaibot-cancel-${card.id}`} />
+              <Button label={t('kaibot.cancel')} kind="outline" busy={busy === 'cancel'} disabled={busy !== null} onPress={() => void decide(false)} testID={`kaibot-cancel-${card.id}`} />
             </View>
           ) : null}
           {card.state === 'done' && card.record ? (
@@ -103,9 +105,12 @@ export const KaiBotCard = memo(function KaiBotCard({
           ) : null}
         </View>
         {open ? (
-          <Text variant="footnote" tone="inkSoft" testID={`kaibot-note-${card.id}`}>
-            {t('kaibot.note')}
-          </Text>
+          <View style={[styles.note, { backgroundColor: colors.neutralBand }]} testID={`kaibot-note-${card.id}`}>
+            <Icon name="shield" size={20} color={colors.neutralInk} />
+            <Text variant="footnote" style={[styles.flex, { color: colors.neutralInk }]}>
+              {t('kaibot.note')}
+            </Text>
+          </View>
         ) : null}
       </View>
     </MessageLane>
@@ -115,8 +120,9 @@ export const KaiBotCard = memo(function KaiBotCard({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   strong: { fontWeight: '600' },
-  column: { gap: space.sm, maxWidth: '88%' },
-  card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.xs },
+  column: { flex: 1, gap: space.md },
+  card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  row: { flexDirection: 'row', gap: space.sm, paddingTop: space.sm },
+  row: { flexDirection: 'row', gap: space.sm },
+  note: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.card, paddingVertical: space.md, paddingHorizontal: space.md },
 });
