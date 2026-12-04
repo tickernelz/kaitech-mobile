@@ -2041,6 +2041,8 @@
     "fieldSystem": "System",
     "fieldLane": "Lane",
     "lanes": "Lanes",
+    "laneChange": "Change",
+    "laneMove": "Lane {{name}}, change",
     "laneAdd": "Add lane",
     "laneRename": "Edit lane",
     "laneName": "Lane name",
