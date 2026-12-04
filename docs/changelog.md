@@ -23,15 +23,16 @@ The reference screens are unchanged: the flow screens open from Programme sectio
 ### Changed
 
 - The Coworker input on the phone is the chat composer's floating glass capsule, not a bordered box in a strip: the same 52 dp height, radius, inset, control gap, attach button inside and send button outside, drawn from one shared shell in `features/chat/ui/composer/Shell.tsx` (#284, ZHA-9150).
-- Flow forms on the phone no longer pack their controls. The step sheet puts 12 dp between its fields, the lock sheet does the same for its three fields and for its footer buttons, and the type and system chips wrap instead of being cut at the right edge of a 360 dp screen. A test walks the render tree of the flow screens and fails when two form controls sit closer than 12 dp or a field misses its 16 dp page padding (#288, ZHA-9204).
-
-### Known gaps
-
-- Locking from a lock card has not run on a phone with an approver account; the phone's account is not an approver of the test flow, so the card named the approvers and offered only Not now (#284, ZHA-9150).
+- The step sheet puts 12 dp between its fields and between its footer buttons instead of packing them (#284, ZHA-9204).
+- Flow forms elsewhere on the phone no longer pack their controls: the lock sheet puts 12 dp between its three fields, the empty editor's bar puts 12 dp between its hint and Add step, and the type and system chips wrap instead of being cut at the right edge of a 360 dp screen. A test walks the render tree of the flow screens and fails when two form controls sit closer than 12 dp or a field misses its 16 dp page padding (#288, ZHA-9204).
 
 ### Fixed
 
 - The Import button of an import card shared its test id with the list of source files above it, so a tap that looked up the button by id landed on the list and nothing reached the server. The list has its own id now (#284, ZHA-9150).
+
+### Known gaps
+
+- Locking from a lock card has not run on a phone with an approver account; the phone's account is not an approver of the test flow, so the card named the approvers and offered only Not now (#284, ZHA-9150).
 
 The reference screens are unchanged: the Coworker conversation is not one of them, and the chat composer the Thread picture shows keeps the same height, radius, inset and buttons.
 
