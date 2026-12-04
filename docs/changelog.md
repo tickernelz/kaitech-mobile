@@ -2,6 +2,18 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.30.1 - 2026-12-04
+
+### Fixed
+
+- A step's lane is picked from a list in the flow editor: the Lane row of the step sheet shows the current lane and opens every lane with its role. With five or six lanes the lane chips ran off the screen, so moving a step back to an earlier lane meant swiping the chip row sideways. On the Mblu 21, AR 3.2.2-1 (Penagihan Piutang Usaha Captive) was rebuilt by hand with five lanes and seventeen steps, each step in its lane, in 715 s (#290, ZHA-8995).
+
+### Known gaps
+
+- The exported PDF of that flow has no arrows between the steps (the rebuild added no links) and draws a Start lane the reference page does not have (#290, ZHA-8995).
+
+The reference screens are unchanged: the flow screens open from Programme sections, which the reference set does not include.
+
 ## 0.30.0 - 2026-12-04
 
 ### Added
