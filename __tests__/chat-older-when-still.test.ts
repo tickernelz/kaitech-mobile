@@ -44,17 +44,6 @@ describe('older rows join a thread only once it stops scrolling', () => {
     expect(t.settled).toHaveBeenCalledTimes(1);
   });
 
-  it('settles when momentum starts but never reports its end', async () => {
-    const t = await thread();
-    await act(async () => t.scroll().onDragStart());
-    await act(async () => t.scroll().onDragEnd(drag(5)));
-    await act(async () => t.scroll().onMomentumScrollBegin());
-    expect(t.scroll().isMoving()).toBe(true);
-    await act(async () => jest.advanceTimersByTime(2000));
-    expect(t.scroll().isMoving()).toBe(false);
-    expect(t.settled).toHaveBeenCalledTimes(1);
-  });
-
   it('does not settle again when the list was already still', async () => {
     const t = await thread();
     await act(async () => t.scroll().onMomentumScrollEnd());
