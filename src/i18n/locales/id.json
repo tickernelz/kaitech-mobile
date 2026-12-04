@@ -516,9 +516,6 @@
     }
   },
   "activity": {
-    "waiting": "Menunggu Anda",
-    "all": "Semua",
-    "noneTitle": "Tidak ada yang menunggu",
     "kind": {
       "card": "Kartu keputusan",
       "coworker_asks": "Pertanyaan Coworker",
@@ -527,10 +524,6 @@
       "agenda": "Agenda",
       "other": "Discovery"
     },
-    "rows": {
-      "programme": "Buka program",
-      "programmeShort": "Program"
-    },
     "askAbout": "Bahas ini bersamaku, satu per satu: {{headline}}",
     "daily": "Kirim juga ke {{channel}}-ku tiap pagi hari kerja",
     "dailyNeedsLink": "Tautkan nomor {{channel}} agar ringkasan ini terkirim tiap pagi hari kerja."
@@ -538,14 +531,14 @@
   "search": {
     "open": "Cari",
     "placeholder": "Cari",
-    "close": "Tutup pencarian",
     "all": "Semua",
     "filter": "{{name}} {{count}}",
     "groups": {
       "chat": "Pesan",
       "discovery": "Discovery",
       "mom": "Rapat",
-      "people": "Orang dan kanal"
+      "people": "Orang dan kanal",
+      "tasks": "Tugas"
     },
     "kind": {
       "programme": "Program",
@@ -561,7 +554,8 @@
     "noneTitle": "Tidak ada hasil",
     "noneBody": "Coba kata lain atau tanya Coworker.",
     "hintTitle": "Cari semuanya",
-    "seeAll": "Lihat semua {{count}}"
+    "seeAll": "Lihat semua {{count}}",
+    "clear": "Hapus pencarian"
   },
   "mom": {
     "record": "Rekam rapat",
@@ -1488,10 +1482,6 @@
     "next": "Bulan berikutnya"
   },
   "activities": {
-    "mine": "Aktivitas saya",
-    "mineShort": "Saya",
-    "discovery": "Discovery",
-    "pending": "{{count}} aktivitas jatuh tempo",
     "filter": {
       "all": "Semua {{count}}",
       "overdue": "Terlambat {{count}}",
@@ -1499,10 +1489,7 @@
       "planned": "Terencana {{count}}"
     },
     "addTodo": "Tambah to-do",
-    "meetingsToday": "Rapat hari ini ({{count}})",
     "allDay": "Seharian",
-    "sectionCount": "{{name}} ({{count}})",
-    "noneTitle": "Tidak ada aktivitas",
     "noneFiltered": "Tidak ada di sini",
     "editTitle": "Ubah aktivitas",
     "todoTitle": "Tambah to-do",
@@ -1870,7 +1857,16 @@
     "published_one": "{{count}} dokumen terbit",
     "published_other": "{{count}} dokumen terbit",
     "team": "Menunggu anggota lain: {{people}}",
-    "teamMember": "{{person}} {{count}}"
+    "teamMember": "{{person}} {{count}}",
+    "record": "Rekam",
+    "recordMeeting": "Rekam {{name}}",
+    "waiting": "Menunggu Anda",
+    "waitingNone": "Tidak ada yang menunggu Anda saat ini.",
+    "allTickets": "Semua tiket",
+    "deadlines": "Tenggat dekat",
+    "deadlinesNone": "Tidak ada yang jatuh tempo hari ini atau terlambat.",
+    "all": "Semua",
+    "loading": "Memuat beranda"
   },
   "users": {
     "title": "Pengguna",
@@ -2150,5 +2146,53 @@
     "emptyBody": "Dokumen ini belum berisi teks.",
     "draftNote": "Draf. Belum diputuskan final.",
     "editOnWeb": "Buka edit di web"
+  },
+  "tasks": {
+    "badge_one": "{{count}} terlambat atau menunggu Anda",
+    "badge_other": "{{count}} terlambat atau menunggu Anda",
+    "mode": {
+      "tasks": "Tugas",
+      "tickets": "Tiket"
+    },
+    "whose": {
+      "mine": "Saya",
+      "assigned": "Saya tugaskan"
+    },
+    "section": {
+      "overdue": "Terlambat",
+      "today": "Hari ini",
+      "planned": "Mendatang"
+    },
+    "state": {
+      "overdue": "Terlambat",
+      "today": "Hari ini",
+      "planned": "Sesuai jalur"
+    },
+    "empty": {
+      "mine": "Belum ada tugas untuk Anda",
+      "assigned": "Tidak ada tugas dari Anda yang masih terbuka"
+    },
+    "emptyBody": "Tambahkan to-do, atau aktivitas yang dijadwalkan orang lain untuk Anda muncul di sini.",
+    "new": "Tugas baru",
+    "markDone": "Tandai {{name}} selesai",
+    "done": "{{name}} selesai"
+  },
+  "notices": {
+    "title": "Notifikasi",
+    "open": "Notifikasi",
+    "openUnread_one": "Notifikasi, {{count}} belum dibaca",
+    "openUnread_other": "Notifikasi, {{count}} belum dibaca",
+    "readAll": "Tandai semua dibaca",
+    "allRead": "Semua notifikasi ditandai dibaca",
+    "markRead": "Tandai dibaca",
+    "filter": {
+      "all": "Semua {{count}}",
+      "chat": "Chat {{count}}",
+      "records": "Catatan {{count}}"
+    },
+    "noneTitle": "Semua sudah dibaca",
+    "noneBody": "Sebutan, pesan langsung, dan catatan yang Anda ikuti muncul di sini.",
+    "noneFiltered": "Tidak ada di sini",
+    "loadingMore": "Memuat notifikasi lama…"
   }
 }

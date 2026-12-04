@@ -516,9 +516,6 @@
     }
   },
   "activity": {
-    "waiting": "Waiting for you",
-    "all": "All",
-    "noneTitle": "Nothing waiting",
     "kind": {
       "card": "Decision card",
       "coworker_asks": "Coworker question",
@@ -527,10 +524,6 @@
       "agenda": "Agenda",
       "other": "Discovery"
     },
-    "rows": {
-      "programme": "Open programme",
-      "programmeShort": "Programme"
-    },
     "askAbout": "Go through this with me, every one of them: {{headline}}",
     "daily": "Also send this to my {{channel}} each working-day morning",
     "dailyNeedsLink": "Link your {{channel}} number to get this each working-day morning."
@@ -538,14 +531,14 @@
   "search": {
     "open": "Search",
     "placeholder": "Search",
-    "close": "Close search",
     "all": "All",
     "filter": "{{name}} {{count}}",
     "groups": {
       "chat": "Messages",
       "discovery": "Discovery",
       "mom": "Meetings",
-      "people": "People and channels"
+      "people": "People and channels",
+      "tasks": "Tasks"
     },
     "kind": {
       "programme": "Programme",
@@ -561,7 +554,8 @@
     "noneTitle": "No results",
     "noneBody": "Try other words or ask the Coworker.",
     "hintTitle": "Search everything",
-    "seeAll": "See all {{count}}"
+    "seeAll": "See all {{count}}",
+    "clear": "Clear search"
   },
   "mom": {
     "record": "Record a meeting",
@@ -1488,10 +1482,6 @@
     "next": "Next month"
   },
   "activities": {
-    "mine": "My activities",
-    "mineShort": "Mine",
-    "discovery": "Discovery",
-    "pending": "{{count}} activities due",
     "filter": {
       "all": "All {{count}}",
       "overdue": "Late {{count}}",
@@ -1499,10 +1489,7 @@
       "planned": "Planned {{count}}"
     },
     "addTodo": "Add a to-do",
-    "meetingsToday": "Today's meetings ({{count}})",
     "allDay": "All day",
-    "sectionCount": "{{name}} ({{count}})",
-    "noneTitle": "No activities",
     "noneFiltered": "Nothing here",
     "editTitle": "Edit activity",
     "todoTitle": "Add a to-do",
@@ -1870,7 +1857,16 @@
     "published_one": "{{count}} document published",
     "published_other": "{{count}} documents published",
     "team": "Waiting for other members: {{people}}",
-    "teamMember": "{{person}} {{count}}"
+    "teamMember": "{{person}} {{count}}",
+    "record": "Record",
+    "recordMeeting": "Record {{name}}",
+    "waiting": "Waiting on you",
+    "waitingNone": "Nothing waits on you right now.",
+    "allTickets": "All tickets",
+    "deadlines": "Due soon",
+    "deadlinesNone": "Nothing due today or late.",
+    "all": "All",
+    "loading": "Loading home"
   },
   "users": {
     "title": "Users",
@@ -2150,5 +2146,53 @@
     "emptyBody": "This document has no text yet.",
     "draftNote": "Draft. Not decided final yet.",
     "editOnWeb": "Edit on the web"
+  },
+  "tasks": {
+    "badge_one": "{{count}} late or waiting on you",
+    "badge_other": "{{count}} late or waiting on you",
+    "mode": {
+      "tasks": "Tasks",
+      "tickets": "Tickets"
+    },
+    "whose": {
+      "mine": "Mine",
+      "assigned": "I assigned"
+    },
+    "section": {
+      "overdue": "Late",
+      "today": "Today",
+      "planned": "Upcoming"
+    },
+    "state": {
+      "overdue": "Late",
+      "today": "Today",
+      "planned": "On track"
+    },
+    "empty": {
+      "mine": "No tasks for you",
+      "assigned": "Nothing you assigned is open"
+    },
+    "emptyBody": "Add a to-do, or the activities others schedule for you show up here.",
+    "new": "New task",
+    "markDone": "Mark {{name}} done",
+    "done": "{{name}} is done"
+  },
+  "notices": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openUnread_one": "Notifications, {{count}} unread",
+    "openUnread_other": "Notifications, {{count}} unread",
+    "readAll": "Mark all read",
+    "allRead": "All notifications marked read",
+    "markRead": "Mark read",
+    "filter": {
+      "all": "All {{count}}",
+      "chat": "Chat {{count}}",
+      "records": "Records {{count}}"
+    },
+    "noneTitle": "You are all caught up",
+    "noneBody": "Mentions, direct messages and records you follow show up here.",
+    "noneFiltered": "Nothing here",
+    "loadingMore": "Loading older notifications…"
   }
 }

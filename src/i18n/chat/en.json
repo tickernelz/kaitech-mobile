@@ -745,21 +745,60 @@
     "only": "Only {{people}} can decide this.",
     "you": "You",
     "offline": "Deciding needs a connection; a message still goes out when you are back.",
-    "programme": "Program: {{name}}",
     "timeline": "Timeline",
-    "linked": "Linked: {{list}}",
     "follow": "Follow",
     "unfollow": "Stop following",
     "stop": "Stop the ticket",
     "keep": "Keep working",
     "stopConfirm": "Every agent still working on this ticket stops, and the ticket is cancelled. You can ask again within 14 days by replying to its card.",
     "scope": {
-      "waiting": "Waiting on me",
-      "mine": "I asked",
-      "threads": "My conversations"
+      "waiting": "Waiting on you",
+      "mine": "Mine",
+      "threads": "All chats"
     },
-    "loading": "Loading tickets…",
-    "none": "No tickets here."
+    "one": "Ticket",
+    "goneTitle": "This ticket is no longer yours to read",
+    "goneBody": "It was removed, or you left the conversation it belongs to.",
+    "loadFailed": "The ticket could not be loaded.",
+    "goneRow": "{{number}} is no longer visible to you",
+    "stopTitle": "Stop {{number}}?",
+    "openInChat": "Open in chat",
+    "correction": "Write a correction",
+    "sendCorrection": "Send correction",
+    "correctionSent": "Sent to the ticket thread",
+    "correctionFailed": "The correction could not be queued. Try again.",
+    "result": "Result",
+    "related": "Related tickets",
+    "facts": {
+      "requester": "Requester",
+      "agent": "Agent",
+      "thread": "Conversation",
+      "programme": "Program",
+      "opened": "Opened",
+      "waitingFor": "Waiting for"
+    },
+    "section": {
+      "blocked": "Waiting for a decision",
+      "progress": "In progress",
+      "draft": "Not started",
+      "closed": "Closed"
+    },
+    "search": "Search number or title",
+    "filter": "Filter tickets",
+    "filterOn": "Filter tickets, on",
+    "filterState": "Status",
+    "filterThread": "Conversation",
+    "filterAgent": "Agent",
+    "all": "All",
+    "clearFilter": "Clear filters",
+    "noMatch": "No ticket matches",
+    "loadingMore": "Loading more tickets…",
+    "empty": {
+      "waiting": "No ticket waits on you",
+      "mine": "You have no tickets",
+      "threads": "No tickets in your conversations"
+    },
+    "emptyBody": "The Coworker opens a ticket for long work such as an implementation, an issue or a check, and an approval card waits in one. Small chats do not open a ticket."
   },
   "directory": {
     "title": "New conversation",

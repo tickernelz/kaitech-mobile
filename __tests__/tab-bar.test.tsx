@@ -7,6 +7,7 @@ const mockSpring = jest.fn((value: unknown) => value);
 const mockSelection = jest.fn(async () => undefined);
 let mockFocused = 'index';
 let mockPending = 0;
+let mockWaiting = 0;
 let mockWindow: 'compact' | 'medium' | 'expanded' = 'compact';
 let mockKeyboard = false;
 let mockReduceMotion = false;
@@ -51,7 +52,8 @@ jest.mock('expo-router/ui', () => {
 jest.mock('expo-haptics', () => ({ selectionAsync: () => mockSelection(), performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
 jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: mockKeyboard, height: 0 }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
-jest.mock('../src/features/activity/useActivityOverview', () => ({ usePendingActivities: () => mockPending }));
+jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => mockPending }));
+jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => mockWaiting }));
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow }) }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduceMotion }));
 jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => mockSeeThrough, useSurface: () => 'solid' }));
@@ -82,6 +84,7 @@ beforeEach(() => {
   mockSelection.mockClear();
   mockFocused = 'index';
   mockPending = 0;
+  mockWaiting = 0;
   mockWindow = 'compact';
   mockKeyboard = false;
   mockReduceMotion = false;
@@ -145,14 +148,15 @@ describe('Kaitech Teduh bottom tab bar', () => {
     for (const name of tabs) expect(selected(name)).toBe(false);
   });
 
-  test('no pending task shows no badge and says no count', async () => {
+  test('nothing late and no ticket waiting shows no badge and says no count', async () => {
     await render(tree());
     expect(screen.queryByTestId('tab-badge-tasks', hidden)).toBeNull();
     expect(screen.getByTestId('tab-button-tasks').props.accessibilityLabel).toBe('Tasks');
   });
 
-  test('pending tasks show a badge on Tugas capped at 99+, and the tab speaks the full count', async () => {
-    mockPending = 150;
+  test('late tasks and tickets waiting on me add up to the Tugas badge, capped at 99+, and the tab speaks the full count', async () => {
+    mockPending = 140;
+    mockWaiting = 10;
     await render(tree());
     expect(screen.getByTestId('tab-badge-tasks', hidden)).toBeTruthy();
     expect(screen.getByText('99+', hidden)).toBeTruthy();

@@ -1,4 +1,5 @@
 import { rpc } from '../../api/odoo';
+import type { Account } from '../../auth/oauth';
 import { cachedTickets, dropTicket, storeTickets } from './db';
 import { run } from './messageActions';
 
@@ -46,6 +47,7 @@ export type Ticket = {
   following: boolean;
   live: boolean;
   thread: string;
+  member: boolean;
   linked: { id: number; number: string; name: string | null }[];
 };
 
@@ -56,6 +58,7 @@ export type TicketRow = {
   state: TicketState;
   waitingOn: string;
   requester: string;
+  agent: string;
   thread: string;
   channelId: number;
   cardMessageId: number;
@@ -140,6 +143,7 @@ export function ticketFrom(value: unknown): Ticket | null {
     following: value.following === true,
     live: Array.isArray(value.live_turn_ids) && value.live_turn_ids.length > 0,
     thread: str(value.thread),
+    member: value.member === true,
     linked,
   };
 }
@@ -154,6 +158,7 @@ export function rowFrom(value: unknown): TicketRow | null {
     state: stateOf(value.state),
     waitingOn: str(value.waiting_on),
     requester: str(value.requester),
+    agent: str(value.agent),
     thread: str(value.thread),
     channelId: num(value.channel_id),
     cardMessageId: num(value.card_message_id),
@@ -186,12 +191,31 @@ export function followTicket(ticketId: number, on: boolean) {
   return run(async (account) => ticketFrom(await rpc<unknown>(account, 'kaitech.chat.ticket', 'follow_ticket', [ticketId, on])));
 }
 
-export function ticketList(scope: Scope, after = 0) {
-  return run(async (account) => {
-    const raw = await rpc<unknown>(account, 'kaitech.chat.ticket', 'ticket_list', [scope, after]);
-    const rows = isRecord(raw) && Array.isArray(raw.rows) ? raw.rows.map(rowFrom).filter((row): row is TicketRow => row !== null) : [];
-    return { rows, next: isRecord(raw) && typeof raw.next === 'number' ? raw.next : null };
-  });
+export type TicketPage = { rows: TicketRow[]; next: number | null };
+
+export async function ticketPage(account: Account, scope: Scope, after = 0): Promise<TicketPage> {
+  const raw = await rpc<unknown>(account, 'kaitech.chat.ticket', 'ticket_list', [scope, after]);
+  const rows = isRecord(raw) && Array.isArray(raw.rows) ? raw.rows.map(rowFrom).filter((row): row is TicketRow => row !== null) : [];
+  return { rows, next: isRecord(raw) && typeof raw.next === 'number' && raw.next > 0 ? raw.next : null };
+}
+
+export function rowOf(ticket: Ticket): TicketRow {
+  const steps = lastSteps(ticket, 1);
+  const latest = ticket.checkpoints[ticket.checkpoints.length - 1];
+  return {
+    id: ticket.id,
+    number: ticket.number,
+    name: ticket.name,
+    state: ticket.state,
+    waitingOn: ticket.waitingOn,
+    requester: ticket.requester,
+    agent: ticket.agent,
+    thread: ticket.thread,
+    channelId: ticket.channelId,
+    cardMessageId: ticket.cardMessageId,
+    last: steps[0]?.body ?? '',
+    updatedAt: latest?.at || ticket.openedAt,
+  };
 }
 
 export function offlineTicket(accountId: string, ticketId: number): Ticket | null {

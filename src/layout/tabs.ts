@@ -23,7 +23,7 @@ export function tabsFor(access: Access): TabName[] {
   });
 }
 
-const countKeys = { home: null, chat: 'tabs.unread', tasks: 'activities.pending', work: null } as const satisfies Record<TabName, string | null>;
+const countKeys = { home: null, chat: 'tabs.unread', tasks: 'tasks.badge', work: null } as const satisfies Record<TabName, string | null>;
 
 export function tabSpoken(t: TFunction, name: TabName, count: number): string {
   const label = t(`tabs.${name}`);

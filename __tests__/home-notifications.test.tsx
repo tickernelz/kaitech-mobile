@@ -1,0 +1,243 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
+jest.mock('react-native-reanimated', () => {
+  const { View } = require('react-native');
+  const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });
+  return {
+    __esModule: true,
+    default: { View },
+    Easing: chain(),
+    useReducedMotion: () => true,
+    useSharedValue: (value: unknown) => ({ get: () => value, set: () => undefined }),
+    useAnimatedStyle: (style: () => object) => style(),
+    withTiming: (value: unknown) => value,
+    withSpring: (value: unknown) => value,
+  };
+});
+jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] }));
+const mockPush = jest.fn();
+const mockNavigate = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
+const mockOpenURL = jest.fn();
+jest.mock('expo-linking', () => ({ openURL: (url: string) => mockOpenURL(url) }));
+jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
+jest.mock('../src/auth/session', () => ({
+  useSession: () => ({ active: { id: 'u1_a', name: 'Budi', partnerId: 3, userId: 9, origin: 'https://a.test' } }),
+  accountKnown: () => true,
+  onAccountForgotten: () => () => undefined,
+}));
+jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
+let mockRecording: { account: string } | null = null;
+jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecording }));
+jest.mock('../src/features/chat/chat', () => ({ useChat: (pick: (state: object) => unknown) => pick({ features: { on: ['agents'] }, accountId: 'u1_a', online: true }), chatClient: () => null }));
+const mockRefresh = jest.fn(async () => undefined);
+const mockUpdate = jest.fn();
+const mockData: Record<string, unknown> = {};
+const mockErrors: Record<string, unknown> = {};
+jest.mock('../src/api/resource', () => ({
+  useResource: (path: string | null) => ({ data: path ? mockData[path] : undefined, loading: false, error: path ? mockErrors[path] : undefined, refresh: mockRefresh, key: path ? 'u1_a:' + path : null }),
+  update: (...args: unknown[]) => mockUpdate(...args),
+}));
+jest.mock('../src/features/discovery/api', () => ({ briefing: jest.fn(), setDailyBriefing: jest.fn() }));
+const mockMarkRead = jest.fn();
+const mockMarkAll = jest.fn();
+const mockInbox = jest.fn();
+jest.mock('../src/features/notifications/inbox', () => ({
+  ...jest.requireActual('../src/features/notifications/inbox'),
+  inbox: (...args: unknown[]) => mockInbox(...args),
+  markRead: (...args: unknown[]) => mockMarkRead(...args),
+  markAllRead: (...args: unknown[]) => mockMarkAll(...args),
+}));
+const mockNotice = jest.fn();
+jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
+
+require('../src/i18n');
+const { TeamHome } = require('../src/features/home/TeamHome') as typeof import('../src/features/home/TeamHome');
+const { NotificationsScreen } = require('../src/features/notifications/NotificationsScreen') as typeof import('../src/features/notifications/NotificationsScreen');
+const { noticesFrom, targetOf } = jest.requireActual('../src/features/notifications/inbox') as typeof import('../src/features/notifications/inbox');
+const { homeWaiting, nearDeadlines } = require('../src/features/home/rows') as typeof import('../src/features/home/rows');
+const { rowFrom } = require('../src/features/chat/tickets') as typeof import('../src/features/chat/tickets');
+
+const frame = { x: 0, y: 0, width: 360, height: 800 };
+const insets = { top: 24, right: 0, bottom: 24, left: 0 };
+const framed = (element: React.ReactNode) => <SafeAreaProvider initialMetrics={{ frame, insets }}>{element}</SafeAreaProvider>;
+const today = new Date();
+const iso = (days: number) => {
+  const day = new Date(today);
+  day.setDate(day.getDate() + days);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+};
+const activity = (id: number, state: string, deadline: string) => ({ id, summary: `Task ${id}`, note: '', typeId: 1, typeName: 'To-Do', category: 'default', deadline, state, resModel: 'crm.lead', resId: 4, resName: 'Lead', modelName: 'Lead', userId: 9, userName: 'Budi', canWrite: true });
+const ticketRow = (id: number) => rowFrom({ id, number: `TK-${id}`, name: `Ticket ${id}`, state: 'blocked', thread: 'Gudang', channel_id: 4, card_message_id: 90, updated_at: '2026-12-04 05:00:00' })!;
+
+beforeEach(() => {
+  for (const mock of [mockPush, mockNavigate, mockOpenURL, mockRefresh, mockUpdate, mockMarkRead, mockMarkAll, mockInbox, mockNotice]) mock.mockReset();
+  mockRefresh.mockImplementation(async () => undefined);
+  for (const key of Object.keys(mockData)) delete mockData[key];
+  for (const key of Object.keys(mockErrors)) delete mockErrors[key];
+  mockRecording = null;
+});
+
+describe('Beranda', () => {
+  test('shows what waits on me (tickets first) and what is due soon, each opening its own place', async () => {
+    mockData['activity.discovery'] = { items: [{ kind: 'card', engagement_id: 5, engagement: 'Gudang Contoh', headline: 'Approval PO', count: 1, since: '', packet_id: 31 }, { kind: 'agenda', engagement_id: 5, engagement: 'Gudang Contoh', headline: 'Agenda', count: 1, since: '' }], daily: { on: false, channel: '', reaches: false } };
+    mockData['activity.odoo'] = { activities: [activity(1, 'overdue', iso(-1)), activity(2, 'planned', iso(5)), activity(3, 'today', iso(0))], groups: [], meetings: [], truncated: false };
+    mockData['tickets.list.waiting'] = { rows: [ticketRow(7)], next: null };
+    await render(framed(<TeamHome />));
+    const waiting = screen.getByTestId('home-waiting');
+    expect(within(waiting).getAllByRole('button').map((node) => node.props.testID)).toEqual(['home-waiting-ticket-7', expect.stringMatching(/^home-waiting-brief-card/)]);
+    await fireEvent.press(screen.getByTestId('home-waiting-ticket-7'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/ticket/[id]', params: { id: '7' } });
+    await fireEvent.press(within(waiting).getAllByRole('button')[1]);
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/card/[id]', params: { id: '31', programme: '5' } });
+    expect(screen.getByTestId('home-deadline-1')).toBeTruthy();
+    expect(screen.getByTestId('home-deadline-3')).toBeTruthy();
+    expect(screen.queryByTestId('home-deadline-2')).toBeNull();
+    await fireEvent.press(screen.getByTestId('home-deadlines-head-action'));
+    expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/tasks', params: { mode: 'tasks' } });
+  });
+
+  test('Record starts a new meeting, or returns to the recording this account is making', async () => {
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    const view = await render(framed(<TeamHome />));
+    await fireEvent.press(screen.getByTestId('home-record'));
+    expect(mockPush).toHaveBeenLastCalledWith('/mom/new');
+    mockRecording = { account: 'u1_a' };
+    await view.rerender(framed(<TeamHome />));
+    await fireEvent.press(screen.getByTestId('home-record'));
+    expect(mockPush).toHaveBeenLastCalledWith('/mom/record');
+  });
+
+  test('nothing waiting and nothing due says so; no dead placeholder for attendance', async () => {
+    mockData['activity.discovery'] = { items: [], daily: { on: false, channel: '', reaches: false } };
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-waiting-none')).toBeTruthy();
+    expect(screen.getByTestId('home-deadlines-none')).toBeTruthy();
+    expect(screen.queryByText(/absen/i)).toBeNull();
+  });
+
+  test('before anything loads it draws the skeleton, and a failed first load offers Try again', async () => {
+    const view = await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-loading')).toBeTruthy();
+    mockErrors['activity.odoo'] = new Error('server');
+    await view.rerender(framed(<TeamHome />));
+    await fireEvent.press(screen.getByText('Try again'));
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  test('the bell opens Notifications and its dot and label carry the unread count', async () => {
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockData['notifications.inbox'] = { items: [{ id: 1 }, { id: 2 }], more: false };
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-notifications-dot')).toBeTruthy();
+    expect(screen.getByTestId('home-notifications').props.accessibilityLabel).toBe('Notifications, 2 unread');
+    await fireEvent.press(screen.getByTestId('home-notifications'));
+    expect(mockPush).toHaveBeenLastCalledWith('/notifications');
+  });
+
+  test('today’s meeting row records with one tap', async () => {
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [{ id: 3, name: 'Rapat Gap Sales', start: '2026-12-04 03:00:00', allDay: false }], truncated: false };
+    await render(framed(<TeamHome />));
+    await fireEvent.press(screen.getByTestId('home-meeting-record-3'));
+    expect(mockPush).toHaveBeenLastCalledWith('/mom/new');
+  });
+});
+
+describe('home rows', () => {
+  test('waiting puts tickets before Discovery items and keeps only Discovery items that wait on me', () => {
+    const rows = homeWaiting([ticketRow(1)], [
+      { kind: 'agenda', engagement_id: 1, engagement: 'P', headline: 'A', count: 1, since: '' },
+      { kind: 'coworker_asks', engagement_id: 1, engagement: 'P', headline: 'Q', count: 1, since: '', conversation_id: 8 },
+    ]);
+    expect(rows.map((row) => row.kind)).toEqual(['ticket', 'briefing']);
+    expect(rows[1].title).toBe('Q');
+  });
+
+  test('due soon is late, today or tomorrow', () => {
+    const near = nearDeadlines([activity(1, 'overdue', iso(-3)), activity(2, 'planned', iso(1)), activity(3, 'planned', iso(2))] as never, today);
+    expect(near.map((row) => row.id)).toEqual([1, 2]);
+  });
+});
+
+describe('Notifikasi', () => {
+  const notice = (id: number, model: string, over: Record<string, unknown> = {}) => ({ id, title: `Note ${id}`, body: 'Body', author: 'Sari', at: Date.UTC(2026, 11, 4, 5), model, resId: 4, kind: 'comment', unread: true, ...over });
+
+  test('lists inbox items; a tap marks it read and opens its place', async () => {
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'ck.engagement'), notice(3, 'crm.lead')], more: false };
+    mockMarkRead.mockResolvedValue(true);
+    await render(framed(<NotificationsScreen />));
+    await act(async () => fireEvent.press(screen.getByTestId('notification-open-1')));
+    expect(mockMarkRead).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), [1]);
+    expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/', params: { channel: '4', message: '1' } });
+    await act(async () => fireEvent.press(screen.getByTestId('notification-open-2')));
+    expect(mockNavigate).toHaveBeenLastCalledWith('/discovery');
+    await act(async () => fireEvent.press(screen.getByTestId('notification-open-3')));
+    expect(mockOpenURL).toHaveBeenLastCalledWith('https://a.test/odoo/crm.lead/4');
+  });
+
+  test('marking one read removes it, and a refusal is said', async () => {
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel')], more: false };
+    mockMarkRead.mockResolvedValueOnce(true);
+    await render(framed(<NotificationsScreen />));
+    await act(async () => fireEvent.press(screen.getByTestId('notification-read-1')));
+    const change = mockUpdate.mock.calls[0][1] as (page: { items: { id: number }[] }) => { items: unknown[] };
+    expect(change({ items: [{ id: 1 }, { id: 2 }] }).items).toEqual([{ id: 2 }]);
+    mockMarkRead.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'server' }));
+    await act(async () => fireEvent.press(screen.getByTestId('notification-read-1')));
+    expect(mockNotice).toHaveBeenCalled();
+  });
+
+  test('Mark all read clears the list on the server and on screen', async () => {
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'crm.lead')], more: false };
+    mockMarkAll.mockResolvedValueOnce(undefined);
+    await render(framed(<NotificationsScreen />));
+    await act(async () => fireEvent.press(screen.getByTestId('notifications-read-all')));
+    expect(mockMarkAll).toHaveBeenCalled();
+    const change = mockUpdate.mock.calls.at(-1)?.[1] as () => { items: unknown[] };
+    expect(change().items).toEqual([]);
+  });
+
+  test('filter splits chat from records', async () => {
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'crm.lead')], more: false };
+    await render(framed(<NotificationsScreen />));
+    await fireEvent.press(screen.getByTestId('notifications-filter-records'));
+    expect(screen.queryByTestId('notification-1')).toBeNull();
+    expect(screen.getByTestId('notification-2')).toBeTruthy();
+  });
+
+  test('an empty inbox says the reader is caught up; a failed load offers Try again', async () => {
+    mockData['notifications.inbox'] = { items: [], more: false };
+    const view = await render(framed(<NotificationsScreen />));
+    expect(screen.getByTestId('notifications-empty')).toBeTruthy();
+    delete mockData['notifications.inbox'];
+    mockErrors['notifications.inbox'] = new Error('server');
+    await view.rerender(framed(<NotificationsScreen />));
+    await fireEvent.press(screen.getByText('Try again'));
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  test('reads the Odoo inbox store into rows and says where each one leads', () => {
+    const page = noticesFrom({
+      messages: [11, 12],
+      data: {
+        'mail.message': [
+          { id: 11, model: 'discuss.channel', res_id: 4, record_name: 'Gudang', body: ['markup', '<p>Hi <b>Budi</b></p>'], author_id: 5, date: '2026-12-04 05:00:00', message_type: 'comment' },
+          { id: 12, model: 'crm.lead', res_id: 8, record_name: 'Big deal', body: '', subtype_id: { id: 2, description: 'Stage changed' }, author_id: 6, date: '2026-12-04 04:00:00', message_type: 'notification' },
+        ],
+        'res.partner': [{ id: 5, name: 'Sari' }, { id: 6, name: 'Dewi' }],
+      },
+    });
+    expect(page.items.map((item) => [item.id, item.title, item.body, item.author])).toEqual([
+      [11, 'Gudang', 'Hi Budi', 'Sari'],
+      [12, 'Big deal', 'Stage changed', 'Dewi'],
+    ]);
+    expect(page.more).toBe(false);
+    expect(targetOf(page.items[0])).toEqual({ kind: 'chat', channelId: 4, messageId: 11 });
+    expect(targetOf(page.items[1])).toEqual({ kind: 'web', model: 'crm.lead', id: 8 });
+    expect(noticesFrom(null)).toEqual({ items: [], more: false });
+  });
+});
