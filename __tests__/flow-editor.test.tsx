@@ -214,6 +214,43 @@ describe('flow editor', () => {
     expect((mockSave.mock.calls[3] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'link.delete', link_id: 51 }]);
   });
 
+  it('saves a field typed and left without tapping another field', async () => {
+    mockDocument.mockResolvedValue(doc());
+    const edited = doc(4);
+    edited.steps[0] = { ...edited.steps[0], menuPath: 'Accounting > Invoices' };
+    mockSave.mockResolvedValueOnce(ok(edited));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-menu')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-menu'), 'Accounting > Invoices');
+    screen.unmount();
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { menuPath: 'Accounting > Invoices' } }]);
+  });
+
+  it('does not carry a typed field into the next step', async () => {
+    const two = doc();
+    two.steps.push({ id: 8, no: 2, text: 'Catat', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockDocument.mockResolvedValue(two);
+    const edited = doc(4);
+    edited.steps.push({ ...two.steps[1] });
+    edited.steps[0] = { ...edited.steps[0], text: 'Ketik di langkah tujuh' };
+    mockSave.mockResolvedValueOnce(ok(edited));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Ketik di langkah tujuh');
+    fireEvent.press(screen.getByTestId('flow-edit-step-8'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text').props.value).toBe('Catat'));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Ketik di langkah tujuh' } }]);
+  });
+
   it('reports a server refusal on undo as stale, not offline', async () => {
     const { ApiError } = jest.requireActual('../src/api/odoo');
     mockDocument.mockResolvedValue(doc());

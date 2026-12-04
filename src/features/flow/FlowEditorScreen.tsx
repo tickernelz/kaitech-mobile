@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -27,6 +27,17 @@ const levels: Level[] = ['executive', 'detail', 'swimlane'];
 
 function Field({ name, label, value, commit, multiline }: { name: string; label: string; value: string; commit: (next: string) => void; multiline?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const held = useRef({ draft, value, commit });
+  useEffect(() => {
+    held.current = { draft, value, commit };
+  });
+  useEffect(
+    () => () => {
+      const current = held.current;
+      if (current.draft !== null && current.draft !== current.value) current.commit(current.draft);
+    },
+    [],
+  );
   return (
     <TextField
       label={label}
@@ -241,9 +252,9 @@ export function FlowEditorScreen({ id }: { id: number }) {
                 </View>
               }>
               <View style={styles.fields}>
-                <Field name="text" label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
-                <Field name="menu" label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
-                <Field name="explanation" label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
+                <Field key={`${step.id}-text`} name="text" label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
+                <Field key={`${step.id}-menu`} name="menu" label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
+                <Field key={`${step.id}-explanation`} name="explanation" label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldKind')}
