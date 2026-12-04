@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { radius, space, stroke, useTheme } from '../theme';
-import { choiceLook } from './pill';
+import { Icon } from './icons';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 import { band, chipBand, chipHeight, chipSlop, reach, touchTarget } from './touch';
@@ -68,9 +68,9 @@ export function FilterChip({
       onPress={onPress}
       hitSlop={target === touchTarget ? chipSlop : reach(chipHeight, target, target)}
       testID={testID}
-      style={[styles.chip, choiceLook(selected, colors, { fill: colors.surface, paddingHorizontal: space.md })]}>
-      {lead}
-      <Text variant="callout" style={{ color: selected ? colors.selectInk : tone === 'danger' ? colors.dangerInk : colors.ink }}>
+      style={[styles.chip, selected ? { backgroundColor: colors.select, borderColor: colors.select } : { borderColor: colors.line }]}>
+      {selected ? <Icon name="check" size={16} color={colors.selectInk} /> : lead}
+      <Text variant="button" style={{ color: selected ? colors.selectInk : tone === 'danger' ? colors.dangerInk : colors.inkSoft }}>
         {label}
       </Text>
       {children}
@@ -138,5 +138,5 @@ const styles = StyleSheet.create({
   group: { flexDirection: 'row', gap: space.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   separator: { width: stroke.thin, alignSelf: 'stretch', marginVertical: space.sm, marginHorizontal: space.xs },
-  chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: stroke.thin },
+  chip: { minHeight: chipHeight, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.field, borderWidth: stroke.thin },
 });

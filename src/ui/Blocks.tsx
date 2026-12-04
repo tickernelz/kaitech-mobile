@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { ApiError } from '../api/odoo';
 import { AppError } from '../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../theme';
 import { Appear } from './Appear';
-import { ChipChoices } from './Chips';
+import { Pressable } from './Pressable';
 import { Button } from './Button';
 import { Icon, type IconName } from './icons';
 import { Text } from './Text';
@@ -26,6 +26,7 @@ export function Chip({ label, tone = 'neutral' }: { label: string; tone?: Tone }
   const [fill, ink] = chipColors[tone];
   return (
     <View style={[styles.chip, { backgroundColor: colors[fill] }]}>
+      <View style={[styles.dot, { backgroundColor: colors[ink] }]} />
       <Text variant="label" style={{ color: colors[ink] }}>
         {label}
       </Text>
@@ -46,7 +47,33 @@ export function Segmented<T extends string>({
   inset?: number;
   testID?: string;
 }) {
-  return <ChipChoices role="tab" options={options} value={value} onChange={onChange} inset={inset} testID={testID} />;
+  const { colors } = useTheme();
+  const track = (
+    <View accessibilityRole="tablist" style={[styles.track, { backgroundColor: colors.surface2 }]} testID={testID}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={[styles.segment, selected && { backgroundColor: colors.surface }]}
+            testID={testID ? `${testID}-${option.value}` : undefined}>
+            <Text variant="button" numberOfLines={1} maxFontSizeMultiplier={1.3} tone={selected ? 'ink' : 'inkSoft'}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+  if (inset === undefined) return track;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroller} contentContainerStyle={[styles.scrolled, { paddingHorizontal: inset }]}>
+      {track}
+    </ScrollView>
+  );
 }
 
 export function Card({ children, style, testID }: { children: ReactNode; style?: object; testID?: string }) {
@@ -139,8 +166,13 @@ export function StateView({
 }
 
 export const styles = StyleSheet.create({
-  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 2 },
-  card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
+  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  track: { flexDirection: 'row', flexGrow: 1, gap: 2, padding: space.xs, borderRadius: radius.field },
+  segment: { flexGrow: 1, flexBasis: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },
+  scroller: { flexGrow: 0 },
+  scrolled: { flexGrow: 1 },
+  card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.sm },
   state: { alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, paddingTop: space.xxl, paddingBottom: space.xl },
   center: { textAlign: 'center' },
 });

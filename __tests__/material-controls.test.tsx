@@ -15,17 +15,19 @@ jest.mock('react-native-reanimated', () => {
     },
     useAnimatedStyle: (style: () => object) => style(),
     withSpring: (value: unknown) => value,
+    withTiming: (value: unknown) => value,
     interpolate: (value: number, input: number[], output: number[]) => output[0] + ((value - input[0]) / (input[1] - input[0])) * (output[1] - output[0]),
   };
 });
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 
 require('../src/i18n');
-const { Button } = require('../src/ui/Button.android') as typeof import('../src/ui/Button.android');
-const { TextField } = require('../src/ui/TextField.android') as typeof import('../src/ui/TextField.android');
+const { Button } = require('../src/ui/Button') as typeof import('../src/ui/Button');
+const { TextField } = require('../src/ui/TextField') as typeof import('../src/ui/TextField');
 const { Fab } = require('../src/ui/Fab') as typeof import('../src/ui/Fab');
 const { switchLook } = require('../src/ui/Switch.android') as typeof import('../src/ui/Switch.android');
 const { contrast, materialColors } = require('../src/theme') as typeof import('../src/theme');
+const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
 const { Pressable: RipplePressable, stateLayerInk } = require('../src/ui/Pressable.android') as typeof import('../src/ui/Pressable.android');
 
 function labelLift(text: string): number {
@@ -39,7 +41,7 @@ function labelLift(text: string): number {
   return NaN;
 }
 
-describe('Android Material 3 button', () => {
+describe('the shared button', () => {
   test('a press reaches the handler once and the press callbacks still run', async () => {
     const onPress = jest.fn();
     const onPressIn = jest.fn();
@@ -67,7 +69,7 @@ describe('Android Material 3 button', () => {
     expect(onPress).not.toHaveBeenCalled();
     let node = screen.getByTestId('save').parent;
     while (node && StyleSheet.flatten(node.props.style)?.opacity === undefined) node = node.parent;
-    expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ backgroundColor: materialColors('light').primary, opacity: 0.38 });
+    expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ backgroundColor: colorsFor('light').primary, opacity: 0.38 });
     expect(StyleSheet.flatten(screen.getByText('Save').props.style).color).toBe(materialColors('light').onPrimary);
   });
 });
@@ -194,35 +196,35 @@ describe('Android Material 3 floating action button', () => {
   });
 });
 
-describe('Android Material 3 outlined text field', () => {
-  test('an empty field keeps its label inside; focus floats it onto the outline', async () => {
+describe('the shared filled text field', () => {
+  test('the label sits above the value inside the field, at the page inset, whatever the state', async () => {
+    await render(<TextField label="Name" value="Ops" onChangeText={() => undefined} testID="name" />);
+    const label = screen.getByText('Name');
+    expect(label).toBeTruthy();
+    const field = screen.getByTestId('name-field');
+    expect(StyleSheet.flatten(field.props.style)).toMatchObject({ paddingHorizontal: 16, borderRadius: 10 });
+  });
+
+  test('focus draws the primary edge and keeps the label visible', async () => {
     await render(<TextField label="Name" value="" onChangeText={() => undefined} testID="name" />);
-    const resting = labelLift('Name');
-    expect(resting).toBeGreaterThan(0);
+    const edge = () => StyleSheet.flatten(screen.getByTestId('name-field').props.style).borderColor;
+    expect(edge()).toBe(colorsFor('light').line);
     await act(async () => fireEvent(screen.getByTestId('name'), 'focus'));
-    expect(labelLift('Name')).toBeLessThan(0);
+    expect(edge()).toBe(colorsFor('light').focus);
+    expect(screen.getByText('Name')).toBeTruthy();
     await act(async () => fireEvent(screen.getByTestId('name'), 'blur'));
-    expect(labelLift('Name')).toBe(resting);
+    expect(edge()).toBe(colorsFor('light').line);
   });
 
-  test('a value or a placeholder keeps the label off the text', async () => {
-    await render(<TextField label="Name" value="Ops" onChangeText={() => undefined} />);
-    expect(labelLift('Name')).toBeLessThan(0);
-    await render(<TextField label="Server" placeholder="lab0.kaitech.io" />);
-    expect(labelLift('Server')).toBeLessThan(0);
-  });
-
-  test('typing into an uncontrolled field floats the label, clearing it lets it rest again', async () => {
-    await render(<TextField label="Note" testID="note" />);
-    await act(async () => fireEvent.changeText(screen.getByTestId('note'), 'hi'));
-    expect(labelLift('Note')).toBeLessThan(0);
-    await act(async () => fireEvent.changeText(screen.getByTestId('note'), ''));
-    expect(labelLift('Note')).toBeGreaterThan(0);
-  });
-
-  test('an error replaces the hint and is announced', async () => {
+  test('an error replaces the hint, reddens the edge and is announced', async () => {
     await render(<TextField label="Name" hint="Shown to the team" error="Name taken" value="x" testID="name" />);
     expect(screen.getByTestId('name-error').props.accessibilityRole).toBe('alert');
     expect(screen.queryByText('Shown to the team')).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId('name-field').props.style).borderColor).toBe(colorsFor('light').danger);
+  });
+
+  test('a hint shows under the field when there is no error', async () => {
+    await render(<TextField label="Name" hint="Shown to the team" />);
+    expect(screen.getByText('Shown to the team')).toBeTruthy();
   });
 });

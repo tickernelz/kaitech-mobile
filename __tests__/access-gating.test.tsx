@@ -56,7 +56,7 @@ describe('tabs per capability', () => {
     expect(tabsFor({ role: 'external', capabilities: [] })).toEqual(['chat']);
   });
 
-  it('gives the team the four team tabs and no Home', () => {
+  it('gives the team Home, Chat, Tasks and Work', () => {
     expect(tabsFor(internal)).toEqual(['home', 'chat', 'tasks', 'work']);
     expect(tabsFor(admin)).toEqual(['home', 'chat', 'tasks', 'work']);
   });

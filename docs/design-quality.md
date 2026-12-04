@@ -182,8 +182,8 @@ Text goes through `<Text variant>` (`src/ui/Text.tsx`); `type` in `src/theme/ind
 |---|---|---|
 | Allowed elevations | 0, 1, 3, 6, 8, 12 | M3 levels 0 to 5 |
 | Stacking order | `zIndex`, not elevation; elevation above 12 draws a heavy shadow on Android | |
-| Adjacent surfaces | each step differs by at least 1.10:1 luminance in both themes | today canvas to surface 1.10 / 1.12, surface to surface2 1.15 / 1.15 |
-| iOS shadow | one recipe: `0 6 20 -4`, black at 18% light / 45% dark | `glassMaterial.ts`; `PillBar.tsx` uses a second recipe (0, 6, blur 16, 12% / 45%) and is an audit item |
+| Adjacent surfaces | each step differs by at least 1.10:1 luminance in both themes, or carries a full 1 dp `line` edge where the Kaitim design keeps the two tones close | Teduh (ZHA-9236): canvas to surface 1.08 / 1.08 (the design separates a card by its 10 dp corner and 1 dp `line` edge, not by tone), surface to surface2 1.15 / 1.13 |
+| iOS shadow | one recipe: `0 6 20 -4`, black at 18% light / 45% dark | `glassMaterial.ts`; the removed pill tab bar used a second recipe (0, 6, blur 16, 12% / 45%) |
 | Cards | a card only where the item is a separate object; never a card inside a card; no coloured stripe on one side | ZHA-8110 design rules |
 | **lint** | elevation literals off the levels; colour literals outside `src/theme` except the wallpaper and icon mask files | |
 

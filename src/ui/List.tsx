@@ -12,7 +12,7 @@ export function Section({ title, children }: { title?: string; children: ReactNo
   return (
     <View style={styles.section}>
       {title ? (
-        <Text variant="label" tone="inkSoft" accessibilityRole="header" style={styles.sectionTitle}>
+        <Text variant="headline" accessibilityRole="header" style={styles.sectionTitle}>
           {title}
         </Text>
       ) : null}
@@ -74,7 +74,9 @@ export function Row({
 function Lines({ title, detail, tone = 'ink' }: { title: string; detail?: string; tone?: 'ink' | 'dangerInk' | 'link' }) {
   return (
     <View style={styles.rowText}>
-      <Text tone={tone}>{title}</Text>
+      <Text variant="row" tone={tone}>
+        {title}
+      </Text>
       {detail ? (
         <Text variant="footnote" tone="inkSoft">
           {detail}
@@ -137,11 +139,11 @@ const radio = radioGeometry(PixelRatio.get());
 
 const styles = StyleSheet.create({
   section: { gap: space.sm },
-  sectionTitle: { paddingHorizontal: space.lg },
+  sectionTitle: { paddingHorizontal: 2 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
-  row: { minHeight: 52, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  row: { minHeight: 52, padding: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md },
   rowText: { flex: 1, gap: 2 },
   radio: { width: radio.ring, height: radio.ring, borderRadius: radio.ring / 2, borderWidth: radio.border, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: radio.dot, height: radio.dot, borderRadius: radio.dot / 2 },
-  divider: { height: stroke.hairline, marginLeft: space.lg },
+  divider: { height: stroke.hairline, marginLeft: space.md },
 });
