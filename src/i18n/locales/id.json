@@ -2041,6 +2041,8 @@
     "fieldSystem": "Sistem",
     "fieldLane": "Lajur",
     "lanes": "Lajur",
+    "laneChange": "Ubah",
+    "laneMove": "Lajur {{name}}, ubah",
     "laneAdd": "Tambah lajur",
     "laneRename": "Ubah lajur",
     "laneName": "Nama lajur",

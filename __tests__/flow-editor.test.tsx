@@ -309,6 +309,23 @@ describe('flow editor', () => {
     expect((mockSave.mock.calls[1] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'lane.delete', lane_id: 'L3' }]);
   });
 
+  it('moves a step to any lane from the lane list, the first lane included', async () => {
+    const two = doc();
+    two.steps[0] = { ...two.steps[0], laneId: 'L2' };
+    mockDocument.mockResolvedValue(two);
+    mockChoose.mockResolvedValueOnce('L1');
+    mockSave.mockResolvedValueOnce(ok(doc(4)));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-lane')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lane'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.move', step_id: 7, lane_id: 'L1', after_step: null }]);
+  });
+
   it('reports a server refusal on undo as stale, not offline', async () => {
     const { ApiError } = jest.requireActual('../src/api/odoo');
     mockDocument.mockResolvedValue(doc());

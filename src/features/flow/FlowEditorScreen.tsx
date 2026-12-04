@@ -105,6 +105,17 @@ export function FlowEditorScreen({ id }: { id: number }) {
     if (done) setPicked(null);
   };
 
+  const pickLane = async () => {
+    if (!doc || !step) return;
+    const picked = await choose({
+      title: t('flow.fieldLane'),
+      choices: doc.lanes.map((lane) => ({ key: lane.id, label: lane.role ? `${lane.name} · ${lane.role}` : lane.name })),
+      cancel: t('flow.cancel'),
+      testID: 'flow-lane-pick',
+    });
+    if (picked && picked !== step.laneId) move(picked);
+  };
+
   const move = (laneId: string) => {
     if (!doc || !step) return;
     const near = neighbors(doc, step.id);
@@ -337,7 +348,19 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldLane')}
                   </Text>
-                  <ChipChoices role="radio" options={doc.lanes.map((lane) => ({ value: lane.id, label: lane.name }))} value={step.laneId} onChange={move} testID="flow-lane" />
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('flow.laneMove', { name: laneById(doc, step.laneId)?.name ?? '' })} onPress={() => void pickLane()} style={[styles.laneRow, { borderColor: colors.line }]} testID="flow-lane">
+                    <View style={styles.grow}>
+                      <Text variant="body">{laneById(doc, step.laneId)?.name ?? ''}</Text>
+                      {laneById(doc, step.laneId)?.role ? (
+                        <Text variant="footnote" tone="inkSoft">
+                          {laneById(doc, step.laneId)?.role}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text variant="callout" tone="link">
+                      {t('flow.laneChange')}
+                    </Text>
+                  </Pressable>
                 </View>
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
