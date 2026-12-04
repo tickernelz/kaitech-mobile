@@ -607,7 +607,7 @@ export function ThreadView({
         seed: conversation?.partnerId ?? channelId,
         partnerId: type === 'chat' ? conversation?.partnerId : undefined,
         photo: type === 'chat' ? undefined : (conversation?.photo ?? null),
-        icon: type === 'channel' ? 'hash' : type === 'group' ? 'people' : undefined,
+        mark: type === 'chat' && features.coworkerPartnerId !== null && conversation?.partnerId === features.coworkerPartnerId,
       }}
       call={team && !bubble && (type === 'chat' || type === 'group' || type === 'channel')}
       onBack={back}
@@ -733,7 +733,17 @@ export function ThreadView({
         </Behind>
         {accountId ? (
           <View pointerEvents="box-none" style={[styles.composerWrap, { marginTop: -overlap }]}>
-            <Composer key={channelId} ref={composer} accountId={accountId} channelId={channelId} messages={thread.messages} onSent={onSent} onNotice={setNotice} onOverlap={setOverlap} />
+            <Composer
+              key={channelId}
+              ref={composer}
+              accountId={accountId}
+              channelId={channelId}
+              messages={thread.messages}
+              onSent={onSent}
+              onNotice={setNotice}
+              onOverlap={setOverlap}
+              onTask={(message) => setSheet({ kind: 'task', message })}
+            />
           </View>
         ) : null}
       </KeyboardAvoidingView>

@@ -29,7 +29,7 @@ function header(width: number, extra: Partial<ThreadHeaderProps> = {}, testID = 
         subtitle="12 members"
         typing={false}
         status={null}
-        avatar={{ seed: 7, icon: 'people' }}
+        avatar={{ seed: 7 }}
         call
         onBack={() => undefined}
         onMore={() => undefined}

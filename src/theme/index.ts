@@ -3,7 +3,7 @@ import { useColorScheme } from 'react-native';
 import { materialColors, type MaterialColors } from './material';
 import { colorsFor, type Colors, type Scheme } from './tokens';
 
-export { avatarFill, blend, brandGradient, contrast, disabledOpacity, elevation, radius, space, stroke, touch, type } from './tokens';
+export { avatarTint, blend, brandGradient, contrast, disabledOpacity, elevation, radius, space, stroke, touch, type } from './tokens';
 export type { Colors, Scheme } from './tokens';
 export { materialColors, seedColor, type MaterialColors, type MaterialRole } from './material';
 

@@ -25,7 +25,7 @@
       "people": "Direct",
       "rooms": "Groups",
       "mention": "Mentions",
-      "agent": "Coworker"
+      "agent": "Bots"
     },
     "offline": "You're offline. Messages go out when you're back online.",
     "offlineQueued_one": "You're offline. {{count}} message will go out when you're back online.",
@@ -37,9 +37,13 @@
       "people": "No direct conversations yet.",
       "rooms": "You're not in any group or channel yet.",
       "mention": "Nobody mentioned you lately.",
-      "agent": "No conversation with the Coworker yet."
+      "agent": "No conversations with a bot yet."
     },
-    "loading": "Loading conversations…"
+    "loading": "Loading conversations…",
+    "coworkerRow": "Coworker · {{name}}",
+    "coworkerAsk": "Ask the Coworker about this programme",
+    "coworkerWaiting_one": "Waiting for you: {{count}} decision",
+    "coworkerWaiting_other": "Waiting for you: {{count}} decisions"
   },
   "errors": {
     "network": "Can't reach the server. Showing what's saved on this device.",
@@ -129,7 +133,7 @@
     "releaseToCancel": "Release to cancel",
     "slideToCancel": "Slide to cancel",
     "attach": "Attach",
-    "placeholder": "Message",
+    "placeholder": "Write a message",
     "send": "Send",
     "recordVoice": "Record voice message",
     "closeSheet": "Close",
@@ -191,7 +195,8 @@
       "restored": "Your unsent voice message is still here."
     },
     "cameraHint": "Hold to open the gallery",
-    "pickerNote": "Photos and videos are picked with the system photo picker. Kaitech does not ask for access to your whole gallery."
+    "pickerNote": "Photos and videos are picked with the system photo picker. Kaitech does not ask for access to your whole gallery.",
+    "placeholderCommands": "Write a message, / for commands"
   },
   "voice": {
     "play": "Play voice message",
@@ -1001,5 +1006,12 @@
         "audio": "Voice notes and audio files sent here gather in this tab."
       }
     }
+  },
+  "slash": {
+    "task": "Make a task from here",
+    "poll": "Start a poll",
+    "location": "Share a location",
+    "urgent": "Send as urgent",
+    "quick": "Quick replies"
   }
 }

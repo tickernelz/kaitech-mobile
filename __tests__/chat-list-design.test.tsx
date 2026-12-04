@@ -1,0 +1,231 @@
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import type { Conversation } from '../src/features/chat/types';
+
+let mockState: Record<string, unknown> = {};
+const mockListeners = new Set<() => void>();
+const mockWindow = 'compact';
+let mockTeam = true;
+let mockProgrammes: unknown[] = [];
+
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
+jest.mock('react-native-reanimated', () => {
+  const { View: Plain } = require('react-native');
+  const chain = (): unknown => new Proxy(() => undefined, { get: () => chain(), apply: () => chain() });
+  return {
+    __esModule: true,
+    default: { View: Plain, Text: require('react-native').Text },
+    Easing: chain(),
+    useSharedValue: (initial: unknown) => {
+      const kept = require('react').useRef(null);
+      if (!kept.current) {
+        let value = initial;
+        kept.current = { get: () => value, set: (next: unknown) => (value = next) };
+      }
+      return kept.current;
+    },
+    useAnimatedStyle: (style: () => object) => style(),
+    useReducedMotion: () => true,
+    FadeIn: chain(),
+    withSpring: (value: unknown) => value,
+    withTiming: (value: unknown) => value,
+    interpolateColor: (_: number, __: number[], colors: string[]) => colors[1],
+  };
+});
+jest.mock('expo-router/ui', () => ({
+  Tabs: ({ children }: { children: unknown }) => children,
+  TabList: () => null,
+  TabTrigger: () => null,
+  TabSlot: () => null,
+  defaultTabsSlotRender: () => null,
+  useTabTrigger: ({ name }: { name: string }) => ({ trigger: { isFocused: name === 'index' }, switchTab: () => undefined }),
+}));
+jest.mock('expo-haptics', () => ({ selectionAsync: async () => undefined, performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
+jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: false, height: 0 }) }));
+jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
+jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => 0 }));
+jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: 0, more: false }) }));
+jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false }));
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
+jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
+jest.mock('../src/features/chat/chat', () => ({
+  useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
+    const { useSyncExternalStore } = require('react');
+    return useSyncExternalStore(
+      (listener: () => void) => {
+        mockListeners.add(listener);
+        return () => mockListeners.delete(listener);
+      },
+      () => select(mockState),
+    );
+  },
+  getChat: () => mockState,
+  chatClient: () => null,
+  subscribeChat: (listener: () => void) => {
+    mockListeners.add(listener);
+    return () => mockListeners.delete(listener);
+  },
+  loadArchived: async () => undefined,
+  loadMoreConversations: async () => undefined,
+  refreshConversations: async () => undefined,
+}));
+jest.mock('../src/features/chat/starred', () => ({ refreshStarred: async () => undefined }));
+jest.mock('../src/features/chat/push', () => ({ pushSupported: true }));
+jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
+jest.mock('../src/features/chat/ui/thread/ListSheets', () => ({ StarredSheet: () => null }));
+jest.mock('../src/ui/Refresh', () => ({ Refresh: () => null }));
+jest.mock('../src/ui/RowActions', () => {
+  const { createElement } = require('react');
+  const { View: Box } = require('react-native');
+  return { RowActions: ({ children, testID }: { children: (bind: object) => unknown; testID: string }) => createElement(Box, { testID: testID.replace('conversation-', 'row-') }, children({})) };
+});
+jest.mock('../src/api/resource', () => ({
+  ...jest.requireActual('../src/api/resource'),
+  useResource: (path: string | null) => ({ data: path ? mockProgrammes : undefined, error: undefined, loading: false, refresh: async () => undefined, key: path }),
+}));
+jest.mock('../src/auth/useAccess', () => ({ ...jest.requireActual('../src/auth/useAccess'), useCan: () => mockTeam }));
+jest.mock('../src/features/chat/ui/VoiceNote', () => ({ VoiceMiniBar: () => null }));
+jest.mock('expo-router/native-tabs', () => {
+  const { createElement } = require('react');
+  const { Text: Words, View: Box } = require('react-native');
+  const Trigger = ({ children, testID }: { children: unknown; testID: string }) => createElement(Box, { testID }, children);
+  Trigger.Icon = function Icon() {
+    return null;
+  };
+  Trigger.Label = function Label({ children }: { children: string }) {
+    return createElement(Words, null, children);
+  };
+  Trigger.Badge = function Badge({ children, hidden: off }: { children?: string; hidden?: boolean }) {
+    return off ? null : createElement(Words, { testID: 'native-badge' }, children);
+  };
+  const NativeTabs = ({ children }: { children: unknown }) => createElement(Box, null, children);
+  NativeTabs.Trigger = Trigger;
+  return { NativeTabs };
+});
+jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useRouter: () => ({ push: mockPush, back: jest.fn() }), useFocusEffect: () => undefined }));
+jest.mock('@shopify/flash-list', () => {
+  const { createElement, Fragment } = require('react');
+  return {
+    FlashList: ({ ListHeaderComponent, ListEmptyComponent, data, renderItem }: { ListHeaderComponent: unknown; ListEmptyComponent: unknown; data: unknown[]; renderItem: (row: { item: unknown }) => unknown }) =>
+      createElement(Fragment, null, ListHeaderComponent, data.length ? data.map((item, index) => createElement(Fragment, { key: index }, renderItem({ item }))) : ListEmptyComponent),
+  };
+});
+
+require('../src/i18n');
+
+const mockPush = jest.fn();
+const { ConversationList } = require('../src/features/chat/ui/ConversationList') as typeof import('../src/features/chat/ui/ConversationList');
+const { noFeatures } = require('../src/features/chat/features') as typeof import('../src/features/chat/features');
+
+const metrics = { frame: { x: 0, y: 0, width: 411, height: 914 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
+const hidden = { includeHiddenElements: true };
+const gudang = { id: 5, name: 'Gudang Contoh', client: 'PT Contoh', state: 'active', state_label: 'Aktif', waiting: 2, last_activity_at: '2026-12-05 02:38:00' };
+
+function conversation(id: number, extra: Partial<Conversation> = {}): Conversation {
+  return { id, type: 'group', name: `Room ${id}`, partnerId: null, photo: null, unread: 0, mutedUntil: null, activityAt: id, last: null, pinned: null, archived: null, ...extra };
+}
+
+function seed(conversations: Conversation[], on: string[] = ['chat_filters', 'agents']) {
+  mockState = {
+    conversations,
+    archived: [],
+    archivedSummary: null,
+    listLoading: false,
+    listLoaded: true,
+    listError: null,
+    online: true,
+    pending: [],
+    features: { ...noFeatures, on, coworkerPartnerId: 90 },
+    starred: 0,
+    accountId: 'u1_a',
+    partnerId: 3,
+  };
+}
+
+async function show() {
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <ConversationList selectedId={null} onOpen={() => undefined} onNew={() => undefined} archive={false} />
+    </SafeAreaProvider>,
+  );
+}
+
+const chipLabels = () => ['all', 'unread', 'mention', 'rooms', 'agent', 'people'].filter((name) => screen.queryByTestId(`chat-filter-${name}`)).map((name) => within(screen.getByTestId(`chat-filter-${name}`)).getAllByText(/./).map((node) => node.props.children).join(' '));
+
+beforeEach(() => {
+  mockTeam = true;
+  mockProgrammes = [gudang];
+  mockPush.mockClear();
+});
+
+describe('Chat list filters', () => {
+  it('orders the chips as the design does, keeps Direct last, and counts unread and unread mentions', async () => {
+    seed([conversation(1, { unread: 2, mentioned: true }), conversation(2, { unread: 1 }), conversation(3, { mentioned: true })]);
+    await show();
+    expect(chipLabels()).toEqual(['All', 'Unread 2', 'Mentions 1', 'Groups', 'Bots', 'Direct']);
+    expect(screen.getByTestId('chat-filter-mention').props.accessibilityLabel).toBe('Mentions, 1');
+  });
+
+  it('hides Mentions and Bots when the server has the switches off', async () => {
+    seed([], []);
+    await show();
+    expect(chipLabels()).toEqual(['All', 'Unread', 'Groups', 'Direct']);
+  });
+
+  it('shows bot conversations and the Coworker under Bots, without an empty notice over the Coworker', async () => {
+    seed([conversation(1, { agent: true }), conversation(2)]);
+    await show();
+    await fireEvent.press(screen.getByTestId('chat-filter-agent'));
+    expect(screen.getByTestId('row-1')).toBeTruthy();
+    expect(screen.queryByTestId('row-2')).toBeNull();
+    expect(screen.getByTestId('chat-coworker-open')).toBeTruthy();
+    seed([conversation(2)]);
+    await show();
+    await fireEvent.press(screen.getByTestId('chat-filter-agent'));
+    expect(screen.queryByText('No conversations with a bot yet.')).toBeNull();
+    expect(screen.getByTestId('chat-coworker-open')).toBeTruthy();
+  });
+});
+
+describe('Coworker in the Chat list', () => {
+  it('lists the Coworker of the last programme as a conversation that opens its thread', async () => {
+    seed([conversation(1)]);
+    await show();
+    const row = screen.getByTestId('chat-coworker-open');
+    expect(within(row).getByText('Coworker · Gudang Contoh')).toBeTruthy();
+    expect(within(row).getByText('Waiting for you: 2 decisions')).toBeTruthy();
+    expect(within(row).getByTestId('k-mark', hidden)).toBeTruthy();
+    await fireEvent.press(row);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/program/[id]/coworker', params: { id: '5' } });
+  });
+
+  it('asks a question when nothing waits, and is absent for people outside the team or without programmes', async () => {
+    mockProgrammes = [{ ...gudang, waiting: 0 }];
+    seed([]);
+    await show();
+    expect(within(screen.getByTestId('chat-coworker-open')).getByText('Ask the Coworker about this programme')).toBeTruthy();
+    expect(screen.queryByTestId('chat-coworker-waiting')).toBeNull();
+    mockProgrammes = [];
+    await show();
+    expect(screen.queryByTestId('chat-coworker-open')).toBeNull();
+    mockProgrammes = [gudang];
+    mockTeam = false;
+    await show();
+    expect(screen.queryByTestId('chat-coworker-open')).toBeNull();
+  });
+
+  it('draws the K mark for the chat with the house Coworker and initials for people', async () => {
+    seed([conversation(1, { type: 'chat', partnerId: 90, name: 'Coworker' }), conversation(2, { type: 'chat', partnerId: 7, name: 'Budi Santoso' })]);
+    await show();
+    expect(within(screen.getByTestId('row-1')).getByTestId('k-mark', hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('row-2')).queryByTestId('k-mark', hidden)).toBeNull();
+    expect(within(screen.getByTestId('row-2')).getByText('BS', hidden)).toBeTruthy();
+  });
+
+  it('no longer offers a Tickets shortcut in Chat, and starts a new chat from the top bar', async () => {
+    seed([conversation(1)]);
+    await show();
+    expect(screen.queryByTestId('chat-tickets-open')).toBeNull();
+    expect(screen.getByTestId('chat-new')).toBeTruthy();
+  });
+});

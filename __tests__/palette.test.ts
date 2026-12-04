@@ -1,4 +1,4 @@
-import { avatarFill, avatarFills, colorsFor, type ColorName, type Scheme } from '../src/theme/tokens';
+import { avatarTint, avatarTints, colorsFor, type ColorName, type Scheme } from '../src/theme/tokens';
 import { series, seriesColor } from '../src/features/discovery/kt/ui';
 
 function channel(value: number) {
@@ -79,11 +79,14 @@ it.each(['android', 'ios'])('%s: every heatmap level keeps its number at 4.5:1 o
   });
 });
 
-it('puts white initials on every avatar fill at 4.5:1', () => {
-  expect(avatarFills.filter((fill) => contrast('#FFFFFF', fill) < 4.5)).toEqual([]);
+it.each(['light', 'dark'] as const)('puts avatar initials on every %s tint at 4.5:1', (scheme) => {
+  const colors = colorsFor(scheme);
+  expect(avatarTints.map((_, seed) => avatarTint(seed, colors)).filter(({ fill, ink }) => contrast(ink, fill) < 4.5)).toEqual([]);
 });
 
-it('picks the avatar fill of a partner id as the web chat does', () => {
-  expect(avatarFills).toEqual(['#8E565F', '#3A775E', '#27767A', '#426D91', '#646393', '#7F5A81']);
-  expect([6, 7, 11, -7].map(avatarFill)).toEqual(['#8E565F', '#3A775E', '#7F5A81', '#3A775E']);
+it('gives one partner the same tint every time and spreads neighbours apart', () => {
+  const colors = colorsFor('light');
+  expect(avatarTint(7, colors)).toEqual(avatarTint(-7, colors));
+  expect(avatarTint(7, colors)).toEqual(avatarTint(12, colors));
+  expect(new Set([0, 1, 2, 3, 4].map((seed) => avatarTint(seed, colors).fill)).size).toBe(5);
 });

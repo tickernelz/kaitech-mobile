@@ -24,8 +24,8 @@
       "unread": "Belum dibaca",
       "people": "Pribadi",
       "rooms": "Grup",
-      "mention": "Sebutan",
-      "agent": "Coworker"
+      "mention": "Mention",
+      "agent": "Bot"
     },
     "offline": "Tidak ada koneksi. Pesan terkirim saat tersambung lagi.",
     "offlineQueued_one": "Tidak ada koneksi. {{count}} pesan terkirim saat tersambung lagi.",
@@ -37,9 +37,13 @@
       "people": "Belum ada percakapan pribadi.",
       "rooms": "Belum ikut grup atau channel.",
       "mention": "Belum ada yang menyebut Anda.",
-      "agent": "Belum ada percakapan dengan Coworker."
+      "agent": "Belum ada percakapan dengan bot."
     },
-    "loading": "Memuat percakapan…"
+    "loading": "Memuat percakapan…",
+    "coworkerRow": "Coworker · {{name}}",
+    "coworkerAsk": "Tanya Coworker tentang program ini",
+    "coworkerWaiting_one": "Menunggu Anda: {{count}} keputusan",
+    "coworkerWaiting_other": "Menunggu Anda: {{count}} keputusan"
   },
   "errors": {
     "network": "Server tidak bisa dihubungi. Menampilkan data tersimpan.",
@@ -129,7 +133,7 @@
     "releaseToCancel": "Lepas untuk membatalkan",
     "slideToCancel": "Geser untuk batal",
     "attach": "Lampirkan",
-    "placeholder": "Pesan",
+    "placeholder": "Tulis pesan",
     "send": "Kirim",
     "recordVoice": "Rekam pesan suara",
     "closeSheet": "Tutup",
@@ -191,7 +195,8 @@
       "restored": "Pesan suara yang belum terkirim masih ada."
     },
     "cameraHint": "Tahan untuk membuka galeri",
-    "pickerNote": "Foto dan video dipilih lewat pemilih foto sistem. Kaitech tidak meminta akses ke seluruh galeri."
+    "pickerNote": "Foto dan video dipilih lewat pemilih foto sistem. Kaitech tidak meminta akses ke seluruh galeri.",
+    "placeholderCommands": "Tulis pesan, / untuk perintah"
   },
   "voice": {
     "play": "Putar pesan suara",
@@ -1001,5 +1006,12 @@
         "audio": "Pesan suara dan berkas audio yang dikirim di sini terkumpul di tab ini."
       }
     }
+  },
+  "slash": {
+    "task": "Buat tugas dari sini",
+    "poll": "Buat polling",
+    "location": "Kirim lokasi",
+    "urgent": "Kirim sebagai mendesak",
+    "quick": "Balasan cepat"
   }
 }
