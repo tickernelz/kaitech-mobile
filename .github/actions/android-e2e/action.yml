@@ -34,6 +34,9 @@ inputs:
   baseline-apk:
     description: APK of the baseline build (nightly). When set, the fling phase is recorded on that build in the same cell first and the pull-request run may not have more half-empty frames than the baseline; empty keeps the absolute limit.
     default: ''
+  fling-samples:
+    description: Odd number of fling recordings per build (baseline and pull request); scripts/fling-gate.mjs compares their medians.
+    default: '1'
   layout-check:
     description: true runs scripts/e2e-layout.mjs after the flows, on the signed-in tabs, and saves layout.txt with layout-* and pull-* screenshots.
     default: 'false'
@@ -121,6 +124,7 @@ runs:
         E2E_SCROLL_FLOW: ${{ inputs.scroll-flow }}
         E2E_MOTION_FLOW: ${{ inputs.motion-flow }}
         E2E_BASELINE_APK: ${{ inputs.baseline-apk }}
+        E2E_FLING_SAMPLES: ${{ inputs.fling-samples }}
         E2E_RUNNER: ${{ inputs.runner }}
         E2E_LAYOUT_CHECK: ${{ inputs.layout-check == 'true' && '1' || '' }}
         E2E_CALL_PEER: ${{ inputs.call-peer == 'true' && '1' || '' }}
