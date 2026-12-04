@@ -24,12 +24,12 @@ export function taskTarget(messages: Message[]): Message | null {
   return null;
 }
 
-export type SlashContext = { features: ChatFeatures; team: boolean; editing: boolean; urgent: boolean; hasTaskTarget: boolean };
+export type SlashContext = { features: ChatFeatures; team: boolean; editing: boolean; urgent: boolean; canTask: boolean };
 
-export function slashKeys({ features, team, editing, urgent, hasTaskTarget }: SlashContext): SlashKey[] {
+export function slashKeys({ features, team, editing, urgent, canTask }: SlashContext): SlashKey[] {
   if (editing) return [];
   const keys: SlashKey[] = [];
-  if (hasTaskTarget && features.canMakeTask && hasFeature(features, 'task_from_message')) keys.push('task');
+  if (canTask) keys.push('task');
   keys.push('poll', 'location');
   if (team && hasFeature(features, 'urgent') && !urgent && (features.urgentLeft === null || features.urgentLeft > 0)) keys.push('urgent');
   if (team) keys.push('quick');

@@ -3,7 +3,7 @@ import { slashCommands, slashKeys, slashMatches, slashQuery, taskTarget } from '
 import type { Message } from '../src/features/chat/types';
 
 const features = (extra: Partial<ChatFeatures> = {}): ChatFeatures => ({ ...noFeatures, ...extra });
-const base = { features: features(), team: false, editing: false, urgent: false, hasTaskTarget: false };
+const base = { features: features(), team: false, editing: false, urgent: false, canTask: false };
 
 function message(id: number, extra: Partial<Message> = {}): Message {
   return { id, channelId: 1, authorId: 2, author: 'Budi', body: '<p>halo</p>', date: id, type: 'comment', attachments: [], parentId: null, reactions: [], ...extra };
@@ -29,12 +29,9 @@ describe('slash commands on offer', () => {
     expect(slashKeys({ ...base, team: true, editing: true })).toEqual([]);
   });
 
-  it('offers the task command only with a message to hang it on and the server switch on', () => {
-    const on = features({ on: ['task_from_message'], canMakeTask: true });
-    expect(slashKeys({ ...base, features: on, hasTaskTarget: true })[0]).toBe('task');
-    expect(slashKeys({ ...base, features: on, hasTaskTarget: false })).not.toContain('task');
-    expect(slashKeys({ ...base, features: features({ on: ['task_from_message'], canMakeTask: false }), hasTaskTarget: true })).not.toContain('task');
-    expect(slashKeys({ ...base, features: features({ canMakeTask: true }), hasTaskTarget: true })).not.toContain('task');
+  it('offers the task command only when the message actions would offer a task', () => {
+    expect(slashKeys({ ...base, canTask: true })[0]).toBe('task');
+    expect(slashKeys({ ...base, canTask: false })).not.toContain('task');
   });
 
   it('offers urgent to the team while a quota remains and not twice', () => {

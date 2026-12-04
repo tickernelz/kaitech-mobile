@@ -555,25 +555,19 @@ describe('slash commands', () => {
     expect(mockSend).not.toHaveBeenCalled();
   });
 
-  it('hands the newest message to the task sheet from /task', async () => {
-    mockFeatures = { on: ['task_from_message'], isAdmin: false, urgentLeft: null, canMakeTask: true };
+  it('hands the message the thread offers a task for to the task sheet from /task', async () => {
     const onTask = jest.fn();
-    await showWith({ messages: [said], onTask });
+    await showWith({ messages: [said], taskMessage: said, onTask });
     await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
     await fireEvent.press(screen.getByTestId('slash-task'));
     expect(onTask).toHaveBeenCalledWith(said);
     expect(screen.getByTestId('composer-input').props.value).toBe('');
   });
 
-  it('offers no /task in a chat without messages or without the server switch', async () => {
-    const onTask = jest.fn();
-    mockFeatures = { on: ['task_from_message'], isAdmin: false, urgentLeft: null, canMakeTask: true };
-    await showWith({ messages: [], onTask });
+  it('offers no /task when the thread offers no task for any message', async () => {
+    await showWith({ messages: [said], taskMessage: null, onTask: jest.fn() });
     await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
     expect(screen.queryByTestId('slash-task')).toBeNull();
-    mockFeatures = { on: [], isAdmin: false, urgentLeft: null, canMakeTask: true };
-    await showWith({ messages: [said], onTask });
-    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
-    expect(screen.queryByTestId('slash-task')).toBeNull();
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
   });
 });

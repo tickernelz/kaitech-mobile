@@ -36,6 +36,7 @@ import { MessageActions, type MessageAction } from './MessageActions';
 import { FoldScrollContext, type FoldScroll } from './foldProbe';
 import { holdEnd, setFoldOpen, type EndScroller } from '../fold';
 import { messageOptions } from '../messageOptions';
+import { taskTarget } from '../slash';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
 import { failureText } from './actions/failure';
@@ -273,6 +274,9 @@ export function ThreadView({
   const type = conversation?.type ?? (thread.info?.type as 'chat' | 'group' | 'channel' | undefined) ?? 'channel';
   const name = (type === 'chat' && coworkerAlias && conversation?.partnerId === features.coworkerPartnerId ? coworkerAlias : null) || conversation?.name || thread.info?.name || '';
   const twoPeople = type === 'chat';
+  const newest = taskTarget(thread.messages);
+  const taskMessage =
+    newest && messageOptions(newest, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: newest.date, client: !team }).task ? newest : null;
   const status = usePartnerStatus(accountId, twoPeople ? conversation?.partnerId : null);
 
   const scrollTo = useCallback(
@@ -743,6 +747,7 @@ export function ThreadView({
               onSent={onSent}
               onNotice={setNotice}
               onOverlap={setOverlap}
+              taskMessage={taskMessage}
               onTask={(message) => setSheet({ kind: 'task', message })}
             />
           </View>

@@ -15,7 +15,7 @@ import { fileBubbles } from '../captions';
 import { chatClient, notifyTyping, send, useChat, type Outgoing } from '../chat';
 import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, type Canned } from '../composerExtras';
 import { hasFeature } from '../features';
-import { slashCommands, slashKeys, slashMatches, slashQuery, taskTarget, type SlashCommand } from '../slash';
+import { slashCommands, slashKeys, slashMatches, slashQuery, type SlashCommand } from '../slash';
 import { composerStyles, RoundButton } from './composer/Shell';
 import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
 import { sendModeOf } from './composer/gesture';
@@ -77,11 +77,12 @@ type ComposerProps = {
   onSent: () => void;
   onNotice?: (text: string) => void;
   onOverlap?: (height: number) => void;
+  taskMessage?: Message | null;
   onTask?: (message: Message) => void;
 };
 
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { accountId, channelId, messages, onSent, onNotice, onOverlap, onTask },
+  { accountId, channelId, messages, onSent, onNotice, onOverlap, taskMessage = null, onTask },
   ref,
 ) {
   const { t } = useTranslation('chat');
@@ -222,8 +223,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setCursor(from + piece.length);
   };
 
-  const taskMessage = onTask ? taskTarget(messages) : null;
-  const commands = slashCommands(slashKeys({ features, team, editing: !!editing, urgent, hasTaskTarget: !!taskMessage }), (key) => t(`slash.${key}`));
+  const commands = slashCommands(slashKeys({ features, team, editing: !!editing, urgent, canTask: !!taskMessage && !!onTask }), (key) => t(`slash.${key}`));
   const slashText = commands.length ? slashQuery(text) : null;
   const slashShown = slashText === null ? [] : slashMatches(commands, slashText);
 
