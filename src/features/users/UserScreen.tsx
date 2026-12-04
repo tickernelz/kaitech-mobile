@@ -5,7 +5,6 @@ import { update, useResource } from '../../api/resource';
 import { roles, type Role } from '../../auth/access';
 import type { Account } from '../../auth/oauth';
 import { useSession } from '../../auth/session';
-import { useAccess } from '../../auth/useAccess';
 import { useLanguage } from '../../i18n';
 import { intlLocale } from '../../i18n/language';
 import { SettingsPage } from '../../screens/SettingsPage';
@@ -19,7 +18,7 @@ import { Text } from '../../ui/Text';
 import { parseServerDate } from '../discovery/dates';
 import { StateView, useErrorText } from '../discovery/ui';
 import { deactivate, detail as readDetail, reactivate, setCapability, setRole } from './api';
-import { capabilitiesFor, capabilityKind, lastRoleChange, needsSuperadmin, type Change, type Detail } from './door';
+import { capabilitiesFor, capabilityKind, lastRoleChange, type Change, type Detail } from './door';
 import { RoleChip } from './UsersScreen';
 
 const historyPreview = 5;
@@ -46,7 +45,7 @@ function useChangeText() {
   };
 }
 
-function RoleSheet({ detail, actor, onPick, onClose }: { detail: Detail; actor: Role | null; onPick: (role: Role) => void; onClose: () => void }) {
+function RoleSheet({ detail, onPick, onClose }: { detail: Detail; onPick: (role: Role) => void; onClose: () => void }) {
   const { t } = useTranslation();
   return (
     <Sheet title={t('users.roleTitle', { name: detail.name })} onClose={onClose} testID="user-role-sheet">
@@ -57,7 +56,7 @@ function RoleSheet({ detail, actor, onPick, onClose }: { detail: Detail; actor: 
           <SheetItem
             key={role}
             label={t(`users.role.${role}`)}
-            detail={current ? t('users.roleNow') : allowed ? t(`users.roleHint.${role}`) : needsSuperadmin(actor, role) ? t('users.onlySuperadminMakes', { role: t(`users.roleInline.${role}`) }) : t('users.roleUnavailable')}
+            detail={current ? t('users.roleNow') : allowed ? t(`users.roleHint.${role}`) : t('users.roleUnavailable')}
             selected={current}
             disabled={current || !allowed}
             onPress={() => onPick(role)}
@@ -84,7 +83,6 @@ export function UserScreen({ userId }: { userId: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
-  const access = useAccess();
   const errorText = useErrorText();
   const changeText = useChangeText();
   const loaded = useResource(`users.detail.${userId}`, (account) => readDetail(account, userId), 15_000);
@@ -224,7 +222,7 @@ export function UserScreen({ userId }: { userId: number }) {
           testID={person.may.deactivate ? 'user-deactivate' : 'user-reactivate'}
         />
       ) : null}
-      {picking ? <RoleSheet detail={person} actor={access.role} onPick={(role) => void pick(role)} onClose={() => setPicking(false)} /> : null}
+      {picking ? <RoleSheet detail={person} onPick={(role) => void pick(role)} onClose={() => setPicking(false)} /> : null}
       {busy === 'role' ? <Text variant="footnote" tone="inkSoft" accessibilityLiveRegion="polite">{t('users.saving')}</Text> : null}
     </SettingsPage>
   );

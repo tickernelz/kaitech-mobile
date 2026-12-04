@@ -1,0 +1,90 @@
+appId: io.kaitech.mobile
+name: The floating capsule follows every screen but the recorder, opens the recorder on tap, survives landscape, and goes away when the recording is discarded (local only, starts from the session already on the device)
+---
+- launchApp:
+    stopApp: false
+- runFlow: ../shared/record-meeting.yaml
+- assertNotVisible:
+    id: recording-capsule
+- tapOn:
+    id: recorder-minimize
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- tapOn:
+    id: tab-button-chat
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c1-capsule-on-chat
+- tapOn:
+    id: tab-button-activity
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c2-capsule-on-activity
+- tapOn:
+    id: tab-button-chat
+- tapOn:
+    text: general
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: thread-list
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c3-capsule-on-thread
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible:
+      id: thread-list
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c4-capsule-thread-landscape
+- back
+- extendedWaitUntil:
+    visible:
+      id: recording-capsule
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c5-capsule-list-landscape
+- setOrientation: PORTRAIT
+- tapOn:
+    id: recording-capsule
+- extendedWaitUntil:
+    visible:
+      id: recorder-time
+    timeout: 30000
+- assertNotVisible:
+    id: recording-capsule
+- tapOn:
+    id: recorder-discard
+- tapOn:
+    id: recorder-discard-dialog-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: recording-capsule
+    timeout: 30000

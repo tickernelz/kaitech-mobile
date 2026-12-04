@@ -14,12 +14,13 @@ import type { AudioRecorder } from 'expo-audio/build/AudioModule.types';
 import { createRecordingOptions } from 'expo-audio/build/utils/options';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { setMeetingRecording } from '../../audio/meeting';
 import { onAccountForgotten } from '../../auth/session';
 import type { MeetingChoice } from './upload';
 import { documentPath, enqueue, localFile, recordingPrefix } from './uploads';
+import { useRecordingClock } from './clock';
 import { askPermission } from '../../ui/permission';
 
 export const bitRate = 64_000;
@@ -241,19 +242,10 @@ export async function discardRecording() {
   }
 }
 
-export function useRecorderClock(active: boolean, bars = 36): { durationMs: number; levels: number[] } {
-  const [reading, setReading] = useState(() => ({ durationMs: duration(), levels: [] as number[] }));
-  useEffect(() => {
-    if (!active) return;
-    const id = setInterval(() => {
-      const status = recorder?.getStatus();
-      if (!status) return;
-      const level = status.isRecording && typeof status.metering === 'number' ? Math.min(1, Math.max(0.06, (status.metering + 60) / 60)) : 0.06;
-      setReading((before) => ({ durationMs: status.durationMillis, levels: [...before.levels, level].slice(-bars) }));
-    }, 200);
-    return () => clearInterval(id);
-  }, [active, bars]);
-  return reading;
+const readStatus = () => recorder?.getStatus() ?? null;
+
+export function useRecorderClock(active: boolean, bars = 36, everyMs = 200): { durationMs: number; levels: number[] } {
+  return useRecordingClock(readStatus, active, bars, everyMs);
 }
 
 onAccountForgotten((account) => {

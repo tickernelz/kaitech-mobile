@@ -257,7 +257,7 @@ export function SmallButton({
 export function RecordingCard({ recording, onOpen }: { recording: Recording; onOpen: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const live = useRecorderClock(recording.phase === 'recording');
+  const live = useRecorderClock(recording.phase === 'recording', 1, 1000);
   const time = clock(recording.phase === 'recording' ? live.durationMs : recording.durationMs);
   return (
     <Pressable

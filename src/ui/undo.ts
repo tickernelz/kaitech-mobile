@@ -104,3 +104,22 @@ export function useUndo(): UndoState {
     () => shown,
   );
 }
+
+export const undoBarMinHeight = 48;
+let barHeight = undoBarMinHeight;
+
+export function setUndoBarHeight(height: number) {
+  if (height === barHeight) return;
+  barHeight = height;
+  listeners.forEach((listener) => listener());
+}
+
+export function useUndoBarHeight(): number {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => barHeight,
+  );
+}

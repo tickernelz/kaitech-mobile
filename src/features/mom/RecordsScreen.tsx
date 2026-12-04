@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResource } from '../../api/resource';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
+import { useBottomInset } from '../../ui/insets';
 import { readableWidth } from '../../layout/windowClass';
 import { space, useTheme } from '../../theme';
 import { SearchField } from '../../ui/SearchField';
@@ -23,6 +25,8 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const inset = useBottomInset(0);
+  const listBottom = useCapsulePadding(space.xxl, inset);
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(pageSize);
@@ -44,7 +48,7 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
       <FlatList
         data={lines}
         keyExtractor={(line) => String(line.id)}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={<Refresh onRefresh={page.refresh} />}
         ListHeaderComponent={

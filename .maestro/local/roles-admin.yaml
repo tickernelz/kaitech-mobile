@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Admin account - Users list, move a person between internal and external, superadmin read-only, admin role disabled
+name: Admin account - Users list, a role change in every direction, invite, deactivate and activate, history
 ---
 - launchApp
 - extendedWaitUntil:
@@ -14,6 +14,10 @@ name: Admin account - Users list, move a person between internal and external, s
     visible:
       id: users-screen
     timeout: 20000
+- assertVisible:
+    id: users-filter-admin
+- assertNotVisible:
+    id: users-filter-superadmin
 - tapOn:
     id: users-search
 - inputText: ZHA-8099
@@ -35,8 +39,6 @@ name: Admin account - Users list, move a person between internal and external, s
     visible:
       id: user-role-admin
     timeout: 10000
-- assertVisible:
-    text: (Only a superadmin can make someone admin|Hanya superadmin yang bisa menjadikan admin)
 - takeScreenshot: a2-role-sheet
 - tapOn:
     id: user-role-external
@@ -46,7 +48,6 @@ name: Admin account - Users list, move a person between internal and external, s
     visible:
       text: (.* is now external\.|.* sekarang eksternal\.)
     timeout: 30000
-- takeScreenshot: a3-external
 - tapOn:
     id: user-role
 - tapOn:
@@ -64,17 +65,101 @@ name: Admin account - Users list, move a person between internal and external, s
 - eraseText: 30
 - hideKeyboard
 - tapOn:
-    id: users-filter-superadmin
+    id: users-filter-admin
 - extendedWaitUntil:
     visible:
-      id: user-${SUPERADMIN_ID}
+      id: user-${ADMIN_ID}
     timeout: 20000
 - tapOn:
-    id: user-${SUPERADMIN_ID}
+    id: user-${ADMIN_ID}
 - extendedWaitUntil:
     visible:
-      text: (Superadmin\. Only a superadmin changes an admin or a superadmin\.|Superadmin\. Hanya superadmin yang mengubah admin atau superadmin\.)
+      id: user-role
     timeout: 20000
-- assertNotVisible:
+- tapOn:
+    id: user-role
+- tapOn:
+    id: user-role-internal
+- tapOn:
+    id: user-role-confirm-confirm
+- extendedWaitUntil:
+    visible:
+      text: (.* is now Internal\.|.* sekarang Internal\.)
+    timeout: 30000
+- tapOn:
+    id: user-role
+- tapOn:
+    id: user-role-admin
+- assertVisible:
+    id: user-role-confirm
+- takeScreenshot: a3-confirm-admin
+- tapOn:
+    id: user-role-confirm-confirm
+- extendedWaitUntil:
+    visible:
+      text: (.* is now Admin\.|.* sekarang Admin\.)
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: user-history-0
+- takeScreenshot: a4-history
+- scrollUntilVisible:
+    element:
+      id: header-back
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: header-back
+- tapOn:
+    id: users-filter-all
+- tapOn:
+    id: user-${TARGET_ID}
+- extendedWaitUntil:
+    visible:
+      id: user-role
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: user-deactivate
+- tapOn:
     id: user-deactivate
-- takeScreenshot: a4-superadmin-locked
+- tapOn:
+    id: user-deactivate-confirm-confirm
+- extendedWaitUntil:
+    visible:
+      id: user-reactivate
+    timeout: 30000
+- takeScreenshot: a5-deactivated
+- tapOn:
+    id: user-reactivate
+- tapOn:
+    id: user-reactivate-confirm-confirm
+- scrollUntilVisible:
+    element:
+      id: user-deactivate
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: header-back
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: header-back
+- tapOn:
+    id: users-invite
+- tapOn:
+    id: invite-name
+- inputText: Undangan Uji ${RUN}
+- tapOn:
+    id: invite-email
+- inputText: zha8099.${RUN}@uji.invalid
+- hideKeyboard
+- tapOn:
+    id: invite-role-external
+- tapOn:
+    id: invite-send
+- extendedWaitUntil:
+    visible:
+      id: user-role
+    timeout: 30000
+- takeScreenshot: a6-invited

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ApiError } from '../src/api/odoo';
-import { detailFrom, overviewFrom, type Detail, type Overview } from '../src/features/users/door';
+import { detailFrom, filters, overviewFrom, type Detail, type Overview } from '../src/features/users/door';
 
 require('../src/i18n');
 
@@ -69,7 +69,7 @@ beforeEach(() => {
 });
 
 describe('door answers', () => {
-  it('reads people and drops rows outside the four roles', () => {
+  it('reads people and drops rows outside the three roles', () => {
     expect(overviewFrom({ total: 2, people: [rina, { ...rina, id: 10, role: false }], actor_role: 'admin' }).people.map((person) => person.id)).toEqual([9]);
   });
 
@@ -77,6 +77,10 @@ describe('door answers', () => {
     const detail = detailOf({ history: [{ at: '2026-11-26 07:02:00', actor: 'Zhafron', change: 'role', from_role: 'internal', to_role: 'admin', capability: null, via: 'app' }] });
     expect(detail.may).toEqual({ setRole: ['external'], capabilities: true, deactivate: true, reactivate: false });
     expect(detail.history[0]).toMatchObject({ actor: 'Zhafron', change: 'role', fromRole: 'internal', toRole: 'admin' });
+  });
+
+  it('offers only the three role filters', () => {
+    expect(filters).toEqual(['all', 'admin', 'internal', 'external', 'inactive']);
   });
 });
 
@@ -104,13 +108,13 @@ describe('UsersScreen', () => {
 describe('UserScreen', () => {
   const { UserScreen } = require('../src/features/users/UserScreen') as typeof import('../src/features/users/UserScreen');
 
-  it('keeps the roles an admin may not give visible but disabled, with the reason', async () => {
+  it('keeps a role the actor may not give visible but disabled', async () => {
     mockDetail.mockResolvedValue(detailOf());
     await render(<UserScreen userId={9} />);
     await waitFor(() => expect(screen.getByTestId('user-role')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('user-role'));
     expect(screen.getByTestId('user-role-admin')).toBeDisabled();
-    expect(screen.getByText('Only a superadmin can make someone admin')).toBeTruthy();
+    expect(screen.getAllByText('Not available for this account')).toHaveLength(1);
     expect(screen.getByTestId('user-role-external')).not.toBeDisabled();
   });
 
@@ -147,11 +151,18 @@ describe('UserScreen', () => {
     expect(screen.queryByTestId('user-history-all')).toBeNull();
   });
 
-  it('shows a superadmin read-only to an admin', async () => {
-    mockDetail.mockResolvedValue(detailOf({ role: 'superadmin', may: { set_role: [], capabilities: false, deactivate: false, reactivate: false } }));
+  it('lets an admin change another admin', async () => {
+    mockDetail.mockResolvedValue(detailOf({ role: 'admin', may: { set_role: ['external', 'internal', 'admin'], capabilities: true, deactivate: true, reactivate: true } }));
+    mockSetRole.mockResolvedValue(detailOf({ role: 'internal' }));
+    mockConfirm.mockResolvedValue(true);
     await render(<UserScreen userId={9} />);
-    await waitFor(() => expect(screen.getByText('Superadmin. Only a superadmin changes an admin or a superadmin.')).toBeTruthy());
-    expect(screen.queryByTestId('user-deactivate')).toBeNull();
+    await waitFor(() => expect(screen.getByTestId('user-role')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('user-role'));
+    expect(screen.getByTestId('user-role-internal')).not.toBeDisabled();
+    await act(async () => fireEvent.press(screen.getByTestId('user-role-internal')));
+    expect(mockConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Make Rina internal?' }));
+    await waitFor(() => expect(mockSetRole).toHaveBeenCalled());
+    expect(mockNotify).toHaveBeenCalledWith('Rina is now internal.');
   });
 
   it('stops and names who changed the role when someone else changed it first', async () => {
@@ -170,12 +181,12 @@ describe('UserScreen', () => {
 
   it('shows the reason the server gives for a refused change, not a generic one', async () => {
     mockDetail.mockResolvedValue(detailOf());
-    mockSetRole.mockRejectedValue(new ApiError('role_required', 200, 'Only a superadmin changes an admin or a superadmin. Who can: Zhafron.', 'superadmin'));
+    mockSetRole.mockRejectedValue(new ApiError('role_required', 200, 'Only an admin changes a role. Who can: Zhafron.', 'admin'));
     mockConfirm.mockResolvedValue(true);
     await render(<UserScreen userId={9} />);
     await waitFor(() => expect(screen.getByTestId('user-role')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('user-role'));
     await act(async () => fireEvent.press(screen.getByTestId('user-role-external')));
-    await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('Only a superadmin changes an admin or a superadmin. Who can: Zhafron.'));
+    await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('Only an admin changes a role. Who can: Zhafron.'));
   });
 });

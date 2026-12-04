@@ -6,6 +6,7 @@ import { SectionList, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import type { Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
+import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -39,6 +40,7 @@ export function OdooActivities({
   const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
   const { short } = useWindowClass();
+  const listBottom = useCapsulePadding(tabSpace + (short ? space.lg : fabClearance));
   const router = useRouter();
   const { active } = useSession();
   const due = useDueLabel();
@@ -78,7 +80,7 @@ export function OdooActivities({
       <SectionList
         sections={sections}
         keyExtractor={(activity) => String(activity.id)}
-        contentContainerStyle={[styles.list, { paddingBottom: tabSpace + (short ? space.lg : fabClearance) }]}
+        contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
         stickySectionHeadersEnabled={false}
         refreshControl={<Refresh onRefresh={items.refresh} />}
         showsVerticalScrollIndicator={false}
