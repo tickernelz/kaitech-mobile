@@ -315,7 +315,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldKind')}
                   </Text>
-                  <ChipChoices role="radio" options={kinds.map((item) => ({ value: item, label: t(`flow.kind.${item}` as never) }))} value={step.kind} onChange={(next) => patch('kind', next)} testID="flow-kind" />
+                  <ChipChoices role="radio" wrap options={kinds.map((item) => ({ value: item, label: t(`flow.kind.${item}` as never) }))} value={step.kind} onChange={(next) => patch('kind', next)} testID="flow-kind" />
                 </View>
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
@@ -323,6 +323,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   </Text>
                   <ChipChoices
                     role="radio"
+                    wrap
                     options={[
                       { value: 'odoo', label: t('flow.system.odoo') },
                       { value: 'external', label: t('flow.system.external') },
@@ -388,7 +389,7 @@ const styles = StyleSheet.create({
   picker: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '55%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   pickerList: { flexGrow: 0 },
   pickerRow: { minHeight: 48, justifyContent: 'center', borderBottomWidth: stroke.thin, paddingHorizontal: space.sm },
-  emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.sm },
+  emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.md },
 });
 
 export const flowEditorStyles = styles;
