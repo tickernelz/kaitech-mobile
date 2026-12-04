@@ -132,6 +132,8 @@ describe('flow card payload', () => {
     ]);
     const lock = cardFrom(change({ kind: 'lock', proposal: undefined, flow: { id: 7, code: 'AP-01', title: 'Vendor payment', status: 'explained', version: 6, locked: null }, may: { ...may, lock: true, rebase: true } })) as FlowCard;
     expect(pressesOf(lock)).toEqual([{ act: 'lock', latest: true, label: 'lock', version: 6, main: true }]);
+    const imported = cardFrom(change({ kind: 'import', may: { ...may, apply: true, rebase: true } })) as FlowCard;
+    expect(pressesOf(imported).map((one) => [one.act, one.latest])).toEqual([['apply', false]]);
     const applied = cardFrom(change({ state: 'applied', may: { ...may, undo: true } })) as FlowCard;
     expect(pressesOf(applied).map((one) => one.label)).toEqual(['undo']);
   });
@@ -185,6 +187,20 @@ describe('flow card in the Coworker chat', () => {
     await fireEvent.press(screen.getByTestId('flow-card-card-12-reload'));
     await waitFor(() => expect(screen.queryByTestId('flow-card-card-12-failed')).toBeNull());
     expect(mockRead).toHaveBeenCalledWith(account, 12);
+  });
+
+  test('a second tap before the first answer sends nothing more', async () => {
+    let answer: (card: FlowCard | null) => void = () => undefined;
+    mockPress.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await draw(fence({ card: 12 }), { 'card,12': change() });
+    const button = screen.getByTestId('flow-card-card-12-apply');
+    await act(async () => {
+      button.props.onClick();
+      button.props.onClick();
+    });
+    expect(mockPress).toHaveBeenCalledTimes(1);
+    answer(cardFrom(change({ state: 'applied', decided_by: 'Rina', may })));
+    await waitFor(() => expect(screen.getByText('Done by Rina')).toBeTruthy());
   });
 
   test('a refused press shows why in place', async () => {

@@ -433,7 +433,8 @@
         "read": "{{name}} pages {{pages}}",
         "pages": "Pages {{pages}}",
         "firstPages": "From the first page, at most 8 pages per press"
-      }
+      },
+      "moreSteps": "{{count}} more steps are in the flow; open it to see them all."
     },
     "card": {
       "title": "Decision card",

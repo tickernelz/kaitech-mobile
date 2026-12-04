@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import * as Sharing from 'expo-sharing';
 import { useRouter } from 'expo-router';
-import { memo, useState, type ReactNode } from 'react';
+import { memo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { ApiError, bearerHeaders } from '../../../api/odoo';
@@ -36,6 +36,7 @@ import {
 import { useThread, type Place } from './place';
 
 const CHANGES_SHOWN = 6;
+const STEPS_SHOWN = 12;
 const VERSIONED = ['conflict', 'stale_version', 'newer_version'];
 const KNOWN_PROBLEMS = [
   'conflict',
@@ -176,9 +177,18 @@ function Lanes({ lanes, explain, testID }: { lanes: CardLane[]; explain: boolean
     const next = Math.ceil(event.nativeEvent.layout.height);
     setHeight((previous) => (Math.abs(previous - next) > 1 ? next : previous));
   };
+  const budget = { left: STEPS_SHOWN };
+  const shown = lanes
+    .map((lane) => {
+      const steps = lane.steps.slice(0, Math.max(0, budget.left));
+      budget.left -= steps.length;
+      return { ...lane, steps };
+    })
+    .filter((lane) => lane.steps.length || lane.name);
+  const hidden = Math.max(0, lanes.reduce((total, lane) => total + lane.steps.length, 0) - STEPS_SHOWN);
   const drawn = (
     <View style={[styles.lanes, width ? { width } : null]} onLayout={measureHeight} testID={testID}>
-      {lanes.map((lane, laneIndex) => (
+      {shown.map((lane, laneIndex) => (
         <View key={lane.id || laneIndex} style={[styles.lane, { borderColor: colors.line }]}>
           <Text variant="callout" style={styles.laneName}>
             {lane.name || '-'}
@@ -235,6 +245,11 @@ function Lanes({ lanes, explain, testID }: { lanes: CardLane[]; explain: boolean
           })}
         </View>
       ))}
+      {hidden > 0 ? (
+        <Text variant="footnote" tone="inkSoft" testID={`${testID}-more-steps`}>
+          {t('discovery.flowCard.moreSteps', { count: hidden })}
+        </Text>
+      ) : null}
     </View>
   );
   return (
@@ -270,6 +285,7 @@ export const FlowCardView = memo(function FlowCardView({ target, place, said = '
   const raw = place?.reads?.flows?.[key];
   const [card, setCard] = useState<FlowCard | null>(() => cardFrom(raw));
   const [busy, setBusy] = useState<Busy>(null);
+  const inFlight = useRef(false);
   const [failed, setFailed] = useState(false);
   const [local, setLocal] = useState<string | null>(null);
   const [explain, setExplain] = useState(false);
@@ -285,7 +301,8 @@ export const FlowCardView = memo(function FlowCardView({ target, place, said = '
   }
 
   const run = async (kind: Exclude<Busy, null>, work: () => Promise<FlowCard>) => {
-    if (busy || !account) return;
+    if (inFlight.current || !account) return;
+    inFlight.current = true;
     setBusy(kind);
     setFailed(false);
     setLocal(null);
@@ -298,6 +315,7 @@ export const FlowCardView = memo(function FlowCardView({ target, place, said = '
       else if (error instanceof ApiError && error.code !== 'server' && error.code !== 'unknown') setLocal(error.code);
       else if (!(error instanceof AppError) || error.code !== 'sessionEnded') setFailed(true);
     } finally {
+      inFlight.current = false;
       setBusy(null);
     }
   };
@@ -312,7 +330,8 @@ export const FlowCardView = memo(function FlowCardView({ target, place, said = '
 
   const share = async () => {
     const file = card?.export?.file;
-    if (!card || !file || !account || busy) return;
+    if (!card || !file || !account || inFlight.current) return;
+    inFlight.current = true;
     setBusy('share');
     try {
       const headers = await bearerHeaders(account);
@@ -322,6 +341,7 @@ export const FlowCardView = memo(function FlowCardView({ target, place, said = '
     } catch {
       notify(t('discovery.flowCard.shareFailed'));
     } finally {
+      inFlight.current = false;
       setBusy(null);
     }
   };

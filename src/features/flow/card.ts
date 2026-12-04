@@ -295,7 +295,7 @@ export function pressesOf(card: FlowCard): Press[] {
   const may = card.may;
   const presses: Press[] = [];
   if (may.apply) presses.push({ act: 'apply', latest: false, label: card.kind === 'import' ? 'import' : 'apply', version: null, main: true });
-  if (may.rebase && card.kind !== 'lock') presses.push({ act: 'apply', latest: true, label: 'rebase', version: null, main: true });
+  if (may.rebase && card.kind === 'change') presses.push({ act: 'apply', latest: true, label: 'rebase', version: null, main: true });
   if (may.lock) {
     const latest = may.rebase;
     presses.push({ act: 'lock', latest, label: 'lock', version: latest ? (card.flow?.version ?? card.baseVersion) : card.baseVersion, main: true });

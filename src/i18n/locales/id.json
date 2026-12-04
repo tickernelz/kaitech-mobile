@@ -433,7 +433,8 @@
         "read": "{{name}} halaman {{pages}}",
         "pages": "Halaman {{pages}}",
         "firstPages": "Dari halaman pertama, paling banyak 8 halaman per tekan"
-      }
+      },
+      "moreSteps": "{{count}} langkah lain ada di flow; buka flow untuk melihat semuanya."
     },
     "card": {
       "title": "Kartu keputusan",

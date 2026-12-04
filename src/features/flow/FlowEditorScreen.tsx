@@ -379,14 +379,16 @@ const styles = StyleSheet.create({
   banner: { marginHorizontal: space.lg, marginBottom: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: stroke.thin, gap: space.xs },
   sheet: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '62%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  fields: { flexGrow: 0 },
-  chipBlock: { gap: space.xs, paddingTop: space.sm },
+  fields: { flexGrow: 0, gap: space.md },
+  chipBlock: { gap: space.sm, paddingTop: space.md },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
   laneRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingVertical: space.sm, borderBottomWidth: stroke.thin },
-  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  sheetFooter: { gap: space.sm },
+  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sheetFooter: { gap: space.md },
   picker: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '55%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   pickerList: { flexGrow: 0 },
   pickerRow: { minHeight: 48, justifyContent: 'center', borderBottomWidth: stroke.thin, paddingHorizontal: space.sm },
   emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.sm },
 });
+
+export const flowEditorStyles = styles;
