@@ -21,6 +21,8 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 - The Import button of an import card shared its test id with the list of source files above it, so a tap that looked up the button by id landed on the list and nothing reached the server. The list has its own id now (#284, ZHA-9150).
 
+The reference screens are unchanged: the Coworker conversation is not one of them, and the chat composer the Thread picture shows keeps the same height, radius, inset and buttons.
+
 ## 0.29.2 - 2026-12-04
 
 ### Added
