@@ -59,7 +59,6 @@ async function blur() {
   });
 }
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: 'compact', short: false, width: 411 }), useLargeText: () => false }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/features/chat/chat', () => ({
   useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
     const { useSyncExternalStore } = require('react');

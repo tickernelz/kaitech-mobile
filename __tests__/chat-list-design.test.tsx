@@ -47,7 +47,6 @@ jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivi
 jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: 0, more: false }) }));
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/features/chat/chat', () => ({
   useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
     const { useSyncExternalStore } = require('react');

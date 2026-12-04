@@ -6,7 +6,6 @@ import { Pressable } from './Pressable';
 import { radius, space, useTheme } from '../theme';
 import type { IconName } from './icons';
 import { IconButton } from './IconButton';
-import { NativeSheet, useSheetPresentation } from './NativeSheet';
 import { SheetItem } from './Sheet';
 import { Text } from './Text';
 import { useBottomInset } from './insets';
@@ -38,17 +37,14 @@ export function ActionSheet({
   const { colors } = useTheme();
   const bottomInset = useBottomInset(space.lg);
   const [page, setPage] = useState<SheetAction | null>(() => actions.find((action) => action.key === initial && action.choices) ?? null);
-  const sheet = useSheetPresentation(onClose);
   const shown = page?.choices ?? actions;
   const choose = (action: SheetAction) => {
     if (action.choices) {
       setPage(action);
       return;
     }
-    sheet.close(() => {
-      action.onPress?.();
-      onClose();
-    });
+    action.onPress?.();
+    onClose();
   };
   const content = (
     <>
@@ -78,13 +74,6 @@ export function ActionSheet({
       ))}
     </>
   );
-  if (sheet.native) {
-    return (
-      <NativeSheet presentation={sheet.presentation} testID="row-sheet">
-        <View style={styles.native}>{content}</View>
-      </NativeSheet>
-    );
-  }
   return (
     <Overlay visible transparent animationType="fade" onRequestClose={page ? () => setPage(null) : onClose} supportedOrientations={['portrait', 'landscape']}>
       <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('row.close')}>
@@ -104,6 +93,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.xs },
-  native: { paddingHorizontal: space.lg, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.sm, paddingBottom: space.sm, minHeight: 44 },
 });

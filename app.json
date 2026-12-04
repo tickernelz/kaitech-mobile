@@ -162,7 +162,6 @@
       ],
       "expo-background-task",
       "./plugins/meeting-recording.js",
-      "./plugins/with-native-sheets",
       "./plugins/with-legacy-back-callback"
     ]
   }

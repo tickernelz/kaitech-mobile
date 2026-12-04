@@ -15,7 +15,6 @@ const pairs = {
   canvas: teduh('canvas'),
   surface: teduh('surface'),
   surface2: teduh('surface2'),
-  glass: ['#DCD6E4', '#342D3E'],
   line: teduh('line'),
   lineStrong: ['#C9C3D0', '#4A4356'],
   edge: ['#7F7788', '#8A8296'],
@@ -47,6 +46,7 @@ const pairs = {
   infoBand: ['#E4F0FF', '#16273A'],
   wordmark: ['#200C30', design.ink.teduhDark],
   scrim: teduh('scrim'),
+  camera: teduh('camera'),
   stage: ['#000000', '#000000'],
   onStage: ['#FFFFFF', '#FFFFFF'],
   stageScrim: ['#0000008C', '#0000008C'],
@@ -102,6 +102,8 @@ export const disabledOpacity = 0.38;
 export const radius = { sm: 6, md: 8, card: 10, field: 10, fab: 16, sheet: 28, pill: 999 } as const;
 
 export const elevation = { flat: 0, raised: 1, floating: 3 } as const;
+
+export const shadow = { fab: '0px 3px 10px 0px #11051B33' } as const;
 
 export const touch = { min: 48 } as const;
 
