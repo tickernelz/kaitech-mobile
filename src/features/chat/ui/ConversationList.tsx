@@ -36,7 +36,6 @@ import { RowActions } from '../../../ui/RowActions';
 import { conversationActions } from './conversationActions';
 import { refreshStarred } from '../starred';
 import { StarredSheet } from './thread/ListSheets';
-import { TicketsSheet } from './coworker/Tickets';
 import { ChatShortcuts } from './ChatShortcuts';
 import { useLastProgramme } from '../../discovery/store';
 import type { Programme } from '../../discovery/api';
@@ -241,7 +240,6 @@ export function ConversationList({
   const filters = useMemo(() => listFilters(hasFeature(features, 'chat_filters'), hasFeature(features, 'agents')), [features]);
   const filter = filters.includes(chosen) ? chosen : 'all';
   const [inStarred, setInStarred] = useState(false);
-  const [inTickets, setInTickets] = useState(false);
   const starred = useChat((state) => state.starred);
   const accountId = useChat((state) => state.accountId);
   const team = useCan('team');
@@ -278,7 +276,7 @@ export function ConversationList({
       ? { key: 'starred', icon: 'star' as const, label: t('starredList.title'), count: starred, onPress: () => setInStarred(true), testID: 'chat-starred-open' }
       : null,
     filter === 'all' && hasFeature(features, 'agents')
-      ? { key: 'tickets', icon: 'ticket' as const, label: t('tickets.title'), onPress: () => setInTickets(true), testID: 'chat-tickets-open' }
+      ? { key: 'tickets', icon: 'ticket' as const, label: t('tickets.title'), onPress: () => router.navigate({ pathname: '/tasks', params: { mode: 'tickets' } }), testID: 'chat-tickets-open' }
       : null,
     filter === 'all' && !archive && coworkerProgramme
       ? {
@@ -325,7 +323,7 @@ export function ConversationList({
         {name === 'unread' && unreadTotal ? (
           <Animated.View entering={chipBadgeIn} style={[styles.count, { backgroundColor: colors.primary }]}>
             <Text variant="label" style={{ color: colors.onPrimary }}>
-              {badgeText(unreadTotal)}
+              {badgeText({ count: unreadTotal, more: false })}
             </Text>
           </Animated.View>
         ) : null}
@@ -410,7 +408,6 @@ export function ConversationList({
         }
       />
       {archive || short ? null : <Fab icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />}
-      {inTickets ? <TicketsSheet onClose={() => setInTickets(false)} onOpenThread={(channelId, messageId) => onOpen(channelId, messageId)} /> : null}
       {inStarred ? (
         <StarredSheet
           onClose={() => setInStarred(false)}

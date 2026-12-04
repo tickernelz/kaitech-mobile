@@ -29,7 +29,7 @@ export function GlassTabs() {
         <NativeTabs.Trigger key={name} name={routes[name].name} hidden={!shown.includes(name)} testID={`tab-button-${name}`}>
           <NativeTabs.Trigger.Icon src={glyphs[name]} renderingMode="template" />
           <NativeTabs.Trigger.Label>{t(`tabs.${name}`)}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Badge hidden={!counts[name]}>{badgeText(counts[name])}</NativeTabs.Trigger.Badge>
+          <NativeTabs.Trigger.Badge hidden={!counts[name].count}>{badgeText(counts[name])}</NativeTabs.Trigger.Badge>
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>

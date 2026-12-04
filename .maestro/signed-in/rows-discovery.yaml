@@ -275,35 +275,14 @@ onFlowComplete:
     timeout: 15000
 - tapOn:
     id: tab-button-home
-- tapOn:
-    id: activity-filter-all
 - extendedWaitUntil:
     visible:
-      id: (activity-.*-0|activity-empty)
+      id: (home-waiting|home-waiting-none)
     timeout: 30000
 - runFlow:
-    when:
-      visible:
-        id: activity-.*-0
-    commands:
-      - swipe:
-          from:
-            id: activity-.*-0
-          direction: RIGHT
-      - extendedWaitUntil:
-          visible:
-            id: activity-.*-0-swipe-programme
-          timeout: 5000
-      - runFlow:
-          file: ../shared/screenshot.yaml
-          env:
-            SCREEN: r16-activity-swipe
-      - tapOn:
-          id: activity-.*-0-swipe-programme
-      - extendedWaitUntil:
-          visible:
-            id: tab-discovery
-          timeout: 15000
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: r16-home
 - tapOn:
     id: open-search
 - tapOn:

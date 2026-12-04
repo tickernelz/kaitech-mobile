@@ -23,15 +23,21 @@ export function tabsFor(access: Access): TabName[] {
   });
 }
 
-const countKeys = { home: null, chat: 'tabs.unread', tasks: 'activities.pending', work: null } as const satisfies Record<TabName, string | null>;
+const countKeys = { home: null, chat: 'tabs.unread', tasks: 'tasks.badge', work: null } as const satisfies Record<TabName, string | null>;
 
-export function tabSpoken(t: TFunction, name: TabName, count: number): string {
+export type TabCount = { count: number; more: boolean };
+
+export const noCount: TabCount = { count: 0, more: false };
+
+export function tabSpoken(t: TFunction, name: TabName, { count, more }: TabCount): string {
   const label = t(`tabs.${name}`);
   const key = countKeys[name];
-  return key && count > 0 ? `${label}, ${t(key, { count })}` : label;
+  if (!key || count <= 0) return label;
+  return `${label}, ${more ? t(`${key}More` as never, { count }) : t(key, { count })}`;
 }
 
-export function badgeText(count: number): string | undefined {
+export function badgeText({ count, more }: TabCount): string | undefined {
   if (count <= 0) return undefined;
-  return count > 99 ? '99+' : String(count);
+  if (count > 99) return '99+';
+  return more ? `${count}+` : String(count);
 }

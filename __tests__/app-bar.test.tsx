@@ -17,8 +17,8 @@ jest.mock('react-native-reanimated', () => {
     withSpring: (value: unknown) => value,
   };
 });
-jest.mock('../src/features/activity/OdooActivities', () => ({ OdooActivities: ({ sources }: { sources: unknown }) => sources }));
-jest.mock('../src/features/activity/DiscoveryActivities', () => ({ DiscoveryActivities: ({ sources }: { sources: unknown }) => sources }));
+jest.mock('../src/features/tasks/TasksPane', () => ({ TasksPane: () => null }));
+jest.mock('../src/features/chat/chat', () => ({ ...jest.requireActual('../src/features/chat/chat'), useChat: (pick: (state: { features: { on: string[] } }) => unknown) => pick({ features: { on: [] } }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));
 jest.mock('../src/features/chat/ui/ConversationList', () => ({ ConversationList: () => null }));
@@ -41,7 +41,7 @@ jest.mock('../src/features/discovery/api', () => ({ briefing: jest.fn() }));
 
 require('../src/i18n');
 const i18n = require('../src/i18n').default as typeof import('../src/i18n').default;
-const { TasksScreen } = require('../src/features/activity/TasksScreen') as typeof import('../src/features/activity/TasksScreen');
+const { TasksScreen } = require('../src/features/tasks/TasksScreen') as typeof import('../src/features/tasks/TasksScreen');
 const { ChatHome } = require('../src/features/chat/ui/ChatHome') as typeof import('../src/features/chat/ui/ChatHome');
 const { ClientHome } = require('../src/features/client/ClientHome') as typeof import('../src/features/client/ClientHome');
 const { TopAppBar } = require('../src/ui/AppBar') as typeof import('../src/ui/AppBar');
