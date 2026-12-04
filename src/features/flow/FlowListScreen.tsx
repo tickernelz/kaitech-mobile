@@ -29,7 +29,7 @@ const statusTone: Record<FlowStatus, 'neutral' | 'info' | 'ok'> = { draft: 'neut
 
 function lockedDetail(row: FlowRow, t: TFunction): string {
   const parts = [t(`flow.status.${row.status}` as never), `${row.stepCount} ${t('flow.steps')}`];
-  if (row.lockedBy) parts.push(t('flow.lockedBy', { name: row.lockedBy, date: row.lockedOn ?? '' }));
+  if (row.status === 'locked' && row.lockedBy) parts.push(row.lockedOn ? t('flow.lockedBy', { name: row.lockedBy, date: row.lockedOn }) : t('flow.lockedByUndated', { name: row.lockedBy }));
   return parts.join(' · ');
 }
 

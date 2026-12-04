@@ -1855,6 +1855,7 @@
     "emptyTitle": "No flows yet",
     "emptyBody": "Flows appear here once the team creates one, on the web or from this phone.",
     "lockedBy": "Locked by {{name}} on {{date}}",
+    "lockedByUndated": "Locked by {{name}}",
     "kind": {
       "start": "Start",
       "step": "Step",

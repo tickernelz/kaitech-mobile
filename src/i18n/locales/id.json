@@ -1855,6 +1855,7 @@
     "emptyTitle": "Belum ada flow",
     "emptyBody": "Flow muncul di sini setelah tim membuatnya, di web atau dari HP ini.",
     "lockedBy": "Dikunci {{name}} pada {{date}}",
+    "lockedByUndated": "Dikunci {{name}}",
     "kind": {
       "start": "Mulai",
       "step": "Langkah",

@@ -122,6 +122,16 @@ describe('flow list', () => {
     expect(screen.queryByTestId('flow-row-13')).toBeNull();
   });
 
+  it('names the approver only while the flow is locked', async () => {
+    const data = streams();
+    data.streams[0].flows.push({ id: 13, code: 'TD-02', title: 'Retur', status: 'explained', version: 6, stepCount: 3, lockedBy: 'Irfan Uji', lockedOn: null, updatedAt: 'now' });
+    mockStreams.mockResolvedValue(data);
+    render(<FlowListScreen programme={7} />);
+    await waitFor(() => expect(screen.getByTestId('flow-row-13')).toBeTruthy());
+    expect(screen.getByText(/Locked by Mas Khusnul on 2026-12-03/)).toBeTruthy();
+    expect(screen.queryByText(/Irfan Uji/)).toBeNull();
+  });
+
   it('shows the empty state when the programme has no flow', async () => {
     mockStreams.mockResolvedValue(streams());
     render(<FlowListScreen programme={9} />);
