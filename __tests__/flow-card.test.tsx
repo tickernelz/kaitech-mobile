@@ -255,6 +255,16 @@ describe('flow card in the Coworker chat', () => {
     expect(screen.getByText('Page 3 was blank')).toBeTruthy();
   });
 
+  test('Import on a waiting import card reaches the server', async () => {
+    const waiting = change({ kind: 'import', flow: null, proposal: undefined, may: { ...may, apply: true, dismiss: true }, import: { sources: [{ id: 4, name: 'sop.pdf' }], pages: [], read: [], warnings: [], flows: [] } });
+    mockPress.mockResolvedValue(cardFrom({ ...waiting, state: 'applied', decided_by: 'Rina', may }));
+    await draw(fence({ card: 12 }), { 'card,12': waiting });
+    expect(screen.getByText('From the first page, at most 8 pages per press')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('flow-card-card-12-import'));
+    await waitFor(() => expect(screen.getByText('Done by Rina')).toBeTruthy());
+    expect(mockPress).toHaveBeenCalledWith(account, 12, 'apply', false);
+  });
+
   test('Open the flow goes to the phone flow screen', async () => {
     await draw(fence({ card: 12 }), { 'card,12': change() });
     await fireEvent.press(screen.getByTestId('flow-card-card-12-open'));

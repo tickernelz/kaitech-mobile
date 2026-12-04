@@ -1,0 +1,45 @@
+appId: io.kaitech.mobile
+name: Ask the Coworker from the session on the phone and wait for its flow card (subflow)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: discovery-ask
+- tapOn:
+    id: discovery-ask
+- extendedWaitUntil:
+    visible:
+      id: coworker-input
+    timeout: 15000
+- tapOn:
+    id: coworker-input
+- inputText: ${QUESTION}
+- runFlow: ../shared/dismiss-keyboard.yaml
+- tapOn:
+    id: coworker-send
+- extendedWaitUntil:
+    visible:
+      id: coworker-reply
+    timeout: 300000
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: kt-block-flow
+    direction: UP
+    timeout: 30000
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: kt-block-flow
+    direction: DOWN
+    timeout: 240000

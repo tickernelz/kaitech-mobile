@@ -419,7 +419,7 @@ export const FlowCardView = memo(function FlowCardView({ target, place, said = '
         </View>
       ) : null}
       {card.import ? (
-        <View style={styles.gap} testID={`${testID}-import`}>
+        <View style={styles.gap} testID={`${testID}-sources`}>
           {card.import.sources.map((source) => (
             <Line key={source.id} icon="doc" tone="inkSoft">
               <Text>{source.name}</Text>
