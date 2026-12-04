@@ -124,6 +124,11 @@ describe('Kaitech icon set', () => {
     }
   });
 
+  it.each(['home', 'chat', 'tasks', 'work'] as const)('%s tab glyph turns solid only when selected', (name) => {
+    expect(plan(name, 'line', 24).masked.some((p) => p.fill)).toBe(false);
+    expect(plan(name, 'fill', 24).masked.some((p) => p.fill)).toBe(true);
+  });
+
   it('negative control: the line variant of a glyph with cut-outs draws no mask', async () => {
     await render(createElement(Icon, { name: 'doc', color: '#000' }));
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/"mask":/);
