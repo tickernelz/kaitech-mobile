@@ -8,7 +8,8 @@ if (!out || !size || !orientation || !language) {
   process.exit(2);
 }
 
-const tabs = { chat: 'chat-list', discovery: 'tab-discovery', mom: 'tab-mom', activity: 'tab-activity' };
+const tabs = { home: 'tab-home', chat: 'chat-list', tasks: 'tab-tasks', work: 'tab-work' };
+const withoutPull = new Set(['work']);
 const barDp = { min: 56, max: 64 };
 const contentGapDp = 24;
 const composerGapDp = 8;
@@ -31,7 +32,7 @@ function parse(xml) {
     }
     const attrs = Object.fromEntries([...match[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((pair) => [pair[1], pair[2]]));
     const [left, top, right, bottom] = attrs.bounds.match(/-?\d+/g).map(Number);
-    const node = { id: attrs['resource-id'], text: attrs.text, cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
+    const node = { id: attrs['resource-id'], text: attrs.text, desc: attrs['content-desc'], cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
     stack.at(-1).children.push(node);
     if (!match[2]) stack.push(node);
   }
@@ -105,7 +106,8 @@ for (const [tab, rootId] of Object.entries(tabs)) {
     continue;
   }
   const inside = (node) => node.left >= root.left && node.right <= root.right && node.top >= root.top && node.bottom <= root.bottom;
-  const title = find(screen, 'app-bar-title');
+  const heading = find(screen, 'app-bar-title') ?? find(screen, 'app-bar-switcher');
+  const title = heading && { ...heading, text: heading.text || heading.desc };
   const search = find(screen, 'open-search');
   const profile = find(screen, 'open-settings');
   const screenWidth = screen.children[0].right;
@@ -134,6 +136,10 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   const twin = title?.text && [...walk(screen)].find((node) => inside(node) && !navigation.has(node) && node.top >= bar.bottom && node.text === title.text);
   if (twin) failures.push(`${tab}: a second title ${box(twin)} under the bar`);
   screenshot(`layout-${tab}`);
+  if (withoutPull.has(tab)) {
+    lines.push(`${tab}: a fixed hub without pull to refresh`);
+    continue;
+  }
 
   const x = (bar.left + bar.right) >> 1;
   const indicator = (tree) => [...walk(tree)].find((node) => node.cls === 'android.widget.ImageView' && !node.id && Math.abs((node.left + node.right) / 2 - x) <= 8 * scale);

@@ -1,0 +1,12 @@
+appId: io.kaitech.mobile
+name: Go back from a pushed screen until a tab root with the tab bar shows
+---
+- repeat:
+    while:
+      visible:
+        id: header-back
+    times: 4
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 2000

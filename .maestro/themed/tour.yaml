@@ -79,6 +79,7 @@ onFlowStart:
     env:
       SCREEN: ${THEME}-t4-mom
 - runFlow: ../shared/no-ring.yaml
+- runFlow: ../shared/back-to-tabs.yaml
 - tapOn:
     id: tab-button-tasks
 - extendedWaitUntil:
