@@ -10,6 +10,7 @@
    "code",
    "compare",
    "diagram",
+   "flow",
    "form",
    "gallery",
    "kpi",
@@ -19,7 +20,7 @@
    "replies",
    "table"
   ],
-  "commit": "d08a365a"
+  "commit": "283c0e09"
  },
  "blocks": [
   {

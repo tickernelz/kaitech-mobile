@@ -1,0 +1,34 @@
+appId: io.kaitech.mobile
+name: Flow card in the Coworker chat - a proposed change applied, then undone
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- runFlow: flow-chat-ask.yaml
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-apply
+    direction: UP
+    timeout: 20000
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-apply
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: c3-change-card
+- tapOn:
+    id: flow-card-card-[0-9]+-apply
+- extendedWaitUntil:
+    visible:
+      id: flow-card-card-[0-9]+-undo
+    timeout: 60000
+- takeScreenshot: c4-applied
+- tapOn:
+    id: flow-card-card-[0-9]+-undo
+- extendedWaitUntil:
+    visible:
+      text: (Diurungkan oleh|Undone by) .*
+    timeout: 60000
+- takeScreenshot: c5-undone

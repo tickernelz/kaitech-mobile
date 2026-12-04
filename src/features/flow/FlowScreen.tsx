@@ -254,9 +254,11 @@ export function FlowScreen({ id }: { id: number }) {
           <Text variant="callout" tone="inkSoft">
             {t('flow.lockBody')}
           </Text>
-          <TextField label={t('flow.signerName')} value={signer.name} onChangeText={(name) => setSigner({ ...signer, name })} autoCapitalize="words" testID="flow-signer-name" />
-          <TextField label={t('flow.signerRole')} value={signer.role} onChangeText={(role) => setSigner({ ...signer, role })} testID="flow-signer-role" />
-          <TextField label={t('flow.signerDate')} value={signer.date} onChangeText={(date) => setSigner({ ...signer, date })} testID="flow-signer-date" />
+          <View style={styles.signerFields}>
+            <TextField label={t('flow.signerName')} value={signer.name} onChangeText={(name) => setSigner({ ...signer, name })} autoCapitalize="words" testID="flow-signer-name" />
+            <TextField label={t('flow.signerRole')} value={signer.role} onChangeText={(role) => setSigner({ ...signer, role })} testID="flow-signer-role" />
+            <TextField label={t('flow.signerDate')} value={signer.date} onChangeText={(date) => setSigner({ ...signer, date })} testID="flow-signer-date" />
+          </View>
         </Sheet>
       ) : null}
       {sheet === 'versions' ? (
@@ -296,6 +298,7 @@ const styles = StyleSheet.create({
   note: { paddingHorizontal: space.lg, paddingBottom: space.md },
   footActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.md },
   fields: { flexGrow: 0, maxHeight: 320 },
+  signerFields: { gap: space.md },
   versionRow: { gap: 2, paddingVertical: space.sm, borderBottomWidth: stroke.thin },
   sheet: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   sheetGrab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: space.xs },

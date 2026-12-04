@@ -24,6 +24,7 @@ jest.mock('../src/features/chat/ui/useCookie', () => ({ useCookie: () => null })
 jest.mock('../src/features/chat/ui/SwipeReply', () => ({ SwipeReply: ({ children }: { children: unknown }) => children }));
 jest.mock('../src/features/chat/ui/coworker/Tickets', () => ({ TicketCard: () => null, TicketAskCard: () => null }));
 jest.mock('../src/features/discovery/DecisionCard', () => ({ DecisionCard: () => null }));
+jest.mock('../src/features/discovery/kt/FlowCard', () => ({ FlowCardView: () => null }));
 jest.mock('../src/features/chat/ui/Avatar', () => {
   const { createElement } = require('react');
   const { View } = require('react-native');

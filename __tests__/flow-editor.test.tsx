@@ -9,6 +9,7 @@ const mockDocument = jest.fn<Promise<FlowDoc>, []>();
 const mockSave = jest.fn();
 const mockNotify = jest.fn();
 const mockChoose = jest.fn();
+const mockPrompt = jest.fn();
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
@@ -43,7 +44,7 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
   return { __esModule: true, default: Control };
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true }));
-jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: jest.fn(), choose: () => mockChoose() }));
+jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: () => mockPrompt(), choose: () => mockChoose() }));
 jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined, subscribeRealtimeChannel: () => () => undefined }));
 jest.mock('../src/features/flow/api', () => ({
   document: () => mockDocument(),
@@ -70,7 +71,7 @@ function doc(version = 3, status: 'draft' | 'locked' = 'draft'): FlowDoc {
   };
 }
 
-function ok(next: FlowDoc, applied: { index: number; stepId: number | null; linkId: number | null }[] = []) {
+function ok(next: FlowDoc, applied: { index: number; stepId: number | null; linkId: number | null; laneId?: string | null }[] = []) {
   return { kind: 'ok', answer: { version: next.flow.version, doc: next, conflicts: [], applied } };
 }
 
@@ -78,7 +79,7 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u_edit${run}` };
-  [mockDocument, mockSave, mockNotify, mockChoose].forEach((mock) => mock.mockReset());
+  [mockDocument, mockSave, mockNotify, mockChoose, mockPrompt].forEach((mock) => mock.mockReset());
 });
 
 describe('flow editor', () => {
@@ -212,6 +213,117 @@ describe('flow editor', () => {
     fireEvent.press(screen.getByTestId('flow-undo'));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(4));
     expect((mockSave.mock.calls[3] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'link.delete', link_id: 51 }]);
+  });
+
+  it('saves a field typed and left without tapping another field', async () => {
+    mockDocument.mockResolvedValue(doc());
+    const edited = doc(4);
+    edited.steps[0] = { ...edited.steps[0], menuPath: 'Accounting > Invoices' };
+    mockSave.mockResolvedValueOnce(ok(edited));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-menu')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-menu'), 'Accounting > Invoices');
+    screen.unmount();
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { menuPath: 'Accounting > Invoices' } }]);
+  });
+
+  it('does not carry a typed field into the next step', async () => {
+    const two = doc();
+    two.steps.push({ id: 8, no: 2, text: 'Catat', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockDocument.mockResolvedValue(two);
+    const edited = doc(4);
+    edited.steps.push({ ...two.steps[1] });
+    edited.steps[0] = { ...edited.steps[0], text: 'Ketik di langkah tujuh' };
+    mockSave.mockResolvedValueOnce(ok(edited));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Ketik di langkah tujuh');
+    fireEvent.press(screen.getByTestId('flow-edit-step-8'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text').props.value).toBe('Catat'));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Ketik di langkah tujuh' } }]);
+  });
+
+  it('waits for the running save and sends the next one on the version it answered', async () => {
+    const two = doc();
+    two.steps.push({ id: 8, no: 2, text: 'Catat', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockDocument.mockResolvedValue(two);
+    let answerFirst: (value: unknown) => void = () => undefined;
+    const first = doc(4);
+    first.steps.push({ ...two.steps[1] });
+    first.steps[0] = { ...first.steps[0], text: 'Tujuh baru' };
+    mockSave.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)));
+    const second = doc(5);
+    second.steps.push({ ...two.steps[1], text: 'Delapan baru' });
+    second.steps[0] = { ...first.steps[0] };
+    mockSave.mockResolvedValueOnce(ok(second));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Tujuh baru');
+    fireEvent.press(screen.getByTestId('flow-edit-step-8'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text').props.value).toBe('Catat'));
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Delapan baru');
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    answerFirst(ok(first));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    const [, , base, ops] = mockSave.mock.calls[1] as [unknown, number, number, Op[]];
+    expect(base).toBe(4);
+    expect(ops).toEqual([{ op: 'step.update', step_id: 8, patch: { text: 'Delapan baru' } }]);
+  });
+
+  it('adds a named lane after the last one and refuses to remove a lane that still holds steps', async () => {
+    mockDocument.mockResolvedValue(doc());
+    mockPrompt.mockResolvedValueOnce('Treasury PLN Pusat').mockResolvedValueOnce('Pelanggan');
+    const added = doc(4);
+    added.lanes.push({ id: 'L3', name: 'Treasury PLN Pusat', role: 'Pelanggan', unit: '' });
+    mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: null, linkId: null, laneId: 'L3' }]));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-lanes')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lanes'));
+    await waitFor(() => expect(screen.getByTestId('flow-lane-add')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lane-add'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'lane.create', lane: { name: 'Treasury PLN Pusat', role: 'Pelanggan' }, after_lane: 'L2' }]);
+    await waitFor(() => expect(screen.getByTestId('flow-lane-row-L3')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lane-remove-L1'));
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    mockSave.mockResolvedValueOnce(ok(doc(5)));
+    await waitFor(() => expect(screen.getByTestId('flow-undo').props.accessibilityState?.disabled).not.toBe(true));
+    fireEvent.press(screen.getByTestId('flow-undo'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    expect((mockSave.mock.calls[1] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'lane.delete', lane_id: 'L3' }]);
+  });
+
+  it('moves a step to any lane from the lane list, the first lane included', async () => {
+    const two = doc();
+    two.steps[0] = { ...two.steps[0], laneId: 'L2' };
+    mockDocument.mockResolvedValue(two);
+    mockChoose.mockResolvedValueOnce('L1');
+    mockSave.mockResolvedValueOnce(ok(doc(4)));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-lane')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-lane'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.move', step_id: 7, lane_id: 'L1', after_step: null }]);
   });
 
   it('reports a server refusal on undo as stale, not offline', async () => {

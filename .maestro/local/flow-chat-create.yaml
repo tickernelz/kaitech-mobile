@@ -1,0 +1,27 @@
+appId: io.kaitech.mobile
+name: Flow card in the Coworker chat - the Coworker proposes a new flow and Apply creates it
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- runFlow: flow-chat-ask.yaml
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-apply
+    direction: UP
+    timeout: 20000
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-apply
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: c1-create-card
+- tapOn:
+    id: flow-card-card-[0-9]+-apply
+- extendedWaitUntil:
+    visible:
+      text: (Diselesaikan oleh|Done by) .*
+    timeout: 60000
+- takeScreenshot: c2-created

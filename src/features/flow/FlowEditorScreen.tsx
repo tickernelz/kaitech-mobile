@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -14,11 +14,11 @@ import { TextField } from '../../ui/TextField';
 import { Sheet } from '../../ui/Sheet';
 import { ChipChoices } from '../../ui/Chips';
 import { Chip, Segmented, StateView } from '../discovery/ui';
-import { choose, confirm } from '../../ui/dialog';
+import { choose, confirm, notify, prompt } from '../../ui/dialog';
 import { useResource } from '../../api/resource';
 import { streams } from './api';
 import { FlowCanvas } from './FlowCanvas';
-import { laneById, mayEdit, nextNo, type Level, type Step, type StepKind, type StepLink } from './model';
+import { laneById, mayEdit, nextNo, type Lane, type Level, type Step, type StepKind, type StepLink } from './model';
 import { neighbors, type Op } from './ops';
 import { useFlowDoc, useFlowEditor, useFlowRealtime } from './useFlow';
 
@@ -27,6 +27,17 @@ const levels: Level[] = ['executive', 'detail', 'swimlane'];
 
 function Field({ name, label, value, commit, multiline }: { name: string; label: string; value: string; commit: (next: string) => void; multiline?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
+  const held = useRef({ draft, value, commit });
+  useEffect(() => {
+    held.current = { draft, value, commit };
+  });
+  useEffect(
+    () => () => {
+      const current = held.current;
+      if (current.draft !== null && current.draft !== current.value) current.commit(current.draft);
+    },
+    [],
+  );
   return (
     <TextField
       label={label}
@@ -57,6 +68,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
   const [mode, setMode] = useState<'canvas' | 'list'>('canvas');
   const [picked, setPicked] = useState<number | null>(null);
   const [linkFrom, setLinkFrom] = useState<number | null>(null);
+  const [lanesOpen, setLanesOpen] = useState(false);
   useFlowRealtime(id, flow.refresh, doc?.flow.version ?? 0);
   const step = doc && picked !== null ? doc.steps.find((item) => item.id === picked) ?? null : null;
 
@@ -91,6 +103,17 @@ export function FlowEditorScreen({ id }: { id: number }) {
     if (!sure) return;
     const done = await run([{ op: 'step.delete', step_id: step.id }], t('flow.undoRemove'));
     if (done) setPicked(null);
+  };
+
+  const pickLane = async () => {
+    if (!doc || !step) return;
+    const picked = await choose({
+      title: t('flow.fieldLane'),
+      choices: doc.lanes.map((lane) => ({ key: lane.id, label: lane.role ? `${lane.name} · ${lane.role}` : lane.name })),
+      cancel: t('flow.cancel'),
+      testID: 'flow-lane-pick',
+    });
+    if (picked && picked !== step.laneId) move(picked);
   };
 
   const move = (laneId: string) => {
@@ -134,6 +157,37 @@ export function FlowEditorScreen({ id }: { id: number }) {
     void run([{ op: 'link.delete', link_id: linkId }], t('flow.undoUnlink'));
   };
 
+  const askLane = async (lane?: Lane): Promise<{ name: string; role: string } | null> => {
+    const name = await prompt({ title: lane ? t('flow.laneRename') : t('flow.laneAdd'), input: { label: t('flow.laneName'), value: lane?.name ?? '', placeholder: t('flow.laneNameHint'), required: true }, confirm: t('flow.laneSave'), cancel: t('flow.cancel'), testID: 'flow-lane-name' });
+    if (!name?.trim()) return null;
+    const role = await prompt({ title: name.trim(), input: { label: t('flow.laneRole'), value: lane?.role ?? '', placeholder: t('flow.laneRoleHint') }, confirm: t('flow.laneSave'), cancel: t('flow.cancel'), testID: 'flow-lane-role' });
+    if (role === null) return null;
+    return { name: name.trim(), role: role.trim() };
+  };
+
+  const addLane = async () => {
+    if (!doc) return;
+    const spec = await askLane();
+    if (!spec) return;
+    void run([{ op: 'lane.create', lane: spec, after_lane: doc.lanes.length ? doc.lanes[doc.lanes.length - 1].id : null }], t('flow.undoLaneAdd'));
+  };
+
+  const editLane = async (lane: Lane) => {
+    const spec = await askLane(lane);
+    if (!spec || (spec.name === lane.name && spec.role === lane.role)) return;
+    void run([{ op: 'lane.update', lane_id: lane.id, patch: spec }], t('flow.undoLaneEdit'));
+  };
+
+  const removeLane = async (lane: Lane) => {
+    if (!doc) return;
+    if (doc.steps.some((item) => item.laneId === lane.id)) {
+      notify(t('flow.laneNotEmpty'));
+      return;
+    }
+    const sure = await confirm({ title: t('flow.laneRemoveTitle'), body: lane.name, confirm: t('flow.remove'), cancel: t('flow.cancel'), danger: true, icon: 'trash' });
+    if (sure) void run([{ op: 'lane.delete', lane_id: lane.id }], t('flow.undoLaneRemove'));
+  };
+
   return (
     <Screen
       testID="flow-editor"
@@ -145,6 +199,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
             <View style={styles.actions}>
               <IconButton icon="history" label={t('flow.undo')} disabled={!editor.undoCount || editor.busy} onPress={() => void editor.undo()} testID="flow-undo" />
               <IconButton icon="retry" label={t('flow.redo')} disabled={!editor.redoCount || editor.busy} onPress={() => void editor.redo()} testID="flow-redo" />
+              {doc && mayEdit(doc) ? <IconButton icon="table" label={t('flow.lanes')} onPress={() => { setPicked(null); setLanesOpen(true); }} testID="flow-lanes" /> : null}
             </View>
           }
         />
@@ -222,6 +277,29 @@ export function FlowEditorScreen({ id }: { id: number }) {
               </ScrollView>
               <Button kind="secondary" label={t('flow.cancel')} onPress={() => setLinkFrom(null)} />
             </View>
+          ) : lanesOpen ? (
+            <Sheet
+              title={t('flow.lanes')}
+              onClose={() => setLanesOpen(false)}
+              testID="flow-lanes-sheet"
+              footer={<Button kind="secondary" label={t('flow.laneAdd')} onPress={() => void addLane()} testID="flow-lane-add" />}>
+              <View style={styles.fields}>
+                {doc.lanes.map((lane) => {
+                  const count = doc.steps.filter((item) => item.laneId === lane.id).length;
+                  return (
+                    <View key={lane.id} style={[styles.laneRow, { borderColor: colors.line }]} testID={`flow-lane-row-${lane.id}`}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={t('flow.laneRename')} onPress={() => void editLane(lane)} style={styles.grow} testID={`flow-lane-edit-${lane.id}`}>
+                        <Text variant="body">{lane.name}</Text>
+                        <Text variant="footnote" tone="inkSoft">
+                          {[lane.role, t('flow.laneSteps', { count })].filter(Boolean).join(' · ')}
+                        </Text>
+                      </Pressable>
+                      <IconButton icon="trash" label={t('flow.laneRemoveTitle')} disabled={count > 0} onPress={() => void removeLane(lane)} testID={`flow-lane-remove-${lane.id}`} />
+                    </View>
+                  );
+                })}
+              </View>
+            </Sheet>
           ) : step ? (
             <Sheet
               title={t('flow.stepNumber', { no: step.no ?? nextNo(doc) })}
@@ -241,14 +319,14 @@ export function FlowEditorScreen({ id }: { id: number }) {
                 </View>
               }>
               <View style={styles.fields}>
-                <Field name="text" label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
-                <Field name="menu" label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
-                <Field name="explanation" label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
+                <Field key={`${step.id}-text`} name="text" label={t('flow.fieldText')} value={step.text} commit={(next) => patch('text', next)} multiline />
+                <Field key={`${step.id}-menu`} name="menu" label={t('flow.fieldMenu')} value={step.menuPath} commit={(next) => patch('menuPath', next)} />
+                <Field key={`${step.id}-explanation`} name="explanation" label={t('flow.fieldExplanation')} value={step.explanation} commit={(next) => patch('explanation', next)} multiline />
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldKind')}
                   </Text>
-                  <ChipChoices role="radio" options={kinds.map((item) => ({ value: item, label: t(`flow.kind.${item}` as never) }))} value={step.kind} onChange={(next) => patch('kind', next)} testID="flow-kind" />
+                  <ChipChoices role="radio" wrap options={kinds.map((item) => ({ value: item, label: t(`flow.kind.${item}` as never) }))} value={step.kind} onChange={(next) => patch('kind', next)} testID="flow-kind" />
                 </View>
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
@@ -256,6 +334,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   </Text>
                   <ChipChoices
                     role="radio"
+                    wrap
                     options={[
                       { value: 'odoo', label: t('flow.system.odoo') },
                       { value: 'external', label: t('flow.system.external') },
@@ -269,7 +348,19 @@ export function FlowEditorScreen({ id }: { id: number }) {
                   <Text variant="label" tone="inkSoft">
                     {t('flow.fieldLane')}
                   </Text>
-                  <ChipChoices role="radio" options={doc.lanes.map((lane) => ({ value: lane.id, label: lane.name }))} value={step.laneId} onChange={move} testID="flow-lane" />
+                  <Pressable accessibilityRole="button" accessibilityLabel={t('flow.laneMove', { name: laneById(doc, step.laneId)?.name ?? '' })} onPress={() => void pickLane()} style={[styles.laneRow, { borderColor: colors.line }]} testID="flow-lane">
+                    <View style={styles.grow}>
+                      <Text variant="body">{laneById(doc, step.laneId)?.name ?? ''}</Text>
+                      {laneById(doc, step.laneId)?.role ? (
+                        <Text variant="footnote" tone="inkSoft">
+                          {laneById(doc, step.laneId)?.role}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text variant="callout" tone="link">
+                      {t('flow.laneChange')}
+                    </Text>
+                  </Pressable>
                 </View>
                 <View style={styles.chipBlock}>
                   <Text variant="label" tone="inkSoft">
@@ -312,13 +403,16 @@ const styles = StyleSheet.create({
   banner: { marginHorizontal: space.lg, marginBottom: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: stroke.thin, gap: space.xs },
   sheet: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '62%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  fields: { flexGrow: 0 },
-  chipBlock: { gap: space.xs, paddingTop: space.sm },
+  fields: { flexGrow: 0, gap: space.md },
+  chipBlock: { gap: space.sm, paddingTop: space.md },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
-  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  sheetFooter: { gap: space.sm },
+  laneRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingVertical: space.sm, borderBottomWidth: stroke.thin },
+  sheetActions: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sheetFooter: { gap: space.md },
   picker: { position: 'absolute', left: space.md, right: space.md, bottom: space.md, maxHeight: '55%', borderRadius: radius.sheet, borderWidth: stroke.thin, padding: space.lg, gap: space.sm },
   pickerList: { flexGrow: 0 },
   pickerRow: { minHeight: 48, justifyContent: 'center', borderBottomWidth: stroke.thin, paddingHorizontal: space.sm },
-  emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.sm },
+  emptyBar: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.md },
 });
+
+export const flowEditorStyles = styles;

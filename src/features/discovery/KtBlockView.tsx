@@ -116,15 +116,17 @@ export const KtBlockView = memo(function KtBlockView({
     <View style={[styles.block, { borderColor: colors.line }]} testID={`kt-block-${frame.type}`}>
       <DrawGuard fallback={generic}>
         <View_ block={block} frame={frame} place={at} />
-        {frame.summary ? (
+        {kind.card ? null : frame.summary ? (
           <Text variant="footnote" tone="inkSoft" selectable>
             {frame.summary}
           </Text>
         ) : null}
         <Sources sources={frame.sources} />
-        <Text variant="label" tone="inkFaint">
-          {t('discovery.block.draft')}
-        </Text>
+        {kind.card ? null : (
+          <Text variant="label" tone="inkFaint">
+            {t('discovery.block.draft')}
+          </Text>
+        )}
       </DrawGuard>
     </View>
   );
