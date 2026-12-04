@@ -1,0 +1,59 @@
+appId: io.kaitech.mobile
+name: Flow card in the Coworker chat - Import on the import card of a conversation where a PDF was sent drafts the flow
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-discovery
+    timeout: 30000
+- tapOn:
+    id: tab-button-discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-home
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: discovery-ask
+- tapOn:
+    id: discovery-ask
+- extendedWaitUntil:
+    visible:
+      id: coworker-history
+    timeout: 15000
+- tapOn:
+    id: coworker-history
+- extendedWaitUntil:
+    visible:
+      id: conversation-${CONVERSATION}
+    timeout: 30000
+- tapOn:
+    id: conversation-${CONVERSATION}
+- extendedWaitUntil:
+    visible:
+      id: coworker-reply
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: media-pdf
+    direction: UP
+    timeout: 30000
+    optional: true
+- takeScreenshot: c10a-pdf-sent
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-import
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: c10-import-card
+- tapOn:
+    id: flow-card-card-[0-9]+-import
+- extendedWaitUntil:
+    visible:
+      text: (Diselesaikan oleh|Done by) .*
+    timeout: 220000
+- takeScreenshot: c11-imported

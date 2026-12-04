@@ -2,6 +2,7 @@ import { ApiError, bearer } from '../../api/odoo';
 import { AppError } from '../../auth/errors';
 import { call, headers, type Account } from '../../auth/oauth';
 import { markExpired, tokenFor } from '../../auth/session';
+import { cardFrom, type CardAct, type FlowCard } from './card';
 import { docOf, flowFrom, streamsFrom, versionsFrom, type FlowDoc, type Streams, type Version } from './model';
 import { answerFrom, conflictsFrom, wireOps, type Conflict, type Op, type SaveAnswer } from './ops';
 
@@ -124,6 +125,30 @@ export async function importFrom(account: Account, programmeId: number, document
 
 export function conflictsOf(answer: SaveAnswer): Conflict[] {
   return answer.conflicts.length ? answer.conflicts : conflictsFrom([]);
+}
+
+function cardOf(body: Raw | null): FlowCard {
+  const card = cardFrom(body?.card ?? body);
+  if (!card) throw new ApiError('server', 200);
+  return card;
+}
+
+export async function readCard(account: Account, id: number): Promise<FlowCard> {
+  return cardOf(bodyOf(await bearer<unknown>(account, `${base}/card/${id}`)));
+}
+
+export async function readFlowCard(account: Account, id: number, version: number | null): Promise<FlowCard> {
+  return cardOf(bodyOf(await bearer<unknown>(account, `${base}/${id}/card`, version ? { query: { version } } : {})));
+}
+
+export async function pressCard(account: Account, id: number, act: CardAct, latest: boolean): Promise<FlowCard> {
+  const answer = await post(account, `${base}/card/${id}/${act}`, latest ? { latest: true } : {}, importDeadlineMs);
+  if (!answer.ok) throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
+  return cardOf(answer.body);
+}
+
+export function cardFilePath(id: number): string {
+  return `${base}/card/${id}/file`;
 }
 
 export function exportPath(id: number): string {

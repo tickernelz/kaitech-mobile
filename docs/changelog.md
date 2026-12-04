@@ -2,6 +2,24 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.30.0 - 2026-12-04
+
+### Added
+
+- Flow cards in the Coworker chat, the phone side of the lab0 flow chat cards. When the Coworker proposes a new flow, a change, an import, a lock or a PDF export, its reply shows one card instead of raw data: the flow's name, status, version and counts, the Coworker's own sentence, the changes it proposes, and a preview of the lanes with numbered steps that zooms with a pinch or a double tap. The buttons are the ones the server allows (Apply or Import, Apply to the latest version, Lock version N, Undo or Unlock, Not now) and each one acts on lab0 and redraws the card from its answer; Change sends your words back to the Coworker, Open the flow opens the flow screen, and Share PDF hands the A3 export to the Android share sheet. A refused press, a version conflict, an empty flow, a card you may not read and a server that cannot be reached each say what happened in place. On the Mblu 21, through the Coworker chat, a new flow was applied (112 s), a change applied and undone (121 s), an export shared (97 s), a PDF sent to the Coworker imported into a flow of 2 lanes and 9 steps (99 s, the press itself 20 s), and a lock card shown to an account that is not an approver (109 s) (#284, ZHA-9150).
+
+### Changed
+
+- The Coworker input on the phone is the chat composer's floating glass capsule, not a bordered box in a strip: the same 52 dp height, radius, inset, control gap, attach button inside and send button outside, drawn from one shared shell in `features/chat/ui/composer/Shell.tsx`. The flow editor's step sheet gives its fields, chip groups and footer buttons a 12 dp gap instead of packing them, and a test fails when a flow form packs its controls tighter than that (#284, ZHA-9150, ZHA-9204).
+
+### Known gaps
+
+- Locking from a lock card has not run on a phone with an approver account; the phone's account is not an approver of the test flow, so the card named the approvers and offered only Not now (#284, ZHA-9150).
+
+### Fixed
+
+- The Import button of an import card shared its test id with the list of source files above it, so a tap that looked up the button by id landed on the list and nothing reached the server. The list has its own id now (#284, ZHA-9150).
+
 ## 0.29.2 - 2026-12-04
 
 ### Added

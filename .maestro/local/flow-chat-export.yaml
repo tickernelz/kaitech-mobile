@@ -1,0 +1,28 @@
+appId: io.kaitech.mobile
+name: Flow card in the Coworker chat - the export card shares its A3 PDF
+tags:
+  - local
+onFlowStart:
+  - runFlow: ../shared/orientation.yaml
+---
+- runFlow: flow-chat-ask.yaml
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-share
+    direction: UP
+    timeout: 20000
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: flow-card-card-[0-9]+-share
+    direction: DOWN
+    timeout: 60000
+- takeScreenshot: c8-export-card
+- tapOn:
+    id: flow-card-card-[0-9]+-share
+- extendedWaitUntil:
+    notVisible:
+      id: flow-card-card-[0-9]+-share
+    timeout: 30000
+- takeScreenshot: c9-share-sheet
+- back
