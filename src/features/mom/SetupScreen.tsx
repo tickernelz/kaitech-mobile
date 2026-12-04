@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
@@ -74,6 +74,8 @@ export function SetupScreen() {
   const [busy, setBusy] = useState(false);
   const [lark, setLark] = useState<string | null>(null);
   const errorText = useErrorText();
+  const params = useLocalSearchParams<{ start?: string }>();
+  const autoPicked = useRef(false);
 
   const meetings = (options.data?.meetings ?? []).filter((meeting) => !meeting.signed);
   const chosen = mode === 'held' ? meetings.find((meeting) => meeting.id === meetingId) ?? null : null;
@@ -118,6 +120,13 @@ export function SetupScreen() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (params.start !== 'file' || autoPicked.current || !current || busy) return;
+    autoPicked.current = true;
+    void pick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.start, current, busy]);
 
   const sendLark = async () => {
     if (!active || !current || lark === null) return;

@@ -38,6 +38,11 @@ import { refreshStarred } from '../starred';
 import { StarredSheet } from './thread/ListSheets';
 import { TicketsSheet } from './coworker/Tickets';
 import { ChatShortcuts } from './ChatShortcuts';
+import { useLastProgramme } from '../../discovery/store';
+import type { Programme } from '../../discovery/api';
+import { peek } from '../../../api/resource';
+import { useCan } from '../../../auth/useAccess';
+import { useSession } from '../../../auth/session';
 import { chatRow } from './chatRow';
 import { ChipRow, FilterChip } from '../../../ui/Chips';
 import { StateView } from '../../../ui/Blocks';
@@ -239,6 +244,11 @@ export function ConversationList({
   const [inTickets, setInTickets] = useState(false);
   const starred = useChat((state) => state.starred);
   const accountId = useChat((state) => state.accountId);
+  const team = useCan('team');
+  const active = useSession().active;
+  const cachedProgrammes = team && active ? peek<Programme[]>(active, 'discovery.programmes') : undefined;
+  const lastProgramme = useLastProgramme(accountId ?? null);
+  const coworkerProgramme = cachedProgrammes?.find((row) => row.id === lastProgramme)?.id ?? cachedProgrammes?.[0]?.id ?? null;
   useEffect(() => {
     if (accountId) void refreshStarred();
   }, [accountId]);
@@ -269,6 +279,15 @@ export function ConversationList({
       : null,
     filter === 'all' && hasFeature(features, 'agents')
       ? { key: 'tickets', icon: 'ticket' as const, label: t('tickets.title'), onPress: () => setInTickets(true), testID: 'chat-tickets-open' }
+      : null,
+    filter === 'all' && !archive && coworkerProgramme
+      ? {
+          key: 'coworker',
+          icon: 'sparkle' as const,
+          label: t('translation:discovery.home.askShort'),
+          onPress: () => router.push({ pathname: '/program/[id]/coworker', params: { id: String(coworkerProgramme) } }),
+          testID: 'chat-coworker-open',
+        }
       : null,
   ].filter((cell) => cell !== null);
 

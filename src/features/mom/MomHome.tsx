@@ -17,18 +17,19 @@ import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
-import { space, useTheme } from '../../theme';
+import { radius, space, stroke, useTheme } from '../../theme';
 import { useArrival } from '../../theme/motion';
 import { Appear } from '../../ui/Appear';
 import { Button } from '../../ui/Button';
-import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
-import { StateView } from '../../ui/Blocks';
+import { Segmented, StateView } from '../../ui/Blocks';
+import { ChoiceSheet } from '../../ui/ChoiceSheet';
+import { Icon } from '../../ui/icons';
+import { Pressable } from '../../ui/Pressable';
 import { board, boardPageSize, type Board } from './api';
 import { MeetingView } from './MeetingView';
-import { useCurrentProgramme } from '../discovery/Home';
-import { Line, MeetingChip, MeetingStatusIcon, needsAction, RecordingCard, SmallButton, UploadCard, useMomFormat, useStatusLabel } from './parts';
+import { MeetingChip, MeetingStatusIcon, RecordingCard, SmallButton, UploadCard, needsAction, finalOf, statusTone, useMomFormat, useStatusLabel } from './parts';
 import { RecorderBar } from './RecorderScreen';
 import { RemoveRecording } from './RemoveRecording';
 import { RowActions } from '../../ui/RowActions';
@@ -38,13 +39,12 @@ import { useUploads } from './uploads';
 import { Refresh } from '../../ui/Refresh';
 import { useStaged } from '../../ui/useStaged';
 
+type Stage = 'all' | 'draft' | 'final';
+
 export function MomHome() {
   const { t } = useTranslation();
-  const { t: tChat } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
-  const format = useMomFormat();
-  const { current } = useCurrentProgramme();
   const { active } = useSession();
   const { windowClass } = useWindowClass();
   const expanded = windowClass === 'expanded';
@@ -53,10 +53,14 @@ export function MomHome() {
   const [limit, setLimit] = useState(boardPageSize);
   const [selection, setSelection] = useState<{ account: string; meeting: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [stage, setStage] = useState<Stage>('all');
+  const [programmeId, setProgrammeId] = useState('all');
   const momAdmin = useCan('mom.admin');
   const [removing, setRemoving] = useState<{ meeting: number; title: string } | null>(null);
   const selected = selection && selection.account === active?.id ? selection.meeting : null;
-  const meetings = useResource(`mom.board.${limit}`, (account) => board(account, limit), undefined, limit === boardPageSize);
+  const meetings = useResource(`mom.board.${programmeId === 'all' ? 0 : programmeId}.${limit}`, (account) => board(account, limit, programmeId === 'all' ? 0 : Number(programmeId)), undefined, limit === boardPageSize);
+  const programmes = { data: meetings.data?.programmes };
   const uploads = useUploads(active?.id ?? null);
   const recording = useRecording();
   const ownRecording = recording && recording.account === active?.id ? recording : null;
@@ -81,19 +85,41 @@ export function MomHome() {
   const remove = useCallback((meeting: number, title: string) => setRemoving({ meeting, title }), []);
 
   const rows = meetings.data?.meetings ?? [];
+  const review = rows.filter(needsAction);
+  const drafts = rows.filter((row) => !needsAction(row) && !finalOf(row));
+  const finals = rows.filter((row) => !!finalOf(row));
+  const sections: { key: string; title: string; rows: Board['meetings'] }[] =
+    stage === 'all'
+      ? [
+          { key: 'review', title: t('mom.stageReview'), rows: review },
+          { key: 'draft', title: t('mom.stageDraft'), rows: drafts },
+          { key: 'final', title: t('mom.stageFinal'), rows: finals },
+        ].filter((one) => one.rows.length)
+      : stage === 'draft'
+        ? [{ key: 'draft', title: t('mom.stageDraft'), rows: [...review, ...drafts] }]
+        : [{ key: 'final', title: t('mom.stageFinal'), rows: finals }];
+  const ordered = sections.flatMap((one) => one.rows);
   const [shownOnce, setShownOnce] = useState(false);
   useFocusEffect(useCallback(() => setShownOnce(true), []));
-  const staged = useStaged(shownOnce ? rows.length : Math.min(rows.length, firstRows), firstRows, laterRows);
-  const days = groupByDay(rows.slice(0, staged));
+  const staged = useStaged(shownOnce ? ordered.length : Math.min(ordered.length, firstRows), firstRows, laterRows);
+  const visible = new Set(ordered.slice(0, staged));
+  const visibleSections = sections
+    .map((one) => ({ ...one, total: one.rows.length, rows: one.rows.filter((row) => visible.has(row)) }))
+    .filter((one) => one.rows.length);
   const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
   const connection = useConnection({ shown: rows.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
-  const dayTitle = (day: string) => {
-    if (day === localDay(0)) return tChat('time.today');
-    if (day === localDay(-1)) return tChat('time.yesterday');
-    return format.day(day);
-  };
+  const programmeName = programmeId === 'all' ? t('mom.allProgrammes') : programmes?.data?.find((row) => String(row.id) === programmeId)?.name ?? t('mom.allProgrammes');
   const menu = <IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="mom-menu" />;
+  const picker = (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('mom.pickProgramme')} onPress={() => setPickerOpen(true)} testID="mom-programme" style={({ pressed }) => [styles.picker, pressed && { backgroundColor: colors.surface2 }]}>
+      <View style={[styles.pickerDot, { backgroundColor: colors.selectInk }]} />
+      <Text variant="label" numberOfLines={1} style={styles.pickerName}>
+        {programmeName}
+      </Text>
+      <Icon name="chevronDown" size={16} color={colors.inkSoft} />
+    </Pressable>
+  );
   const list = (
     <View style={styles.fill}>
       <TopAppBar
@@ -101,10 +127,22 @@ export function MomHome() {
         navigation={<BackButton fallback="/work" />}
         actions={
           <>
+            {picker}
             {menu}
             <HeaderActions />
           </>
         }
+      />
+      <Segmented
+        options={[
+          { value: 'all', label: t('mom.stageAll') },
+          { value: 'draft', label: t('mom.stageDraft') },
+          { value: 'final', label: t('mom.stageFinal') },
+        ]}
+        value={stage}
+        onChange={setStage}
+        inset={space.lg}
+        testID="mom-stage"
       />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
@@ -123,12 +161,22 @@ export function MomHome() {
         ))}
         {rows.length ? (
           <Appear animate={arrive} style={styles.stack}>
-            {days.map(([day, group]) => (
-              <Section key={day} title={dayTitle(day)}>
-                {group.map((row) => (
-                  <MeetingLine key={row.id} row={row} currentProgramme={current?.id ?? null} selected={expanded ? selected === row.id : undefined} onOpen={open} onRemove={remove} />
-                ))}
-              </Section>
+            {visibleSections.map((section) => (
+              <View key={section.key}>
+                <View style={styles.sectionHead}>
+                  <Text variant="headline" accessibilityRole="header">
+                    {section.title}
+                  </Text>
+                  <Text variant="footnote" tone="inkSoft">
+                    {section.total}
+                  </Text>
+                </View>
+                <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                  {section.rows.map((row) => (
+                    <MeetingLine key={row.id} row={row} hideProgramme={programmeId !== 'all'} selected={expanded ? selected === row.id : undefined} onOpen={open} onRemove={remove} />
+                  ))}
+                </View>
+              </View>
             ))}
           </Appear>
         ) : (
@@ -145,6 +193,19 @@ export function MomHome() {
           <SmallButton label={t('mom.more')} onPress={() => setLimit((count) => count + boardPageSize)} testID="mom-more" />
         ) : null}
       </ScrollView>
+      {pickerOpen ? (
+        <ChoiceSheet
+          title={t('mom.pickProgramme')}
+          options={[{ value: 'all', label: t('mom.allProgrammes') }, ...(programmes?.data ?? []).map((row) => ({ value: String(row.id), label: row.name }))]}
+          value={programmeId}
+          onPick={(next) => {
+            setProgrammeId(next);
+            setPickerOpen(false);
+          }}
+          onClose={() => setPickerOpen(false)}
+          testID="mom-programme-sheet"
+        />
+      ) : null}
     </View>
   );
 
@@ -218,23 +279,26 @@ export function MomHome() {
 
 const MeetingLine = memo(function MeetingLine({
   row,
-  currentProgramme,
+  hideProgramme,
   selected,
   onOpen,
   onRemove,
 }: {
   row: Board['meetings'][number];
-  currentProgramme: number | null;
+  hideProgramme: boolean;
   selected: boolean | undefined;
   onOpen: (meeting: number) => void;
   onRemove: (meeting: number, title: string) => void;
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const format = useMomFormat();
   const statusLabel = useStatusLabel();
-  const programme = row.programme.id === currentProgramme ? undefined : row.programme.name;
+  const tone = statusTone(row);
+  const band = tone === 'ok' ? colors.okBand : tone === 'warn' ? colors.warnBand : tone === 'danger' ? colors.dangerBand : tone === 'info' ? colors.infoBand : colors.surface2;
   const status = statusLabel(row);
-  const summary = [row.name, `${format.day(row.day)} · ${row.programme.name}`, status].filter(Boolean).join('\n');
+  const meta = [format.day(row.day), hideProgramme ? '' : row.programme.name].filter(Boolean).join(' · ');
+  const summary = [row.name, meta, status].filter(Boolean).join('\n');
   return (
     <RowActions
       title={row.name}
@@ -250,18 +314,30 @@ const MeetingLine = memo(function MeetingLine({
       end={row.recordings ? ['remove', 'more'] : ['more']}
       testID={`meeting-${row.id}`}>
       {(bind) => (
-        <Line
-          bind={bind}
-          icon={row.generatedAt ? 'minutes' : 'wave'}
-          title={row.name}
-          detail={programme}
-          trailing={needsAction(row) ? <MeetingChip row={row} /> : undefined}
-          end={needsAction(row) ? undefined : <MeetingStatusIcon row={row} />}
-          label={[row.name, programme, status].filter(Boolean).join(', ')}
-          selected={selected}
+        <Pressable
+          {...bind}
+          accessibilityRole="button"
+          accessibilityLabel={[row.name, status, meta].filter(Boolean).join(', ')}
+          accessibilityState={selected === undefined ? undefined : { selected }}
           onPress={() => onOpen(row.id)}
+          android_ripple={{ color: colors.select }}
           testID={`meeting-${row.id}`}
-        />
+          style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}>
+          <View style={[styles.tile, { backgroundColor: band }]}>
+            <MeetingStatusIcon row={row} />
+          </View>
+          <View style={styles.rowText}>
+            <Text variant="callout" style={styles.strong} numberOfLines={2}>
+              {row.name}
+            </Text>
+            <View style={styles.rowMeta}>
+              <MeetingChip row={row} />
+              <Text variant="footnote" tone="inkSoft" numberOfLines={1} style={styles.flex}>
+                {meta}
+              </Text>
+            </View>
+          </View>
+        </Pressable>
       )}
     </RowActions>
   );
@@ -270,27 +346,21 @@ const MeetingLine = memo(function MeetingLine({
 const firstRows = 10;
 const laterRows = 5;
 
-function localDay(offset: number): string {
-  const at = new Date();
-  at.setDate(at.getDate() + offset);
-  const two = (value: number) => String(value).padStart(2, '0');
-  return `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
-}
-
-function groupByDay<T extends { day: string }>(rows: T[]): [string, T[]][] {
-  const groups = new Map<string, T[]>();
-  for (const row of rows) {
-    const group = groups.get(row.day);
-    if (group) group.push(row);
-    else groups.set(row.day, [row]);
-  }
-  return [...groups];
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
   centerText: { textAlign: 'center', maxWidth: readableWidth },
   content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  stack: { gap: space.lg },
+  stack: { gap: space.xl },
+  picker: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.pill, maxWidth: 170 },
+  pickerDot: { width: 6, height: 6, borderRadius: radius.pill },
+  pickerName: { flexShrink: 1 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, paddingBottom: space.sm },
+  group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 72, paddingHorizontal: space.lg, paddingVertical: space.md },
+  tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  rowText: { flex: 1, gap: space.xs },
+  rowMeta: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  flex: { flex: 1 },
+  strong: { fontWeight: '600' },
 });

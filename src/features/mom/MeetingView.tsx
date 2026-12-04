@@ -8,7 +8,9 @@ import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
+import { TopAppBar } from '../../ui/AppBar';
 import { PushHeader } from '../../ui/PushHeader';
+import { BackButton } from '../../ui/BackButton';
 import { Card, Chip, Segmented, StateView } from '../../ui/Blocks';
 import { minutesDetail, secondsOf, transcript, type Detail, type Item } from './api';
 import { FinalPanel } from './FinalPanel';
@@ -114,33 +116,58 @@ function Items({ items: all, team, onPlay }: { items: Item[]; team: boolean; onP
       <Banner text={hearable ? `${t('mom.detail.unverified')} ${t('mom.detail.tapToHear')}` : t('mom.detail.unverified')} />
       <ItemFilters items={all} filter={filter} type={type} onFilter={setFilter} onType={setType} />
       {items.length ? null : <StateView empty={{ title: t('mom.itemFilters.none'), icon: 'filter' }} testID="meeting-items-filtered" />}
-      {items.map((item) => {
-        const seconds = secondsOf(item.at ?? '');
-        const playable = onPlay && seconds !== null;
-        return (
-          <Pressable
-            key={item.id}
-            accessibilityRole={playable ? 'button' : undefined}
-            accessibilityHint={playable ? t('mom.detail.playFrom', { time: item.at }) : undefined}
-            disabled={!playable}
-            onPress={() => playable && onPlay(seconds)}
-            testID={`item-${item.id}`}
-            style={({ pressed }) => [styles.item, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line }]}>
-            <View style={styles.rowWrap}>
-              <Chip tone="select" label={item.typeLabel || item.type} />
-              {item.statusLabel ? <Chip label={item.statusLabel} /> : null}
-            </View>
-            <Text variant="callout" style={styles.strong}>
-              {item.title}
-            </Text>
-            {item.description ? <Text variant="callout">{item.description}</Text> : null}
-            <Text variant="footnote" tone="inkSoft">
-              {[item.speaker, item.at].filter(Boolean).join(' · ')}
-            </Text>
-            <ItemExtra item={item} team={team} />
-          </Pressable>
-        );
-      })}
+      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        {items.map((item, index) => {
+          const seconds = secondsOf(item.at ?? '');
+          const playable = onPlay && seconds !== null;
+          const initial = item.speaker?.trim().charAt(0).toUpperCase();
+          return (
+            <Pressable
+              key={item.id}
+              accessibilityRole={playable ? 'button' : undefined}
+              accessibilityHint={playable ? t('mom.detail.playFrom', { time: item.at }) : undefined}
+              disabled={!playable}
+              onPress={() => playable && onPlay(seconds)}
+              testID={`item-${item.id}`}
+              android_ripple={{ color: colors.select }}
+              style={({ pressed }) => [styles.entry, pressed && { backgroundColor: colors.surface2 }]}>
+              <View style={[styles.number, { backgroundColor: colors.surface2 }]}>
+                <Text variant="label" tone="inkSoft">
+                  {index + 1}
+                </Text>
+              </View>
+              <View style={styles.entryText}>
+                <Text variant="callout" style={styles.strong}>
+                  {item.title}
+                </Text>
+                {item.description ? <Text variant="callout">{item.description}</Text> : null}
+                {item.quote ? (
+                  <View style={[styles.quote, { backgroundColor: colors.surface2 }]}>
+                    <Text variant="footnote" tone="inkSoft" selectable>
+                      {item.quote}
+                    </Text>
+                  </View>
+                ) : null}
+                <View style={styles.rowWrap}>
+                  {initial ? (
+                    <View style={[styles.avatar, { backgroundColor: colors.select }]}>
+                      <Text variant="label" tone="selectInk">
+                        {initial}
+                      </Text>
+                    </View>
+                  ) : null}
+                  <Text variant="footnote" tone="inkSoft">
+                    {[item.speaker, item.at].filter(Boolean).join(' · ')}
+                  </Text>
+                  {item.statusLabel ? <Chip label={item.statusLabel} /> : null}
+                  <Chip tone="select" label={item.typeLabel || item.type} />
+                </View>
+                <ItemExtra item={item} team={team} />
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
     </>
   );
 }
@@ -235,12 +262,22 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
   ];
   const top = (
     <>
-      <PushHeader
-        title={data.meeting}
-        subtitle={t('mom.meetingLine', { day: format.day(data.day), programme: data.programme })}
-        back={back}
+      <TopAppBar
+        title={t('work.mom')}
+        navigation={back ? <BackButton fallback="/work" /> : undefined}
         actions={<MeetingMenu meeting={meeting} />}
       />
+      <View style={styles.head}>
+        <View style={styles.headRow}>
+          <Text variant="title" style={styles.flex} numberOfLines={2} accessibilityRole="header">
+            {data.meeting}
+          </Text>
+          <MeetingChip row={data} />
+        </View>
+        <Text variant="footnote" tone="inkSoft">
+          {t('mom.meetingLine', { day: format.day(data.day), programme: data.programme })}
+        </Text>
+      </View>
       <View style={styles.tabs}>
         <Segmented options={tabs} value={tab} onChange={setTab} inset={space.lg} testID="meeting-tab" />
         {recordings.length > 1 && (tab === 'transcript' || tab === 'notes') ? (
@@ -312,7 +349,14 @@ const styles = StyleSheet.create({
   entry: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, alignItems: 'flex-start' },
   entryText: { flex: 1, gap: space.xs },
   badge: { minWidth: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  head: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.xs, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
+  group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
+  number: { minWidth: 24, height: 24, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs, marginTop: space.xs },
+  quote: { borderRadius: radius.md, padding: space.md },
+  avatar: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   item: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.xs },
-  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   segment: { flexDirection: 'row', gap: space.md, paddingVertical: space.sm, borderRadius: radius.md },
 });

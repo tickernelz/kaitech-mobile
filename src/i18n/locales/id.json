@@ -757,7 +757,8 @@
       "count": "Total {{count}}",
       "search": "Cari",
       "none": "Belum ada isi",
-      "untitled": "Tanpa judul"
+      "untitled": "Tanpa judul",
+      "safeClose": "Aman ditutup. Unggahan lanjut di latar belakang."
     },
     "recordingMenu": {
       "groupOne": "Rekaman",
@@ -1388,6 +1389,26 @@
       "confirm": "Hapus permanen",
       "keep": "Simpan saja",
       "gone": "Rekaman ini sudah tidak ada."
+    },
+    "stageAll": "Semua",
+    "stageDraft": "Draf",
+    "stageFinal": "Resmi",
+    "stageReview": "Perlu ditinjau",
+    "allProgrammes": "Semua program",
+    "pickProgramme": "Pilih program",
+    "compare": {
+      "title": "Banding versi",
+      "titleVersion": "Perubahan versi {{version}}",
+      "none": "Belum ada perubahan untuk dibandingkan.",
+      "change": "Perubahan {{index}}",
+      "line": "butir {{index}}",
+      "before": "Versi sekarang",
+      "after": "Versi usulan",
+      "removed": "(dihapus)",
+      "note": "Catatan Anda",
+      "again": "Buang dan revisi lagi",
+      "apply": "Pakai versi ini",
+      "open": "Banding versi"
     }
   },
   "appearance": {
@@ -2113,6 +2134,21 @@
     "programmes": "Program",
     "record": "Rekam",
     "mom": "MoM",
-    "discovery": "Discovery"
+    "discovery": "Discovery",
+    "recordings": "Rekaman",
+    "filesAndData": "Berkas dan data",
+    "documents": "Dokumen"
+  },
+  "reader": {
+    "documents": "Dokumen",
+    "document": "Dokumen",
+    "count": "{{n}} dokumen",
+    "search": "Cari dokumen",
+    "noDocuments": "Belum ada dokumen di program ini",
+    "more": "Tampilkan lagi",
+    "changed": "diubah {{when}}",
+    "emptyBody": "Dokumen ini belum berisi teks.",
+    "draftNote": "Draf. Belum diputuskan final.",
+    "editOnWeb": "Buka edit di web"
   }
 }

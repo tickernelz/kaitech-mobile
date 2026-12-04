@@ -757,7 +757,8 @@
       "count": "{{count}} in total",
       "search": "Search",
       "none": "Nothing here yet",
-      "untitled": "Untitled"
+      "untitled": "Untitled",
+      "safeClose": "Safe to close. Uploads carry on in the background."
     },
     "recordingMenu": {
       "groupOne": "Recording",
@@ -1388,6 +1389,26 @@
       "confirm": "Remove for good",
       "keep": "Keep it",
       "gone": "This recording is no longer here."
+    },
+    "stageAll": "All",
+    "stageDraft": "Draft",
+    "stageFinal": "Official",
+    "stageReview": "Needs review",
+    "allProgrammes": "All programmes",
+    "pickProgramme": "Pick a programme",
+    "compare": {
+      "title": "Compare versions",
+      "titleVersion": "Changes in version {{version}}",
+      "none": "No change is waiting to be compared.",
+      "change": "Change {{index}}",
+      "line": "item {{index}}",
+      "before": "Current version",
+      "after": "Proposed version",
+      "removed": "(removed)",
+      "note": "Your note",
+      "again": "Discard and revise",
+      "apply": "Use this version",
+      "open": "Compare versions"
     }
   },
   "appearance": {
@@ -2113,6 +2134,21 @@
     "programmes": "Programmes",
     "record": "Record",
     "mom": "MoM",
-    "discovery": "Discovery"
+    "discovery": "Discovery",
+    "recordings": "Recordings",
+    "filesAndData": "Files and data",
+    "documents": "Documents"
+  },
+  "reader": {
+    "documents": "Documents",
+    "document": "Document",
+    "count": "{{n}} documents",
+    "search": "Search documents",
+    "noDocuments": "No documents in this programme yet",
+    "more": "Show more",
+    "changed": "changed {{when}}",
+    "emptyBody": "This document has no text yet.",
+    "draftNote": "Draft. Not decided final yet.",
+    "editOnWeb": "Edit on the web"
   }
 }

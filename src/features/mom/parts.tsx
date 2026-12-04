@@ -66,7 +66,7 @@ const chipTones: Record<string, ChipTone> = { generated: 'info', generating: 'se
 
 type StatusRow = Pick<MeetingRow, 'chip' | 'chipLabel'> & { final?: { state: string; status: string } };
 
-function finalOf(row: StatusRow) {
+export function finalOf(row: StatusRow) {
   return row.final && row.final.state !== 'draft' ? row.final : null;
 }
 
@@ -93,6 +93,12 @@ const chipIcons: Record<string, [IconName, keyof Colors]> = {
   generated: ['check', 'okInk'],
   locked: ['check', 'okInk'],
 };
+
+export function statusTone(row: StatusRow): ChipTone {
+  const final = finalOf(row);
+  if (final) return finalTones[final.state] ?? 'neutral';
+  return chipTones[row.chip] ?? 'neutral';
+}
 
 export function needsAction(row: StatusRow): boolean {
   return !finalOf(row) && (row.chip === 'failed' || row.chip === 'stale');
