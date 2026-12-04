@@ -5,7 +5,7 @@ import { AppError } from '../../auth/errors';
 import { useSession } from '../../auth/session';
 import { onRealtimeNotifications, subscribeRealtimeChannel } from '../chat/chat';
 import { mayEdit, type FlowDoc } from './model';
-import { applyLocal, invert, remapLink, restoredLinks, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
+import { applyLocal, invert, remapLane, remapLink, restoredLanes, restoredLinks, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
 import { document as fetchDocument, save } from './api';
 
 export function useFlowDoc(id: number | null): Resource<FlowDoc> {
@@ -83,17 +83,40 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
   const undone = useRef<Invertible[]>([]);
   const redone = useRef<Invertible[]>([]);
   const latest = useRef(doc);
+  const known = useRef<FlowDoc | null>(null);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     latest.current = doc;
   }, [doc]);
+
+  const newest = useCallback((): FlowDoc | null => {
+    const shown = latest.current;
+    const saved = known.current;
+    if (!shown) return null;
+    return saved && saved.flow.id === shown.flow.id && saved.flow.version > shown.flow.version ? saved : shown;
+  }, []);
+
+  const queued = useCallback(<T,>(job: () => Promise<T>): Promise<T> => {
+    const next = chain.current.then(job, job);
+    chain.current = next.catch(() => undefined);
+    return next;
+  }, []);
+
+  const keep = useCallback(
+    (next: FlowDoc) => {
+      known.current = next;
+      if (key) update(key, () => next);
+    },
+    [key],
+  );
 
   const settle = useCallback(() => {
     setCounts({ undo: undone.current.length, redo: redone.current.length });
   }, []);
 
   const apply = useCallback(
-    async (ops: Op[], label: string) => {
-      const current = latest.current;
+    (ops: Op[], label: string) => queued(async () => {
+      const current = newest();
       if (!active || !current || !key || ops.length === 0) return null;
       if (!mayEdit(current)) {
         setNotice('locked');
@@ -110,7 +133,7 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
       try {
         const answer = await save(active, current.flow.id, current.flow.version, ops);
         if (answer.kind === 'ok') {
-          update(key, () => answer.answer.doc);
+          keep(answer.answer.doc);
           undone.current.push(invert(current, ops, answer.answer.applied, label));
           redone.current = [];
           setConflicts(answer.answer.conflicts);
@@ -118,7 +141,7 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
           return answer.answer;
         }
         if (answer.kind === 'conflict') {
-          update(key, () => answer.answer.doc);
+          keep(answer.answer.doc);
           setConflicts(answer.answer.conflicts);
           setNotice('conflict');
           return null;
@@ -134,13 +157,13 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
       } finally {
         setBusy(false);
       }
-    },
-    [active, key, online, refresh, settle],
+    }),
+    [active, key, online, refresh, settle, queued, newest, keep],
   );
 
   const replay = useCallback(
-    async (from: RefObject<Invertible[]>, to: RefObject<Invertible[]>) => {
-      const current = latest.current;
+    (from: RefObject<Invertible[]>, to: RefObject<Invertible[]>) => queued(async () => {
+      const current = newest();
       const entry = from.current[from.current.length - 1];
       if (!active || !current || !key || !entry || entry.inverse.length === 0) return;
       if (!online || !networkOnline()) {
@@ -154,16 +177,20 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
         if (answer.kind !== 'ok') {
           setNotice(answer.kind === 'conflict' ? 'conflict' : answer.kind === 'locked' ? 'locked' : 'stale');
           if (answer.kind === 'conflict') {
-            update(key, () => answer.answer.doc);
+            keep(answer.answer.doc);
             setConflicts(answer.answer.conflicts);
           }
           return;
         }
-        update(key, () => answer.answer.doc);
+        keep(answer.answer.doc);
         from.current.pop();
         for (const [old, made] of restoredLinks(entry.inverse, answer.answer.applied)) {
           undone.current = remapLink(undone.current, old, made);
           redone.current = remapLink(redone.current, old, made);
+        }
+        for (const [old, made] of restoredLanes(entry.inverse, answer.answer.applied)) {
+          undone.current = remapLane(undone.current, old, made);
+          redone.current = remapLane(redone.current, old, made);
         }
         to.current.push(invert(current, entry.inverse, answer.answer.applied, entry.label));
         settle();
@@ -172,8 +199,8 @@ export function useFlowEditor(doc: FlowDoc | null, key: string | null, refresh: 
       } finally {
         setBusy(false);
       }
-    },
-    [active, key, online, settle],
+    }),
+    [active, key, online, settle, queued, newest, keep],
   );
 
   const undo = useCallback(() => replay(undone, redone), [replay]);
