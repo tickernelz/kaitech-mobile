@@ -5,9 +5,14 @@ import { onAccountForgotten } from '../../auth/session';
 export type TasksMode = 'tasks' | 'tickets';
 
 const listeners = new Set<() => void>();
+const modes = new Map<string, TasksMode>();
 
 function key(account: string) {
   return `tasks.mode.${account}`;
+}
+
+function notify() {
+  listeners.forEach((listener) => listener());
 }
 
 function subscribe(listener: () => void) {
@@ -18,13 +23,19 @@ function subscribe(listener: () => void) {
 }
 
 export function tasksMode(account: string): TasksMode {
-  return Storage.getItemSync(key(account)) === 'tickets' ? 'tickets' : 'tasks';
+  let mode = modes.get(account);
+  if (mode === undefined) {
+    mode = Storage.getItemSync(key(account)) === 'tickets' ? 'tickets' : 'tasks';
+    modes.set(account, mode);
+  }
+  return mode;
 }
 
 export function setTasksMode(account: string, mode: TasksMode) {
   if (tasksMode(account) === mode) return;
+  modes.set(account, mode);
   Storage.setItemSync(key(account), mode);
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 export function useTasksMode(account: string | null): TasksMode {
@@ -32,6 +43,7 @@ export function useTasksMode(account: string | null): TasksMode {
 }
 
 onAccountForgotten((account) => {
+  modes.delete(account);
   Storage.removeItemSync(key(account));
-  listeners.forEach((listener) => listener());
+  notify();
 });

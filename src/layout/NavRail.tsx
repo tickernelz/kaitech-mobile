@@ -12,11 +12,11 @@ import { Pressable } from '../ui/Pressable';
 import { Text } from '../ui/Text';
 import { useAccess } from '../auth/useAccess';
 import { TabBadge } from './TabBadge';
-import { badgeText, tabIcons, tabSpoken, tabsFor, type TabName } from './tabs';
+import { badgeText, tabIcons, tabSpoken, tabsFor, type TabCount, type TabName } from './tabs';
 import { useTab } from './useTab';
 import { useTabCounts } from './useTabCounts';
 
-function RailItem({ name, count }: { name: TabName; count: number }) {
+function RailItem({ name, count }: { name: TabName; count: TabCount }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { focused, open } = useTab(name);

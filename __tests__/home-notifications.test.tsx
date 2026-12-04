@@ -139,6 +139,13 @@ describe('Beranda', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/notifications');
   });
 
+  test('a full first inbox page reads as at least that many unread', async () => {
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockData['notifications.inbox'] = { items: Array.from({ length: 30 }, (_, index) => ({ id: index + 1 })), more: true };
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-notifications').props.accessibilityLabel).toBe('Notifications, at least 30 unread');
+  });
+
   test('today’s meeting row records with one tap', async () => {
     mockData['activity.odoo'] = { activities: [], groups: [], meetings: [{ id: 3, name: 'Rapat Gap Sales', start: '2026-12-04 03:00:00', allDay: false }], truncated: false };
     await render(framed(<TeamHome />));

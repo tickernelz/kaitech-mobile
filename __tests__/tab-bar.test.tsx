@@ -8,6 +8,7 @@ const mockSelection = jest.fn(async () => undefined);
 let mockFocused = 'index';
 let mockPending = 0;
 let mockWaiting = 0;
+let mockMore = false;
 let mockWindow: 'compact' | 'medium' | 'expanded' = 'compact';
 let mockKeyboard = false;
 let mockReduceMotion = false;
@@ -53,7 +54,7 @@ jest.mock('expo-haptics', () => ({ selectionAsync: () => mockSelection(), perfor
 jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: mockKeyboard, height: 0 }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => mockPending }));
-jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => mockWaiting }));
+jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: mockWaiting, more: mockMore }) }));
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow }) }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduceMotion }));
 jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => mockSeeThrough, useSurface: () => 'solid' }));
@@ -85,6 +86,7 @@ beforeEach(() => {
   mockFocused = 'index';
   mockPending = 0;
   mockWaiting = 0;
+  mockMore = false;
   mockWindow = 'compact';
   mockKeyboard = false;
   mockReduceMotion = false;
@@ -162,6 +164,15 @@ describe('Kaitech Teduh bottom tab bar', () => {
     expect(screen.getByText('99+', hidden)).toBeTruthy();
     expect(screen.getByTestId('tab-button-tasks').props.accessibilityLabel).toMatch(/150/);
     expect(flat('tab-badge-tasks')).toMatchObject({ backgroundColor: colors.dangerInk });
+  });
+
+  test('when the first page of waiting tickets is full the badge and the spoken count say at least that many', async () => {
+    mockPending = 2;
+    mockWaiting = 50;
+    mockMore = true;
+    await render(tree());
+    expect(screen.getByText('52+', hidden)).toBeTruthy();
+    expect(screen.getByTestId('tab-button-tasks').props.accessibilityLabel).toBe('Tasks, at least 52 late or waiting on you');
   });
 
   test('while the keyboard is up the bar slides away and takes no touches', async () => {

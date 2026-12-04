@@ -61,6 +61,7 @@ export function TeamHome() {
   const meetings = activities.data?.meetings ?? [];
   const daily = discovery.data ? offersDaily(discovery.data.daily) : null;
   const unread = notices.data?.items.length ?? 0;
+  const unreadMore = !!notices.data?.more;
   const loaded = discovery.data !== undefined || activities.data !== undefined;
   const failedAll = !loaded && (discovery.error !== undefined || activities.error !== undefined);
   const connection = useConnection({ shown: loaded, failed: loaded && (discovery.error !== undefined || activities.error !== undefined), refresh: () => void refresh() });
@@ -114,7 +115,7 @@ export function TeamHome() {
 
   const bell = (
     <View>
-      <IconButton icon="bell" label={unread ? t('notices.openUnread', { count: unread }) : t('notices.open')} onPress={() => router.push('/notifications')} testID="home-notifications" />
+      <IconButton icon="bell" label={unread ? t(unreadMore ? 'notices.openUnreadMore' : 'notices.openUnread', { count: unread }) : t('notices.open')} onPress={() => router.push('/notifications')} testID="home-notifications" />
       {unread ? <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.danger, borderColor: colors.canvas }]} testID="home-notifications-dot" /> : null}
     </View>
   );

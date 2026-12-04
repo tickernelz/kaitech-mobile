@@ -5,6 +5,7 @@ import { SectionList, StyleSheet, View } from 'react-native';
 import { useConnection } from '../../api/network';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
+import { useCan } from '../../auth/useAccess';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
@@ -37,10 +38,15 @@ export function useTicketPage(scope: Segment, enabled = true) {
   return useResource<TicketPage>(enabled ? ticketsPath(scope) : null, (account) => ticketPage(account, scope), 30_000, true);
 }
 
-export function useWaitingTickets(): number {
+export function useWaitingTickets(): { count: number; more: boolean } {
+  const team = useCan('team');
   const agents = useChat((state) => state.features.on.includes('agents'));
-  const page = useTicketPage('waiting', agents);
-  return page.data?.rows.length ?? 0;
+  const page = useTicketPage('waiting', team && agents);
+  return { count: page.data?.rows.length ?? 0, more: (page.data?.next ?? null) !== null };
+}
+
+export function keepInScope(scope: Segment, rows: TicketRow[], row: TicketRow): TicketRow[] {
+  return scope === 'waiting' && row.state !== 'blocked' ? dropRow(rows, row.id) : patchRow(rows, row);
 }
 
 export function TicketsPane() {
@@ -109,8 +115,10 @@ export function TicketsPane() {
             return;
           }
           const row = rowOf(reading.ticket);
-          for (const path of paths) update<TicketPage | undefined>(path, (current) => (current ? { ...current, rows: patchRow(current.rows, row) } : current));
-          setMore((current) => (current ? { ...current, rows: patchRow(current.rows, row) } : current));
+          segments.forEach((name, index) =>
+            update<TicketPage | undefined>(paths[index], (current) => (current ? { ...current, rows: keepInScope(name, current.rows, row) } : current)),
+          );
+          setMore((current) => (current ? { ...current, rows: keepInScope(current.scope, current.rows, row) } : current));
         });
       }),
     [active, accountId, t],

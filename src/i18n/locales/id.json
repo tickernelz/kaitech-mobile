@@ -2175,7 +2175,9 @@
     "emptyBody": "Tambahkan to-do, atau aktivitas yang dijadwalkan orang lain untuk Anda muncul di sini.",
     "new": "Tugas baru",
     "markDone": "Tandai {{name}} selesai",
-    "done": "{{name}} selesai"
+    "done": "{{name}} selesai",
+    "badgeMore_one": "sedikitnya {{count}} terlambat atau menunggu Anda",
+    "badgeMore_other": "sedikitnya {{count}} terlambat atau menunggu Anda"
   },
   "notices": {
     "title": "Notifikasi",
@@ -2193,6 +2195,8 @@
     "noneTitle": "Semua sudah dibaca",
     "noneBody": "Sebutan, pesan langsung, dan catatan yang Anda ikuti muncul di sini.",
     "noneFiltered": "Tidak ada di sini",
-    "loadingMore": "Memuat notifikasi lama…"
+    "loadingMore": "Memuat notifikasi lama…",
+    "openUnreadMore_one": "Notifikasi, sedikitnya {{count}} belum dibaca",
+    "openUnreadMore_other": "Notifikasi, sedikitnya {{count}} belum dibaca"
   }
 }

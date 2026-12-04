@@ -2175,7 +2175,9 @@
     "emptyBody": "Add a to-do, or the activities others schedule for you show up here.",
     "new": "New task",
     "markDone": "Mark {{name}} done",
-    "done": "{{name}} is done"
+    "done": "{{name}} is done",
+    "badgeMore_one": "at least {{count}} late or waiting on you",
+    "badgeMore_other": "at least {{count}} late or waiting on you"
   },
   "notices": {
     "title": "Notifications",
@@ -2193,6 +2195,8 @@
     "noneTitle": "You are all caught up",
     "noneBody": "Mentions, direct messages and records you follow show up here.",
     "noneFiltered": "Nothing here",
-    "loadingMore": "Loading older notifications…"
+    "loadingMore": "Loading older notifications…",
+    "openUnreadMore_one": "Notifications, at least {{count}} unread",
+    "openUnreadMore_other": "Notifications, at least {{count}} unread"
   }
 }

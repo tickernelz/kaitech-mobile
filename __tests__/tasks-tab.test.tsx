@@ -23,6 +23,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
   getItemSync: (key: string) => mockKv.get(key) ?? null,
   setItemSync: (key: string, value: string) => void mockKv.set(key, value),
   removeItemSync: (key: string) => void mockKv.delete(key),
+  getAllKeysSync: () => [...mockKv.keys()],
 }));
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
@@ -33,10 +34,14 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
+const mockForgotten = new Set<(id: string) => void>();
 jest.mock('../src/auth/session', () => ({
   useSession: () => ({ active: { id: 'u1_a', name: 'Budi Santoso', partnerId: 3, userId: 9, origin: 'https://a.test' } }),
   accountKnown: () => true,
-  onAccountForgotten: () => () => undefined,
+  onAccountForgotten: (listener: (id: string) => void) => {
+    mockForgotten.add(listener);
+    return () => mockForgotten.delete(listener);
+  },
 }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: ({ children }: { children: (bind: object) => unknown }) => children({}) }));
 jest.mock('../src/features/activity/ScheduleSheet', () => ({ ScheduleSheet: () => null }));
@@ -137,6 +142,7 @@ function selected(testID: string): boolean {
 }
 
 beforeEach(() => {
+  mockForgotten.forEach((listener) => listener('u1_a'));
   mockKv.clear();
   mockPush.mockClear();
   mockSetParams.mockClear();
@@ -229,6 +235,26 @@ describe('Tugas and Tiket capsule', () => {
     expect(screen.getByTestId('tasks-whose')).toBeTruthy();
   });
 
+  test('signing out forgets the remembered mode', async () => {
+    const { setTasksMode, tasksMode } = require('../src/features/tasks/mode') as typeof import('../src/features/tasks/mode');
+    setTasksMode('u1_a', 'tickets');
+    mockForgotten.forEach((listener) => listener('u1_a'));
+    expect(mockKv.has('tasks.mode.u1_a')).toBe(false);
+    expect(tasksMode('u1_a')).toBe('tasks');
+  });
+
+  test('the remembered mode is read from storage once per account, not on every render', async () => {
+    mockKv.set('tasks.mode.u1_a', 'tickets');
+    const { tasksMode } = require('../src/features/tasks/mode') as typeof import('../src/features/tasks/mode');
+    const kv = require('expo-sqlite/kv-store') as { getItemSync: (key: string) => string | null };
+    const read = jest.spyOn(kv, 'getItemSync');
+    tasksMode('u9_z');
+    tasksMode('u9_z');
+    tasksMode('u9_z');
+    expect(read.mock.calls.filter(([key]) => key === 'tasks.mode.u9_z')).toHaveLength(1);
+    read.mockRestore();
+  });
+
   test('the Tickets entry in Chat lands on the Tiket mode through the route', async () => {
     mockParams = { mode: 'tickets' };
     await show();
@@ -315,14 +341,32 @@ describe('Tiket mode', () => {
     mockRead.mockResolvedValueOnce({ ticket: fresh });
     await act(async () => mockNoticeListeners.forEach((listener) => listener({ ticketId: 1 })));
     expect(mockRead).toHaveBeenCalledWith('u1_a', 1);
-    const patch = mockUpdate.mock.calls.find(([key]) => key === 'u1_a:tickets.list.waiting')?.[1] as (page: Page) => Page;
-    expect(patch({ rows: rows([ticket(1, 'blocked')]), next: null }).rows[0]).toMatchObject({ id: 1, state: 'progress' });
+    const waitingPatch = mockUpdate.mock.calls.find(([key]) => key === 'u1_a:tickets.list.waiting')?.[1] as (page: Page) => Page;
+    expect(waitingPatch({ rows: rows([ticket(1, 'blocked')]), next: null }).rows).toEqual([]);
+    const minePatch = mockUpdate.mock.calls.find(([key]) => key === 'u1_a:tickets.list.mine')?.[1] as (page: Page) => Page;
+    expect(minePatch({ rows: rows([ticket(1, 'blocked')]), next: null }).rows[0]).toMatchObject({ id: 1, state: 'progress' });
     mockUpdate.mockClear();
     mockRead.mockResolvedValueOnce({ gone: true });
     await act(async () => mockNoticeListeners.forEach((listener) => listener({ ticketId: 1 })));
     const drop = mockUpdate.mock.calls.find(([key]) => key === 'u1_a:tickets.list.waiting')?.[1] as (page: Page) => Page;
     expect(drop({ rows: rows([ticket(1, 'blocked')]), next: null }).rows).toEqual([]);
     expect(mockNotice).toHaveBeenCalledWith('TK-1 is no longer visible to you');
+  });
+});
+
+describe('waiting tickets for the badge', () => {
+  test('reads nothing for an account outside the team, and says when there are more pages', async () => {
+    const { renderHook } = require('@testing-library/react-native') as typeof import('@testing-library/react-native');
+    const access = require('../src/auth/useAccess') as { useCan: (capability: string) => boolean };
+    const { useWaitingTickets } = require('../src/features/tasks/TicketsPane') as typeof import('../src/features/tasks/TicketsPane');
+    mockPages.waiting = { rows: rows([ticket(1, 'blocked')]), next: 1 };
+    const can = jest.spyOn(access, 'useCan').mockReturnValue(false);
+    const portal = await renderHook(() => useWaitingTickets());
+    expect(portal.result.current).toEqual({ count: 0, more: false });
+    can.mockReturnValue(true);
+    const team = await renderHook(() => useWaitingTickets());
+    expect(team.result.current).toEqual({ count: 1, more: true });
+    can.mockRestore();
   });
 });
 

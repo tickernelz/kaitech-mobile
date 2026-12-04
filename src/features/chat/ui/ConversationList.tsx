@@ -323,7 +323,7 @@ export function ConversationList({
         {name === 'unread' && unreadTotal ? (
           <Animated.View entering={chipBadgeIn} style={[styles.count, { backgroundColor: colors.primary }]}>
             <Text variant="label" style={{ color: colors.onPrimary }}>
-              {badgeText(unreadTotal)}
+              {badgeText({ count: unreadTotal, more: false })}
             </Text>
           </Animated.View>
         ) : null}

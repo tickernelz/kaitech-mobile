@@ -45,7 +45,13 @@ describe('Activity tab badge', () => {
     [99, '99'],
     [100, '99+'],
   ])('%p pending shows %p', (count, text) => {
-    expect(badgeText(count)).toBe(text);
+    expect(badgeText({ count, more: false })).toBe(text);
+  });
+
+  it('says a count is at least that many when the server has more pages', () => {
+    expect(badgeText({ count: 50, more: true })).toBe('50+');
+    expect(badgeText({ count: 120, more: true })).toBe('99+');
+    expect(badgeText({ count: 0, more: true })).toBeUndefined();
   });
 });
 
