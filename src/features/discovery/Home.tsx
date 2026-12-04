@@ -287,6 +287,12 @@ export function DiscoveryHome() {
                 testID="open-evidence"
               />
               <Line
+                icon="docTable"
+                title={t('reader.documents')}
+                onPress={() => router.push({ pathname: '/program/[id]/documents', params: { id: String(programme) } })}
+                testID="open-documents"
+              />
+              <Line
                 icon="history"
                 title={t('discovery.home.conversations')}
                 onPress={() => router.push(`/program/${programme}/conversations`)}

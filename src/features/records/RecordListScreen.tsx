@@ -25,6 +25,7 @@ import { compileList, compileSearch, titleColumn, type ListSpec, type SearchSpec
 import { Refresh } from '../../ui/Refresh';
 import { touchTarget } from '../../ui/touch';
 import { ChipRow } from '../../ui/Chips';
+import { TableReader, toneOfStatus, type TableColumn, type TableRow } from '../reader/TableReader';
 
 const page = 40;
 
@@ -180,38 +181,20 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
   const others = loaded ? loaded.list.columns.filter((column) => column.name !== titleName && column !== badge).slice(0, 2) : [];
   const conditional = others.some((column) => column.invisible.length);
 
-  const renderRow = ({ item }: { item: RecordValues }) => {
-    if (!loaded) return null;
-    const scope = conditional ? scopeOf(item, loaded.fields, actionContext, uid) : {};
-    const name = textOfValue(loaded.fields[titleName], item[titleName], format) || String(item.display_name ?? '');
-    const detail = others
-      .filter((column) => visible(column.invisible, scope))
-      .map((column) => textOfValue(loaded.fields[column.name], item[column.name], format, column.widget))
-      .filter(Boolean)
-      .join(' · ');
-    const status = badge ? textOfValue(loaded.fields[badge.name], item[badge.name], format) : '';
-    return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => open(item)}
-        android_ripple={{ color: colors.select }}
-        style={({ pressed }) => [styles.row, { borderColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}
-        testID={`list-row-${item.id}`}>
-        <View style={styles.rowText}>
-          <Text variant="callout" style={styles.strong} numberOfLines={2}>
-            {name}
-          </Text>
-          {detail ? (
-            <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
-              {detail}
-            </Text>
-          ) : null}
-        </View>
-        {status ? <Chip label={status} /> : null}
-        <Icon name="forward" size={20} color={colors.inkFaint} />
-      </Pressable>
-    );
-  };
+  const tableColumns: TableColumn[] = loaded
+    ? [titleName, ...others.map((column) => column.name)].map((name) => ({ key: name, label: loaded.list.columns.find((column) => column.name === name)?.string || loaded.fields[name]?.string || name }))
+    : [];
+  const statusLabel = loaded && badge ? badge.string || loaded.fields[badge.name]?.string || badge.name : undefined;
+  const tableRows: TableRow[] = loaded
+    ? rows.map((item) => {
+        const scope = conditional ? scopeOf(item, loaded.fields, actionContext, uid) : {};
+        const name = textOfValue(loaded.fields[titleName], item[titleName], format) || String(item.display_name ?? '');
+        const cells = [name, ...others.map((column) => (visible(column.invisible, scope) ? textOfValue(loaded.fields[column.name], item[column.name], format, column.widget) : ''))];
+        const status = badge ? textOfValue(loaded.fields[badge.name], item[badge.name], format) : '';
+        return { id: item.id, cells, status: status ? { label: status, tone: toneOfStatus(status) } : undefined };
+      })
+    : [];
+  const byId = new Map(rows.map((item) => [item.id, item]));
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="list-screen">
@@ -282,17 +265,20 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
       ) : !loaded || (error && !rows.length) ? (
         <StateView loading={!error} error={error} onRetry={() => (setError(null), void fetchPage(0))} testID="list" />
       ) : (
-        <FlashList
-          data={rows}
-          keyExtractor={(row) => String(row.id)}
-          renderItem={renderRow}
+        <TableReader
+          columns={tableColumns}
+          rows={tableRows}
+          statusLabel={statusLabel}
+          onOpen={(row) => {
+            const item = byId.get(row.id);
+            if (item) open(item);
+          }}
           onEndReached={() => {
             if (!loading && rows.length < total) void fetchPage(rows.length);
           }}
-          onEndReachedThreshold={0.5}
           refreshControl={<Refresh onRefresh={() => fetchPage(0)} />}
-          ListEmptyComponent={loading ? <StateView loading testID="list-rows" /> : <StateView empty={{ title: t('records.empty'), icon: 'search' }} testID="list-rows" />}
-          contentContainerStyle={styles.listContent}
+          empty={loading ? <StateView loading testID="list-rows" /> : <StateView empty={{ title: t('records.empty'), icon: 'search' }} testID="list-rows" />}
+          rowTestID="list-row"
           testID="list-rows"
         />
       )}
