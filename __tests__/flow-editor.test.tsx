@@ -251,6 +251,40 @@ describe('flow editor', () => {
     expect((mockSave.mock.calls[0] as [unknown, number, number, Op[]])[3]).toEqual([{ op: 'step.update', step_id: 7, patch: { text: 'Ketik di langkah tujuh' } }]);
   });
 
+  it('waits for the running save and sends the next one on the version it answered', async () => {
+    const two = doc();
+    two.steps.push({ id: 8, no: 2, text: 'Catat', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockDocument.mockResolvedValue(two);
+    let answerFirst: (value: unknown) => void = () => undefined;
+    const first = doc(4);
+    first.steps.push({ ...two.steps[1] });
+    first.steps[0] = { ...first.steps[0], text: 'Tujuh baru' };
+    mockSave.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)));
+    const second = doc(5);
+    second.steps.push({ ...two.steps[1], text: 'Delapan baru' });
+    second.steps[0] = { ...first.steps[0] };
+    mockSave.mockResolvedValueOnce(ok(second));
+    render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text')).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Tujuh baru');
+    fireEvent.press(screen.getByTestId('flow-edit-step-8'));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId('flow-field-text').props.value).toBe('Catat'));
+    await fireEvent.changeText(screen.getByTestId('flow-field-text'), 'Delapan baru');
+    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockSave).toHaveBeenCalledTimes(1);
+    answerFirst(ok(first));
+    await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(2));
+    const [, , base, ops] = mockSave.mock.calls[1] as [unknown, number, number, Op[]];
+    expect(base).toBe(4);
+    expect(ops).toEqual([{ op: 'step.update', step_id: 8, patch: { text: 'Delapan baru' } }]);
+  });
+
   it('reports a server refusal on undo as stale, not offline', async () => {
     const { ApiError } = jest.requireActual('../src/api/odoo');
     mockDocument.mockResolvedValue(doc());
