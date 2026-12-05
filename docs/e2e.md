@@ -55,6 +55,8 @@ Chat design on the phone (ZHA-9243): `.maestro/local/chat-design.yaml` starts fr
 
 KaiBot on the phone (ZHA-9243): `.maestro/local/kaibot.yaml` starts from a team session on the phone with KaiBot switched on in lab0. It opens KaiBot from the Chat list (the KaiBot row, or the existing chat), sends `-e QUESTION=<task request>` unless a prepared card already waits, waits up to 240 s for the card, checks the access note, presses Create task, and expects Open task. Each run creates one `project.task` and one `kaitech.chat.bot.action` on lab0: delete both afterwards (the chat keeps its `ck.model.usage` cost rows, so the chat itself stays).
 
+Approvals on the phone (ZHA-9249): `.maestro/local/approvals.yaml` starts from a team session on the phone with two leave requests waiting on that account: Beranda shows the first under Waiting for you, Kerja > Approvals opens it, Reject sends `-e REASON=<text>`, Approve decides the other (a two-step leave stays under In progress), and Done lists both with the decision on the detail. Variables: `-e SOURCE=leave -e REJECT_ID=<id> -e APPROVE_ID=<id>`. Create the two requests on lab0 first (an employee whose time off manager is the phone account) and delete them afterwards.
+
 ## Device matrix
 
 The superapp must be responsive on phones and tablets, Android and iOS, portrait and landscape. Every Android cell is its own job with its own emulator, so all eight cells run in parallel.
