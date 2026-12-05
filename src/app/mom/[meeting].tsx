@@ -11,7 +11,7 @@ export default function MeetingRoute() {
   const meeting = idParam(params.meeting);
   if (!meeting) return null;
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]}>
       <MeetingView meeting={meeting} back />
     </SafeAreaView>
   );

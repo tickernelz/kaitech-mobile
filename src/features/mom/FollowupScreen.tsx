@@ -53,7 +53,7 @@ export function FollowupScreen({ id }: { id: number }) {
 
   if (!data) {
     return (
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followup">
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followup">
         <PushHeader title={t('mom.followups.title')} />
         <StateView loading={!item.error} error={item.error} onRetry={() => void item.refresh()} testID="followup" />
       </SafeAreaView>
@@ -78,7 +78,7 @@ export function FollowupScreen({ id }: { id: number }) {
     ) : null;
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followup">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followup">
       <PushHeader
         title={data.code || t('mom.followups.title')}
         subtitle={data.meeting ? data.meeting.name : undefined}

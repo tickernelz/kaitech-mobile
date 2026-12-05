@@ -67,7 +67,7 @@ export function CardScreen({ id, programme, conversation }: { id: number; progra
     />
   );
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="card-screen">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="card-screen">
       <PushHeader title={t('discovery.card.title')} />
       <View style={styles.fill}>
         <Panes list={windowClass === 'expanded' ? list : <CardDetail id={selected} programme={programme} conversation={conversation} />} detail={<CardDetail key={selected} id={selected} programme={programme} conversation={selected === id ? conversation : undefined} />} />

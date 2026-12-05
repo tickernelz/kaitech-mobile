@@ -48,7 +48,7 @@ export function CoworkerScreen({
   useLatestConversation(conversation || prefill ? 0 : programme);
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="coworker-screen">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="coworker-screen">
       <Behind>
       {roomy ? (
       <PushHeader

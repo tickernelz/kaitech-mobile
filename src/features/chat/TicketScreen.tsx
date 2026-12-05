@@ -45,7 +45,7 @@ export function TicketScreen() {
   const { colors } = useTheme();
   const inset = useBottomInset(space.lg);
   const shell = (children: React.ReactNode) => (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas, paddingBottom: inset }]} testID="ticket-screen">
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas, paddingBottom: inset }]} testID="ticket-screen">
       <PushHeader title={t('tickets.one')} fallback="/tasks" />
       {children}
     </SafeAreaView>
@@ -73,7 +73,7 @@ function TicketView({ initial }: { initial: Ticket }) {
 
   if (gone) {
     return (
-      <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="ticket-screen">
+      <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="ticket-screen">
         <PushHeader title={t('tickets.one')} fallback="/tasks" />
         <StateView empty={{ title: t('tickets.goneTitle'), body: t('tickets.goneBody'), icon: 'lock' }} testID="ticket-gone" />
       </SafeAreaView>
@@ -137,7 +137,7 @@ function TicketView({ initial }: { initial: Ticket }) {
   const shownFacts = facts.filter(([, value]) => value);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`ticket-screen-${ticket.id}`}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`ticket-screen-${ticket.id}`}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding" automaticOffset>
         <PushHeader
           title={ticket.number}

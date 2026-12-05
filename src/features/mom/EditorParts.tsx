@@ -22,7 +22,7 @@ function Shell({ recording, part, children }: { recording: number; part: 'speake
   const { colors } = useTheme();
   const view = useResource(editorKey(recording), (account) => editor(account, recording), 60_000);
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`editor-${part}`}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`editor-${part}`}>
       <PushHeader title={t(`mom.editor.${part}Title`)} subtitle={view.data?.recording.name} />
       {view.data ? children(view.data) : <StateView loading={!view.error} error={view.error} onRetry={() => void view.refresh()} testID={`editor-${part}`} />}
     </SafeAreaView>

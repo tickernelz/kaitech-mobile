@@ -76,7 +76,7 @@ export function AdminScreen({ part }: { part: AdminPart }) {
     return () => back.remove();
   }, [open]);
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`admin-${part}`}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`admin-${part}`}>
       <PushHeader title={t(`mom.admin.${part}.title`)} onBack={open ? closeRun : undefined} />
       {part === 'keys' ? <McpKeysScreen /> : part === 'settings' ? <SettingsPanel /> : <ImportPanel run={run} onRun={setRun} onBack={closeRun} />}
     </SafeAreaView>

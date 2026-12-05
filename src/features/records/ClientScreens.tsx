@@ -26,7 +26,7 @@ import { Refresh } from '../../ui/Refresh';
 function Shell({ title, subtitle, children, testID }: { title: string; subtitle?: string; children: ReactNode; testID: string }) {
   const { colors } = useTheme();
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
       <PushHeader title={title} subtitle={subtitle} />
       {children}
     </SafeAreaView>

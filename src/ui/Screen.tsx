@@ -45,7 +45,7 @@ export function Screen({
     <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
   );
   return (
-    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
+    <SafeAreaView edges={header ? edges.filter((edge) => edge !== 'top') : edges} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding" automaticOffset>
         {header}
         {body}

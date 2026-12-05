@@ -21,7 +21,7 @@ export function DocumentScreen({ id }: { id: number }) {
   const data = shown.data;
   const at = data ? parseServerDate(data.changedAt) : null;
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="document-screen">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="document-screen">
       <PushHeader title={data?.name ?? t('reader.document')} subtitle={data?.programmeName || undefined} />
       {!data ? (
         <StateView loading={!shown.error} error={shown.error} onRetry={() => void shown.refresh()} testID="document" />

@@ -3,7 +3,7 @@ import * as Linking from 'expo-linking';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -46,7 +46,6 @@ export function NotificationsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { top } = useSafeAreaInsets();
   const { active } = useSession();
   const errorText = useErrorText();
   const { listTime } = useChatFormat();
@@ -135,19 +134,17 @@ export function NotificationsScreen() {
 
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="notifications">
-      <View style={{ paddingTop: top, backgroundColor: colors.spine }}>
-        <PushHeader
-          title={t('notices.title')}
-          fallback="/home"
-          actions={
-            <>
-              {items.length ? <IconButton icon="checkDouble" label={t('notices.readAll')} disabled={busy} onPress={() => void readAll()} testID="notifications-read-all" /> : null}
-              <IconButton icon="settings" label={t('settings.notifications')} onPress={() => router.push('/settings/notifications')} testID="notifications-settings" />
-            </>
-          }
-          testID="notifications-bar"
-        />
-      </View>
+      <PushHeader
+        title={t('notices.title')}
+        fallback="/home"
+        actions={
+          <>
+            {items.length ? <IconButton icon="checkDouble" label={t('notices.readAll')} disabled={busy} onPress={() => void readAll()} testID="notifications-read-all" /> : null}
+            <IconButton icon="settings" label={t('settings.notifications')} onPress={() => router.push('/settings/notifications')} testID="notifications-settings" />
+          </>
+        }
+        testID="notifications-bar"
+      />
       <FlatList
         data={shown}
         keyExtractor={(item) => String(item.id)}
