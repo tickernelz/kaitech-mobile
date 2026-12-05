@@ -54,7 +54,7 @@ function RoundButton({
   testID?: string;
 }) {
   const { colors } = useTheme();
-  const size = big ? 80 : 60;
+  const size = big ? 76 : 60;
   return (
     <View style={styles.roundWrap}>
       <Pressable
@@ -70,12 +70,12 @@ function RoundButton({
             width: size,
             height: size,
             backgroundColor: danger ? colors.danger : colors.surface,
-            borderColor: danger ? colors.dangerBand : colors.line,
-            borderWidth: danger ? 6 : stroke.thin,
+            borderColor: colors.line,
+            borderWidth: danger ? 0 : stroke.thin,
             opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
           },
         ]}>
-        <Icon name={icon} size={big ? 32 : 24} color={danger ? colors.onDanger : colors.ink} />
+        <Icon name={icon} size={big ? 28 : 24} color={danger ? colors.onDanger : colors.ink} />
       </Pressable>
       <Text variant="footnote" style={styles.roundLabel} maxFontSizeMultiplier={1.6}>
         {label}
@@ -148,7 +148,7 @@ function StatusChip({ recording }: { recording: Recording }) {
   const { t } = useTranslation();
   if (recording.phase === 'saving') return <Chip tone="neutral" label={t('mom.recorder.saving')} />;
   if (recording.phase === 'paused') return <Chip tone="warn" label={t('mom.recorder.paused')} />;
-  return <Chip tone="danger" label={`● ${t('mom.recorder.recording')}`} />;
+  return <Chip tone="danger" label={t('mom.recorder.recording')} />;
 }
 
 function Markers({ recording }: { recording: Recording }) {
@@ -157,25 +157,38 @@ function Markers({ recording }: { recording: Recording }) {
   if (!recording.markers.length) return null;
   return (
     <View style={styles.markers}>
-      <Text variant="label" tone="selectInk">
-        {t('mom.recorder.markers', { count: recording.markers.length })}
-      </Text>
-      <View style={[styles.markerCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        {recording.markers.map((marker) => (
-          <View key={marker.id} style={[styles.marker, { borderColor: colors.line }]}>
-            <Text variant="footnote" tone="inkSoft" style={styles.mono}>
-              {clock(marker.atMs)}
-            </Text>
-            <TextInput
-              defaultValue={marker.text}
-              placeholder={t('mom.recorder.markerPlaceholder')}
-              placeholderTextColor={colors.inkFaint}
-              accessibilityLabel={`${t('mom.recorder.markerPlaceholder')} ${clock(marker.atMs)}`}
-              onChangeText={(text) => describeMarker(marker.id, text)}
-              style={[typography.callout, styles.markerInput, { color: colors.ink }]}
-              testID="marker-text"
-              multiline
-            />
+      <View style={styles.sectionHead}>
+        <Text variant="headline" accessibilityRole="header" style={styles.fill}>
+          {t('mom.recorder.markers')}
+        </Text>
+        <Text variant="button" tone="inkSoft">
+          {recording.markers.length}
+        </Text>
+      </View>
+      <View style={[styles.markerCard, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="recorder-markers">
+        {recording.markers.map((marker, index) => (
+          <View key={marker.id}>
+            {index ? <View style={[styles.markerRule, { backgroundColor: colors.line }]} testID="marker-rule" /> : null}
+            <View style={styles.marker} testID={`marker-${marker.id}`}>
+              <View style={[styles.markerTile, { backgroundColor: colors.neutralBand }]}>
+                <Icon name="flag" size={22} color={colors.neutralInk} />
+              </View>
+              <View style={styles.markerText}>
+                <TextInput
+                  defaultValue={marker.text}
+                  placeholder={t('mom.recorder.markerPlaceholder')}
+                  placeholderTextColor={colors.inkFaint}
+                  accessibilityLabel={`${t('mom.recorder.markerPlaceholder')} ${clock(marker.atMs)}`}
+                  onChangeText={(text) => describeMarker(marker.id, text)}
+                  style={[typography.row, styles.markerInput, { color: colors.ink }]}
+                  testID="marker-text"
+                  multiline
+                />
+                <Text variant="footnote" tone="inkSoft" style={styles.mono}>
+                  {clock(marker.atMs)}
+                </Text>
+              </View>
+            </View>
           </View>
         ))}
       </View>
@@ -190,7 +203,7 @@ export function RecorderScreen() {
   const format = useMomFormat();
   const recording = useRecording();
   const { landscape, height } = useWindowClass();
-  const live = useRecorderClock(recording?.phase === 'recording');
+  const live = useRecorderClock(recording?.phase === 'recording', waveBars);
 
   useEffect(() => {
     if (recording) return;
@@ -201,24 +214,34 @@ export function RecorderScreen() {
   if (!recording) return null;
   const durationMs = recording.phase === 'recording' ? live.durationMs : recording.durationMs;
   const side = landscape && height < 520;
+  const facts = [t('mom.recorder.format'), t('mom.recorder.size', { size: format.size(((durationMs / 1000) * bitRate) / 8) }), t('mom.recorder.screenOff')];
   const meter = (
     <View style={styles.meter}>
-      <StatusChip recording={recording} />
-      <Text
-        style={[styles.timer, { color: colors.ink }, side && styles.timerSide]}
-        maxFontSizeMultiplier={1.3}
-        accessibilityLabel={t('mom.recorder.elapsed', { time: clock(durationMs) })}
-        testID="recorder-time">
-        {clock(durationMs)}
-      </Text>
-      <Waveform levels={live.levels} color={colors.primary} height={side ? 32 : 44} />
-      <Text variant="footnote" tone="inkSoft" style={styles.meta}>
-        {[t('mom.recorder.format'), t('mom.recorder.size', { size: format.size(((durationMs / 1000) * bitRate) / 8) }), t('mom.recorder.screenOff')].join(' · ')}
-      </Text>
+      <View style={styles.clockGroup}>
+        <StatusChip recording={recording} />
+        <Text
+          variant="timer"
+          style={[styles.timer, { color: colors.ink }]}
+          maxFontSizeMultiplier={1.3}
+          accessibilityLabel={t('mom.recorder.elapsed', { time: clock(durationMs) })}
+          testID="recorder-time">
+          {clock(durationMs)}
+        </Text>
+      </View>
+      <Waveform levels={live.levels} bars={waveBars} color={colors.primary} height={side ? 32 : waveHeight} />
+      <View style={styles.facts} testID="recorder-facts">
+        {facts.map((fact) => (
+          <View key={fact} style={[styles.fact, { backgroundColor: colors.neutralBand }]}>
+            <Text variant="label" tone="neutralInk">
+              {fact}
+            </Text>
+          </View>
+        ))}
+      </View>
       {recording.consentAt ? (
-        <View style={[styles.consent, { backgroundColor: colors.okBand }]}>
-          <Icon name="check" size={20} color={colors.okInk} />
-          <Text variant="callout" tone="okInk" style={styles.fill}>
+        <View style={[styles.consent, { backgroundColor: colors.okBand }]} testID="recorder-consent">
+          <Icon name="checkCircle" size={20} color={colors.okInk} />
+          <Text variant="footnote" tone="okInk" style={styles.fill}>
             {t('mom.recorder.consent', { time: format.time(recording.consentAt) })}
           </Text>
         </View>
@@ -290,28 +313,37 @@ export function RecorderBar({ recording }: { recording: Recording }) {
   );
 }
 
+const waveBars = 60;
+const waveHeight = 64;
+const markerTile = 40;
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   strong: { fontWeight: '600' },
   mono: { fontVariant: ['tabular-nums'] },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, minHeight: 56 },
   titles: { flex: 1, gap: 2 },
-  body: { padding: space.xl, gap: space.xl, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  body: { padding: space.lg, gap: space.x14, width: '100%', maxWidth: 720, alignSelf: 'center' },
   bodySide: { flexDirection: 'row', maxWidth: 1000, paddingVertical: space.md },
   column: { flex: 1, gap: space.lg },
-  meter: { alignItems: 'center', gap: space.md },
-  timer: { fontSize: 64, lineHeight: 76, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -1 },
-  timerSide: { fontSize: 48, lineHeight: 58 },
-  meta: { textAlign: 'center' },
-  consent: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'stretch', padding: space.md, borderRadius: radius.md },
-  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: space.xl, flexWrap: 'wrap' },
-  roundWrap: { alignItems: 'center', gap: space.xs, minWidth: 72 },
+  meter: { alignItems: 'center', gap: space.x14 },
+  clockGroup: { alignItems: 'center', gap: space.xs },
+  timer: { fontVariant: ['tabular-nums'] },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.x6 },
+  fact: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.x3 },
+  consent: { flexDirection: 'row', alignItems: 'flex-start', gap: space.x10, alignSelf: 'stretch', paddingVertical: space.x10, paddingHorizontal: space.md, borderRadius: radius.card },
+  controls: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', gap: space.xxl, flexWrap: 'wrap' },
+  roundWrap: { alignItems: 'center', gap: space.sm, minWidth: 60 },
   round: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   roundLabel: { textAlign: 'center' },
-  markers: { gap: space.sm, alignSelf: 'stretch' },
+  markers: { gap: space.md, alignSelf: 'stretch' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 2 },
   markerCard: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
-  marker: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: stroke.hairline },
-  markerInput: { flex: 1, minHeight: 44, paddingVertical: space.sm },
+  marker: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  markerTile: { width: markerTile, height: markerTile, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  markerText: { flex: 1, gap: space.xs },
+  markerRule: { height: stroke.thin, marginLeft: space.md + markerTile + space.md },
+  markerInput: { padding: 0 },
   bar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, borderBottomWidth: stroke.hairline },
   barMain: { flex: 1, minWidth: 240, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
   barControls: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
