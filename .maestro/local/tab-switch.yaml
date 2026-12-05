@@ -16,7 +16,7 @@ name: Switch between the four bottom tabs; a tab keeps its state, and MoM opens 
 - assertVisible:
     id: tab-tasks
 - tapOn:
-    id: activities-filter-overdue
+    id: tasks-whose-assigned
 - takeScreenshot: tab-switch-2-tasks
 - tapOn:
     id: tab-button-work
@@ -30,7 +30,7 @@ name: Switch between the four bottom tabs; a tab keeps its state, and MoM opens 
 - tapOn:
     id: tab-button-tasks
 - assertVisible:
-    id: activities-filter-overdue
+    id: tasks-whose-assigned
     selected: true
 - runFlow:
     file: ../shared/open-work-module.yaml

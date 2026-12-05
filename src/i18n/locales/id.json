@@ -1483,15 +1483,8 @@
     "next": "Bulan berikutnya"
   },
   "activities": {
-    "filter": {
-      "all": "Semua {{count}}",
-      "overdue": "Terlambat {{count}}",
-      "today": "Hari ini {{count}}",
-      "planned": "Terencana {{count}}"
-    },
     "addTodo": "Tambah to-do",
     "allDay": "Seharian",
-    "noneFiltered": "Tidak ada di sini",
     "editTitle": "Ubah aktivitas",
     "todoTitle": "Tambah to-do",
     "scheduleTitle": "Jadwalkan aktivitas",
