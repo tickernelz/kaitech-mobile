@@ -379,6 +379,38 @@ function aboveKeyboard(state) {
   return dump();
 }
 
+const reachDp = 48;
+const reached = new Set();
+
+function proveReach(tree) {
+  const probes = [
+    ['composer-attach', ['attach-sheet']],
+    ['composer-send-slot', ['voice-short-hint', 'permission-microphone-dialog', 'permission-microphone-blocked-dialog']],
+  ];
+  const edge = Math.round((reachDp - 0.5) * scale);
+  for (const [id, answers] of probes) {
+    const node = find(tree, id);
+    if (!node) continue;
+    const narrow = dp(node.right - node.left) < reachDp - 0.5;
+    const short = dp(node.bottom - node.top) < reachDp - 0.5;
+    if (!narrow && !short) continue;
+    const x = narrow ? node.left + edge : (node.left + node.right) >> 1;
+    const y = short ? node.top + edge : (node.top + node.bottom) >> 1;
+    adb('shell', 'input', 'tap', String(x), String(y));
+    let answer;
+    for (let attempt = 0; attempt < 10 && !answer; attempt++) {
+      sleep(500);
+      const now = dump();
+      answer = answers.find((one) => find(now, one));
+    }
+    lines.push(`composer reach: ${id} shows ${box(node)} ${dp(node.right - node.left)}x${dp(node.bottom - node.top)}dp, a tap at ${x},${y}, ${reachDp - 0.5}dp from its ${short ? 'top' : 'left'} edge, ${answer ? `opened ${answer}` : 'opened nothing'}`);
+    if (!answer) continue;
+    reached.add(id);
+    if (answer !== 'voice-short-hint') adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+    waitFor(answer, false);
+  }
+}
+
 function composerParts(tree) {
   return Object.fromEntries(['composer-row', 'composer-attach', 'composer-capsule', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
 }
@@ -395,7 +427,7 @@ function checkComposer(state, parts) {
   lines.push(`composer ${state}: row ${box(row)} ${dp(row.bottom - row.top)}dp, ${[attach && `attach ${box(attach)}`, capsule && `field ${box(capsule)}`, `slot ${box(slot)}`].filter(Boolean).join(', ')}`);
   if (attach && capsule && attach.right > capsule.left + 1) failures.push(`composer ${state}: add ${box(attach)} overlaps the field ${box(capsule)}`);
   for (const [id, node] of [['composer-attach', attach], ['composer-send-slot', slot]]) {
-    if (node && (dp(node.right - node.left) < 47.5 || dp(node.bottom - node.top) < 47.5)) failures.push(`composer ${state}: ${id} ${box(node)} is under 48dp`);
+    if (node && (dp(node.right - node.left) < reachDp - 0.5 || dp(node.bottom - node.top) < reachDp - 0.5) && !reached.has(id)) failures.push(`composer ${state}: ${id} ${box(node)} is under ${reachDp}dp, and a tap at its ${reachDp}dp edge reached nothing`);
   }
   if (capsule) {
     const centre = (node) => (node.left + node.right) / 2;
@@ -423,6 +455,7 @@ if (peer) {
   else {
     tapNode(conversation);
     const empty = waitFor('composer-row');
+    if (empty) proveReach(empty);
     const before = empty && checkComposer('empty', composerParts(empty));
     screenshot('composer-empty');
     const input = empty && find(empty, 'composer-input');
