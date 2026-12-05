@@ -111,6 +111,8 @@ describe('Coworker composer as the design draws it', () => {
     expect(capsule.left + capsule.width - (end.left + end.width / 2)).toBe(22);
     expect(centre(send)).toBe(centre(capsule));
     expect(centre(add)).toBe(centre(capsule));
+    const input = box['coworker-input'];
+    expect(input.left + input.width).toBeLessThanOrEqual(end.left + (end.width - send.width) / 2);
   });
 });
 
