@@ -61,7 +61,7 @@ function PhotoPage({ item, accountId, origin, width, height, onZoomChange, onTap
       />
       {state === 'loading' ? <ActivityIndicator style={StyleSheet.absoluteFill} color={colors.onStage} /> : null}
       {state === 'failed' ? (
-        <Text variant="callout" style={[styles.pageNotice, { color: colors.onStage, backgroundColor: colors.stageScrim }]}>
+        <Text variant="callout" style={[styles.pageNotice, { color: colors.onStage, backgroundColor: colors.stageRaised }]}>
           {t('media.imageFailed')}
         </Text>
       ) : null}
@@ -76,7 +76,7 @@ function VideoPreview({ item, width, height, origin }: { item: Attachment; width
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
       {still ? <Image source={{ uri: still, ...(cookie ? { headers: cookie } : {}) }} style={{ width, height }} resizeMode="contain" /> : null}
-      <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+      <View style={[styles.play, { backgroundColor: colors.stageRaised }]}>
         <Icon name="play" variant="fill" color={colors.onStage} />
       </View>
     </View>
@@ -118,12 +118,12 @@ function VideoPage({ item, session, width, height, muted }: { item: Attachment; 
         style={styles.state}
       />
       {status === 'error' && !local ? (
-        <View style={[styles.failure, { backgroundColor: colors.stageScrim }]} testID="video-failed">
+        <View style={[styles.failure, { backgroundColor: colors.stageRaised }]} testID="video-failed">
           <Text variant="callout" style={[styles.centerText, { color: colors.onStage }]}>
             {t('media.playFailed')}
           </Text>
           {download.state === 'downloading' ? (
-            <ProgressRing received={download.received} total={download.total} color={colors.onStage} track={colors.stageScrim} />
+            <ProgressRing received={download.received} total={download.total} color={colors.onStage} track={colors.stageRaised} />
           ) : (
             <Pressable accessibilityRole="button" onPress={downloadAndPlay} testID="video-download" style={[styles.pill, { backgroundColor: colors.onStage }]}>
               <Icon name="download" size={20} color={colors.stage} />
@@ -234,7 +234,7 @@ export function MediaViewer() {
         }
       />
       {chrome ? (
-        <View style={[styles.top, { paddingTop: insets.top + space.xs, backgroundColor: colors.stageScrim }]} pointerEvents="box-none">
+        <View style={[styles.top, { paddingTop: insets.top + space.xs, backgroundColor: colors.stage }]} pointerEvents="box-none">
           <Bar icon="close" label={t('media.close')} onPress={() => router.back()} testID="viewer-close" />
           <View style={styles.title}>
             <Text variant="headline" numberOfLines={1} style={{ color: colors.onStage }}>
@@ -254,7 +254,7 @@ export function MediaViewer() {
         </View>
       ) : null}
       {chrome && !isVideo && current.caption ? (
-        <View style={[styles.caption, { paddingBottom: captionBottom, backgroundColor: colors.stageScrim }]} pointerEvents="none" testID="viewer-caption">
+        <View style={[styles.caption, { paddingBottom: captionBottom, backgroundColor: colors.stage }]} pointerEvents="none" testID="viewer-caption">
           <Text variant="body" style={{ color: colors.onStage }}>
             {current.caption}
           </Text>

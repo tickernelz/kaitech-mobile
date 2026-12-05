@@ -44,7 +44,7 @@ export function ScreenStage({ presenter, people, side, pip }: { presenter: CallP
           </View>
         )}
         {presenter.local ? null : (
-          <View style={[styles.label, { backgroundColor: colors.stageScrim }]}>
+          <View style={[styles.label, { backgroundColor: colors.stageRaised }]}>
             <Text variant="footnote" numberOfLines={1} style={{ color: colors.onStage }}>
               {t('screenOf', { name: presenter.name })}
             </Text>

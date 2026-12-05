@@ -1771,12 +1771,15 @@
       "offline": "Offline"
     },
     "missing": "This person is not available",
-    "message": "Send message",
     "jobTitle": "Job position",
     "company": "Company",
     "email": "Email",
     "phone": "Phone",
-    "viewProfile": "View profile on the web"
+    "viewProfile": "View profile on the web",
+    "title": "Profile",
+    "more": "More",
+    "chat": "Chat",
+    "call": "Call"
   },
   "dialog": {
     "cancel": "Cancel",
