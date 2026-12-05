@@ -1,8 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { space, stroke } from '../../../theme';
+import { radius, space } from '../../../theme';
+
+export const rowAvatar = 40;
 
 export const chatRow = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg, minHeight: 76 },
-  body: { flex: 1, paddingVertical: space.md, paddingRight: space.lg, gap: 2, borderBottomWidth: stroke.hairline },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.x10, paddingHorizontal: space.lg, minHeight: 63 },
+  body: { flex: 1, gap: 2 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  side: { alignItems: 'flex-end', gap: space.xs },
+  badge: { height: 20, borderRadius: radius.pill, paddingHorizontal: space.x6, alignItems: 'center', justifyContent: 'center' },
 });

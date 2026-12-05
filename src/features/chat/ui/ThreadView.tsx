@@ -35,12 +35,14 @@ import { MessageActions, type MessageAction } from './MessageActions';
 import { FoldScrollContext, type FoldScroll } from './foldProbe';
 import { holdEnd, setFoldOpen, type EndScroller } from '../fold';
 import { messageOptions } from '../messageOptions';
+import { taskTarget } from '../slash';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
 import { failureText } from './actions/failure';
 import { setStickerFavorite } from '../composerExtras';
 import { EmojiPicker } from './EmojiPicker';
 import { ActivitySheet } from './actions/ActivitySheet';
+import { DocumentSheet } from './actions/DocumentSheet';
 import { ForwardSheet } from './actions/ForwardSheet';
 import { MeetingSheet } from './actions/MeetingSheet';
 import { ReactionsSheet } from './actions/ReactionsSheet';
@@ -51,9 +53,10 @@ import { ThreadHeader } from './thread/ThreadHeader';
 import { useAutoTranslate } from './useAutoTranslate';
 import { useReaction } from './useReaction';
 import { MessageCards, MessageGroup, useAgentCards, useRecordCards } from './coworker/Cards';
+import { KaiBotCard, useBotActions } from './KaiBotCard';
 import { WorkBar, WorkSheet } from './coworker/Work';
 import { linksOfMessage, type RecordCard } from '../coworker';
-import { MessageBubble, PendingBubble, type Quote } from './MessageBubble';
+import { authorFace, MessageBubble, PendingBubble, type Quote } from './MessageBubble';
 import { setShownMessages } from './visible';
 import { richLabel } from './RichMedia';
 import { GalleryContext } from './media/gallery';
@@ -78,7 +81,7 @@ let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
 
-type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers';
+type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers' | 'document';
 
 export function ThreadView({
   channelId,
@@ -180,6 +183,9 @@ export function ThreadView({
   const seeTranslations = useAutoTranslate(features.translateAuto && !!features.translateLanguage);
   const agentStore = useAgentCards(channelId);
   const recordStore = useRecordCards();
+  const kaibotPartner = hasFeature(features, 'kaibot') ? features.kaibotPartnerId : null;
+  const kaibotChat = kaibotPartner !== null && (conversation?.bot === 'kaibot' || (conversation?.type === 'chat' && conversation.partnerId === kaibotPartner));
+  const botStore = useBotActions(kaibotChat);
   const agentsOn = hasFeature(features, 'agents');
   const cardsOn = hasFeature(features, 'cards');
   const lookOn = hasFeature(features, 'look');
@@ -188,6 +194,7 @@ export function ThreadView({
     seeTranslations(messages);
     if (agentsOn) agentStore.want(messages.filter((message) => message.authorId !== null && agentIds.has(message.authorId)).map((message) => message.id));
     if (cardsOn) recordStore.want(messages.flatMap((message) => linksOfMessage(message, origin)));
+    if (botStore) botStore.want(messages.filter((message) => message.authorId === kaibotPartner).map((message) => message.id));
   };
   const openRecord = useCallback(
     (card: Pick<RecordCard, 'model' | 'id'>) => {
@@ -243,6 +250,9 @@ export function ThreadView({
   const type = conversation?.type ?? (thread.info?.type as 'chat' | 'group' | 'channel' | undefined) ?? 'channel';
   const name = (type === 'chat' && coworkerAlias && conversation?.partnerId === features.coworkerPartnerId ? coworkerAlias : null) || conversation?.name || thread.info?.name || '';
   const twoPeople = type === 'chat';
+  const newest = taskTarget(thread.messages);
+  const taskMessage =
+    newest && messageOptions(newest, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: newest.date, client: !team }).task ? newest : null;
   const status = usePartnerStatus(accountId, twoPeople ? conversation?.partnerId : null);
 
   const scrollTo = useCallback(
@@ -478,9 +488,11 @@ export function ThreadView({
       if (item.kind === 'day') {
         return (
           <View style={styles.day} accessibilityRole="header">
-            <Text variant="label" tone="inkSoft" style={[styles.dayPill, { backgroundColor: colors.surface2 }]}>
+            <View style={[styles.dayRule, { backgroundColor: colors.line }]} />
+            <Text variant="footnote" tone="inkFaint" testID="thread-day">
               {dayLabel(item.date)}
             </Text>
+            <View style={[styles.dayRule, { backgroundColor: colors.line }]} />
           </View>
         );
       }
@@ -512,14 +524,13 @@ export function ThreadView({
           selfUrls={urls}
           startsGroup={item.showAuthor}
           endsGroup={item.endsGroup}>
-          {(startsGroup, endsGroup) => (
+          {(startsGroup) => (
         <View style={highlight === message.id ? [styles.highlight, { backgroundColor: colors.select }] : undefined}>
           <MessageBubble
             message={message}
             mine={mine}
             showAuthor={startsGroup && !twoPeople}
-            face={twoPeople ? 'none' : endsGroup ? 'show' : 'space'}
-            tail={endsGroup}
+            face={authorFace(twoPeople, startsGroup)}
             startsGroup={startsGroup}
             readState={ticks}
             quote={quoteOf(message)}
@@ -544,24 +555,27 @@ export function ThreadView({
               onOpen={openRecord}
             />
           ) : null}
+          {botStore && message.authorId === kaibotPartner ? <KaiBotCard store={botStore} messageId={message.id} onOpen={openRecord} /> : null}
         </View>
           )}
         </MessageGroup>
         </>
       );
     },
-    [accountId, agentIds, agentStore, agentsOn, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
+    [accountId, agentIds, agentStore, agentsOn, botStore, kaibotPartner, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
   );
 
   const typing = thread.typing;
   const subtitle = typing.length
     ? t('thread.typing', { name: typing.map((typist) => typist.name.split(' ')[0]).join(', '), count: typing.length })
-    : type === 'chat'
+    : kaibotChat
+      ? t('kaibot.subtitle')
+      : type === 'chat'
       ? (status ?? t('thread.kind.chat'))
       : thread.info?.memberCount
         ? t(`thread.members.${type === 'group' ? 'group' : 'channel'}`, { count: thread.info.memberCount })
         : t(`thread.kind.${type === 'group' ? 'group' : 'channel'}`);
-  const shownStatus = !typing.length && twoPeople && status ? status : null;
+  const shownStatus = !typing.length && twoPeople && !kaibotChat && status ? status : null;
 
   const parentId = thread.info?.parentId ?? null;
   const back = twoPane ? (parentId ? () => onOpenChannel(parentId) : undefined) : onBack;
@@ -573,12 +587,6 @@ export function ThreadView({
       typing={typing.length > 0}
       largeText={largeText}
       status={shownStatus}
-      avatar={{
-        seed: conversation?.partnerId ?? channelId,
-        partnerId: type === 'chat' ? conversation?.partnerId : undefined,
-        photo: type === 'chat' ? undefined : (conversation?.photo ?? null),
-        icon: type === 'channel' ? 'hash' : type === 'group' ? 'people' : undefined,
-      }}
       call={team && !bubble && (type === 'chat' || type === 'group' || type === 'channel')}
       onBack={back}
       onInfo={bubble ? undefined : () => router.push({ pathname: '/chat-info/[id]', params: { id: String(channelId) } })}
@@ -596,7 +604,7 @@ export function ThreadView({
 
   return (
     <GalleryContext.Provider value={gallery}>
-    <SafeAreaView edges={twoPane ? ['top', 'right'] : ['top', 'left', 'right']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID={`thread-${channelId}`}>
+    <SafeAreaView edges={twoPane ? ['right'] : ['left', 'right']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID={`thread-${channelId}`}>
       <Behind>
       {header}
       {thread.info?.link && linkedOn ? (
@@ -693,7 +701,18 @@ export function ThreadView({
         </Behind>
         {accountId ? (
           <View pointerEvents="box-none" style={[styles.composerWrap, { marginTop: -overlap }]}>
-            <Composer key={channelId} ref={composer} accountId={accountId} channelId={channelId} messages={thread.messages} onSent={onSent} onNotice={setNotice} onOverlap={setOverlap} />
+            <Composer
+              key={channelId}
+              ref={composer}
+              accountId={accountId}
+              channelId={channelId}
+              messages={thread.messages}
+              onSent={onSent}
+              onNotice={setNotice}
+              onOverlap={setOverlap}
+              taskMessage={taskMessage}
+              onTask={(message) => setSheet({ kind: 'task', message })}
+            />
           </View>
         ) : null}
       </KeyboardAvoidingView>
@@ -708,7 +727,7 @@ export function ThreadView({
         message={acting}
         mine={acting?.authorId === partnerId}
         readers={acting ? readersOf(acting, thread.members, partnerId) : 0}
-        options={acting ? messageOptions(acting, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: actingAt, client: !team }) : {}}
+        options={acting ? messageOptions(acting, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: actingAt, client: !team, documents: team }) : {}}
         onClose={() => setActing(null)}
         onReact={(message, content) => void react(message, content)}
         onAction={onAction}
@@ -728,6 +747,7 @@ export function ThreadView({
       {sheet?.kind === 'readers' ? <ReadersSheet message={sheet.message} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === 'forward' ? <ForwardSheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {sheet?.kind === 'task' ? <TaskSheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
+      {sheet?.kind === 'document' ? <DocumentSheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {sheet?.kind === 'activity' ? <ActivitySheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {sheet?.kind === 'meeting' ? <MeetingSheet channelId={channelId} messageId={sheet.message.id} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {threadMenu ? (
@@ -776,7 +796,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   content: { paddingVertical: space.md },
-  day: { alignItems: 'center', paddingVertical: space.sm },
+  day: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, paddingHorizontal: space.lg },
+  dayRule: { flex: 1, height: stroke.thin },
   dayPill: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, overflow: 'hidden' },
   highlight: { borderRadius: radius.md },
   older: { padding: space.md },

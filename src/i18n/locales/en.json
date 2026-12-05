@@ -90,7 +90,6 @@
   },
   "settings": {
     "title": "Settings",
-    "close": "Close",
     "account": "Account",
     "server": "Server",
     "database": "Database",
@@ -106,9 +105,6 @@
     "languageSystem": "Device language",
     "languageSystemHint": "Currently {{language}}",
     "security": "Security",
-    "appLock": "App lock",
-    "appLockHint": "Ask for {{method}} after 5 minutes away",
-    "signOut": "Sign out",
     "signOutTitle": "Sign out of {{name}}?",
     "signOutBody": "This device is removed from the account and stops getting notifications.",
     "signOutOffline": "Signed out. This device may stay listed on the account until you remove it on the web.",
@@ -119,7 +115,26 @@
     "notifications": "Notifications",
     "accountsAndServer": "Accounts and server",
     "about": "About",
-    "systemNotifications": "Notification settings"
+    "systemNotifications": "Notification settings",
+    "thisDevice": "This {{name}}",
+    "connectedOn": "Connected {{date}}",
+    "uploadWifiOnly": "Upload only over Wi-Fi",
+    "uploadWifiOnlyHint": "Large files wait for Wi-Fi",
+    "recordingQuality": "Recording quality",
+    "qualityFormat": "AAC mono {{kbps}} kbps",
+    "quality": {
+      "saver": "Data saver",
+      "standard": "Standard",
+      "high": "High"
+    },
+    "qualityPerHour": "{{format}} · about {{size}} per hour",
+    "qualityHint": "Applies from the next meeting recording. A recording in progress keeps its quality.",
+    "themeSystem": "System",
+    "lockWith": "Lock with {{method}}",
+    "lockHint": "Asked when you open the app after 5 minutes away",
+    "revokePhone": "Remove this phone",
+    "revokePhoneHint": "Sign in again to use this account",
+    "thisDeviceFallback": "phone"
   },
   "expired": {
     "title": "Session ended",
@@ -175,6 +190,7 @@
     "thread": {
       "title": "Coworker",
       "new": "New conversation",
+      "who": "Coworker · {{time}}",
       "emptyTitle": "Ask the Coworker about this programme",
       "emptyBody": "Answers cite the programme record.",
       "placeholder": "Ask the Coworker",
@@ -516,9 +532,6 @@
     }
   },
   "activity": {
-    "waiting": "Waiting for you",
-    "all": "All",
-    "noneTitle": "Nothing waiting",
     "kind": {
       "card": "Decision card",
       "coworker_asks": "Coworker question",
@@ -527,25 +540,22 @@
       "agenda": "Agenda",
       "other": "Discovery"
     },
-    "rows": {
-      "programme": "Open programme",
-      "programmeShort": "Programme"
-    },
     "askAbout": "Go through this with me, every one of them: {{headline}}",
+    "dailyTitle": "Morning summary",
     "daily": "Also send this to my {{channel}} each working-day morning",
     "dailyNeedsLink": "Link your {{channel}} number to get this each working-day morning."
   },
   "search": {
     "open": "Search",
     "placeholder": "Search",
-    "close": "Close search",
     "all": "All",
     "filter": "{{name}} {{count}}",
     "groups": {
       "chat": "Messages",
       "discovery": "Discovery",
       "mom": "Meetings",
-      "people": "People and channels"
+      "people": "People and channels",
+      "tasks": "Tasks"
     },
     "kind": {
       "programme": "Programme",
@@ -561,7 +571,8 @@
     "noneTitle": "No results",
     "noneBody": "Try other words or ask the Coworker.",
     "hintTitle": "Search everything",
-    "seeAll": "See all {{count}}"
+    "seeAll": "All {{count}}",
+    "clear": "Clear search"
   },
   "mom": {
     "record": "Record a meeting",
@@ -612,14 +623,16 @@
       "pickFailed": "That file couldn't be read. Try another one.",
       "larkLink": "Import a Lark Minutes link",
       "larkUrl": "Lark Minutes link",
-      "larkSend": "Import from Lark"
+      "larkSend": "Import from Lark",
+      "wifiOnly": "Upload only over Wi-Fi",
+      "wifiOnlyHint": "Recordings and files wait for Wi-Fi before uploading"
     },
     "consentNote": "Participants agreed to the recording (confirmed in the Kaitech app at {{time}}).",
     "recorder": {
       "recording": "Recording",
       "paused": "Paused",
       "saving": "Saving",
-      "format": "AAC 64 kbps",
+      "format": "AAC mono {{kbps}} kbps",
       "size": "±{{size}}",
       "screenOff": "Screen can turn off",
       "consent": "Participants' consent noted at {{time}}",
@@ -627,7 +640,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "stop": "Finish",
-      "markers": "Markers ({{count}})",
+      "markers": "Markers",
       "markerPlaceholder": "What was said here?",
       "minimize": "Minimize the recorder",
       "discard": "Discard recording",
@@ -652,7 +665,8 @@
       "discardTitle": "Discard this recording?",
       "discardBody": "The file is deleted from this phone and its upload is cancelled.",
       "cancel": "Cancel",
-      "progress": "Upload progress"
+      "progress": "Upload progress",
+      "waitingWifi": "Waiting for Wi-Fi · {{size}}"
     },
     "errors": {
       "file_missing": "the file is no longer on this phone",
@@ -757,7 +771,8 @@
       "count": "{{count}} in total",
       "search": "Search",
       "none": "Nothing here yet",
-      "untitled": "Untitled"
+      "untitled": "Untitled",
+      "safeClose": "Safe to close. Uploads carry on in the background."
     },
     "recordingMenu": {
       "groupOne": "Recording",
@@ -1388,6 +1403,28 @@
       "confirm": "Remove for good",
       "keep": "Keep it",
       "gone": "This recording is no longer here."
+    },
+    "stageAll": "All",
+    "stageDraft": "Draft",
+    "stageFinal": "Official",
+    "stageDraftCount": "Draft {{count}}",
+    "stageFinalCount": "Official {{count}}",
+    "stageReview": "Needs review",
+    "allProgrammes": "All programmes",
+    "pickProgramme": "Pick a programme",
+    "compare": {
+      "title": "Compare versions",
+      "titleVersion": "Changes in version {{version}}",
+      "none": "No change is waiting to be compared.",
+      "change": "Change {{index}}",
+      "line": "item {{index}}",
+      "before": "Current version",
+      "after": "Proposed version",
+      "removed": "(removed)",
+      "note": "Your note",
+      "again": "Discard and revise",
+      "apply": "Use this version",
+      "open": "Compare versions"
     }
   },
   "appearance": {
@@ -1414,6 +1451,7 @@
     "background": "Chat background",
     "conversationBackground": "Background of this chat",
     "followDefault": "Same as all chats",
+    "plain": "Plain",
     "devicePhoto": "Your photo",
     "color": "Color {{value}}",
     "dim": "Dim",
@@ -1467,22 +1505,8 @@
     "next": "Next month"
   },
   "activities": {
-    "mine": "My activities",
-    "mineShort": "Mine",
-    "discovery": "Discovery",
-    "pending": "{{count}} activities due",
-    "filter": {
-      "all": "All {{count}}",
-      "overdue": "Late {{count}}",
-      "today": "Today {{count}}",
-      "planned": "Planned {{count}}"
-    },
     "addTodo": "Add a to-do",
-    "meetingsToday": "Today's meetings ({{count}})",
     "allDay": "All day",
-    "sectionCount": "{{name}} ({{count}})",
-    "noneTitle": "No activities",
-    "noneFiltered": "Nothing here",
     "editTitle": "Edit activity",
     "todoTitle": "Add a to-do",
     "scheduleTitle": "Schedule an activity",
@@ -1540,7 +1564,20 @@
       "all": "All messages",
       "mentions": "Mentions only",
       "no_notif": "Nothing"
-    }
+    },
+    "thisPhone": "Notifications on this phone",
+    "thisPhoneHint": "Permission, sound and lock screen display",
+    "deliveryShort": {
+      "inbox": "In the app",
+      "email": "Email"
+    },
+    "deliveryHint": "Where messages and tasks from Odoo reach you.",
+    "channelShort": {
+      "all": "All",
+      "mentions": "Mentions",
+      "no_notif": "None"
+    },
+    "channelsHint": "When channel messages notify you."
   },
   "account": {
     "title": "Contact and preferences",
@@ -1564,7 +1601,6 @@
     "appLanguage": "App language"
   },
   "security": {
-    "thisPhone": "This phone",
     "account": "Account",
     "identity": {
       "title": "Confirm it is you",
@@ -1735,12 +1771,15 @@
       "offline": "Offline"
     },
     "missing": "This person is not available",
-    "message": "Send message",
     "jobTitle": "Job position",
     "company": "Company",
     "email": "Email",
     "phone": "Phone",
-    "viewProfile": "View profile on the web"
+    "viewProfile": "View profile on the web",
+    "title": "Profile",
+    "more": "More",
+    "chat": "Chat",
+    "call": "Call"
   },
   "dialog": {
     "cancel": "Cancel",
@@ -1849,7 +1888,16 @@
     "published_one": "{{count}} document published",
     "published_other": "{{count}} documents published",
     "team": "Waiting for other members: {{people}}",
-    "teamMember": "{{person}} {{count}}"
+    "teamMember": "{{person}} {{count}}",
+    "record": "Record",
+    "recordMeeting": "Record {{name}}",
+    "waiting": "Waiting on you",
+    "waitingNone": "Nothing waits on you right now.",
+    "allTickets": "All tickets",
+    "deadlines": "Due soon",
+    "deadlinesNone": "Nothing due today or late.",
+    "all": "All",
+    "loading": "Loading home"
   },
   "users": {
     "title": "Users",
@@ -2113,6 +2161,92 @@
     "programmes": "Programmes",
     "record": "Record",
     "mom": "MoM",
-    "discovery": "Discovery"
+    "discovery": "Discovery",
+    "recordings": "Recordings",
+    "filesAndData": "Files and data",
+    "documents": "Documents"
+  },
+  "reader": {
+    "documents": "Documents",
+    "document": "Document",
+    "count": "{{n}} documents",
+    "search": "Search documents",
+    "noDocuments": "No documents in this programme yet",
+    "more": "Show more",
+    "changed": "changed {{when}}",
+    "emptyBody": "This document has no text yet.",
+    "draftNote": "Draft. Not decided final yet.",
+    "editOnWeb": "Edit on the web"
+  },
+  "tasks": {
+    "badge_one": "{{count}} late or waiting on you",
+    "badge_other": "{{count}} late or waiting on you",
+    "mode": {
+      "tasks": "Tasks",
+      "tickets": "Tickets"
+    },
+    "whose": {
+      "mine": "Mine",
+      "followed": "I follow",
+      "assigned": "I assigned"
+    },
+    "section": {
+      "overdue": "Late",
+      "today": "Today",
+      "planned": "Upcoming"
+    },
+    "state": {
+      "overdue": "Late",
+      "today": "Today",
+      "planned": "On track"
+    },
+    "empty": {
+      "mine": "No tasks for you",
+      "followed": "Nothing open on what you follow",
+      "assigned": "Nothing you assigned is open"
+    },
+    "suggestion": {
+      "title": "Coworker suggestions",
+      "from": "From {{meeting}}",
+      "state": "Suggested",
+      "accept": "Accept",
+      "drop": "Reject",
+      "dropTitle": "Reject this suggestion?",
+      "accepted": "{{name}} is now a follow-up",
+      "dropped": "{{name}} rejected",
+      "needsOwner": "Opens the meeting tasks to give it an owner and a due date first"
+    },
+    "urgency": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "emptyBody": "Add a to-do, or the activities others schedule for you show up here.",
+    "new": "New task",
+    "markDone": "Mark {{name}} done",
+    "done": "{{name}} is done",
+    "badgeMore_one": "at least {{count}} late or waiting on you",
+    "badgeMore_other": "at least {{count}} late or waiting on you"
+  },
+  "notices": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openUnread_one": "Notifications, {{count}} unread",
+    "openUnread_other": "Notifications, {{count}} unread",
+    "readAll": "Mark all read",
+    "allRead": "All notifications marked read",
+    "markRead": "Mark read",
+    "filter": {
+      "all": "All",
+      "action": "Needs action {{count}}",
+      "info": "Info"
+    },
+    "noneTitle": "You are all caught up",
+    "noneBody": "Mentions, direct messages and records you follow show up here.",
+    "noneFiltered": "Nothing here",
+    "loadingMore": "Loading older notifications…",
+    "openUnreadMore_one": "Notifications, at least {{count}} unread",
+    "openUnreadMore_other": "Notifications, at least {{count}} unread"
   }
 }

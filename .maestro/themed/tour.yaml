@@ -79,6 +79,7 @@ onFlowStart:
     env:
       SCREEN: ${THEME}-t4-mom
 - runFlow: ../shared/no-ring.yaml
+- runFlow: ../shared/back-to-tabs.yaml
 - tapOn:
     id: tab-button-tasks
 - extendedWaitUntil:
@@ -91,8 +92,7 @@ onFlowStart:
     env:
       SCREEN: ${THEME}-t5-activity
 - runFlow: ../shared/no-ring.yaml
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: settings
@@ -102,3 +102,41 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: ${THEME}-t6-settings
+- back
+- runFlow: ../shared/no-ring.yaml
+- runFlow:
+    when:
+      visible:
+        id: tab-button-chat
+    commands:
+      - tapOn:
+          id: tab-button-chat
+- runFlow: ../shared/open-peer.yaml
+- extendedWaitUntil:
+    visible:
+      id: thread-person
+    timeout: 30000
+- runFlow: ../shared/no-ring.yaml
+- tapOn:
+    id: thread-person
+- extendedWaitUntil:
+    visible:
+      id: chat-info-tabs
+    timeout: 30000
+- runFlow: ../shared/no-ring.yaml
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: ${THEME}-t7-chat-info
+- tapOn:
+    id: chat-info-tab-settings
+- extendedWaitUntil:
+    visible:
+      id: chat-info-settings
+    timeout: 10000
+- runFlow: ../shared/no-ring.yaml
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: ${THEME}-t8-chat-info-settings
+- back

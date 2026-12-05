@@ -153,7 +153,7 @@ export function FollowupsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followups">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-followups">
       <PushHeader
         title={t('mom.followups.title')}
         subtitle={current?.name}

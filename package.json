@@ -13,7 +13,6 @@
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-background-task": "~58.0.13",
-    "expo-blur": "~58.0.6",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.8",
@@ -22,7 +21,6 @@
     "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.14",
     "expo-font": "~58.0.12",
-    "expo-glass-effect": "~58.0.5",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.18",
     "expo-image-manipulator": "~58.0.16",
@@ -102,9 +100,6 @@
         "buildFromSource": [
           "expo-audio",
           "expo-location"
-        ],
-        "exclude": [
-          "expo-blur"
         ]
       }
     }

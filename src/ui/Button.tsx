@@ -6,7 +6,6 @@ import { useReduceMotion } from '../theme/reduceMotion';
 import { Icon, type IconName } from './icons';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
-import { touchTarget } from './touch';
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline' | 'plain' | 'danger';
 
@@ -15,12 +14,13 @@ export function Button({
   kind = 'primary',
   icon,
   busy = false,
+  height = 48,
   disabled,
   style,
   onPressIn,
   onPressOut,
   ...props
-}: Omit<PressableProps, 'children' | 'style'> & { label: string; kind?: ButtonKind; icon?: IconName; busy?: boolean; style?: StyleProp<ViewStyle> }) {
+}: Omit<PressableProps, 'children' | 'style'> & { label: string; kind?: ButtonKind; icon?: IconName; busy?: boolean; height?: 40 | 44 | 48; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const scale = useSharedValue(1);
@@ -48,7 +48,8 @@ export function Button({
           press(1);
           onPressOut?.(event);
         }}
-        style={styles.base}
+        style={[styles.base, { minHeight: height - 2 }]}
+        hitSlop={height < 48 ? { top: (48 - height) / 2, bottom: (48 - height) / 2 } : undefined}
         {...props}>
         {busy ? (
           <ActivityIndicator color={ink} />
@@ -67,6 +68,6 @@ export function Button({
 
 const styles = StyleSheet.create({
   shape: { borderRadius: radius.field, borderWidth: 1, overflow: 'hidden' },
-  base: { minHeight: touchTarget - 2, flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' },
+  base: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.x18 - 1, alignItems: 'center', justifyContent: 'center' },
   label: { textAlign: 'center' },
 });

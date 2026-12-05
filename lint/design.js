@@ -1,12 +1,12 @@
 const path = require('node:path');
 
 const scale = {
-  space: [0, 2, 4, 8, 12, 16, 24, 32, 40],
+  space: [0, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32, 40],
   radius: [4, 6, 8, 10, 12, 14, 16, 28, 999],
   fontSize: [11, 12, 13, 14, 15, 16, 17, 22, 28, 32, 34, 48, 64],
   lineHeight: [16, 18, 20, 22, 24, 28, 40],
   leading: [1.18, 1.5],
-  iconSize: [16, 20, 24, 32, 48],
+  iconSize: [14, 16, 18, 20, 22, 24, 32, 48],
   duration: [0, 120, 180, 240, 300, 320, 600],
   elevation: [0, 1, 3, 6, 8, 12],
 };
@@ -185,7 +185,7 @@ const rules = {
   'icon-size': guarded(
     'icon-size',
     'an Icon size literal is one of the optical sizes',
-    { offScale: 'Icon size {{value}} is off the optical sizes (16, 20, 24, 32, 48).' },
+    { offScale: 'Icon size {{value}} is off the optical sizes (14, 16, 18, 20, 22, 24, 32, 48).' },
     (report) => ({
       JSXOpeningElement(element) {
         const size = jsxName(element) === 'Icon' && attribute(element, 'size');

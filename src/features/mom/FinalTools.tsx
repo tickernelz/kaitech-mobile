@@ -111,6 +111,7 @@ function Frame({ tool, title, problem, footer, children }: { tool: FinalTool; ti
 
 function EditCard({ edit, view, onSettled }: { edit: Edit; view: FinalView; onSettled?: () => void }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const act = useAct(view.meetingId);
   const settle = async (apply: boolean) => {
     const done = await act.run(apply ? 'apply' : 'discard', (account) => settleEdit(account, edit.id, apply));
@@ -148,6 +149,12 @@ function EditCard({ edit, view, onSettled }: { edit: Edit; view: FinalView; onSe
           <Button kind="secondary" label={t('mom.finalTools.discard')} onPress={() => void settle(false)} busy={act.busy === 'discard'} style={styles.flex} testID={`final-edit-discard-${edit.id}`} />
         </View>
       ) : null}
+      <Button
+        kind="plain"
+        label={t('mom.compare.open')}
+        onPress={() => router.push({ pathname: '/mom/compare/[meeting]', params: { meeting: String(view.meetingId), programme: String(view.programmeId) } })}
+        testID={`final-edit-compare-${edit.id}`}
+      />
     </Card>
   );
 }

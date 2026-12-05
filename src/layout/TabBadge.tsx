@@ -6,7 +6,7 @@ import { spring } from '../theme/motion';
 import { Text } from '../ui/Text';
 import type { TabName } from './tabs';
 
-export function TabBadge({ name, text, edge, reduceMotion, style }: { name: TabName; text: string | undefined; edge?: string; reduceMotion: boolean; style?: ViewStyle }) {
+export function TabBadge({ name, text, reduceMotion, style }: { name: TabName; text: string | undefined; reduceMotion: boolean; style?: ViewStyle }) {
   const { colors } = useTheme();
   const scale = useSharedValue(1);
   const shown = useRef(text);
@@ -20,7 +20,7 @@ export function TabBadge({ name, text, edge, reduceMotion, style }: { name: TabN
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   if (!text) return null;
   return (
-    <Animated.View style={[styles.badge, { backgroundColor: colors.dangerInk }, edge ? { borderColor: edge, borderWidth: 2 } : null, style, pop]} testID={`tab-badge-${name}`}>
+    <Animated.View style={[styles.badge, { backgroundColor: colors.danger }, style, pop]} testID={`tab-badge-${name}`}>
       <Text variant="label" maxFontSizeMultiplier={1.2} style={[styles.text, { color: colors.onDanger }]}>
         {text}
       </Text>
@@ -30,5 +30,5 @@ export function TabBadge({ name, text, edge, reduceMotion, style }: { name: TabN
 
 const styles = StyleSheet.create({
   badge: { position: 'absolute', minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  text: { fontSize: 10, lineHeight: 12 },
+  text: { textAlign: 'center' },
 });

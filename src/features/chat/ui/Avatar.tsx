@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
-import { avatarFill, useTheme } from '../../../theme';
+import { avatarTint, useTheme } from '../../../theme';
 import { initials } from '../../../screens/initials';
 import { Text } from '../../../ui/Text';
 import type { Photo } from '../../people/photo';
@@ -40,13 +40,14 @@ export const Avatar = memo(function Avatar({
     () => (large && shown && origin && cookie && shown.medium !== shown.small ? { uri: `${origin}${shown.medium}`, headers: cookie } : null),
     [large, shown, origin, cookie],
   );
-  const frame = { width: size, height: size, borderRadius: size / 2, backgroundColor: avatarFill(seed) };
+  const tint = avatarTint(seed, colors);
+  const frame = { width: size, height: size, borderRadius: size / 2, backgroundColor: tint.fill };
   return (
     <View style={[styles.frame, frame]} accessible={false} importantForAccessibility="no-hide-descendants" testID={shown ? 'avatar-photo' : 'avatar-initials'}>
       {icon ? (
-        <Icon name={icon} size={size * 0.46} color={colors.onFill} />
+        <Icon name={icon} size={size * 0.46} color={tint.ink} />
       ) : (
-        <Text variant="headline" maxFontSizeMultiplier={1.2} style={{ color: colors.onFill, fontSize: size * 0.36, lineHeight: size * 0.44 }}>
+        <Text variant="headline" maxFontSizeMultiplier={1.2} style={{ color: tint.ink, fontSize: size * 0.36, lineHeight: size * 0.44 }}>
           {initials(name)}
         </Text>
       )}

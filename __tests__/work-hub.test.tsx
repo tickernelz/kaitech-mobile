@@ -17,7 +17,11 @@ jest.mock('expo-router', () => ({
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: { id: 'u1_a', name: 'Dewi', partnerId: 3 } }) }));
 jest.mock('../src/auth/useAccess', () => ({ useCan: (capability: string) => mockCaps.includes(capability), useAccess: () => ({ role: null, capabilities: mockCaps }) }));
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecording }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
+let mockUploads: { state: string }[] = [];
+let mockProgrammes: { id: number }[] | undefined = undefined;
+jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads }));
+jest.mock('../src/api/resource', () => ({ useResource: () => ({ data: mockProgrammes }) }));
+jest.mock('../src/features/discovery/store', () => ({ useLastProgramme: () => 5 }));
 jest.mock('../src/features/client/ClientHome', () => ({ ClientHome: () => {
   const { Text } = require('react-native');
   return <Text testID="client-home">client</Text>;
@@ -39,6 +43,8 @@ beforeEach(() => {
   mockPush.mockClear();
   mockRecording = null;
   mockCaps = ['team'];
+  mockUploads = [];
+  mockProgrammes = undefined;
 });
 
 describe('Kerja hub', () => {
@@ -64,9 +70,28 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/mom/new');
   });
 
-  test('every module is a labelled button at least 48 dp tall', async () => {
+  test('Recordings counts uploads still on their way and the recording this account is making', async () => {
+    mockUploads = [{ state: 'sending' }, { state: 'waiting' }, { state: 'done' }, { state: 'failed' }];
+    mockRecording = { account: 'u1_a' };
     await render(framed(<WorkScreen />));
-    for (const key of ['record', 'mom', 'discovery']) {
+    expect(screen.getByTestId('work-recordings')).toHaveTextContent('3', { exact: false });
+    await act(async () => fireEvent.press(screen.getByTestId('work-recordings')));
+    expect(mockPush).toHaveBeenLastCalledWith('/mom/list/recordings');
+  });
+
+  test('Documents opens the last programme used, and is hidden until a programme exists', async () => {
+    const view = await render(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-documents')).toBeNull();
+    mockProgrammes = [{ id: 4 }, { id: 5 }];
+    await view.rerender(framed(<WorkScreen />));
+    await act(async () => fireEvent.press(screen.getByTestId('work-documents')));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/[id]/documents', params: { id: '5' } });
+  });
+
+  test('every module is a labelled button at least 48 dp tall', async () => {
+    mockProgrammes = [{ id: 5 }];
+    await render(framed(<WorkScreen />));
+    for (const key of ['record', 'mom', 'recordings', 'discovery', 'documents']) {
       const tile = screen.getByTestId(`work-${key}`);
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();

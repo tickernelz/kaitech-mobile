@@ -10,8 +10,7 @@ name: Internal account - no Users entry in Settings
     id: tab-button-work
 - assertNotVisible:
     id: tab-button-home
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: settings-account
@@ -20,4 +19,4 @@ name: Internal account - no Users entry in Settings
     id: settings-users
 - takeScreenshot: i1-settings
 - tapOn:
-    id: settings-close
+    id: header-back

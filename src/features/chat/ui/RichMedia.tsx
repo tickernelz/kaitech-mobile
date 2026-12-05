@@ -61,7 +61,7 @@ function GifView({ gif, playing }: { gif: GifMedia; playing: boolean }) {
         <Image source={still} recyclingKey={`${gif.id}-still`} autoplay={false} cachePolicy="disk" contentFit="cover" style={StyleSheet.absoluteFill} accessible={false} />
       ) : null}
       {video ? <GifVideo uri={video.uri} /> : null}
-      <View style={[styles.badge, { backgroundColor: colors.scrim }]}>
+      <View style={[styles.badge, { backgroundColor: colors.stageRaised }]}>
         <Text variant="label" style={{ color: colors.onStage }}>
           GIF
         </Text>

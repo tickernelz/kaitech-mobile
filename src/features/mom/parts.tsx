@@ -9,11 +9,13 @@ import { Icon, type IconName } from '../../ui/icons';
 import type { RowBind } from '../../ui/RowActions';
 import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
-import { Chip } from '../../ui/Blocks';
+import { Chip, useErrorText } from '../../ui/Blocks';
+import { showNotice } from '../../ui/undo';
 import type { MeetingRow } from './api';
 import { clock, useRecorderClock, type Recording } from './recorder';
-import { isPending, sentBytes, type Upload } from './upload';
-import { discard, dismiss, retry } from './uploads';
+import { heldForWifi, isPending, sentBytes, type Upload } from './upload';
+import { useUploadWifiOnly } from './devicePrefs';
+import { discard, dismiss, retry, useOnWifi } from './uploads';
 import { confirm } from '../../ui/dialog';
 
 export function useMomFormat() {
@@ -51,7 +53,7 @@ export function useMomFormat() {
 export function Waveform({ levels, bars = 36, color, height = 40 }: { levels: number[]; bars?: number; color: string; height?: number }) {
   const shown = Array.from({ length: bars }, (_, index) => levels[levels.length - bars + index] ?? 0.06);
   return (
-    <View style={[styles.wave, { height }]} importantForAccessibility="no-hide-descendants" accessible={false}>
+    <View style={[styles.wave, { height }]} importantForAccessibility="no-hide-descendants" accessible={false} testID="waveform">
       {shown.map((level, index) => (
         <View key={index} style={[styles.bar, { height: Math.max(4, level * height), backgroundColor: color }]} />
       ))}
@@ -66,7 +68,7 @@ const chipTones: Record<string, ChipTone> = { generated: 'info', generating: 'se
 
 type StatusRow = Pick<MeetingRow, 'chip' | 'chipLabel'> & { final?: { state: string; status: string } };
 
-function finalOf(row: StatusRow) {
+export function finalOf(row: StatusRow) {
   return row.final && row.final.state !== 'draft' ? row.final : null;
 }
 
@@ -93,6 +95,12 @@ const chipIcons: Record<string, [IconName, keyof Colors]> = {
   generated: ['check', 'okInk'],
   locked: ['check', 'okInk'],
 };
+
+export function statusTone(row: StatusRow): ChipTone {
+  const final = finalOf(row);
+  if (final) return finalTones[final.state] ?? 'neutral';
+  return chipTones[row.chip] ?? 'neutral';
+}
 
 export function needsAction(row: StatusRow): boolean {
   return !finalOf(row) && (row.chip === 'failed' || row.chip === 'stale');
@@ -174,17 +182,19 @@ function Progress({ share, color, track }: { share: number; color: string; track
   );
 }
 
-function uploadTone(state: Upload['state'], colors: Colors): string {
+function uploadTone(state: Upload['state'], held: boolean, colors: Colors): string {
   if (state === 'failed') return colors.danger;
   if (state === 'done') return colors.ok;
-  if (state === 'waiting' || state === 'signedOut') return colors.edge;
+  if (held || state === 'waiting' || state === 'signedOut') return colors.edge;
   return colors.primary;
 }
 
 export function UploadCard({ upload }: { upload: Upload }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const errorText = useErrorText();
   const format = useMomFormat();
+  const held = heldForWifi(upload, useUploadWifiOnly(), useOnWifi());
   const share = upload.state === 'done' ? 1 : upload.size ? sentBytes(upload) / upload.size : 0;
   const reason = t(`mom.errors.${upload.error ?? 'unknown'}` as never, { defaultValue: t('mom.errors.unknown') }) as string;
   const line = {
@@ -195,6 +205,8 @@ export function UploadCard({ upload }: { upload: Upload }) {
     failed: t('mom.upload.failed', { reason }),
     done: t('mom.upload.done'),
   }[upload.state];
+  const shown = held && upload.state !== 'signedOut' ? t('mom.upload.waitingWifi', { size: format.size(upload.size) }) : line;
+  const tone = uploadTone(upload.state, held, colors);
   const confirmDiscard = async () => {
     const go = await confirm({ title: t('mom.upload.discardTitle'), body: t('mom.upload.discardBody'), cancel: t('mom.upload.cancel'), confirm: t('mom.upload.discard'), danger: true, icon: 'trash', testID: 'upload-discard-dialog' });
     if (go) void discard(upload.key);
@@ -202,20 +214,20 @@ export function UploadCard({ upload }: { upload: Upload }) {
   return (
     <View style={[styles.upload, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={`upload-${upload.state}`}>
       <View style={styles.uploadTop}>
-        <Icon name={upload.state === 'done' ? 'check' : 'cloudUpload'} color={uploadTone(upload.state, colors)} />
+        <Icon name={upload.state === 'done' ? 'check' : held ? 'wifi' : 'cloudUpload'} color={tone} />
         <View style={styles.lineText}>
           <Text variant="callout" style={styles.strong} numberOfLines={2}>
             {upload.title}
           </Text>
           <Text variant="footnote" tone={upload.state === 'failed' ? 'dangerInk' : 'inkSoft'} testID="upload-line">
-            {line}
+            {shown}
           </Text>
         </View>
       </View>
-      {upload.state !== 'failed' ? <Progress share={share} color={uploadTone(upload.state, colors)} track={colors.line} /> : null}
+      {upload.state !== 'failed' ? <Progress share={share} color={tone} track={colors.line} /> : null}
       <View style={styles.actions}>
-        {upload.state === 'failed' || upload.state === 'waiting' ? (
-          <SmallButton label={t('mom.upload.retry')} onPress={() => retry(upload.key)} testID="upload-retry" />
+        {upload.state === 'failed' || (upload.state === 'waiting' && !held) ? (
+          <SmallButton label={t('mom.upload.retry')} onPress={() => void retry(upload.key).catch((error: unknown) => showNotice(errorText(error)))} testID="upload-retry" />
         ) : null}
         {upload.state === 'done' ? (
           <SmallButton label={t('mom.upload.dismiss')} onPress={() => dismiss(upload.key)} testID="upload-dismiss" />
@@ -285,8 +297,8 @@ export function RecordingCard({ recording, onOpen }: { recording: Recording; onO
 export const styles = StyleSheet.create({
   fill: { flex: 1 },
   strong: { fontWeight: '600' },
-  wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
-  bar: { width: 4, borderRadius: 2 },
+  wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.x3 },
+  bar: { width: 3, borderRadius: 1.5 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md },
   lineText: { flex: 1, gap: 2 },
   track: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },

@@ -55,6 +55,7 @@ jest.mock('../src/features/discovery/Markdown', () => ({ Markdown: () => null })
 jest.mock('../src/features/chat/ui/MediaControls', () => ({ MicButton: () => null, RecordingStrip: () => null, StagedFile: () => null, UploadProgress: () => null }));
 
 const { CoworkerThread } = require('../src/features/discovery/CoworkerThread') as typeof import('../src/features/discovery/CoworkerThread');
+const { measureRendered } = require('./fixtures/measure') as typeof import('./fixtures/measure');
 
 function visible(testID: string): boolean {
   let current: ReturnType<typeof screen.getByTestId> | null = screen.getByTestId(testID, { includeHiddenElements: true });
@@ -93,3 +94,25 @@ describe('Coworker attach sheet on Android', () => {
     expect(visible('coworker-input')).toBe(true);
   });
 });
+
+describe('Coworker composer as the design draws it', () => {
+  it.each([360, 411])('%i dp: add outside the 44 dp field, and send centred on the field end', async (width) => {
+    await render(<CoworkerThread programme={40} />);
+    await fireEvent.changeText(screen.getByTestId('coworker-input'), 'Tanya stok');
+    const box = measureRendered(screen.toJSON(), width);
+    const capsule = box['coworker-capsule'];
+    const add = box['coworker-attach'];
+    const end = box['coworker-end'];
+    const send = box['coworker-send'];
+    const centre = (b: { top: number; height: number }) => b.top + b.height / 2;
+    expect(add.left).toBe(2);
+    expect(capsule.left).toBe(add.left + add.width + 2);
+    expect(capsule.height).toBe(44);
+    expect(capsule.left + capsule.width - (end.left + end.width / 2)).toBe(22);
+    expect(centre(send)).toBe(centre(capsule));
+    expect(centre(add)).toBe(centre(capsule));
+    const input = box['coworker-input'];
+    expect(input.left + input.width).toBeLessThanOrEqual(end.left + (end.width - send.width) / 2);
+  });
+});
+

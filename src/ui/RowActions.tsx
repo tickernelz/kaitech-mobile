@@ -172,6 +172,7 @@ export function RowActions({
         ref={swipe}
         enabled={swipeEnabled}
         onSwipeableOpenStartDrag={() => setArmedRow(testID)}
+        onSwipeableClose={() => setArmedRow(null)}
         friction={rowFriction}
         dragOffsetFromLeft={swipeStart}
         dragOffsetFromRight={-swipeStart}

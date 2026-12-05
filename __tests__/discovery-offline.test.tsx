@@ -44,7 +44,6 @@ jest.mock('../src/features/discovery/store', () => ({
   useLastProgramme: () => null,
   useOpenConversation: () => null,
 }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: ({ children }: { children: (bind: object) => unknown }) => children({}) }));
 
 const programme = { id: 40, name: 'Penerapan Odoo PT Testing', client: 'PT Testing', state: 'discovery', state_label: 'Discovery', waiting: 0 };
@@ -87,6 +86,8 @@ it('marks cached Discovery data as offline and reloads it when the connection re
   const view = await render(<DiscoveryHome />);
   await waitFor(() => expect(screen.getByTestId('programme-summary')).toBeTruthy());
   expect(screen.queryByTestId('discovery-connection-offline')).toBeNull();
+  const dock = require('react-native').StyleSheet.flatten(screen.getByTestId('discovery-ask-dock').props.style);
+  expect([dock.paddingTop, dock.paddingLeft, dock.paddingRight]).toEqual([8, 8, 8]);
   const panelCalls = mockApi.panel.mock.calls.length;
 
   mockApi.panel.mockRejectedValue(new TypeError('Network request failed'));

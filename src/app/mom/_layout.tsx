@@ -24,6 +24,7 @@ export default function MomLayout() {
       <Stack.Screen name="transcript/speakers" />
       <Stack.Screen name="transcript/doubts" />
       <Stack.Screen name="final/[tool]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="compare/[meeting]" />
       <Stack.Screen name="followup/[id]" />
       <Stack.Screen name="followup/edit" options={{ presentation: 'modal' }} />
       <Stack.Screen name="followup/new" options={{ presentation: 'modal' }} />

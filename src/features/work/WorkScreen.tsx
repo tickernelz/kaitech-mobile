@@ -6,15 +6,19 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
+import { SearchButton, SettingsButton } from '../../ui/SearchButton';
 import { radius, space, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { Icon, type IconName } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { useRecording } from '../mom/recorder';
+import { useUploads } from '../mom/uploads';
+import { useResource } from '../../api/resource';
+import { readProgrammes } from '../discovery/programmes';
+import { useLastProgramme } from '../discovery/store';
 
-type Module = { key: string; icon: IconName; label: string; href: Href };
+type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number };
 
 function Tile({ module }: { module: Module }) {
   const { colors } = useTheme();
@@ -23,10 +27,17 @@ function Tile({ module }: { module: Module }) {
     <Pressable accessibilityRole="button" accessibilityLabel={module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
       {({ pressed }) => (
         <>
-          <View style={[styles.glyph, { backgroundColor: pressed ? colors.glass : colors.select }]}>
+          <View style={[styles.glyph, { backgroundColor: colors.select, opacity: pressed ? 0.8 : 1 }]}>
             <Icon name={module.icon} color={colors.selectInk} />
+            {module.badge ? (
+              <View style={[styles.badge, { backgroundColor: colors.danger }]}>
+                <Text variant="label" tone="onDanger">
+                  {module.badge > 9 ? '9+' : module.badge}
+                </Text>
+              </View>
+            ) : null}
           </View>
-          <Text variant="label" numberOfLines={2} maxFontSizeMultiplier={1.3} style={styles.label}>
+          <Text variant="footnote" numberOfLines={2} maxFontSizeMultiplier={1.3} style={styles.label}>
             {module.label}
           </Text>
         </>
@@ -56,18 +67,35 @@ export function WorkScreen() {
   const { active } = useSession();
   const recording = useRecording();
   const recordingHere = recording !== null && recording.account === active?.id;
+  const uploads = useUploads(active?.id ?? null);
+  const running = uploads.filter((one) => one.state === 'sending' || one.state === 'queued' || one.state === 'waiting').length + (recordingHere ? 1 : 0);
   const listBottom = useCapsulePadding(space.xxl + useTabBarSpace());
   const meetings: Module[] = [
     { key: 'record', icon: 'mic', label: t('work.record'), href: recordingHere ? '/mom/record' : '/mom/new' },
     { key: 'mom', icon: 'minutes', label: t('work.mom'), href: '/mom' },
+    { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
   ];
-  const discovery: Module[] = [{ key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' }];
+  const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
+  const last = useLastProgramme(active?.id ?? null);
+  const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
+  const data: Module[] = [
+    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
+    ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
+  ];
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">
-      <TopAppBar title={t('tabs.work')} actions={<HeaderActions />} />
+      <TopAppBar
+        title={t('tabs.work')}
+        actions={
+          <>
+            <SearchButton />
+            <SettingsButton />
+          </>
+        }
+      />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
         <Group title={t('work.meetings')} modules={meetings} />
-        <Group title={t('work.programmes')} modules={discovery} />
+        <Group title={t('work.filesAndData')} modules={data} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -75,10 +103,11 @@ export function WorkScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.xl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  group: { gap: space.md },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg },
-  tile: { width: '25%', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs, minHeight: 88 },
-  glyph: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.xl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  group: { gap: space.x10 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs, rowGap: space.lg },
+  tile: { width: '25%', minHeight: 76, alignItems: 'center', gap: space.x6, paddingHorizontal: space.xs },
+  glyph: { width: 52, height: 52, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   label: { textAlign: 'center' },
 });

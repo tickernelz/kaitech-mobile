@@ -46,12 +46,20 @@ onFlowStart:
     env:
       SCREEN: e2-line
 - back
+- swipe:
+    from:
+      id: editor-filter-different
+    direction: LEFT
 - tapOn:
     id: editor-filter-changed
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: e3-changed
+- swipe:
+    from:
+      id: editor-filter-flagged
+    direction: RIGHT
 - tapOn:
     id: editor-filter-all
 - tapOn:

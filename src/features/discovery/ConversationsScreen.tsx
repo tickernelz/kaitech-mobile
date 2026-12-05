@@ -58,7 +58,7 @@ export function ConversationsScreen({ programme }: { programme: number }) {
     });
   };
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="conversations">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="conversations">
       <PushHeader title={t('discovery.home.conversations')} />
       <View style={styles.action}>
         <Button kind="secondary" label={t('discovery.thread.new')} onPress={() => choose(null)} testID="conversation-new" />

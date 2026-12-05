@@ -8,8 +8,10 @@ name: Sign another Kaitech app device of this account out from Devices
       id: welcome-sign-in
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
+- scrollUntilVisible:
+    element:
+      id: settings-security
 - tapOn:
     id: settings-security
 - tapOn:

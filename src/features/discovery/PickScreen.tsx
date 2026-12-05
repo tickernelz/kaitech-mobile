@@ -19,7 +19,7 @@ export function PickScreen() {
   const { active } = useSession();
   const { list, current } = useCurrentProgramme();
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="programme-pick">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="programme-pick">
       <PushHeader title={t('discovery.pick.title')} />
       <FlatList
         style={styles.list}

@@ -6,13 +6,13 @@ import '../src/i18n';
 const mockSend = jest.fn(async () => 'key');
 const mockSendFeel = jest.fn();
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
-jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel() } }));
+jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel(), tick: () => undefined } }));
 const mockSendVoice = jest.fn();
 const mockDiscard = jest.fn();
 const mockStartLocked = jest.fn();
 const mockKeyboard = { isVisible: false, height: 0 };
 let mockVoiceState: { phase: string; locked?: boolean; reason?: string | null } = { phase: 'idle' };
-let mockSeeThrough = true;
+let mockFeatures: Record<string, unknown> = { on: [], isAdmin: false, urgentLeft: null };
 let mockInsetBottom = 0;
 
 jest.mock('react-native-reanimated', () => {
@@ -42,7 +42,6 @@ jest.mock('react-native-reanimated', () => {
     withTiming: (value: unknown) => value,
   };
 });
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => mockSeeThrough, useSurface: () => 'solid' }));
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardController: { dismiss: jest.fn(async () => undefined) },
@@ -61,12 +60,18 @@ jest.mock('expo-image-picker', () => ({
 const mockDocuments = jest.fn(async (_options: unknown) => ({ canceled: true, assets: [] }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: (options: unknown) => mockDocuments(options) }));
 jest.mock('../src/api/odoo', () => ({ route: jest.fn(), rpc: jest.fn(), ApiError: class extends Error {}, onSessionOpened: jest.fn() }));
-jest.mock('../src/auth/session', () => ({ onAccountForgotten: jest.fn(), useSession: () => ({ active: null }) }));
+let mockActive: unknown = null;
+jest.mock('../src/auth/session', () => ({ onAccountForgotten: jest.fn(), useSession: () => ({ active: mockActive }) }));
+const mockFindDocuments = jest.fn(async () => [{ id: 9, name: 'Stock policy', programme: 'Gudang Contoh' }]);
+jest.mock('../src/features/reader/documents', () => ({
+  ...jest.requireActual('../src/features/reader/documents'),
+  findDocuments: (...args: unknown[]) => mockFindDocuments(...(args as [])),
+}));
 jest.mock('../src/features/chat/chat', () => ({
   chatClient: () => null,
   notifyTyping: jest.fn(),
   send: (...args: unknown[]) => mockSend(...(args as [])),
-  useChat: (select: (state: unknown) => unknown) => select({ features: { on: [], isAdmin: false, urgentLeft: null }, origin: 'https://lab0.test' }),
+  useChat: (select: (state: unknown) => unknown) => select({ features: mockFeatures, origin: 'https://lab0.test' }),
 }));
 jest.mock('../src/features/chat/drafts', () => ({ readDraft: () => ({ text: '', mentions: [], parentId: null }), writeDraft: jest.fn(), clearDraft: jest.fn() }));
 jest.mock('../src/features/chat/push', () => ({ askForPushOnce: jest.fn() }));
@@ -114,12 +119,18 @@ jest.mock('../src/features/chat/ui/composer/LocationPicker', () => ({ LocationPi
 const { Composer } = require('../src/features/chat/ui/Composer') as typeof import('../src/features/chat/ui/Composer');
 const { DialogLayer } = require('../src/ui/Dialog') as typeof import('../src/ui/Dialog');
 const { pill } = require('../src/ui/pill') as typeof import('../src/ui/pill');
+const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
 const { measureRendered } = require('./fixtures/measure') as typeof import('./fixtures/measure');
 
 const hidden = { includeHiddenElements: true };
 
 async function show() {
   await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
+}
+
+async function openPanel() {
+  await fireEvent.press(screen.getByTestId('composer-attach'));
+  await fireEvent.press(screen.getByTestId('attach-panel'));
 }
 
 function visible(testID: string): boolean {
@@ -133,36 +144,33 @@ function visible(testID: string): boolean {
 }
 
 beforeEach(() => {
+  mockFeatures = { on: [], isAdmin: false, urgentLeft: null };
   mockVoiceState = { phase: 'idle' };
   mockKeyboard.isVisible = false;
   mockKeyboard.height = 0;
   mockSend.mockClear();
-  mockSeeThrough = true;
   mockInsetBottom = 0;
   mockSendFeel.mockClear();
 });
 
 describe('adaptive composer', () => {
-  it('shows mic and camera on an empty field, send without camera while typing, and returns when cleared', async () => {
+  it('shows the mic on an empty field, send while typing, and the mic again when cleared', async () => {
     await show();
     const input = screen.getByTestId('composer-input');
     expect(visible('composer-mic')).toBe(true);
-    expect(visible('composer-camera')).toBe(true);
+    expect(screen.queryByTestId('composer-camera', hidden)).toBeNull();
     expect(screen.queryByTestId('composer-send', hidden)).not.toBeNull();
     expect(visible('composer-send')).toBe(false);
 
     await fireEvent.changeText(input, '   ');
     expect(visible('composer-mic')).toBe(true);
-    expect(visible('composer-camera')).toBe(true);
 
     await fireEvent.changeText(input, 'halo');
     expect(visible('composer-send')).toBe(true);
     expect(visible('composer-mic')).toBe(false);
-    expect(visible('composer-camera')).toBe(false);
 
     await fireEvent.changeText(input, '');
     expect(visible('composer-mic')).toBe(true);
-    expect(visible('composer-camera')).toBe(true);
   });
 
   it('keeps one pill-sized slot for mic and send so the row does not move', async () => {
@@ -206,7 +214,8 @@ describe('adaptive composer', () => {
 
   it('explains the camera in the Kaitech card first and stages nothing when the user declines', async () => {
     await show();
-    await fireEvent.press(screen.getByTestId('composer-camera'));
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    await fireEvent.press(screen.getByTestId('attach-camera'));
     expect(await screen.findByTestId('permission-camera-dialog-title')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('permission-camera-dialog-cancel'));
     expect(mockRequestCamera).not.toHaveBeenCalled();
@@ -277,12 +286,25 @@ describe('adaptive composer', () => {
     }
   });
 
-  it('switches the field button between the panel and the keyboard', async () => {
+  it('opens emoji, stickers and GIFs from the add sheet, and offers the keyboard back inside the field', async () => {
     await show();
-    expect(screen.getByLabelText('Emoji, stickers and GIFs')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    expect(screen.queryByTestId('composer-keyboard')).toBeNull();
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    expect(screen.getByTestId('attach-panel').props.accessibilityLabel).toBe('Emoji, stickers and GIFs');
+    await fireEvent.press(screen.getByTestId('attach-panel'));
     expect(screen.getByTestId('composer-keyboard')).toBeTruthy();
     expect(screen.getByLabelText('Show keyboard')).toBeTruthy();
+  });
+
+  it('opens the gallery when the camera in the add sheet is held, as the camera button in the field did', async () => {
+    const library = jest.requireMock('expo-image-picker').launchImageLibraryAsync as jest.Mock;
+    library.mockReset();
+    library.mockResolvedValueOnce({ canceled: true, assets: [] });
+    await show();
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    await act(async () => fireEvent(screen.getByTestId('attach-camera'), 'longPress'));
+    expect(library).toHaveBeenCalledTimes(1);
+    expect(mockRequestCamera).not.toHaveBeenCalled();
   });
 
   it('opens the panel as tall as the keyboard plus the format bar and composer gap it replaces, so the row does not drop', async () => {
@@ -294,9 +316,24 @@ describe('adaptive composer', () => {
     await fireEvent(screen.getByTestId('composer-input'), 'selectionChange', { nativeEvent: { selection: { start: 0, end: 4 } } });
     const bar = screen.getByTestId('format-bar');
     await fireEvent(bar, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 48.8 } } });
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     const box = screen.getByTestId('composer-panel-box', hidden);
     expect(StyleSheet.flatten(box.props.style).height).toBeCloseTo(320 + 48.8 + 4 + 8);
+  });
+
+  it('opens the panel as tall as the keyboard the add sheet just dismissed, so the row does not drop', async () => {
+    mockInsetBottom = 24;
+    mockKeyboard.isVisible = true;
+    mockKeyboard.height = 320;
+    const tree = () => createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true }));
+    await render(tree());
+    await fireEvent(screen.getByTestId('composer-input'), 'focus');
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    mockKeyboard.isVisible = false;
+    mockKeyboard.height = 0;
+    await screen.rerender(tree());
+    await fireEvent.press(screen.getByTestId('attach-panel'));
+    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320 + 8);
   });
 
   it('does not count a format bar that is no longer on screen when the panel opens', async () => {
@@ -309,7 +346,7 @@ describe('adaptive composer', () => {
     await fireEvent(screen.getByTestId('format-bar'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 48.8 } } });
     await fireEvent(screen.getByTestId('composer-input'), 'selectionChange', { nativeEvent: { selection: { start: 4, end: 4 } } });
     expect(screen.queryByTestId('format-bar')).toBeNull();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320 + 8);
   });
 
@@ -318,7 +355,7 @@ describe('adaptive composer', () => {
     await show();
     const padding = () => StyleSheet.flatten(screen.getByTestId('composer').props.style).paddingBottom;
     expect(padding()).toBe(24 + 8);
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(padding()).toBe(0);
     expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(300 + 24 + 8);
   });
@@ -327,65 +364,62 @@ describe('adaptive composer', () => {
     mockPanelMounts = 0;
     await show();
     expect(screen.queryByTestId('composer-panel-clip', hidden)).toBeNull();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(visible('composer-panel-clip')).toBe(true);
     mockKeyboard.isVisible = true;
     await screen.rerender(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
     await fireEvent(screen.getByTestId('composer-input'), 'focus');
-    expect(screen.getByTestId('composer-panel-toggle')).toBeTruthy();
+    expect(screen.queryByTestId('composer-keyboard')).toBeNull();
     expect(screen.queryByTestId('composer-panel-box', hidden)).toBeNull();
     expect(visible('composer-panel-clip')).toBe(false);
     mockKeyboard.isVisible = false;
     await screen.rerender(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(visible('composer-panel-clip')).toBe(true);
     expect(mockPanelMounts).toBe(1);
   });
 
   it('closes the panel when the message field is tapped while the emoji search already holds the keyboard', async () => {
     await show();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(screen.getByTestId('composer-keyboard')).toBeTruthy();
     mockKeyboard.isVisible = true;
     await screen.rerender(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
     expect(screen.getByTestId('composer-keyboard')).toBeTruthy();
     await fireEvent(screen.getByTestId('composer-input'), 'focus');
     expect(screen.queryByTestId('composer-keyboard')).toBeNull();
-    expect(screen.getByTestId('composer-panel-toggle')).toBeTruthy();
+    expect(screen.getByTestId('composer-attach')).toBeTruthy();
   });
 });
 
-describe('composer capsule spacing', () => {
+describe('composer as the design draws it', () => {
   const touch = 48;
   const element = () => createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() });
   const states = {
     empty: async () => undefined,
-    typing: async () => fireEvent.changeText(screen.getByTestId('composer-input'), 'Uji kapsul kaca light'),
-    panel: async () => fireEvent.press(screen.getByTestId('composer-panel-toggle')),
+    typing: async () => fireEvent.changeText(screen.getByTestId('composer-input'), 'Uji kapsul'),
+    panel: async () => openPanel(),
   };
-  const cases = ([360, 411, 800] as const).flatMap((width) => [true, false].flatMap((seeThrough) => (Object.keys(states) as (keyof typeof states)[]).map((state) => [state, width, seeThrough] as const)));
+  const cases = ([360, 411, 800] as const).flatMap((width) => (Object.keys(states) as (keyof typeof states)[]).map((state) => [state, width] as const));
 
-  it.each(cases)('%s at %i dp (see-through %s): end icons sit as far from the capsule edge as attach, and clear of the send button', async (state, width, seeThrough) => {
-    mockSeeThrough = seeThrough;
+  it.each(cases)('%s at %i dp: add outside on the left, a 44 dp field, and the mic or send at the field end, each reaching 48 dp', async (state, width) => {
     await render(element());
     await states[state]();
     await screen.rerender(element());
     const box = measureRendered(screen.toJSON(), width);
     const capsule = box['composer-capsule'];
-    const send = box['composer-send-slot'];
-    const ids = ['composer-attach', state === 'panel' ? 'composer-keyboard' : 'composer-panel-toggle', ...(state === 'typing' ? [] : ['composer-camera'])];
-    const icons = ids.map((id) => {
-      const left = box[id].left + (box[id].width - pill.composer.icon) / 2;
-      return { id, left, right: left + pill.composer.icon };
-    });
-    const lead = icons[0].left - capsule.left;
-    const trail = capsule.left + capsule.width - icons[icons.length - 1].right;
-    expect(lead).toBeGreaterThanOrEqual(12);
-    expect(trail).toBe(lead);
-    expect(send.left - icons[icons.length - 1].right).toBeGreaterThanOrEqual(lead + pill.composer.gap);
-    for (let i = 1; i < icons.length; i++) expect([icons[i].id, icons[i].left - icons[i - 1].right >= lead]).toEqual([icons[i].id, true]);
-    for (const id of ids) expect([id, Math.min(box[id].width, box[id].height) >= touch]).toEqual([id, true]);
-    expect([send.top, send.height]).toEqual([capsule.top, capsule.height]);
+    const add = box['composer-attach'];
+    const slot = box['composer-send-slot'];
+    const centre = (b: { top: number; height: number }) => b.top + b.height / 2;
+    expect(capsule.height).toBe(44);
+    expect(add.left + add.width + pill.composer.gap).toBe(capsule.left);
+    expect(Math.min(add.width, add.height)).toBeGreaterThanOrEqual(touch);
+    expect(centre(add)).toBe(centre(capsule));
+    expect(Math.min(slot.width, slot.height)).toBeGreaterThanOrEqual(touch);
+    expect(centre(slot)).toBe(centre(capsule));
+    expect(capsule.left + capsule.width - (slot.left + slot.width / 2)).toBe(22);
+    expect(box['composer-input'].left - capsule.left).toBe(14);
+    expect(box['composer-input'].left + box['composer-input'].width).toBeLessThanOrEqual(slot.left + (slot.width - 44) / 2);
   });
 });
 
@@ -397,16 +431,16 @@ describe('floating composer', () => {
     return node !== null;
   };
 
-  it('has no solid bar behind it: only the glass capsule and the send button carry a surface', async () => {
+  it('is a solid bar as in the design: surface with a 1 dp line on top, and a surface2 field with no edge or shadow', async () => {
+    const colors = colorsFor('light');
     await show();
-    expect(flat('composer').backgroundColor).toBeUndefined();
-    expect(flat('composer').borderTopWidth).toBeUndefined();
-    expect(screen.getByTestId('composer').props.pointerEvents).toBe('box-none');
-    expect(flat('composer-capsule')).toMatchObject({ borderWidth: 1, boxShadow: expect.any(String) });
+    expect(flat('composer')).toMatchObject({ backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1 });
+    expect(flat('composer-capsule').backgroundColor).toBe(colors.surface2);
+    expect(flat('composer-capsule').borderWidth).toBeUndefined();
+    expect(flat('composer-capsule').boxShadow).toBeUndefined();
     expect(within('composer-input', 'composer-capsule')).toBe(true);
-    expect(within('composer-attach', 'composer-capsule')).toBe(true);
-    expect(within('composer-camera', 'composer-capsule')).toBe(true);
-    expect(within('composer-send', 'composer-capsule') || within('composer-mic', 'composer-capsule')).toBe(false);
+    expect(within('composer-attach', 'composer-capsule')).toBe(false);
+    expect(screen.queryByTestId('composer-camera', hidden)).toBeNull();
   });
 
   it('reports how far it floats over the list: gap, everything above the panel, and the bottom inset', async () => {
@@ -433,38 +467,15 @@ describe('floating composer', () => {
     expect(onOverlap).toHaveBeenCalledTimes(1);
   });
 
-  it('turns solid with the same 1 dp edge when Reduce Transparency or high contrast is on', async () => {
-    mockSeeThrough = false;
+  it('draws the idle mic as a bare icon on the field and send flat, with no shadow on either', async () => {
     await show();
-    expect(screen.queryByTestId('glass-backdrop', hidden)).toBeNull();
-    expect(flat('composer-capsule')).toMatchObject({ backgroundColor: expect.stringMatching(/^#[0-9A-F]{6}$/i), borderWidth: 1 });
-  });
-
-  it.each([true, false])('centres attach, emoji, camera and the text line on the send button (see-through %s)', async (seeThrough) => {
-    mockSeeThrough = seeThrough;
-    await show();
-    const edge = flat('composer-capsule').borderWidth;
-    const centre = flat('composer-send-slot').height / 2;
-    expect(centre).toBe(pill.composer.button / 2);
-    for (const id of ['composer-attach', 'composer-panel-toggle', 'composer-camera', 'composer-input']) {
-      const box = flat(id);
-      expect([id, edge + (box.height ?? box.minHeight) / 2]).toEqual([id, centre]);
-    }
-  });
-
-  it.each([true, false])('draws the idle mic in the capsule glass and lifts send like the capsule, or both solid (see-through %s)', async (seeThrough) => {
-    mockSeeThrough = seeThrough;
-    await show();
-    expect(within('composer-mic-glass', 'composer-mic')).toBe(true);
-    const capsule = flat('composer-capsule');
-    const mic = flat('composer-mic-glass');
-    if (seeThrough) expect(mic).toMatchObject({ borderWidth: capsule.borderWidth, borderColor: capsule.borderColor, boxShadow: capsule.boxShadow });
-    else expect(mic).toMatchObject({ backgroundColor: capsule.backgroundColor, borderWidth: 1 });
+    expect(screen.queryByTestId('composer-mic-surface', hidden)).toBeNull();
+    expect(flat('composer-mic').backgroundColor).toBeUndefined();
     expect(screen.queryByTestId('composer-mic-held', hidden)).toBeNull();
-    expect(flat('composer-send').boxShadow).toBe(seeThrough ? capsule.boxShadow : undefined);
+    expect(flat('composer-send').boxShadow).toBeUndefined();
   });
 
-  it('a recording row sits in the same glass capsule, so it stays readable over the chat', async () => {
+  it('a recording row sits in the same field', async () => {
     mockVoiceState = { phase: 'recording', locked: true };
     await show();
     expect(screen.getByTestId('composer-voice-capsule', hidden)).toBeTruthy();
@@ -515,7 +526,82 @@ describe('captions for several files', () => {
     expect(screen.queryByTestId('caption-strip')).toBeNull();
     expect(screen.getByTestId('staged-file')).toBeTruthy();
     expect(screen.getByTestId('composer-input').props.value).toBe('Pintu masuk');
-    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Message');
+    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Write a message');
   });
 });
 
+
+describe('slash commands', () => {
+  const said = { id: 41, channelId: 12, authorId: 7, author: 'Budi', body: '<p>Stock is 12 units short</p>', date: 1, type: 'comment', attachments: [], parentId: null, reactions: [] };
+
+  async function showWith(props: Record<string, unknown>) {
+    await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn(), ...props }), createElement(DialogLayer, { root: true })));
+  }
+
+  it('draws the command list as the design: 36 dp tile with radius 10, 15/21 command, and rules inset 60 dp', async () => {
+    await show();
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    expect(StyleSheet.flatten(screen.getByTestId('slash-poll-tile').props.style)).toMatchObject({ width: 36, height: 36, borderRadius: 10 });
+    expect(StyleSheet.flatten(screen.getByTestId('slash-poll-command').props.style)).toMatchObject({ fontSize: 15, lineHeight: 21 });
+    expect(StyleSheet.flatten(screen.getByTestId('slash-location-rule').props.style)).toMatchObject({ left: 60, right: 0, height: 1 });
+  });
+
+  it('tells the field that / opens commands and lists them only while a command is being typed', async () => {
+    await show();
+    const input = screen.getByTestId('composer-input');
+    expect(input.props.placeholder).toBe('Type / for commands');
+    await fireEvent.changeText(input, '/');
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+    expect(screen.getByTestId('slash-location').props.accessibilityLabel).toBe('/location, Share a location');
+    expect(screen.queryByTestId('slash-task')).toBeNull();
+    await fireEvent.changeText(input, '/po');
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+    expect(screen.queryByTestId('slash-location')).toBeNull();
+    await fireEvent.changeText(input, '/zz');
+    expect(screen.queryByTestId('slash-suggestions')).toBeNull();
+    await fireEvent.changeText(input, '/poll now');
+    expect(screen.queryByTestId('slash-suggestions')).toBeNull();
+  });
+
+  it('opens the poll sheet from /poll and leaves an empty field instead of sending the command', async () => {
+    await show();
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/po');
+    await fireEvent.press(screen.getByTestId('slash-poll'));
+    expect(screen.getByTestId('poll-sheet')).toBeTruthy();
+    expect(screen.getByTestId('composer-input').props.value).toBe('');
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('hands the message the thread offers a task for to the task sheet from /task', async () => {
+    const onTask = jest.fn();
+    await showWith({ messages: [said], taskMessage: said, onTask });
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    await fireEvent.press(screen.getByTestId('slash-task'));
+    expect(onTask).toHaveBeenCalledWith(said);
+    expect(screen.getByTestId('composer-input').props.value).toBe('');
+  });
+
+  it('pastes the name and link of the document picked from /doc, ready to send', async () => {
+    mockActive = { id: 'u1_a', origin: 'https://lab0.test' };
+    try {
+      await show();
+      await fireEvent.changeText(screen.getByTestId('composer-input'), '/do');
+      await fireEvent.press(screen.getByTestId('slash-doc'));
+      expect(screen.getByTestId('composer-input').props.value).toBe('');
+      await act(async () => undefined);
+      await fireEvent.press(await screen.findByTestId('doc-picker-9'));
+      expect(screen.queryByTestId('doc-picker')).toBeNull();
+      expect(screen.getByTestId('composer-input').props.value).toBe('Stock policy\nhttps://lab0.test/odoo/ck.source.text/9');
+      expect(mockSend).not.toHaveBeenCalled();
+    } finally {
+      mockActive = null;
+    }
+  });
+
+  it('offers no /task when the thread offers no task for any message', async () => {
+    await showWith({ messages: [said], taskMessage: null, onTask: jest.fn() });
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    expect(screen.queryByTestId('slash-task')).toBeNull();
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+  });
+});

@@ -9,13 +9,12 @@ function teduh(name: keyof typeof design): readonly [string, string] {
   return [design[name].teduhLight, design[name].teduhDark];
 }
 
-export const corrections = { inkFaint: { dark: '#9D95A8' }, danger: { dark: '#D2332F' } } as const;
+export const corrections = { inkFaint: { dark: '#9D95A8' } } as const;
 
 const pairs = {
   canvas: teduh('canvas'),
   surface: teduh('surface'),
   surface2: teduh('surface2'),
-  glass: ['#DCD6E4', '#342D3E'],
   line: teduh('line'),
   lineStrong: ['#C9C3D0', '#4A4356'],
   edge: ['#7F7788', '#8A8296'],
@@ -36,16 +35,25 @@ const pairs = {
   okBand: teduh('okBand'),
   warnInk: teduh('warnInk'),
   warnBand: teduh('warnBand'),
-  danger: [design.danger.teduhLight, corrections.danger.dark],
+  danger: teduh('danger'),
   dangerInk: teduh('dangerInk'),
   dangerBand: teduh('dangerBand'),
+  neutralInk: teduh('neutralInk'),
+  neutralBand: teduh('neutralBand'),
+  spine: teduh('spine'),
+  onSpine: teduh('onSpine'),
+  spineSoft: teduh('spineSoft'),
+  spineChip: teduh('spineChip'),
+  kmark: teduh('kmark'),
+  kmarkBg: teduh('kmarkBg'),
   infoInk: ['#225899', '#9DC7FE'],
   infoBand: ['#E4F0FF', '#16273A'],
   wordmark: ['#200C30', design.ink.teduhDark],
   scrim: teduh('scrim'),
+  camera: teduh('camera'),
   stage: ['#000000', '#000000'],
   onStage: ['#FFFFFF', '#FFFFFF'],
-  stageScrim: ['#0000008C', '#0000008C'],
+  stageRaised: ['#2A2433', '#2A2433'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type ColorName = keyof typeof pairs;
@@ -76,13 +84,20 @@ export function blend(fill: string, opacity: number, base: string): string {
   return '#' + mixed.map((channel) => channel.toString(16).padStart(2, '0').toUpperCase()).join('');
 }
 
-export const avatarFills = ['#8E565F', '#3A775E', '#27767A', '#426D91', '#646393', '#7F5A81'] as const;
+export const avatarTints = [
+  ['select', 'selectInk'],
+  ['okBand', 'okInk'],
+  ['warnBand', 'warnInk'],
+  ['dangerBand', 'dangerInk'],
+  ['neutralBand', 'neutralInk'],
+] as const satisfies readonly (readonly [ColorName, ColorName])[];
 
-export function avatarFill(seed: number): string {
-  return avatarFills[Math.abs(Math.trunc(seed)) % avatarFills.length];
+export function avatarTint(seed: number, colors: Colors): { fill: string; ink: string } {
+  const [fill, ink] = avatarTints[Math.abs(Math.trunc(seed)) % avatarTints.length];
+  return { fill: colors[fill], ink: colors[ink] };
 }
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 40 } as const;
+export const space = { x3: 3, xs: 4, x5: 5, x6: 6, sm: 8, x10: 10, md: 12, x14: 14, lg: 16, x18: 18, x20: 20, xl: 24, xxl: 32, xxxl: 40 } as const;
 
 export const stroke = { hairline: StyleSheet.hairlineWidth, thin: PixelRatio.roundToNearestPixel(1) } as const;
 
@@ -91,6 +106,8 @@ export const disabledOpacity = 0.38;
 export const radius = { sm: 6, md: 8, card: 10, field: 10, fab: 16, sheet: 28, pill: 999 } as const;
 
 export const elevation = { flat: 0, raised: 1, floating: 3 } as const;
+
+export const shadow = { fab: '0px 3px 10px 0px #11051B33', segment: '0px 1px 3px 0px #11051B1A' } as const;
 
 export const touch = { min: 48 } as const;
 
@@ -119,6 +136,7 @@ export const type = {
   headline: face(text.title),
   row: face(text.row),
   body: face(text.body),
+  bodyStrong: face(text.bodyM),
   button: face(text.label),
   callout: face(text.small),
   footnote: face(text.meta),

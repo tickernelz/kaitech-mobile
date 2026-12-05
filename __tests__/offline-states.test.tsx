@@ -40,7 +40,6 @@ jest.mock('../src/features/mom/StatusRow', () => ({ StatusRow: () => null }));
 jest.mock('../src/features/mom/MeetingView', () => ({ MeetingView: () => null }));
 jest.mock('../src/features/mom/RecorderScreen', () => ({ RecorderBar: () => null }));
 jest.mock('../src/features/mom/RemoveRecording', () => ({ RemoveRecording: () => null }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () => {
   const { View } = jest.requireActual('react-native');
   const Control = (props: object) => <View {...props} />;
@@ -112,7 +111,7 @@ describe('MomHome connection states', () => {
   });
 
   it('shows the offline state instead of an empty list, then reloads on reconnect', async () => {
-    mockBoard.mockResolvedValue({ meetings: [], total: 0 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [], total: 0 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByTestId('mom-meetings-empty')).toBeTruthy());
     expect(screen.getByTestId('tab-mom').props.edges.top).toBe('off');
@@ -121,7 +120,7 @@ describe('MomHome connection states', () => {
     expect(screen.queryByTestId('mom-meetings-empty')).toBeNull();
     expect(screen.getByTestId('mom-meetings-offline')).toBeTruthy();
     expect(screen.getByText('No connection')).toBeTruthy();
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     await setNetwork({ isConnected: true, isInternetReachable: true });
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     expect(screen.queryByTestId('mom-connection-offline')).toBeNull();
@@ -129,7 +128,7 @@ describe('MomHome connection states', () => {
   });
 
   it('keeps loaded meetings under an offline banner', async () => {
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     await setNetwork({ isConnected: false });
@@ -139,32 +138,32 @@ describe('MomHome connection states', () => {
   });
 
   it('tells a failed reload apart from offline and retries it', async () => {
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     mockBoard.mockRejectedValue(new Error('boom'));
     await act(async () => {
-      await resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+      await resource.load(`${account.id}:mom.board.0.40`, () => mockBoard());
     });
     expect(screen.getByTestId('mom-connection-failed')).toBeTruthy();
     expect(screen.queryByTestId('mom-connection-offline')).toBeNull();
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     await fireEvent.press(screen.getByTestId('mom-connection-retry'));
     await waitFor(() => expect(screen.queryByTestId('mom-connection-failed')).toBeNull());
     await view.unmount();
   });
 
   it('reloads a failed list once when the connection returns', async () => {
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     await setNetwork({ isConnected: false });
     mockBoard.mockRejectedValue(new TypeError('Network request failed'));
     await act(async () => {
-      await resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+      await resource.load(`${account.id}:mom.board.0.40`, () => mockBoard());
     });
     const before = mockBoard.mock.calls.length;
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     await setNetwork({ isConnected: true, isInternetReachable: true });
     await waitFor(() => expect(screen.queryByTestId('mom-connection-failed')).toBeNull());
     await act(async () => undefined);
@@ -173,12 +172,12 @@ describe('MomHome connection states', () => {
   });
 
   it('shows a failed reload of an empty list as an error, not as empty', async () => {
-    mockBoard.mockResolvedValue({ meetings: [], total: 0 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [], total: 0 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByTestId('mom-meetings-empty')).toBeTruthy());
     mockBoard.mockRejectedValue(new Error('boom'));
     await act(async () => {
-      await resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+      await resource.load(`${account.id}:mom.board.0.40`, () => mockBoard());
     });
     expect(screen.getByTestId('mom-meetings-error')).toBeTruthy();
     expect(screen.queryByTestId('mom-meetings-empty')).toBeNull();
@@ -212,17 +211,17 @@ describe('MomHome refresh indicator', () => {
     const view = await render(<MomHome />);
     expect(screen.getByTestId('mom-meetings-loading')).toBeTruthy();
     expect(shown()).toBe(false);
-    await act(async () => answer({ meetings: [meeting], total: 1 }));
+    await act(async () => answer({ programmes: [], meetings: [meeting], total: 1 }));
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     let reload: Promise<void> = Promise.resolve();
     await act(async () => {
-      reload = resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+      reload = resource.load(`${account.id}:mom.board.0.40`, () => mockBoard());
     });
     expect(mockBoard).toHaveBeenCalledTimes(2);
     expect(screen.getByTestId('mom-record')).toBeTruthy();
     expect(shown()).toBe(false);
     await act(async () => {
-      answer({ meetings: [], total: 0 });
+      answer({ programmes: [], meetings: [], total: 0 });
       await reload;
     });
     await waitFor(() => expect(screen.getByTestId('mom-meetings-empty')).toBeTruthy());
@@ -231,7 +230,7 @@ describe('MomHome refresh indicator', () => {
   });
 
   it('shows the pull indicator from a pull until that reload settles, also when it fails', async () => {
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     let fail: (error: Error) => void = () => undefined;
@@ -246,21 +245,21 @@ describe('MomHome refresh indicator', () => {
   });
 
   it('keeps the pull indicator up until the answer of a reload that was already running when the user pulled', async () => {
-    mockBoard.mockResolvedValue({ meetings: [meeting], total: 1 });
+    mockBoard.mockResolvedValue({ programmes: [], meetings: [meeting], total: 1 });
     const view = await render(<MomHome />);
     await waitFor(() => expect(screen.getByText('Kickoff')).toBeTruthy());
     let answer: (board: Board) => void = () => undefined;
     mockBoard.mockImplementation(() => new Promise<Board>((resolve) => (answer = resolve)));
     let reload: Promise<void> = Promise.resolve();
     await act(async () => {
-      reload = resource.load(`${account.id}:mom.board.40`, () => mockBoard());
+      reload = resource.load(`${account.id}:mom.board.0.40`, () => mockBoard());
     });
     await fireEvent(screen.getByTestId('mom-refresh'), 'refresh');
     await act(async () => undefined);
     expect(mockBoard).toHaveBeenCalledTimes(2);
     expect(shown()).toBe(true);
     await act(async () => {
-      answer({ meetings: [{ ...meeting, id: 8, name: 'Review' }], total: 1 });
+      answer({ programmes: [], meetings: [{ ...meeting, id: 8, name: 'Review' }], total: 1 });
       await reload;
     });
     await waitFor(() => expect(shown()).toBe(false));

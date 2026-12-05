@@ -2,7 +2,10 @@ import { memo, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, PixelRatio, Platform, ScrollView, StyleSheet, Text as NativeText, View, type TextLayoutEvent, type TextStyle } from 'react-native';
 import { radius, space, stroke, type as typography, useTheme, type Colors } from '../../../theme';
+import { router } from 'expo-router';
+import { getSession } from '../../../auth/session';
 import { Pressable } from '../../../ui/Pressable';
+import { documentIdOf } from '../../reader/documents';
 import type { Span } from '../html';
 import { isFlatList, type MdBlock } from '../markdown';
 import { useFoldLines, useFoldProbe } from './foldProbe';
@@ -24,7 +27,11 @@ type ListBlock = Extract<MdBlock, { kind: 'list' }>;
 type TableBlock = Extract<MdBlock, { kind: 'table' }>;
 
 function open(href: string) {
-  void Linking.openURL(href);
+  const session = getSession();
+  const origin = session.accounts.find((account) => account.id === session.activeId)?.origin ?? '';
+  const document = documentIdOf(href, origin);
+  if (document) router.push({ pathname: '/program/document/[doc]', params: { doc: String(document) } });
+  else void Linking.openURL(href);
 }
 
 function spanStyle(span: Span, colors: Colors, tint: string): TextStyle[] {

@@ -29,8 +29,12 @@ describe('Kaitech design tokens', () => {
     const dark = colorsFor('dark');
     expect(contrast(design.inkFaint.teduhDark, dark.select)).toBeLessThan(4.5);
     expect(contrast(dark.inkFaint, dark.select)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(design.danger.teduhDark, dark.onFill)).toBeLessThan(3);
-    expect(contrast(dark.danger, dark.onFill)).toBeGreaterThanOrEqual(3);
-    expect(contrast(dark.danger, dark.surface)).toBeGreaterThanOrEqual(3);
+  });
+
+  test('anything drawn on a danger fill uses onDanger, which reaches 4.5:1 in both modes', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const colors = colorsFor(scheme);
+      expect(contrast(colors.onDanger, colors.danger)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

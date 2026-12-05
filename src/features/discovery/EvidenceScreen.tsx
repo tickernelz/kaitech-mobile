@@ -223,7 +223,7 @@ export function EvidenceScreen({ programme, initial = 'findings' }: { programme:
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="evidence-screen">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="evidence-screen">
       <PushHeader title={t('discovery.home.evidenceAndFindings')} subtitle={name} />
       <View style={styles.fill}>
         {view === 'findings' ? <Panes list={list} detail={detail} /> : list}

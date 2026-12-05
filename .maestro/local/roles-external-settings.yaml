@@ -6,8 +6,7 @@ name: External account - every Settings screen a client sees opens without a ref
     visible:
       id: tab-home
     timeout: 30000
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: settings
@@ -48,6 +47,9 @@ name: External account - every Settings screen a client sees opens without a ref
 - takeScreenshot: es3-appearance
 - tapOn:
     id: header-back
+- scrollUntilVisible:
+    element:
+      id: settings-language
 - tapOn:
     id: settings-language
 - extendedWaitUntil:

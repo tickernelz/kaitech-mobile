@@ -106,12 +106,15 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
         }
         return;
       }
-      if (onlyGrew && atBottom.current) return;
+      if (onlyGrew && atBottom.current) {
+        if (gap > 1) follow(false);
+        return;
+      }
       const place = placeAfterScroll({ at: atBottom.current, held: held.current }, gap);
       held.current = place.held;
       setAt(place.at);
     },
-    [setAt, stopGlide],
+    [follow, setAt, stopGlide],
   );
 
   const onHand = useCallback(() => {

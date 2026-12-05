@@ -23,7 +23,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { ChipRow, FilterChip } from '../../ui/Chips';
 import { Avatar } from '../chat/ui/Avatar';
-import { StateView, useErrorText } from '../../ui/Blocks';
+import { Chip, StateView, useErrorText } from '../../ui/Blocks';
 import { findByEmail, invite, overview, pageSize } from './api';
 import { filters, type Filter, type Person } from './door';
 
@@ -31,14 +31,7 @@ const searchDelayMs = 300;
 
 export function RoleChip({ role, active = true }: { role: Role; active?: boolean }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.chip, { borderColor: colors.line }]}>
-      <Text variant="label" tone="inkSoft">
-        {active ? t(`users.role.${role}`) : t('users.inactive')}
-      </Text>
-    </View>
-  );
+  return <Chip label={active ? t(`users.role.${role}`) : t('users.inactive')} tone={active ? 'select' : 'neutral'} />;
 }
 
 function PersonRow({ person, onPress }: { person: Person; onPress: () => void }) {
@@ -189,7 +182,7 @@ export function UsersScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="users-screen">
+    <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="users-screen">
       <PushHeader title={t('users.title')} actions={<Button kind="secondary" label={t('users.invite.open')} onPress={() => setInviting(true)} testID="users-invite" />} />
       <FlatList
         data={error || (!people.length && loading) ? [] : people}
@@ -242,7 +235,6 @@ const styles = StyleSheet.create({
   row: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   rowText: { flex: 1, gap: 2 },
   separator: { height: stroke.hairline, marginLeft: space.xxxl + space.md },
-  chip: { borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.sm, paddingVertical: 2 },
   roles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   roleOption: { minHeight: 44, borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space.lg, justifyContent: 'center', overflow: 'hidden' },
   bone: { height: 12, borderRadius: radius.sm },

@@ -5,6 +5,7 @@ import { Overlay } from '../../../ui/Overlay';
 import { Pressable } from '../../../ui/Pressable';
 import { useSession } from '../../../auth/session';
 import { radius, space, useTheme } from '../../../theme';
+import { SheetHandle, SheetHead, sheetTop } from '../../../ui/Sheet';
 import { Text } from '../../../ui/Text';
 import { muteConversation } from '../chat';
 import type { Notifications } from '../odoo';
@@ -85,14 +86,8 @@ export function NotifySheet({
     <Overlay visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('actions.close')}>
         <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="notify-sheet">
-          <Text variant="title" accessibilityRole="header" style={styles.title}>
-            {t('notify.title')}
-          </Text>
-          {status ? (
-            <Text variant="footnote" tone="inkSoft" style={styles.title}>
-              {status}
-            </Text>
-          ) : null}
+          <SheetHandle gap={space.xs} testID="notify-sheet-handle" />
+          <SheetHead title={t('notify.title')} detail={status ?? undefined} onClose={onClose} closeTestID="notify-sheet-close" titleTestID="notify-sheet-title" />
           {items.map((item) => (
             <Pressable key={item.testID} accessibilityRole="button" disabled={busy} onPress={item.onPress} style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.surface2 }]} testID={item.testID}>
               <Icon name={item.icon} color={colors.ink} />
@@ -118,8 +113,7 @@ export function NotifySheet({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.xs },
-  title: { paddingHorizontal: space.sm },
+  sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg, gap: space.xs },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.sm, borderRadius: radius.md },
   foot: { minHeight: space.lg, alignItems: 'center', justifyContent: 'center' },
 });

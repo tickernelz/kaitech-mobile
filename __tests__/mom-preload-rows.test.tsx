@@ -38,7 +38,6 @@ jest.mock('../src/features/mom/StatusRow', () => ({ StatusRow: () => null }));
 jest.mock('../src/features/mom/MeetingView', () => ({ MeetingView: () => null }));
 jest.mock('../src/features/mom/RecorderScreen', () => ({ RecorderBar: () => null }));
 jest.mock('../src/features/mom/RemoveRecording', () => ({ RemoveRecording: () => null }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () => {
   const { View } = jest.requireActual('react-native');
   const Control = (props: object) => <View {...props} />;
@@ -58,7 +57,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockFocused = false;
   mockBoard.mockReset();
-  mockBoard.mockResolvedValue({ meetings, total: 40 });
+  mockBoard.mockResolvedValue({ programmes: [], meetings, total: 40 });
   (global as { requestIdleCallback?: unknown }).requestIdleCallback = (callback: () => void) => setTimeout(callback, 1);
   (global as { cancelIdleCallback?: unknown }).cancelIdleCallback = (id: ReturnType<typeof setTimeout>) => clearTimeout(id);
 });

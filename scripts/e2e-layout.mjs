@@ -8,7 +8,8 @@ if (!out || !size || !orientation || !language) {
   process.exit(2);
 }
 
-const tabs = { chat: 'chat-list', discovery: 'tab-discovery', mom: 'tab-mom', activity: 'tab-activity' };
+const tabs = { home: 'tab-home', chat: 'chat-list', tasks: 'tab-tasks', work: 'tab-work' };
+const withoutPull = new Set(['work']);
 const barDp = { min: 56, max: 64 };
 const contentGapDp = 24;
 const composerGapDp = 8;
@@ -31,7 +32,7 @@ function parse(xml) {
     }
     const attrs = Object.fromEntries([...match[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((pair) => [pair[1], pair[2]]));
     const [left, top, right, bottom] = attrs.bounds.match(/-?\d+/g).map(Number);
-    const node = { id: attrs['resource-id'], text: attrs.text, cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
+    const node = { id: attrs['resource-id'], text: attrs.text, desc: attrs['content-desc'], cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
     stack.at(-1).children.push(node);
     if (!match[2]) stack.push(node);
   }
@@ -105,13 +106,14 @@ for (const [tab, rootId] of Object.entries(tabs)) {
     continue;
   }
   const inside = (node) => node.left >= root.left && node.right <= root.right && node.top >= root.top && node.bottom <= root.bottom;
-  const title = find(screen, 'app-bar-title');
+  const heading = find(screen, 'app-bar-title') ?? find(screen, 'app-bar-switcher');
+  const title = heading && { ...heading, text: heading.text || heading.desc };
   const search = find(screen, 'open-search');
   const profile = find(screen, 'open-settings');
   const screenWidth = screen.children[0].right;
   lines.push(`${tab}: bar ${box(bar)} ${dp(bar.bottom - bar.top)}dp, title ${title ? box(title) : '-'} "${title?.text ?? ''}", search ${search ? box(search) : '-'}, profile ${profile ? box(profile) : '-'}`);
   if (!title || !title.text) failures.push(`${tab}: the bar shows no title`);
-  if (!search || !profile) failures.push(`${tab}: the bar lacks Search or the profile`);
+  if (!search) failures.push(`${tab}: the bar lacks Search`);
   for (const [name, node] of [['title', title], ['search', search], ['profile', profile]]) {
     if (node && (centerY(node) < bar.top || centerY(node) > bar.bottom)) failures.push(`${tab}: ${name} ${box(node)} is not in the bar row ${box(bar)}`);
   }
@@ -134,6 +136,10 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   const twin = title?.text && [...walk(screen)].find((node) => inside(node) && !navigation.has(node) && node.top >= bar.bottom && node.text === title.text);
   if (twin) failures.push(`${tab}: a second title ${box(twin)} under the bar`);
   screenshot(`layout-${tab}`);
+  if (withoutPull.has(tab)) {
+    lines.push(`${tab}: a fixed hub without pull to refresh`);
+    continue;
+  }
 
   const x = (bar.left + bar.right) >> 1;
   const indicator = (tree) => [...walk(tree)].find((node) => node.cls === 'android.widget.ImageView' && !node.id && Math.abs((node.left + node.right) / 2 - x) <= 8 * scale);
@@ -373,10 +379,40 @@ function aboveKeyboard(state) {
   return dump();
 }
 
+const reachDp = 48;
+const reached = new Map();
+
+function proveReach(tree) {
+  const probes = [
+    ['composer-attach', ['attach-sheet']],
+    ['composer-send-slot', ['voice-short-hint', 'permission-microphone-dialog', 'permission-microphone-blocked-dialog']],
+  ];
+  const edge = Math.round((reachDp - 0.5) * scale);
+  for (const [id, answers] of probes) {
+    const node = find(tree, id);
+    if (!node) continue;
+    const narrow = dp(node.right - node.left) < reachDp - 0.5;
+    const short = dp(node.bottom - node.top) < reachDp - 0.5;
+    if (!narrow && !short) continue;
+    const x = narrow ? node.left + edge : (node.left + node.right) >> 1;
+    const y = short ? node.top + edge : (node.top + node.bottom) >> 1;
+    adb('shell', 'input', 'tap', String(x), String(y));
+    let answer;
+    for (let attempt = 0; attempt < 10 && !answer; attempt++) {
+      sleep(500);
+      const now = dump();
+      answer = answers.find((one) => find(now, one));
+    }
+    lines.push(`composer reach: ${id} shows ${box(node)} ${dp(node.right - node.left)}x${dp(node.bottom - node.top)}dp, a tap at ${x},${y}, ${reachDp - 0.5}dp from its ${short ? 'top' : 'left'} edge, ${answer ? `opened ${answer}` : 'opened nothing'}`);
+    if (!answer) continue;
+    reached.set(id, `${node.right - node.left}x${node.bottom - node.top}`);
+    if (answer !== 'voice-short-hint') adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+    waitFor(answer, false);
+  }
+}
+
 function composerParts(tree) {
-  const parts = Object.fromEntries(['composer-row', 'composer-attach', 'composer-field', 'composer-panel-toggle', 'composer-camera', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
-  parts['composer-camera'] = shown(parts['composer-camera']) ? parts['composer-camera'] : undefined;
-  return parts;
+  return Object.fromEntries(['composer-row', 'composer-attach', 'composer-capsule', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
 }
 
 function checkComposer(state, parts) {
@@ -386,21 +422,20 @@ function checkComposer(state, parts) {
     failures.push(`composer ${state}: ${row ? 'no composer-send-slot' : 'no composer-row'}`);
     return null;
   }
-  const order = ['composer-attach', 'composer-field', 'composer-camera', 'composer-send-slot'].map((id) => [id, parts[id]]).filter(([, node]) => node);
-  lines.push(`composer ${state}: row ${box(row)} ${dp(row.bottom - row.top)}dp, ${order.map(([id, node]) => `${id.replace('composer-', '')} ${box(node)}`).join(', ')}`);
-  for (let index = 1; index < order.length; index++) {
-    const [leftId, left] = order[index - 1];
-    const [rightId, right] = order[index];
-    if (left.right > right.left + 1) failures.push(`composer ${state}: ${leftId} ${box(left)} overlaps ${rightId} ${box(right)}`);
+  const attach = parts['composer-attach'];
+  const capsule = parts['composer-capsule'];
+  lines.push(`composer ${state}: row ${box(row)} ${dp(row.bottom - row.top)}dp, ${[attach && `attach ${box(attach)}`, capsule && `field ${box(capsule)}`, `slot ${box(slot)}`].filter(Boolean).join(', ')}`);
+  if (attach && capsule && attach.right > capsule.left + 1) failures.push(`composer ${state}: add ${box(attach)} overlaps the field ${box(capsule)}`);
+  for (const [id, node] of [['composer-attach', attach], ['composer-send-slot', slot]]) {
+    if (node && (dp(node.right - node.left) < reachDp - 0.5 || dp(node.bottom - node.top) < reachDp - 0.5) && reached.get(id) !== `${node.right - node.left}x${node.bottom - node.top}`) failures.push(`composer ${state}: ${id} ${box(node)} is under ${reachDp}dp, and a tap at its ${reachDp}dp edge reached nothing`);
   }
-  for (const [id, node] of order.filter(([id]) => id !== 'composer-field')) {
-    if (dp(node.right - node.left) < 43.5 || dp(node.bottom - node.top) < 43.5) failures.push(`composer ${state}: ${id} ${box(node)} is under 44dp`);
+  if (capsule) {
+    const centre = (node) => (node.left + node.right) / 2;
+    if (Math.abs(dp(capsule.bottom - capsule.top) - 44) > 1 && state === 'empty') failures.push(`composer ${state}: the field ${box(capsule)} is not 44dp`);
+    if (centre(slot) < capsule.left || centre(slot) > capsule.right) failures.push(`composer ${state}: the mic/send slot ${box(slot)} is not at the end of the field ${box(capsule)}`);
   }
-  const toggle = parts['composer-panel-toggle'];
-  const field = parts['composer-field'];
-  if (toggle && field && (toggle.left < field.left || toggle.right > field.right + 1)) failures.push(`composer ${state}: the panel button ${box(toggle)} is outside the field ${box(field)}`);
   if (row.right > screenWidthAll + 1) failures.push(`composer ${state}: row ${box(row)} runs off the screen`);
-  return { row, slot, camera: parts['composer-camera'] };
+  return { row, slot };
 }
 
 const peer = process.env.E2E_PEER;
@@ -420,8 +455,8 @@ if (peer) {
   else {
     tapNode(conversation);
     const empty = waitFor('composer-row');
+    if (empty) proveReach(empty);
     const before = empty && checkComposer('empty', composerParts(empty));
-    if (before && !before.camera) failures.push('composer empty: no camera button');
     screenshot('composer-empty');
     const input = empty && find(empty, 'composer-input');
     if (input) {
@@ -433,8 +468,6 @@ if (peer) {
       for (let key = 0; key < 3; key++) adb('shell', 'input', 'keyevent', 'KEYCODE_DEL');
       sleep(1200);
       const cleared = checkComposer('cleared', composerParts(aboveKeyboard('cleared')));
-      if (typed?.camera) failures.push(`composer typing: the camera ${box(typed.camera)} still shows`);
-      if (cleared && !cleared.camera) failures.push('composer cleared: the camera did not come back');
       for (const [state, now] of [['typing', typed], ['cleared', cleared]]) {
         if (!before || !now) continue;
         if (Math.abs(now.row.bottom - now.row.top - (before.row.bottom - before.row.top)) > 1) failures.push(`composer ${state}: row height ${dp(now.row.bottom - now.row.top)}dp, empty was ${dp(before.row.bottom - before.row.top)}dp`);
@@ -442,13 +475,17 @@ if (peer) {
       }
       const keyboardTree = aboveKeyboard('panel');
       const withKeyboard = find(keyboardTree, 'composer-row');
-      const toggle = withKeyboard && find(keyboardTree, 'composer-panel-toggle');
+      const toggle = withKeyboard && find(keyboardTree, 'composer-attach');
       const ime = imeTop();
       const keyboardDp = ime ? dp(ime.bottom - ime.top) : null;
       const panelDrop = keyboardDp === null ? 0 : Math.round((keyboardDp - Math.min(panelDp.max, Math.max(panelDp.min, keyboardDp))) * 10) / 10;
       if (withKeyboard && keyboardDp === null) failures.push('composer panel: no visible ime frame in dumpsys window displays while typing');
       if (withKeyboard && toggle) {
         tapNode(toggle);
+        const sheet = waitFor('attach-panel');
+        const item = sheet && find(sheet, 'attach-panel');
+        if (!item) failures.push('composer panel: the add sheet has no Emoji, stickers and GIFs item');
+        else tapNode(item);
         sleep(1500);
         const panelTree = dump();
         const withPanel = find(panelTree, 'composer-row');

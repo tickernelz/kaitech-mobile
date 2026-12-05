@@ -59,7 +59,6 @@ async function blur() {
   });
 }
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: 'compact', short: false, width: 411 }), useLargeText: () => false }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/features/chat/chat', () => ({
   useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
     const { useSyncExternalStore } = require('react');
@@ -81,10 +80,10 @@ jest.mock('../src/features/chat/chat', () => ({
   refreshConversations: async () => undefined,
 }));
 jest.mock('../src/features/chat/starred', () => ({ refreshStarred: async () => undefined }));
+let mockTeam = true;
+jest.mock('../src/auth/useAccess', () => ({ ...jest.requireActual('../src/auth/useAccess'), useCan: () => mockTeam }));
 jest.mock('../src/features/chat/push', () => ({ pushSupported: true }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/features/chat/ui/thread/ListSheets', () => ({ StarredSheet: () => null }));
-jest.mock('../src/features/chat/ui/coworker/Tickets', () => ({ TicketsSheet: () => null }));
 jest.mock('../src/ui/Refresh', () => ({ Refresh: () => null }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: () => null }));
 jest.mock('../src/features/chat/ui/VoiceNote', () => ({ VoiceMiniBar: () => null }));
@@ -179,6 +178,7 @@ function collapsed(testID: string): boolean {
 }
 
 test('a cold start shows the cached Archived row and shortcuts at full height with the first rows', async () => {
+  mockTeam = false;
   mockState = { conversations: [], archived: null, archivedSummary: null, listLoading: false, listLoaded: false, listError: null, online: true, pending: [], features: noFeatures, starred: 0, accountId: null, partnerId: 0 };
   await render(list(null));
   await act(async () => {
@@ -187,6 +187,7 @@ test('a cold start shows the cached Archived row and shortcuts at full height wi
   });
   expect(collapsed('chat-archive-open')).toBe(false);
   expect(collapsed('chat-starred-open')).toBe(false);
+  mockTeam = true;
 });
 
 test('a page added at the end of the list does not animate', async () => {

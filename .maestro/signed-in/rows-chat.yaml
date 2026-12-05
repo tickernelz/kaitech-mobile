@@ -69,18 +69,13 @@ onFlowComplete:
     id: row-action-mute-hours8
 - extendedWaitUntil:
     visible:
-      id: icon-bellOff
-      childOf:
-        id: ${output.row}
+      text: ${'Uji baris ' + RUN + ', (1 unread message|1 pesan belum dibaca), (Muted|Dibisukan),.*'}
     timeout: 15000
-- swipe:
-    from:
-      id: ${output.row}
-    direction: RIGHT
-- extendedWaitUntil:
-    visible:
-      id: ${output.row + '-swipe-read'}
-    timeout: 5000
+- runFlow:
+    file: ../shared/swipe-row-right.yaml
+    env:
+      ROW: ${output.row}
+      ACTION: read
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
@@ -91,10 +86,17 @@ onFlowComplete:
     notVisible:
       text: ${'Uji baris ' + RUN + ', (1 unread message|1 pesan belum dibaca),.*'}
     timeout: 15000
-- swipe:
-    from:
-      id: ${output.row}
-    direction: RIGHT
+- extendedWaitUntil:
+    visible:
+      id: icon-bellOff
+      childOf:
+        id: ${output.row}
+    timeout: 15000
+- runFlow:
+    file: ../shared/swipe-row-right.yaml
+    env:
+      ROW: ${output.row}
+      ACTION: read
 - tapOn:
     id: ${output.row + '-swipe-read'}
 - extendedWaitUntil:
@@ -105,14 +107,11 @@ onFlowComplete:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: r3-chat-muted-unread
-- swipe:
-    from:
-      id: ${output.row}
-    direction: LEFT
-- extendedWaitUntil:
-    visible:
-      id: ${output.row + '-swipe-more'}
-    timeout: 5000
+- runFlow:
+    file: ../shared/swipe-row-left.yaml
+    env:
+      ROW: ${output.row}
+      ACTION: more
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
@@ -188,9 +187,7 @@ onFlowComplete:
       - runFlow: ../shared/chat-list-top.yaml
       - extendedWaitUntil:
           visible:
-            id: icon-pin
-            childOf:
-              id: ${output.row}
+            text: ${'Uji baris ' + RUN + ', (1 unread message|1 pesan belum dibaca), (Muted|Dibisukan), (Pinned|Disematkan),.*'}
           timeout: 15000
       - runFlow:
           file: ../shared/screenshot.yaml

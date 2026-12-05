@@ -78,14 +78,16 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: 05-tabs
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - assertVisible:
     id: settings
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: 06-settings
+- scrollUntilVisible:
+    element:
+      id: settings-language
 - tapOn:
     id: settings-language
 - tapOn:

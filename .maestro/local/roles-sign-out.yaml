@@ -4,10 +4,12 @@ name: Switch to a named account and sign it out of this phone
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: open-settings
+      id: tab-button-chat
     timeout: 30000
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
+- scrollUntilVisible:
+    element:
+      id: settings-accounts
 - tapOn:
     id: settings-accounts
 - tapOn:

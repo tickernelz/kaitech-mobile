@@ -4,12 +4,10 @@ import { ActivityIndicator, ScrollView, StyleSheet, View, type ViewStyle } from 
 import { Overlay } from '../../../ui/Overlay';
 import { Pressable } from '../../../ui/Pressable';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
-import { radius, space, useTheme } from '../../../theme';
+import { radius, space, stroke, useTheme } from '../../../theme';
 import { useBottomInset } from '../../../ui/insets';
-import { GlassCapsule } from '../../../ui/GlassCapsule';
-import { glassEdge, pill as pillSize } from '../../../ui/pill';
-import { useSeeThrough, useSurface } from '../../../ui/glass';
-import { glassMaterial } from '../../../ui/glassMaterial';
+import { pill as pillSize } from '../../../ui/pill';
+import { SheetHandle, SheetHead, sheetTop } from '../../../ui/Sheet';
 import { Text } from '../../../ui/Text';
 import { Icon, type IconName } from '../../../ui/icons';
 import { Slider } from '../../../ui/Slider';
@@ -86,12 +84,11 @@ export function RoundButton({
   danger,
   busy,
   size = pillSize.call.button,
-  well,
   testID,
-}: Look & { onPress: () => void; onStage: boolean; size?: number; well?: string; testID?: string }) {
+}: Look & { onPress: () => void; onStage: boolean; size?: number; testID?: string }) {
   const { colors } = useTheme();
-  const fill = danger ? colors.danger : active ? (onStage ? colors.onStage : colors.primary) : (well ?? 'transparent');
-  const ink = danger ? colors.onFill : active ? (onStage ? colors.stage : colors.onPrimary) : onStage ? colors.onStage : colors.ink;
+  const fill = danger ? colors.danger : active ? (onStage ? colors.onStage : colors.primary) : 'transparent';
+  const ink = danger ? colors.onDanger : active ? (onStage ? colors.stage : colors.onPrimary) : onStage ? colors.onStage : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -128,32 +125,24 @@ export function CallPill({
   onAction: (action: CallAction) => void;
   onTouch: () => void;
 }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const look = useLook();
-  const liquid = useSurface() === 'glass';
-  const seeThrough = useSeeThrough();
-  const tone = onStage ? 'dark' : scheme;
-  const well = !liquid && seeThrough ? glassMaterial(tone).well : undefined;
   return (
     <Animated.View
       pointerEvents={shown ? 'box-none' : 'none'}
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!shown}
       style={motion}>
-      <GlassCapsule
-        liquid
-        tone={tone}
-        solid={{ backgroundColor: onStage ? colors.stageScrim : colors.surface2, borderColor: glassMaterial(tone).edge, borderWidth: glassEdge }}
-        overMedia={onStage}
+      <View
         onTouchStart={onTouch}
-        style={[styles.pill, vertical ? styles.pillColumn : styles.pillRow]}
+        style={[styles.pill, vertical ? styles.pillColumn : styles.pillRow, onStage ? { backgroundColor: colors.camera, borderColor: colors.camera } : { backgroundColor: colors.surface2, borderColor: colors.line }]}
         testID="call-controls">
         {actions.map((action) => (
           <View key={action} style={action === 'hangup' ? (vertical ? styles.endColumn : styles.endRow) : null}>
-            <RoundButton {...look(action, state)} onStage={onStage} well={well} size={size} onPress={() => onAction(action)} testID={`call-${action}`} />
+            <RoundButton {...look(action, state)} onStage={onStage} size={size} onPress={() => onAction(action)} testID={`call-${action}`} />
           </View>
         ))}
-      </GlassCapsule>
+      </View>
     </Animated.View>
   );
 }
@@ -186,12 +175,12 @@ export function MoreSheet({
     <Overlay visible={view !== null} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable accessibilityRole="button" accessibilityLabel={t('close')} onPress={onClose} style={[styles.backdrop, { backgroundColor: colors.scrim }]} testID="call-sheet-backdrop" />
       <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottom }]} testID={`call-sheet-${view ?? 'closed'}`}>
-        <View style={[styles.grabber, { backgroundColor: colors.lineStrong }]} />
+        <SheetHandle testID="call-sheet-handle" />
         {view === 'people' ? (
           <ScrollView style={styles.peopleList}>
-            <Text variant="title" accessibilityRole="header" style={styles.sheetTitle}>
-              {t('people')}
-            </Text>
+            <View style={styles.sheetTitle}>
+              <SheetHead title={t('people')} onClose={onClose} closeTestID="call-sheet-close" titleTestID="call-sheet-title" />
+            </View>
             {people.map((person) => (
               <View key={person.sid}>
                 <Pressable
@@ -254,15 +243,14 @@ export function MoreSheet({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   round: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  pill: { borderRadius: radius.pill, padding: pillSize.call.padding, gap: pillSize.call.gap, alignItems: 'center' },
+  pill: { borderRadius: radius.pill, borderWidth: stroke.thin, padding: pillSize.call.padding, gap: pillSize.call.gap, alignItems: 'center' },
   pillRow: { flexDirection: 'row' },
   pillColumn: { flexDirection: 'column' },
   endRow: { marginLeft: pillSize.call.endGap },
   endColumn: { marginTop: pillSize.call.endGap },
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.sm, maxHeight: '70%' },
-  grabber: { alignSelf: 'center', width: 32, height: 4, borderRadius: 2, marginBottom: space.sm },
-  sheetTitle: { paddingHorizontal: space.xl, paddingVertical: space.sm },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, maxHeight: '70%' },
+  sheetTitle: { paddingHorizontal: space.lg },
   sheetRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 52, paddingHorizontal: space.xl },
   peopleList: { flexGrow: 0 },
   groupTitle: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xs },

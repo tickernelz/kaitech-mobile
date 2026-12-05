@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
@@ -22,6 +22,7 @@ import { uploadOptions } from './api';
 import { useMomFormat } from './parts';
 import { start, type StartResult } from './recorder';
 import { importLark } from './records';
+import { setUploadWifiOnly, useUploadWifiOnly } from './devicePrefs';
 import { adoptPicked, enqueue } from './uploads';
 
 type Mode = 'new' | 'held';
@@ -69,11 +70,14 @@ export function SetupScreen() {
   const [openedAt] = useState(() => new Date());
   const [title, setTitle] = useState('');
   const [consent, setConsent] = useState(false);
+  const wifiOnly = useUploadWifiOnly();
   const [problem, setProblem] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<StartResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [lark, setLark] = useState<string | null>(null);
   const errorText = useErrorText();
+  const params = useLocalSearchParams<{ start?: string }>();
+  const autoPicked = useRef(false);
 
   const meetings = (options.data?.meetings ?? []).filter((meeting) => !meeting.signed);
   const chosen = mode === 'held' ? meetings.find((meeting) => meeting.id === meetingId) ?? null : null;
@@ -118,6 +122,13 @@ export function SetupScreen() {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (params.start !== 'file' || autoPicked.current || !current || busy) return;
+    autoPicked.current = true;
+    void pick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.start, current, busy]);
 
   const sendLark = async () => {
     if (!active || !current || lark === null) return;
@@ -208,22 +219,22 @@ export function SetupScreen() {
           )}
         </>
       }>
-      <View style={styles.group}>
-        <Text variant="label" tone="inkSoft">
-          {t('mom.setup.programme')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('mom.setup.programme')}: ${current.name}`}
-          onPress={() => router.push('/program/pick')}
-          testID="setup-programme"
-          style={({ pressed }) => [styles.switch, { backgroundColor: pressed ? colors.select : colors.surface, borderColor: colors.line }]}>
-          <Text variant="callout" tone="selectInk" numberOfLines={2} style={styles.shrink}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('mom.setup.programme')}: ${current.name}`}
+        onPress={() => router.push('/program/pick')}
+        testID="setup-programme"
+        style={({ pressed }) => [styles.field, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line }]}>
+        <View style={styles.fieldText}>
+          <Text variant="label" tone="inkSoft">
+            {t('mom.setup.programme')}
+          </Text>
+          <Text variant="bodyStrong" numberOfLines={2}>
             {current.name}
           </Text>
-          <Icon name="chevronDown" size={20} color={colors.selectInk} />
-        </Pressable>
-      </View>
+        </View>
+        <Icon name="chevronDown" size={20} color={colors.inkSoft} />
+      </Pressable>
       <View style={styles.group}>
         <Text variant="label" tone="inkSoft">
           {t('mom.setup.meeting')}
@@ -282,9 +293,9 @@ export function SetupScreen() {
           accessibilityHint={t('mom.setup.consentHint')}
           onPress={() => setConsent((value) => !value)}
           testID="setup-consent"
-          style={({ pressed }) => [styles.consent, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: consent ? colors.primary : colors.line }]}>
+          style={({ pressed }) => [styles.consent, pressed && { backgroundColor: colors.surface2 }]}>
           <View style={styles.consentText}>
-            <Text variant="callout">{t('mom.setup.consent')}</Text>
+            <Text variant="row">{t('mom.setup.consent')}</Text>
             <Text variant="footnote" tone="inkSoft">
               {t('mom.setup.consentHint')}
             </Text>
@@ -296,24 +307,30 @@ export function SetupScreen() {
           {t('mom.setup.consentKnown')}
         </Text>
       )}
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: wifiOnly }}
+        accessibilityLabel={t('mom.setup.wifiOnly')}
+        accessibilityHint={t('mom.setup.wifiOnlyHint')}
+        onPress={() => setUploadWifiOnly(!wifiOnly)}
+        testID="setup-wifi-only"
+        style={({ pressed }) => [styles.consent, pressed && { backgroundColor: colors.surface2 }]}>
+        <View style={styles.consentText}>
+          <Text variant="row">{t('mom.setup.wifiOnly')}</Text>
+          <Text variant="footnote" tone="inkSoft">
+            {t('mom.setup.wifiOnlyHint')}
+          </Text>
+        </View>
+        <Switch value={wifiOnly} />
+      </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   group: { gap: space.sm },
-  consent: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, padding: space.lg, borderRadius: radius.card, borderWidth: stroke.thin },
+  consent: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, borderRadius: radius.card },
   consentText: { flex: 1, gap: 2 },
-  shrink: { flexShrink: 1 },
-  switch: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: space.xs,
-    minHeight: 44,
-    maxWidth: '100%',
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: stroke.thin,
-  },
+  field: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingLeft: space.x14, paddingRight: space.md, borderRadius: radius.field, borderWidth: stroke.thin },
+  fieldText: { flex: 1, gap: 2, paddingVertical: space.sm },
 });

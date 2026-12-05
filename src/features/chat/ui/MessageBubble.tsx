@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { memo, useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { Pressable } from '../../../ui/Pressable';
 import { readableWidth } from '../../../layout/windowClass';
 import { radius, space, stroke, type as typography, useTheme } from '../../../theme';
@@ -38,15 +37,18 @@ import type { AgentCard, CardStore } from '../coworker';
 import { reachBelow, touchTarget } from '../../../ui/touch';
 
 export type AuthorFace = 'show' | 'space' | 'none';
+
+export function authorFace(twoPeople: boolean, startsGroup: boolean): AuthorFace {
+  if (twoPeople) return 'none';
+  return startsGroup ? 'show' : 'space';
+}
 export const faceSize = 32;
 const reactionHeight = 32;
 const reactionGap = space.xs;
 const reactionSlop = reachBelow(reactionHeight, reactionGap);
 const faceTarget = 48;
-const faceSlop = { top: faceTarget - faceSize - 2, bottom: 2, left: faceTarget - faceSize - space.xs, right: space.xs };
-export const tailReach = 8;
-const tailWidth = tailReach + radius.card;
-const tailHeight = radius.card;
+const unread = { importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true } as const;
+const faceSlop = { top: 0, bottom: faceTarget - faceSize, left: faceTarget - faceSize, right: 0 };
 
 const mediaWidth = tileMax.width;
 
@@ -113,7 +115,6 @@ function Frame({
   testID,
   failed,
   bare,
-  tail = false,
   interactive = false,
   fold,
 }: {
@@ -124,7 +125,6 @@ function Frame({
   testID?: string;
   failed?: boolean;
   bare?: boolean;
-  tail?: boolean;
   interactive?: boolean;
   fold?: { key: string; state: FoldState; label: string };
 }) {
@@ -151,31 +151,8 @@ function Frame({
       }
       testID={testID}
       style={[styles.bubble, bare ? [styles.bare, failed && { borderColor: colors.danger }] : [edge ? { borderColor: edge } : styles.plain, { backgroundColor: fill }]]}>
-      {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} line={edge ? stroke.thin : 0} />}
       {children}
     </Pressable>
-  );
-}
-
-function tailOutline(line: number): string {
-  const half = line / 2;
-  return `M${tailReach + half} 0Q${tailReach + half} ${tailHeight - half} ${half} ${tailHeight - half}L${tailWidth} ${tailHeight - half}`;
-}
-
-function Tail({ mine, fill, edge, line }: { mine: boolean; fill: string; edge: string | null; line: number }) {
-  const outline = tailOutline(line);
-  const reach = -(tailReach + line);
-  return (
-    <Svg
-      pointerEvents="none"
-      importantForAccessibility="no-hide-descendants"
-      width={tailWidth}
-      height={tailHeight}
-      style={[styles.tail, { bottom: -line }, mine ? { right: reach, transform: [{ scaleX: -1 }] } : { left: reach }]}
-      testID="bubble-tail">
-      <Path d={`${outline}L${tailWidth} 0Z`} fill={fill} />
-      {edge ? <Path d={outline} stroke={edge} strokeWidth={line} fill="none" testID="bubble-tail-edge" /> : null}
-    </Svg>
   );
 }
 
@@ -238,7 +215,6 @@ export const MessageBubble = memo(function MessageBubble({
   mine,
   showAuthor,
   face = 'none',
-  tail = false,
   startsGroup = false,
   readState,
   quote,
@@ -256,7 +232,6 @@ export const MessageBubble = memo(function MessageBubble({
   mine: boolean;
   showAuthor: boolean;
   face?: AuthorFace;
-  tail?: boolean;
   startsGroup?: boolean;
   readState: ReadState | null;
   quote: Quote;
@@ -329,7 +304,7 @@ export const MessageBubble = memo(function MessageBubble({
       </View>
     );
   }
-  const labelKey = `${i18n.language}|${mine}|${readState}|${time}`;
+  const labelKey = `${i18n.language}|${mine}|${readState}|${time}|${!!agent && agentTag}`;
   const known = labels.get(message);
   const label =
     known?.key === labelKey
@@ -343,28 +318,12 @@ export const MessageBubble = memo(function MessageBubble({
           message.urgent ? t('thread.urgent') : '',
           message.pinnedAt ? t('thread.pinned') : '',
           message.starred ? t('thread.starred') : '',
+          agent && agentTag && !mine ? t('thread.agentTag') : '',
           time,
           readState === 'read' ? t('thread.read') : readState === 'sent' ? t('thread.sent') : '',
         ]);
   const frame = (
-      <Frame mine={mine} onLongPress={hold} label={label} testID={`bubble-${message.id}`} tail={tail} fold={{ key: foldKey, state: foldState, label: foldState === 'open' ? t('thread.showLess') : t('thread.readMore') }} bare={rich !== undefined && 'sticker' in rich && !quote} interactive={rich !== undefined && ('poll' in rich || 'location' in rich)}>
-        {(showAuthor || (agent && agentTag)) && !mine ? (
-          <View style={styles.authorRow}>
-            {showAuthor ? (
-              <Text variant="footnote" numberOfLines={1} style={[styles.bold, styles.authorName, { color: colors.ink }]}>
-                {message.author}
-              </Text>
-            ) : null}
-            {agent && agentTag ? (
-              <View style={[styles.agentTag, { backgroundColor: colors.infoBand }]} testID={`agent-tag-${message.id}`}>
-                <Icon name="sparkle" size={12} color={colors.infoInk} />
-                <Text variant="label" tone="infoInk">
-                  {t('thread.agentTag')}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+      <Frame mine={mine} onLongPress={hold} label={label} testID={`bubble-${message.id}`} fold={{ key: foldKey, state: foldState, label: foldState === 'open' ? t('thread.showLess') : t('thread.readMore') }} bare={rich !== undefined && 'sticker' in rich && !quote} interactive={rich !== undefined && ('poll' in rich || 'location' in rich)}>
         <QuoteBlock quote={quote} mine={mine} onPress={message.parentId ? () => onQuotePress(message.parentId as number) : undefined} />
         <Attachments attachments={message.attachments} origin={origin} mine={mine} meta={{ title: message.author, channelId: message.channelId, messageId: message.id }} />
         {rich ? (
@@ -383,7 +342,7 @@ export const MessageBubble = memo(function MessageBubble({
           </Fold>
         ) : blocks.length ? (
           <Fold foldKey={foldKey} text={shownBody} base={PHONE_LINES} line={typography.body.lineHeight} fill={mine ? colors.select : colors.surface}>
-            <RichText blocks={blocks} color={mine ? colors.selectInk : colors.ink} tint={mine ? colors.surface : colors.surface2} onLongPress={hold} />
+            <RichText blocks={blocks} color={colors.ink} tint={mine ? colors.surface : colors.surface2} onLongPress={hold} />
           </Fold>
         ) : null}
         {message.translated && message.translation ? (
@@ -396,22 +355,52 @@ export const MessageBubble = memo(function MessageBubble({
             {t('thread.removed')}
           </Text>
         ) : null}
-        <View style={styles.meta}>
-          {message.urgent ? <Icon name="alert" size={16} color={colors.warnInk} /> : null}
-          {message.pinnedAt ? <Icon name="pin" size={16} color={colors.inkFaint} /> : null}
-          {message.starred ? <Icon name="star" size={16} color={colors.inkFaint} /> : null}
-          {message.edited && !removed ? (
-            <Text variant="label" tone="inkFaint" style={styles.time} testID={`edited-${message.id}`}>
-              {t('thread.edited')}
-            </Text>
-          ) : null}
-          <Text variant="label" tone="inkFaint" style={styles.time}>
-            {time}
-          </Text>
-          {readState ? <Icon name={readState === 'read' ? 'checkDouble' : 'check'} size={16} color={readState === 'read' ? colors.primary : colors.inkFaint} /> : null}
-        </View>
       </Frame>
   );
+  const headed = showAuthor && !mine;
+  const head =
+    headed || (agent && agentTag && !mine) ? (
+      <View style={styles.authorRow} {...unread} testID={`message-${message.id}-head`}>
+        {headed ? (
+          <Text variant="button" numberOfLines={1} style={[styles.authorName, { color: colors.ink }]}>
+            {message.author}
+          </Text>
+        ) : null}
+        {headed ? (
+          <Text variant="footnote" tone="inkFaint">
+            {time}
+          </Text>
+        ) : null}
+        {agent && agentTag ? (
+          <View style={[styles.agentTag, { backgroundColor: colors.infoBand }]} testID={`agent-tag-${message.id}`}>
+            <Icon name="sparkle" size={12} color={colors.infoInk} />
+            <Text variant="label" tone="infoInk">
+              {t('thread.agentTag')}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    ) : null;
+  const footWords = [
+    message.edited && !removed ? t('thread.edited') : '',
+    readState === 'read' ? t('thread.read') : readState === 'sent' ? t('thread.sent') : '',
+    headed ? '' : time,
+  ].filter(Boolean);
+  const flagged = message.urgent || message.pinnedAt || message.starred;
+  const foot =
+    footWords.length || flagged ? (
+      <View style={[styles.meta, styles.foot]} {...unread} testID={`message-${message.id}-foot`}>
+        {message.urgent ? <Icon name="alert" size={16} color={colors.warnInk} /> : null}
+        {message.pinnedAt ? <Icon name="pin" size={16} color={colors.inkFaint} /> : null}
+        {message.starred ? <Icon name="star" size={16} color={colors.inkFaint} /> : null}
+        {footWords.length ? (
+          <Text variant="footnote" tone="inkFaint" testID={message.edited && !removed ? `edited-${message.id}` : undefined}>
+            {footWords.join(' · ')}
+          </Text>
+        ) : null}
+      </View>
+    ) : null;
+
   const under =
       message.reactions.length || hasThread ? (
         <View style={[styles.under, mine ? styles.wrapMine : styles.wrapTheirs]} pointerEvents="box-none">
@@ -467,7 +456,9 @@ export const MessageBubble = memo(function MessageBubble({
         </Pressable>
         ) : undefined
       }>
+      {head}
       {frame}
+      {foot}
     </MessageLane>,
   );
 });
@@ -534,19 +525,19 @@ export const PendingBubble = memo(function PendingBubble({
   const label = [pending.rich ? richLabel(t, pending.rich) : pending.text, ...pending.files.map((file) => file.caption), status].filter(Boolean).join(', ');
   return (
     <View style={[styles.wrap, styles.wrapMine]} testID={`pending-${pending.state}`}>
-      <Frame mine label={label} failed={failed} testID="bubble-pending" tail bare={pending.rich !== undefined && 'sticker' in pending.rich}>
+      <Frame mine label={label} failed={failed} testID="bubble-pending" bare={pending.rich !== undefined && 'sticker' in pending.rich}>
         {pending.rich ? <PendingRich rich={pending.rich} channelId={pending.channelId} origin={origin} /> : null}
         {pending.files.map((file) => (
           <PendingFileRow key={file.key} file={file} />
         ))}
-        {pending.text ? <RichText blocks={sourceBlocks(pending.text, false)} color={colors.selectInk} tint={colors.surface} /> : null}
-        <View style={styles.meta}>
-          <Text variant="label" tone={failed ? 'dangerInk' : 'inkFaint'}>
-            {status}
-          </Text>
-          <Icon name={failed ? 'alert' : 'clock'} size={16} color={failed ? colors.dangerInk : colors.inkFaint} />
-        </View>
+        {pending.text ? <RichText blocks={sourceBlocks(pending.text, false)} color={colors.ink} tint={colors.surface} /> : null}
       </Frame>
+      <View style={[styles.meta, styles.foot]} {...unread}>
+        <Icon name={failed ? 'alert' : 'clock'} size={16} color={failed ? colors.dangerInk : colors.inkFaint} />
+        <Text variant="footnote" tone={failed ? 'dangerInk' : 'inkFaint'}>
+          {status}
+        </Text>
+      </View>
       {failed ? (
         <View style={[styles.failedActions, styles.wrapMine]}>
           <Pressable accessibilityRole="button" onPress={() => onRetry(pending.key)} style={[styles.action, { borderColor: colors.line }]} testID="pending-retry">
@@ -576,25 +567,24 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   bold: { fontWeight: '600' },
-  authorRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  authorRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: '80%', marginBottom: space.xs },
+  foot: { marginTop: space.xs },
   authorName: { flexShrink: 1 },
   agentTag: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space.xs, borderRadius: radius.sm },
   wrap: { paddingHorizontal: space.lg, marginTop: space.xs, width: '100%', maxWidth: readableWidth + 2 * space.lg, alignSelf: 'center' },
-  groupStart: { marginTop: space.sm },
+  groupStart: { marginTop: space.x14 },
   wrapMine: { alignItems: 'flex-end' },
   wrapTheirs: { alignItems: 'flex-start' },
   bubble: { maxWidth: '80%', minWidth: 88, borderRadius: radius.card, borderWidth: stroke.thin, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.xs },
   bare: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0, minWidth: 0 },
   plain: { borderWidth: 0 },
-  tail: { position: 'absolute' },
   quoteBox: { minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
   attachments: { gap: space.xs },
   captioned: { gap: space.xs, paddingBottom: space.xs },
   caption: { maxWidth: mediaWidth },
   file: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm, borderRadius: radius.md, minHeight: 48, width: 260, maxWidth: '100%' },
   pendingThumb: { width: 40, height: 40, borderRadius: radius.sm, overflow: 'hidden' },
-  meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  time: { fontWeight: '400' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   removed: { fontStyle: 'italic' },
   under: { flexDirection: 'row', flexWrap: 'wrap', columnGap: reactionGap, rowGap: reactionSlop.top + reactionSlop.bottom, paddingTop: reactionSlop.top, paddingBottom: reactionSlop.bottom },
   failedActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs, marginTop: space.xs },
@@ -605,8 +595,8 @@ const styles = StyleSheet.create({
   callNotice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xs, overflow: 'visible' },
   callRow: { paddingVertical: callRowPad },
   join: { paddingVertical: joinBand, marginVertical: -joinBand, paddingHorizontal: space.sm, marginHorizontal: -space.sm },
-  withFace: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
-  afterFace: { paddingLeft: faceSize + space.md },
+  withFace: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  afterFace: { paddingLeft: faceSize + space.sm },
   faceSpace: { width: faceSize },
   faceColumn: { flex: 1, alignItems: 'flex-start' },
 });

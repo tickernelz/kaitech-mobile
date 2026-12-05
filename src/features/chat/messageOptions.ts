@@ -6,9 +6,9 @@ import type { ActionOptions } from './ui/MessageActions';
 
 export const recallMs = 24 * 60 * 60 * 1000;
 
-export type OptionsContext = { partnerId: number; features: ChatFeatures; channelType: string; inSubThread: boolean; now: number; client?: boolean };
+export type OptionsContext = { partnerId: number; features: ChatFeatures; channelType: string; inSubThread: boolean; now: number; client?: boolean; documents?: boolean };
 
-export function messageOptions(message: Message, { partnerId, features, channelType, inSubThread, now, client }: OptionsContext): ActionOptions {
+export function messageOptions(message: Message, { partnerId, features, channelType, inSubThread, now, client, documents }: OptionsContext): ActionOptions {
   const removed = isRemoved(message);
   const comment = message.type === 'comment';
   const mine = message.authorId === partnerId;
@@ -33,6 +33,7 @@ export function messageOptions(message: Message, { partnerId, features, channelT
     link: true,
     translate: !!features.translateLanguage && comment && text,
     task: fromMessage && features.canMakeTask,
+    document: !!documents && comment && text,
     activity: fromMessage,
     meeting: hasFeature(features, 'meeting') && comment,
     reactions: message.reactions.length > 0,

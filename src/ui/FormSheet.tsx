@@ -6,7 +6,7 @@ import { Pressable } from './Pressable';
 import { KeyboardAvoidingView, useKeyboardState } from 'react-native-keyboard-controller';
 import { radius, space, useTheme } from '../theme';
 import { Button } from './Button';
-import { NativeSheet, useSheetPresentation } from './NativeSheet';
+import { SheetHandle, SheetHead, sheetTop } from './Sheet';
 import { Text } from './Text';
 import { TextField } from './TextField';
 import { useBottomInset } from './insets';
@@ -39,7 +39,6 @@ export function FormSheet({
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((field) => [field.key, field.initial ?? ''])));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const sheet = useSheetPresentation(onClose);
   const ready = fields.every((field) => values[field.key].trim());
   const send = async () => {
     setBusy(true);
@@ -47,13 +46,11 @@ export function FormSheet({
     const failure = await onSubmit(values);
     setBusy(false);
     if (failure) setError(failure);
-    else sheet.close();
+    else onClose();
   };
   const form = (
     <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-      <Text variant="title" accessibilityRole="header">
-        {title}
-      </Text>
+      <SheetHead title={title} onClose={onClose} closeTestID={`${testID}-close`} titleTestID={`${testID}-title`} />
       {lines.map((line, index) => (
         <Text key={index} variant="callout" tone="inkSoft">
           {line}
@@ -77,7 +74,7 @@ export function FormSheet({
         </Text>
       ) : null}
       <View style={styles.buttons}>
-        <Button kind="plain" label={t('row.cancel')} onPress={() => sheet.close()} style={styles.flex} testID={`${testID}-cancel`} />
+        <Button kind="plain" label={t('row.cancel')} onPress={onClose} style={styles.flex} testID={`${testID}-cancel`} />
         <Button
           kind={danger ? 'danger' : 'primary'}
           label={submit}
@@ -90,13 +87,6 @@ export function FormSheet({
       </View>
     </ScrollView>
   );
-  if (sheet.native) {
-    return (
-      <NativeSheet presentation={sheet.presentation} testID={testID}>
-        <View style={styles.native}>{form}</View>
-      </NativeSheet>
-    );
-  }
   return (
     <Overlay visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
@@ -106,6 +96,7 @@ export function FormSheet({
             onPress={() => undefined}
             accessibilityViewIsModal
             testID={testID}>
+            <SheetHandle testID={`${testID}-handle`} />
             {form}
           </Pressable>
         </Pressable>
@@ -118,8 +109,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
-  native: { paddingHorizontal: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg },
   body: { gap: space.md, paddingBottom: space.sm },
   buttons: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 });

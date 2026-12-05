@@ -29,7 +29,6 @@ export function IconButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      hitSlop={4}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [
@@ -42,5 +41,5 @@ export function IconButton({
 }
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

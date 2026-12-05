@@ -203,7 +203,7 @@ function PdfDocument({ session }: { session: PdfSession }) {
         <View style={styles.center} testID="pdf-loading">
           {status.state === 'downloading' ? (
             <>
-              <ProgressRing received={status.received} total={status.total} size={56} color={colors.onStage} track={colors.stageScrim} />
+              <ProgressRing received={status.received} total={status.total} size={56} color={colors.onStage} track={colors.stageRaised} />
               <Text variant="callout" style={{ color: colors.onStage }}>
                 {status.total > 0 ? t('media.progress', { received: size(status.received), total: size(status.total) }) : t('media.downloadingPdf')}
               </Text>

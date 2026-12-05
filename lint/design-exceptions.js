@@ -2,9 +2,6 @@ module.exports = {
   'src/app/settings/two-step.tsx': {
     colour: ['#ffffff'],
   },
-  'src/features/activity/ActivitySheet.tsx': {
-    'icon-size': [18],
-  },
   'src/features/appearance/ChatBackground.tsx': {
     colour: ['#000000'],
   },
@@ -17,25 +14,18 @@ module.exports = {
   'src/features/chat/live.ts': {
     colour: ['#441D65'],
   },
-  'src/features/chat/ui/LocationCard.tsx': {
-    'icon-size': [18],
-  },
   'src/features/chat/ui/MessageActions.tsx': {
     'font-size': [26],
   },
   'src/features/chat/ui/MessageBubble.tsx': {
     'icon-size': [12],
-    spacing: [4, 4, 4],
+    spacing: [4, 4],
   },
   'src/features/chat/ui/PollCard.tsx': {
-    'icon-size': [14],
     spacing: [30],
   },
   'src/features/chat/ui/RichText.tsx': {
     'font-size': [4],
-  },
-  'src/features/chat/ui/SwipeReply.tsx': {
-    'icon-size': [18],
   },
   'src/features/chat/ui/actions/ReactionsSheet.tsx': {
     'font-size': [26],
@@ -46,12 +36,8 @@ module.exports = {
   'src/features/chat/ui/composer/Controls.tsx': {
     duration: [150, 70, 80],
   },
-  'src/features/chat/ui/composer/PollSheet.tsx': {
-    'icon-size': [18],
-  },
   'src/features/chat/ui/composer/VoiceBar.tsx': {
     duration: [500, 500, 160, 160, 280],
-    'icon-size': [18],
     spacing: [4],
   },
   'src/features/chat/ui/composer/panel/StickerCell.tsx': {
@@ -63,21 +49,11 @@ module.exports = {
   'src/features/chat/ui/composer/panel/states.tsx': {
     spacing: [4, 4],
   },
-  'src/features/chat/ui/coworker/Tickets.tsx': {
-    'icon-size': [14],
-  },
-  'src/features/chat/ui/media/Tiles.tsx': {
-    'icon-size': [14],
-  },
   'src/features/discovery/KtBlockView.tsx': {
     'icon-size': [12],
     spacing: [4, 3],
   },
-  'src/features/discovery/kt/Artifact.tsx': {
-    'icon-size': [14, 18],
-  },
   'src/features/discovery/kt/Catalog.tsx': {
-    'icon-size': [18, 14],
     radius: [5],
     spacing: [1, 4],
   },
@@ -92,12 +68,6 @@ module.exports = {
     'icon-size': [28, 12],
     spacing: [1],
   },
-  'src/features/discovery/kt/Numbers.tsx': {
-    'icon-size': [14, 18],
-  },
-  'src/features/discovery/kt/Saying.tsx': {
-    'icon-size': [14],
-  },
   'src/features/discovery/kt/Table.tsx': {
     'icon-size': [12],
   },
@@ -107,17 +77,10 @@ module.exports = {
   'src/features/discovery/kt/ui.tsx': {
     colour: ['#7955A0', '#BB99E3', '#007D7E', '#3FC0C0', '#286CAB', '#73B0EE', '#A24852', '#E88D94', '#905D00', '#D3A056', '#357A3A', '#7DBD7F'],
   },
-  'src/features/mom/StatusRow.tsx': {
-    'icon-size': [18],
-  },
   'src/layout/NavRail.android.tsx': {
     spacing: [4],
   },
   'src/layout/TabBadge.tsx': {
-    'font-size': [10],
     spacing: [4],
-  },
-  'src/ui/RowActions.tsx': {
-    'icon-size': [22],
   },
 };

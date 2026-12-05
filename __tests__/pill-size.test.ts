@@ -1,19 +1,14 @@
-import { callButtonSize, callPillThickness, glassEdge, pill } from '../src/ui/pill';
+import { callButtonSize, callPillThickness, pill } from '../src/ui/pill';
 import { touchTarget } from '../src/ui/touch';
 
 const length = (count: number, button: number) => count * button + (count - 1) * pill.call.gap + pill.call.endGap + 2 * pill.call.padding;
 
 describe('shared pill sizes', () => {
-  test('every pill is roomier than the 44 dp minimum touch target', () => {
-    expect(pill.composer.height).toBeGreaterThan(touchTarget);
-    expect(pill.composer.button).toBeGreaterThan(touchTarget);
+  test('the composer field is the 44 dp design field, and its buttons still reach the touch target', () => {
+    expect(pill.composer.height).toBe(44);
+    expect(pill.composer.inside).toBe(pill.composer.height);
+    expect(pill.composer.button).toBeGreaterThanOrEqual(touchTarget);
     expect(pill.call.button).toBeGreaterThan(touchTarget);
-  });
-
-  test('controls inside the composer capsule fill it between its glass edges, so they centre on the send button beside it', () => {
-    expect(pill.composer.inside + 2 * glassEdge).toBe(pill.composer.height);
-    expect(pill.composer.height).toBe(pill.composer.button);
-    expect(pill.composer.inside).toBeGreaterThan(touchTarget);
   });
 
   test.each([360, 393, 411])('a %i dp phone keeps the full call button size for the five pill controls', (width) => {

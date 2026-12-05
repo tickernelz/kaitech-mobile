@@ -38,7 +38,7 @@ import { buildRows } from '../src/features/chat/rows';
 import { createCardStore, type AgentCard, type RecordCard } from '../src/features/chat/coworker';
 import type { Message } from '../src/features/chat/types';
 import { MessageCards, MessageGroup } from '../src/features/chat/ui/coworker/Cards';
-import { MessageBubble, type AuthorFace } from '../src/features/chat/ui/MessageBubble';
+import { authorFace, MessageBubble, type AuthorFace } from '../src/features/chat/ui/MessageBubble';
 import type { Ticket } from '../src/features/chat/tickets';
 import { space } from '../src/theme/tokens';
 import { measureRendered, type Box } from './fixtures/measure';
@@ -55,7 +55,7 @@ const noCards: AgentCard = { packets: [], wardmote: null, handedBy: null, said: 
 const ticket = { id: 5, number: 'TK-2', name: 'Daftar periksa', state: 'done' } as unknown as Ticket;
 
 describe('message groups', () => {
-  it('shows the name on the first bubble of a run and the photo and tail on its last', () => {
+  it('shows the name on the first bubble of a run and the photo on its last', () => {
     const rows = buildRows([message(1), message(2), message(3), message(4, { authorId: 41, author: 'Rina' })], [], [], day).filter((row) => row.kind === 'message');
     expect(rows.map((row) => row.kind === 'message' && [row.showAuthor, row.endsGroup, row.follows?.id ?? null])).toEqual([
       [true, false, null],
@@ -98,7 +98,7 @@ describe('message groups', () => {
   });
 });
 
-function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, last: boolean) {
+function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, readState: 'sent' | 'read' | null = null) {
   return (
     <MessageBubble
       key={'b' + id}
@@ -106,9 +106,8 @@ function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, las
       mine={mine}
       showAuthor={first && face !== 'none'}
       face={face}
-      tail={last}
       startsGroup={first}
-      readState={null}
+      readState={readState}
       quote={null}
       origin="https://lab0.example"
       hasThread={false}
@@ -119,6 +118,33 @@ function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, las
     />
   );
 }
+
+describe('sender photo', () => {
+  it('goes on the first message of a group, keeps the column on the rest, and is left out between two people', () => {
+    expect(authorFace(false, true)).toBe('show');
+    expect(authorFace(false, false)).toBe('space');
+    expect(authorFace(true, true)).toBe('none');
+  });
+
+  it('keeps the name and time above and the status under the bubble out of the screen reader, which reads them in the bubble', () => {
+    let rendered: ReturnType<typeof create> | undefined;
+    act(() => {
+      rendered = create(
+        <View>
+          {bubble(1, false, 'show', true)}
+          {bubble(2, true, 'none', true, 'read')}
+        </View>,
+      );
+    });
+    const hiddenParts = ['message-1-head', 'message-2-foot'].map((id) => rendered?.root.findAll((node) => node.props.testID === id && typeof node.type === 'string')[0]);
+    for (const part of hiddenParts.filter(Boolean)) {
+      expect(part?.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(part?.props.accessibilityElementsHidden).toBe(true);
+    }
+    expect(hiddenParts[0]).toBeTruthy();
+    expect(hiddenParts[1]).toBeTruthy();
+  });
+});
 
 describe('message lane', () => {
   const phone = 411;
@@ -134,22 +160,22 @@ describe('message lane', () => {
     act(() => {
       rendered = create(
         <View>
-          {bubble(1, false, 'space', true, false)}
-          {bubble(2, false, 'show', false, true)}
+          {bubble(1, false, 'show', true)}
+          {bubble(2, false, 'space', false)}
           <MessageCards messageId={2} urls={['u5']} mine={false} indent agents={null} records={records} onOpen={() => undefined} />
-          {bubble(3, false, 'show', true, true)}
-          {bubble(4, true, 'none', true, true)}
+          {bubble(3, false, 'show', true)}
+          {bubble(4, true, 'none', true)}
           <MessageCards messageId={4} urls={['u6']} mine indent={false} agents={null} records={records} onOpen={() => undefined} />
         </View>,
       );
     });
     box = measureRendered(rendered?.toJSON() ?? null, phone);
-    faceSlop = rendered?.root.findAll((node) => node.props.testID === 'message-2-author' && node.props.hitSlop)[0]?.props.hitSlop;
+    faceSlop = rendered?.root.findAll((node) => node.props.testID === 'message-1-author' && node.props.hitSlop)[0]?.props.hitSlop;
   });
 
   it('puts a card in the bubble column of its sender, same left edge and same widest width', () => {
     const cardBox = box['record-card-project.project-5'];
-    expect(box['bubble-1'].left).toBe(gutter + 32 + space.md);
+    expect(box['bubble-1'].left).toBe(gutter + 32 + space.sm);
     expect(box['bubble-2'].left).toBe(box['bubble-1'].left);
     expect(cardBox.left).toBe(box['bubble-2'].left);
     expect(cardBox.width).toBe(box['bubble-2'].width);
@@ -163,24 +189,25 @@ describe('message lane', () => {
   });
 
   it('gives the photo a 48dp touch area that stays 8dp clear of the bubble beside it', () => {
-    const face = box['message-2-author'];
+    const face = box['message-1-author'];
     const slop = faceSlop as { left: number; right: number; top: number; bottom: number };
     expect(face.width + slop.left + slop.right).toBeGreaterThanOrEqual(48);
     expect(face.height + slop.top + slop.bottom).toBeGreaterThanOrEqual(48);
-    expect(box['bubble-2'].left - (face.left + face.width + slop.right)).toBeGreaterThanOrEqual(8);
+    expect(box['bubble-1'].left - (face.left + face.width + slop.right)).toBeGreaterThanOrEqual(8);
   });
 
-  it('sets the photo beside the bottom of the last bubble, where its tail points', () => {
-    const face = box['message-2-author'];
-    expect(face.top + face.height).toBe(box['bubble-2'].top + box['bubble-2'].height);
-    expect(box['message-1-author']).toBeUndefined();
+  it('sets the photo at the top of the group, beside the sender name over the first bubble', () => {
+    const face = box['message-1-author'];
+    expect(face.top).toBe(box['message-1-head'].top);
+    expect(box['message-1-head'].top + box['message-1-head'].height + space.xs).toBe(box['bubble-1'].top);
+    expect(box['message-2-author']).toBeUndefined();
     expect(face.left).toBe(gutter);
   });
 
-  it('spaces bubbles of one run 4dp apart and a new group 8dp from what ends before it', () => {
+  it('spaces bubbles of one run 4dp apart and a new group 14dp from what ends before it', () => {
     const cardBox = box['record-card-project.project-5'];
     expect(box['bubble-2'].top - (box['bubble-1'].top + box['bubble-1'].height)).toBe(space.xs);
-    expect(cardBox.top - (box['bubble-2'].top + box['bubble-2'].height)).toBe(space.xs);
-    expect(box['bubble-3'].top - (cardBox.top + cardBox.height)).toBe(space.sm);
+    expect(cardBox.top - (box['message-2-foot'].top + box['message-2-foot'].height)).toBe(space.xs);
+    expect(box['message-3-head'].top - (cardBox.top + cardBox.height)).toBe(space.x14);
   });
 });

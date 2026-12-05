@@ -280,7 +280,7 @@ export function CallScreen() {
         pointerEvents={hide.shown ? 'box-none' : 'none'}
         importantForAccessibility={hide.shown ? 'auto' : 'no-hide-descendants'}
         accessibilityElementsHidden={!hide.shown}
-        style={[styles.scrim, { paddingTop: insets.top + space.sm, paddingLeft: insets.left + space.sm, paddingRight: insets.right + edge, backgroundColor: onStage ? colors.stageScrim : 'transparent' }, hide.top]}>
+        style={[styles.scrim, { paddingTop: insets.top + space.sm, paddingLeft: insets.left + space.sm, paddingRight: insets.right + edge, backgroundColor: onStage ? colors.stage : 'transparent' }, hide.top]}>
         <RoundButton icon="chevronDown" label={t('minimize')} onStage={onStage} size={44} onPress={() => router.back()} testID="call-minimize" />
         <View style={styles.heading}>
           <Text variant="headline" numberOfLines={1} style={{ color: ink }} testID="call-title">
@@ -309,7 +309,7 @@ export function CallScreen() {
 
       {call.recording ? (
         <View
-          style={[styles.recording, { top: insets.top + (hide.shown ? scrimSize : 0) + space.sm, left: insets.left + edge, backgroundColor: colors.stageScrim }]}
+          style={[styles.recording, { top: insets.top + (hide.shown ? scrimSize : 0) + space.sm, left: insets.left + edge, backgroundColor: colors.stageRaised }]}
           accessible
           accessibilityLabel={call.recordingBy ? t('recordingBy', { name: call.recordingBy }) : t('recording')}
           accessibilityLiveRegion="polite"

@@ -1,0 +1,73 @@
+appId: io.kaitech.mobile
+name: Kerja hub opens MoM with its sections and a meeting, Recordings, and the programme documents with one document
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-chat
+    timeout: 30000
+- takeScreenshot: zha9245-1-chat
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: mom
+- extendedWaitUntil:
+    visible:
+      id: mom-stage
+    timeout: 15000
+- takeScreenshot: zha9245-2-mom
+- tapOn:
+    id: mom-stage-final
+- takeScreenshot: zha9245-3-mom-final
+- tapOn:
+    id: mom-stage-all
+- tapOn:
+    id: mom-programme
+- tapOn:
+    id: mom-programme-sheet-all
+
+- tapOn:
+    id: meeting-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: meeting-tab
+    timeout: 15000
+- tapOn:
+    id: meeting-tab-items
+- takeScreenshot: zha9245-4-minutes
+- back
+- back
+- extendedWaitUntil:
+    visible:
+      id: work-hub
+    timeout: 10000
+- takeScreenshot: zha9245-5-work
+- tapOn:
+    id: work-recordings
+- extendedWaitUntil:
+    visible:
+      id: records-record
+    timeout: 15000
+- takeScreenshot: zha9245-6-recordings
+- back
+- tapOn:
+    id: work-documents
+- extendedWaitUntil:
+    visible:
+      id: (document-[0-9]+|documents-empty)
+    timeout: 15000
+- takeScreenshot: zha9245-7-documents
+- runFlow:
+    when:
+      visible:
+        id: document-[0-9]+
+    commands:
+      - tapOn:
+          id: document-[0-9]+
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: document-reader
+          timeout: 15000
+      - takeScreenshot: zha9245-8-document
