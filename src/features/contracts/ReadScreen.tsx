@@ -264,6 +264,7 @@ function RevisionSheet({ contract, part, note, onNote, onPick, onClose }: { cont
   const [failure, setFailure] = useState<string | null>(null);
   const clause = contract.clauses.find((one) => String(one.id) === part) ?? null;
   const reason = revisionReason(clause, note);
+  const room = reasonMax - (clause ? revisionReason(clause, '').length + 2 : 0);
   const send = async () => {
     if (!active || busy) return;
     if (note.trim().length < reasonMin || reason.length > reasonMax) {
@@ -316,7 +317,7 @@ function RevisionSheet({ contract, part, note, onNote, onPick, onClose }: { cont
           value={note}
           onChangeText={(next) => { onNote(next); setFailure(null); }}
           multiline
-          maxLength={reasonMax}
+          maxLength={room}
           error={failure}
           style={styles.noteInput}
           testID="contract-revision-note"

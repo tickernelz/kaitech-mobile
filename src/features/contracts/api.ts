@@ -37,7 +37,7 @@ export type Challenge = { id: number; emailMasked: string; expiresAt: string | n
 
 export const listPath = 'contracts.list';
 export const reasonMin = 5;
-export const reasonMax = 1000;
+export const reasonMax = 500;
 export const codeLength = 6;
 export const maxSignatureBytes = 512 * 1024;
 

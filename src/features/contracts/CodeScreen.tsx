@@ -110,6 +110,7 @@ export function CodeScreen({ id, start }: { id: number; start: Challenge }) {
     try {
       const next = await resendCode(active, id, challenge.id);
       setChallenge(next);
+      router.setParams({ challenge: String(next.id), expires: next.expiresAt ?? undefined, resend: next.resendAfter ?? undefined });
       setCode('');
       setWrong(null);
       haptic.tick();

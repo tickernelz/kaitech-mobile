@@ -20,7 +20,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
-const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), dismissTo: jest.fn(), navigate: jest.fn(), canGoBack: () => true };
+const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), dismissTo: jest.fn(), navigate: jest.fn(), setParams: jest.fn(), canGoBack: () => true };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 const mockAccount = { id: 'u1_a', name: 'Nadia Putri', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
@@ -295,6 +295,19 @@ describe('reading and asking for a revision', () => {
     expect(screen.queryByTestId('contract-revision-sheet')).toBeNull();
   });
 
+  test('a reason the server would refuse as over 500 characters, clause included, is stopped on the phone', async () => {
+    mockData['contracts.detail.12'] = contract();
+    await render(framed(<ReadScreen id={12} />));
+    await act(async () => fireEvent.press(screen.getByTestId('contract-ask-revision')));
+    await act(async () => fireEvent.press(screen.getByTestId('contract-revision-part')));
+    await act(async () => fireEvent.press(screen.getByText('2. Dispute resolution')));
+    expect(screen.getByTestId('contract-revision-note').props.maxLength).toBe(500 - '2. Dispute resolution: '.length);
+    await act(async () => fireEvent.changeText(screen.getByTestId('contract-revision-note'), 'a'.repeat(501 - '2. Dispute resolution: '.length)));
+    await act(async () => fireEvent.press(screen.getByTestId('contract-revision-send')));
+    expect(mockBearer).not.toHaveBeenCalled();
+    expect(screen.getByText('Keep it under 500 characters.')).toBeTruthy();
+  });
+
   test('a refused revision keeps the sheet open with the reason', async () => {
     mockData['contracts.detail.12'] = contract();
     mockBearer.mockRejectedValueOnce(new ApiError('contract_locked', 409));
@@ -423,6 +436,7 @@ describe('the emailed code', () => {
     await render(framed(<CodeScreen id={12} start={challenge({ resendAfter: new Date(Date.now() - 1000).toISOString() })} />));
     await act(async () => fireEvent.press(screen.getByTestId('contract-code-resend')));
     expect(mockBearer).toHaveBeenLastCalledWith(mockAccount, '/kaitech_mobile/contracts/12/sign/resend', { method: 'POST', body: { challenge_id: 88 } });
+    expect(mockRouter.setParams).toHaveBeenLastCalledWith(expect.objectContaining({ challenge: '90' }));
     expect(screen.getByTestId('contract-code-wait')).toBeTruthy();
     mockBearer.mockRejectedValueOnce(new ApiError('challenge_closed', 409));
     await act(async () => fireEvent.changeText(screen.getByTestId('contract-code-input'), '123456'));
