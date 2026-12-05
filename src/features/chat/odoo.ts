@@ -77,6 +77,7 @@ export function conversationFrom(value: unknown): Conversation | null {
     archived: typeof value.archived === 'boolean' ? value.archived : null,
     mentioned: value.mentioned === true,
     agent: value.agent === true,
+    bot: value.bot === 'kaibot' ? 'kaibot' : null,
   };
 }
 

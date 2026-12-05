@@ -18,7 +18,7 @@ describe('slash query', () => {
     expect(slashQuery(text)).toBe(query);
   });
 
-  it.each(['', 'halo /task', ' /task', '/task laporan', `/${'x'.repeat(25)}`])('ignores %j', (text) => {
+  it.each(['', 'hello /task', ' /task', '/task report', `/${'x'.repeat(25)}`])('ignores %j', (text) => {
     expect(slashQuery(text)).toBeNull();
   });
 });
@@ -45,14 +45,14 @@ describe('slash commands on offer', () => {
 });
 
 describe('slash matching', () => {
-  const labels: Record<string, string> = { task: 'Buat tugas dari sini', poll: 'Buat polling', location: 'Kirim lokasi' };
+  const labels: Record<string, string> = { task: 'Make a task from here', poll: 'Make a poll', location: 'Share a location' };
   const commands = slashCommands(['task', 'poll', 'location'], (key) => labels[key]);
 
   it('matches the command or any word of its label', () => {
     expect(slashMatches(commands, '').map((item) => item.command)).toEqual(['/task', '/poll', '/location']);
     expect(slashMatches(commands, 'po').map((item) => item.key)).toEqual(['poll']);
-    expect(slashMatches(commands, 'lok').map((item) => item.key)).toEqual(['location']);
-    expect(slashMatches(commands, 'buat').map((item) => item.key)).toEqual(['task', 'poll']);
+    expect(slashMatches(commands, 'sha').map((item) => item.key)).toEqual(['location']);
+    expect(slashMatches(commands, 'make').map((item) => item.key)).toEqual(['task', 'poll']);
     expect(slashMatches(commands, 'zzz')).toEqual([]);
   });
 });

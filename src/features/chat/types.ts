@@ -31,6 +31,7 @@ export type Conversation = {
   archived: boolean | null;
   mentioned?: boolean;
   agent?: boolean;
+  bot?: 'kaibot' | null;
 };
 
 export type Attachment = {

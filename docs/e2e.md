@@ -53,6 +53,8 @@ Flow cards in the Coworker chat (ZHA-9150): `.maestro/local/flow-chat-*.yaml` al
 
 Chat design on the phone (ZHA-9243): `.maestro/local/chat-design.yaml` starts from the session on the phone and changes nothing on the server. It walks the Mentions, Groups and Bots chips, opens the Coworker row and goes back, opens the conversation `-e CHANNEL=<id>`, types `/` and opens the poll sheet from `/poll` (then closes it), long-presses a message for the actions sheet, and opens the Coworker from the Discovery ask bar.
 
+KaiBot on the phone (ZHA-9243): `.maestro/local/kaibot.yaml` starts from a team session on the phone with KaiBot switched on in lab0. It opens KaiBot from the Chat list (the KaiBot row, or the existing chat), sends `-e QUESTION=<task request>` unless a prepared card already waits, waits up to 240 s for the card, checks the access note, presses Create task, and expects Open task. Each run creates one `project.task` and one `kaitech.chat.bot.action` on lab0: delete both afterwards (the chat keeps its `ck.model.usage` cost rows, so the chat itself stays).
+
 ## Device matrix
 
 The superapp must be responsive on phones and tablets, Android and iOS, portrait and landscape. Every Android cell is its own job with its own emulator, so all eight cells run in parallel.

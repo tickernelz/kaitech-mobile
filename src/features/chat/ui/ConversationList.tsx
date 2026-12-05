@@ -3,12 +3,13 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
+import { notify } from '../../../ui/dialog';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../../ui/Pressable';
 import { useCapsulePadding } from '../../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
-import { SearchButton } from '../../../ui/SearchButton';
+import { SearchButton, SettingsButton } from '../../../ui/SearchButton';
 import { Banner } from '../../../ui/Banner';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { TopAppBar } from '../../../ui/AppBar';
@@ -40,7 +41,9 @@ import { useResource } from '../../../api/resource';
 import { useCan } from '../../../auth/useAccess';
 import { KMark } from '../../../ui/KMark';
 import { chatRow, rowAvatar } from './chatRow';
-import { CoworkerRow } from './CoworkerRow';
+import { CoworkerRow, KaiBotRow } from './CoworkerRow';
+import { openChatWith } from '../newConversation';
+import { failureText } from './actions/failure';
 import { ChipRow, FilterChip } from '../../../ui/Chips';
 import { StateView } from '../../../ui/Blocks';
 
@@ -244,10 +247,22 @@ export function ConversationList({
   const starred = useChat((state) => state.starred);
   const accountId = useChat((state) => state.accountId);
   const team = useCan('team');
+  const clientHome = useCan('client.home');
   const programmes = useResource(team && !archive ? 'discovery.programmes' : null, readProgrammes, 60_000, true).data;
   const lastProgramme = useLastProgramme(accountId ?? null);
   const coworkerProgramme = programmes?.find((row) => row.id === lastProgramme) ?? programmes?.[0] ?? null;
   const coworkerPartner = features.coworkerPartnerId;
+  const kaibotPartner = hasFeature(features, 'kaibot') ? features.kaibotPartnerId : null;
+  const kaibotListed = kaibotPartner !== null && conversations.some((row) => row.bot === 'kaibot' || (row.type === 'chat' && row.partnerId === kaibotPartner));
+  const [openingKaibot, setOpeningKaibot] = useState(false);
+  const openKaibot = async () => {
+    if (kaibotPartner === null || openingKaibot) return;
+    setOpeningKaibot(true);
+    const result = await openChatWith(kaibotPartner);
+    setOpeningKaibot(false);
+    if (result.ok) onOpen(result.value);
+    else notify(failureText(t, result));
+  };
   useEffect(() => {
     if (accountId) void refreshStarred();
   }, [accountId]);
@@ -266,10 +281,10 @@ export function ConversationList({
         pending={waiting.get(item.id) ?? 0}
         onOpen={onOpen}
         inArchive={archive}
-        coworker={item.type === 'chat' && coworkerPartner !== null && item.partnerId === coworkerPartner}
+        coworker={item.bot === 'kaibot' || (item.type === 'chat' && item.partnerId !== null && (item.partnerId === coworkerPartner || item.partnerId === kaibotPartner))}
       />
     ),
-    [selectedId, waiting, onOpen, archive, coworkerPartner],
+    [selectedId, waiting, onOpen, archive, coworkerPartner, kaibotPartner],
   );
   const openArchive = () => {
     router.push('/archive');
@@ -286,6 +301,7 @@ export function ConversationList({
       ? [{ key: 'starred', icon: 'star' as const, label: t('starredList.title'), count: starred, onPress: () => setInStarred(true), testID: 'chat-starred-open' }]
       : [];
   const coworkerShown = !archive && coworkerProgramme !== null && (filter === 'all' || filter === 'agent');
+  const kaibotShown = !archive && team && kaibotPartner !== null && !kaibotListed && (filter === 'all' || filter === 'agent');
 
   const archiveShown = filter === 'all' && !!archivedSummary && archivedSummary.count > 0;
   const archiveEntry = archivedSummary ? (
@@ -347,17 +363,21 @@ export function ConversationList({
       <Reveal shown={shortcutCells.length > 0} gap={space.md}>
         <ChatShortcuts cells={shortcutCells} />
       </Reveal>
-      {coworkerShown && coworkerProgramme ? (
+      {(coworkerShown && coworkerProgramme) || kaibotShown ? (
         <View style={styles.bleed}>
-          <CoworkerRow programme={coworkerProgramme} onPress={() => router.push({ pathname: '/program/[id]/coworker', params: { id: String(coworkerProgramme.id) } })} />
+          {coworkerShown && coworkerProgramme ? (
+            <CoworkerRow programme={coworkerProgramme} onPress={() => router.push({ pathname: '/program/[id]/coworker', params: { id: String(coworkerProgramme.id) } })} />
+          ) : null}
+          {kaibotShown ? <KaiBotRow busy={openingKaibot} onPress={() => void openKaibot()} /> : null}
         </View>
       ) : null}
     </View>
   );
 
+  const settingsElsewhere = team || clientHome;
   const failed = !archive && !!error && !conversations.length;
   const waitingForList = (archive && archived === null) || (!archive && !failed && !loaded && loading);
-  const coveredByCoworker = filter === 'agent' && coworkerShown && !waitingForList && !failed;
+  const coveredByCoworker = filter === 'agent' && (coworkerShown || kaibotShown) && !waitingForList && !failed;
   const empty = coveredByCoworker ? null : (
     <Animated.View key={waitingForList ? 'loading' : `empty-${filter}`} entering={emptyIn}>
       {waitingForList ? (
@@ -384,6 +404,7 @@ export function ConversationList({
             <>
               <SearchButton />
               <IconButton icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />
+              {settingsElsewhere ? null : <SettingsButton />}
             </>
           )
         }
