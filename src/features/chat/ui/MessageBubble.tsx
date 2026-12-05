@@ -37,11 +37,17 @@ import type { AgentCard, CardStore } from '../coworker';
 import { reachBelow, touchTarget } from '../../../ui/touch';
 
 export type AuthorFace = 'show' | 'space' | 'none';
+
+export function authorFace(twoPeople: boolean, startsGroup: boolean): AuthorFace {
+  if (twoPeople) return 'none';
+  return startsGroup ? 'show' : 'space';
+}
 export const faceSize = 32;
 const reactionHeight = 32;
 const reactionGap = space.xs;
 const reactionSlop = reachBelow(reactionHeight, reactionGap);
 const faceTarget = 48;
+const unread = { importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true } as const;
 const faceSlop = { top: 0, bottom: faceTarget - faceSize, left: faceTarget - faceSize, right: 0 };
 
 const mediaWidth = tileMax.width;
@@ -298,7 +304,7 @@ export const MessageBubble = memo(function MessageBubble({
       </View>
     );
   }
-  const labelKey = `${i18n.language}|${mine}|${readState}|${time}`;
+  const labelKey = `${i18n.language}|${mine}|${readState}|${time}|${!!agent && agentTag}`;
   const known = labels.get(message);
   const label =
     known?.key === labelKey
@@ -312,6 +318,7 @@ export const MessageBubble = memo(function MessageBubble({
           message.urgent ? t('thread.urgent') : '',
           message.pinnedAt ? t('thread.pinned') : '',
           message.starred ? t('thread.starred') : '',
+          agent && agentTag && !mine ? t('thread.agentTag') : '',
           time,
           readState === 'read' ? t('thread.read') : readState === 'sent' ? t('thread.sent') : '',
         ]);
@@ -353,7 +360,7 @@ export const MessageBubble = memo(function MessageBubble({
   const headed = showAuthor && !mine;
   const head =
     headed || (agent && agentTag && !mine) ? (
-      <View style={styles.authorRow} testID={`message-${message.id}-head`}>
+      <View style={styles.authorRow} {...unread} testID={`message-${message.id}-head`}>
         {headed ? (
           <Text variant="button" numberOfLines={1} style={[styles.authorName, { color: colors.ink }]}>
             {message.author}
@@ -382,7 +389,7 @@ export const MessageBubble = memo(function MessageBubble({
   const flagged = message.urgent || message.pinnedAt || message.starred;
   const foot =
     footWords.length || flagged ? (
-      <View style={styles.meta} testID={`message-${message.id}-foot`}>
+      <View style={[styles.meta, styles.foot]} {...unread} testID={`message-${message.id}-foot`}>
         {message.urgent ? <Icon name="alert" size={16} color={colors.warnInk} /> : null}
         {message.pinnedAt ? <Icon name="pin" size={16} color={colors.inkFaint} /> : null}
         {message.starred ? <Icon name="star" size={16} color={colors.inkFaint} /> : null}
@@ -393,13 +400,7 @@ export const MessageBubble = memo(function MessageBubble({
         ) : null}
       </View>
     ) : null;
-  const stack = (
-    <View style={[styles.stack, mine ? styles.wrapMine : styles.wrapTheirs]}>
-      {head}
-      {frame}
-      {foot}
-    </View>
-  );
+
   const under =
       message.reactions.length || hasThread ? (
         <View style={[styles.under, mine ? styles.wrapMine : styles.wrapTheirs]} pointerEvents="box-none">
@@ -455,7 +456,9 @@ export const MessageBubble = memo(function MessageBubble({
         </Pressable>
         ) : undefined
       }>
-      {stack}
+      {head}
+      {frame}
+      {foot}
     </MessageLane>,
   );
 });
@@ -529,7 +532,7 @@ export const PendingBubble = memo(function PendingBubble({
         ))}
         {pending.text ? <RichText blocks={sourceBlocks(pending.text, false)} color={colors.ink} tint={colors.surface} /> : null}
       </Frame>
-      <View style={styles.meta}>
+      <View style={[styles.meta, styles.foot]} {...unread}>
         <Icon name={failed ? 'alert' : 'clock'} size={16} color={failed ? colors.dangerInk : colors.inkFaint} />
         <Text variant="footnote" tone={failed ? 'dangerInk' : 'inkFaint'}>
           {status}
@@ -564,8 +567,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   bold: { fontWeight: '600' },
-  authorRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: '80%' },
-  stack: { alignSelf: 'stretch', gap: space.xs },
+  authorRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: '80%', marginBottom: space.xs },
+  foot: { marginTop: space.xs },
   authorName: { flexShrink: 1 },
   agentTag: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space.xs, borderRadius: radius.sm },
   wrap: { paddingHorizontal: space.lg, marginTop: space.xs, width: '100%', maxWidth: readableWidth + 2 * space.lg, alignSelf: 'center' },

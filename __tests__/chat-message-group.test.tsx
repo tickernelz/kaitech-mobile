@@ -38,7 +38,7 @@ import { buildRows } from '../src/features/chat/rows';
 import { createCardStore, type AgentCard, type RecordCard } from '../src/features/chat/coworker';
 import type { Message } from '../src/features/chat/types';
 import { MessageCards, MessageGroup } from '../src/features/chat/ui/coworker/Cards';
-import { MessageBubble, type AuthorFace } from '../src/features/chat/ui/MessageBubble';
+import { authorFace, MessageBubble, type AuthorFace } from '../src/features/chat/ui/MessageBubble';
 import type { Ticket } from '../src/features/chat/tickets';
 import { space } from '../src/theme/tokens';
 import { measureRendered, type Box } from './fixtures/measure';
@@ -118,6 +118,27 @@ function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean) {
     />
   );
 }
+
+describe('sender photo', () => {
+  it('goes on the first message of a group, keeps the column on the rest, and is left out between two people', () => {
+    expect(authorFace(false, true)).toBe('show');
+    expect(authorFace(false, false)).toBe('space');
+    expect(authorFace(true, true)).toBe('none');
+  });
+
+  it('keeps the name and time above and the status under the bubble out of the screen reader, which reads them in the bubble', () => {
+    let rendered: ReturnType<typeof create> | undefined;
+    act(() => {
+      rendered = create(<View>{bubble(1, false, 'show', true)}</View>);
+    });
+    const hiddenParts = ['message-1-head', 'message-1-foot'].map((id) => rendered?.root.findAll((node) => node.props.testID === id && typeof node.type === 'string')[0]);
+    for (const part of hiddenParts.filter(Boolean)) {
+      expect(part?.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(part?.props.accessibilityElementsHidden).toBe(true);
+    }
+    expect(hiddenParts[0]).toBeTruthy();
+  });
+});
 
 describe('message lane', () => {
   const phone = 411;
