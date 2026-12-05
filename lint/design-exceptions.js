@@ -19,7 +19,7 @@ module.exports = {
   },
   'src/features/chat/ui/MessageBubble.tsx': {
     'icon-size': [12],
-    spacing: [4, 4, 4],
+    spacing: [4, 4],
   },
   'src/features/chat/ui/PollCard.tsx': {
     'icon-size': [14],

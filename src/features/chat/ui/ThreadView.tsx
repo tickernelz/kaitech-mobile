@@ -56,7 +56,7 @@ import { MessageCards, MessageGroup, useAgentCards, useRecordCards } from './cow
 import { KaiBotCard, useBotActions } from './KaiBotCard';
 import { WorkBar, WorkSheet } from './coworker/Work';
 import { linksOfMessage, type RecordCard } from '../coworker';
-import { MessageBubble, PendingBubble, type Quote } from './MessageBubble';
+import { authorFace, MessageBubble, PendingBubble, type Quote } from './MessageBubble';
 import { setShownMessages } from './visible';
 import { richLabel } from './RichMedia';
 import { GalleryContext } from './media/gallery';
@@ -553,13 +553,13 @@ export function ThreadView({
           selfUrls={urls}
           startsGroup={item.showAuthor}
           endsGroup={item.endsGroup}>
-          {(startsGroup, endsGroup) => (
+          {(startsGroup) => (
         <View style={highlight === message.id ? [styles.highlight, { backgroundColor: colors.select }] : undefined}>
           <MessageBubble
             message={message}
             mine={mine}
             showAuthor={startsGroup && !twoPeople}
-            face={twoPeople ? 'none' : endsGroup ? 'show' : 'space'}
+            face={authorFace(twoPeople, startsGroup)}
             startsGroup={startsGroup}
             readState={ticks}
             quote={quoteOf(message)}
