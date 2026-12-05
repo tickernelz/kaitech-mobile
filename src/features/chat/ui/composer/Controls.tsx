@@ -90,20 +90,21 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
         <Icon name="mic" size={pill.composer.icon} color={held ? colors.onPrimary : colors.inkSoft} />
       </Animated.View>
       <Animated.View style={[styles.layer, sendStyle]} pointerEvents={micActive ? 'none' : 'auto'} importantForAccessibility={micActive ? 'no-hide-descendants' : 'auto'}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={mode === 'voice' ? t('composer.sendVoice') : t('composer.send')}
-          onPress={mode === 'voice' ? voice.send : onSend}
-          hitSlop={(buttonSize - sendSize) / 2}
-          style={[styles.round, { backgroundColor: colors.primary }]}
-          testID={mode === 'voice' ? 'composer-send-voice' : 'composer-send'}>
-          <Icon name="send" size={20} color={colors.onPrimary} />
-        </Pressable>
+        <SendButton label={mode === 'voice' ? t('composer.sendVoice') : t('composer.send')} onPress={mode === 'voice' ? voice.send : onSend} testID={mode === 'voice' ? 'composer-send-voice' : 'composer-send'} />
       </Animated.View>
     </View>
   );
 }
 
+
+export function SendButton({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={(buttonSize - sendSize) / 2} style={[styles.round, { backgroundColor: colors.primary }]} testID={testID}>
+      <Icon name="send" size={20} color={colors.onPrimary} />
+    </Pressable>
+  );
+}
 
 export function FieldButton({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
   const { colors } = useTheme();

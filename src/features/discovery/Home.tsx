@@ -151,7 +151,7 @@ function AskBar({ name, onPress }: { name: string; onPress: () => void }) {
   const label = t('discovery.home.ask', { name });
   return (
     <View pointerEvents="box-none" style={[styles.askDock, { paddingBottom: bottom }]}>
-      <ComposerSurface testID="discovery-ask-dock">
+      <ComposerSurface even testID="discovery-ask-dock">
         <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} testID="discovery-ask" style={({ pressed }) => [styles.askPress, pressed && styles.askPressed]}>
           <ComposerCapsule solid={solid}>
             <View style={[composerStyles.capsuleButton, styles.askIcon]}>
