@@ -342,14 +342,14 @@ function HomeSkeleton() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const bar = (width: number, height: number) => <View style={{ width, height, borderRadius: radius.sm, backgroundColor: colors.surface2 }} />;
-  const block = (rows: number) => (
+  const block = (rows: [number, number][]) => (
     <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-      {Array.from({ length: rows }, (_, index) => (
+      {rows.map(([title, detail], index) => (
         <View key={index} style={styles.line}>
           <View style={[styles.tile, { backgroundColor: colors.surface2 }]} />
           <View style={styles.bars}>
-            {bar(170, 14)}
-            {bar(120, 12)}
+            {bar(title, 14)}
+            {bar(detail, 12)}
           </View>
         </View>
       ))}
@@ -358,9 +358,16 @@ function HomeSkeleton() {
   return (
     <View style={styles.skeleton} accessibilityLabel={t('home.loading')} accessibilityRole="progressbar" testID="home-loading">
       {bar(130, 16)}
-      {block(3)}
+      {block([
+        [190, 150],
+        [170, 200],
+        [200, 120],
+      ])}
       {bar(110, 16)}
-      {block(2)}
+      {block([
+        [180, 110],
+        [200, 130],
+      ])}
     </View>
   );
 }
@@ -379,6 +386,6 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, paddingHorizontal: space.x18, borderRadius: radius.card },
   dot: { position: 'absolute', top: 12, left: 29, width: 9, height: 9, borderRadius: 4.5 },
-  skeleton: { gap: space.md },
+  skeleton: { gap: space.x14 },
   bars: { gap: space.sm },
 });
