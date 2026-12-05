@@ -2,6 +2,47 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.31.0 - 2026-12-05
+
+### Added
+
+- The Kaitech Teduh theme from the Kaitim Android design and a four-tab shell: Home, Chat, Tasks and Work on a flat bar; Discovery and MoM open from Work. Colours, type scale, radius and the 48 dp touch target come from the design file through `scripts/figcraft.mjs` (#293, ZHA-9236).
+- The Work tab: modules grouped in cards, a Recordings tile with the count of uploads still running and a Documents tile for the last programme; the MoM list, the recordings list, minutes detail, comparing a proposed minutes version with the current text, and shared document and table readers (#296, ZHA-9245).
+- Home for team members (today's meetings, what waits on you, due soon, a Record button), Notifications from the Odoo inbox, the Tasks tab with a Tasks and Tickets switch, and Search (#299, ZHA-9244).
+- The Chat list as the design draws it, slash commands in the composer (/task, /poll, /location, /urgent, /quick) and the message actions sheet (#300, ZHA-9243).
+- KaiBot in the Chat list and its chat, with a card under each reply to create the task it prepared. It stays hidden until the server turns KaiBot on (#302, ZHA-9243).
+- Settings as the design draws it: the profile, this phone with its status, Upload only over Wi-Fi, recording quality (32, 64 or 128 kbps) and the theme; uploads that wait for Wi-Fi start again when the phone is back on Wi-Fi and the app returns, without tapping Try again. A Notifications settings page sets where Odoo notifications arrive and when channel messages notify you (#329, ZHA-9246).
+- Elements that now have server data: "Followed by me" and Coworker suggestions on Tasks, the "Needs action" and "Info" filters on Notifications, the programme chip and "Try again" on Recordings, /doc to paste a document link into a chat, and "Save to Documents" in the message actions (#331, ZHA-9343).
+
+### Changed
+
+- Every screen is rebuilt to the Kaitim Android design with solid surfaces; the glass and blur effects are gone. The per-screen specification is generated from the design file (#304, #305, ZHA-9313).
+- Top bars, the tab bar and shared controls (#306), Home, Work, Tasks and list rows (#307), Chat list rows (#308), message bubbles (#309), the thread bar and plain chat background (#312), Search (#313), Notifications (#314), the status bar colour of pushed screens (#315), the MoM list, meeting items, transcript, recordings list, live recording and recording setup (#316 to #321), offline notes (#322), bottom sheets (#324), slash commands and message actions (#325), the Coworker thread, decision card and KaiBot card (#326), the table and document readers (#327) and the Home loading skeleton (#328) follow the design (ZHA-9313).
+- Four of Zhafron's design decisions: the dark danger colour is the design's, the Direct chip and the Starred card leave the Chat list (Starred opens from Search for team accounts), the morning-summary card moves to Settings, Notifications, and the Late/Today/Upcoming chips leave Tasks (#310, ZHA-9313).
+- The chat composer is add, field and mic as in the design; emoji, stickers, GIF and camera moved into the add sheet, and Send replaces the mic while there is text (#311, ZHA-9313).
+- The remaining screens follow the design: chat info, calls, person profile, Archive, media and PDF viewers, location, and the rest of Programme and MoM (#330, ZHA-9255).
+- Every deviation from the design is listed with its reason and how to reverse it in [Deviations from the Kaitim Android design](design/figcraft-deviations.md) (#323, ZHA-9313).
+- The Android E2E fling check gates on the median of three recordings per build instead of one (#303, ZHA-9298).
+
+### Fixed
+
+- A poll or location just sent at the bottom of a chat no longer stays under the floating composer: the thread scrolls to the new end when the list grows at the bottom (#301, ZHA-9296).
+- A closed chat row no longer keeps its swipe buttons, so a tap on it opens the row instead of an action hidden behind it (#298, ZHA-9297).
+
+### Known gaps
+
+- Checked by tests and CI; not yet tested on a device: Home, Chat list and thread, the composer, Tasks, Work, MoM, live recording, the Coworker thread, Search, Notifications, bottom sheets and the offline notes. They run on the Mblu 21 against the published APK before this pre-release becomes a regular release (ZHA-9319).
+- Tested on the Mblu 21 before the release, with this release's JavaScript on versionCode 1704: Settings, Upload only over Wi-Fi, recording quality, notification settings, /doc and Save to Documents, the composer's edge taps and emoji panel, and the transcript editor's "Changed" filter (#298, #329, #331, ZHA-9319). Not tested there for lack of test data: Coworker suggestions, the Notifications filters (they show only when the inbox has items), "Try again" on a failed recording, and the muted and pinned labels in the Chat list. Removing this phone was not run, because it signs the phone out (ZHA-9319).
+- The hint after a short tap on the mic is cut at "Tahan untuk merekam, lepas untuk" on a 720 px phone at the default font size (ZHA-9319).
+- A direct conversation opened from a person's profile while it is not in the loaded chat list shows no name in the thread bar and reads "Channel" under it (#330, ZHA-9319).
+- The Settings tab of chat info shows for members without the right to change it, and then shows an access error (#330, ZHA-9255).
+- Two Android E2E chat flows still look for controls the redesign moved: the Starred shortcut in the Chat list (#310) and the location screen's close button (#330), so the chat cells of the E2E workflow fail at those steps on `main` (ZHA-9342).
+- Some screens keep app features the Kaitim design does not draw, and a few design elements are not built because the server has no data for them yet; every case, its reason and how to reverse it is listed in [Deviations from the Kaitim Android design](design/figcraft-deviations.md) (#323, ZHA-9313).
+- Not built yet for lack of server data: Approve and View on notifications (#314, ZHA-9313). Waiting on their screens: the Files search filter and /base (ZHA-9250) and /absen (ZHA-9248) (#331, ZHA-9343).
+- Sign-in still uses the app's earlier layout; email, password, 2FA, linking a phone by QR and the first permissions screen are rebuilt in the next release (ZHA-9247). Settings follows the design except the rows listed on the deviations page; its "Email account" row waits for an email feature (#329, ZHA-9246).
+
+The reference screens are replaced and Home, Tasks and Work are added: Home, Chat list, Thread, Tasks, Work, Discovery, MoM and Settings, light and dark, taken on the Mblu 21 with this release's JavaScript.
+
 ## 0.30.2 - 2026-12-04
 
 ### Added
