@@ -84,23 +84,6 @@ jest.mock('../src/api/resource', () => ({
 }));
 jest.mock('../src/auth/useAccess', () => ({ ...jest.requireActual('../src/auth/useAccess'), useCan: () => mockTeam }));
 jest.mock('../src/features/chat/ui/VoiceNote', () => ({ VoiceMiniBar: () => null }));
-jest.mock('expo-router/native-tabs', () => {
-  const { createElement } = require('react');
-  const { Text: Words, View: Box } = require('react-native');
-  const Trigger = ({ children, testID }: { children: unknown; testID: string }) => createElement(Box, { testID }, children);
-  Trigger.Icon = function Icon() {
-    return null;
-  };
-  Trigger.Label = function Label({ children }: { children: string }) {
-    return createElement(Words, null, children);
-  };
-  Trigger.Badge = function Badge({ children, hidden: off }: { children?: string; hidden?: boolean }) {
-    return off ? null : createElement(Words, { testID: 'native-badge' }, children);
-  };
-  const NativeTabs = ({ children }: { children: unknown }) => createElement(Box, null, children);
-  NativeTabs.Trigger = Trigger;
-  return { NativeTabs };
-});
 jest.mock('expo-router', () => ({ ...jest.requireActual('expo-router'), useRouter: () => ({ push: mockPush, back: jest.fn() }), useFocusEffect: () => undefined }));
 jest.mock('@shopify/flash-list', () => {
   const { createElement, Fragment } = require('react');
