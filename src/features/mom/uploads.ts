@@ -293,11 +293,27 @@ export async function adoptPicked(picked: Picked): Promise<{ file: string; size:
   return { file: `Audio/${target.name}`, size: new File(target.uri).size ?? picked.size ?? 0 };
 }
 
-export function retry(key: string) {
+async function reopened(row: Upload): Promise<boolean> {
+  if (row.state !== 'failed' || !row.recordingId) return false;
+  try {
+    await request(row, `/kaitech_mobile/mom/upload/${row.recordingId}/reopen`, 'POST', {});
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'upload_not_failed') return false;
+    throw error;
+  }
+}
+
+export async function retry(key: string): Promise<void> {
   const row = rows.find((candidate) => candidate.key === key);
   if (!row || row.state === 'done' || row.state === 'sending') return;
-  put({ ...row, state: 'queued', error: undefined, retryAt: undefined, attempts: 0 });
+  const fresh = await reopened(row);
+  put({ ...row, state: 'queued', error: undefined, retryAt: undefined, attempts: 0, ...(fresh ? { etags: {}, checksums: {} } : {}) });
   void drain();
+}
+
+export function retryable(upload: Upload): boolean {
+  return upload.state === 'failed' && !!upload.recordingId && deps.exists(upload);
 }
 
 export async function discard(key: string) {

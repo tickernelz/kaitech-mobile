@@ -13,7 +13,7 @@ import { Avatar } from './Avatar';
 
 const quick = ['\u{1F44D}', '\u2764\uFE0F', '\u{1F602}', '\u{1F64F}', '\u2705'];
 
-export type MessageAction = 'reply' | 'copy' | 'sticker' | 'forward' | 'edit' | 'delete' | 'thread' | 'pin' | 'star' | 'unread' | 'link' | 'translate' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers' | 'emoji';
+export type MessageAction = 'reply' | 'copy' | 'sticker' | 'forward' | 'edit' | 'delete' | 'thread' | 'pin' | 'star' | 'unread' | 'link' | 'translate' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers' | 'emoji' | 'document';
 
 export type ActionOptions = Partial<Record<MessageAction, boolean>>;
 
@@ -77,6 +77,7 @@ export function MessageActions({
   ].filter(Boolean);
   const primary = [
     row('task', 'task', t('actions.task')),
+    row('document', 'docAdd', t('actions.document')),
     row('pin', 'pin', message.pinnedAt ? t('actions.unpin') : t('actions.pin')),
     row('edit', 'edit', t('actions.edit')),
   ];

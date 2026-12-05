@@ -2187,6 +2187,7 @@
     },
     "whose": {
       "mine": "Saya",
+      "followed": "Saya ikuti",
       "assigned": "Saya tugaskan"
     },
     "section": {
@@ -2201,7 +2202,25 @@
     },
     "empty": {
       "mine": "Belum ada tugas untuk Anda",
+      "followed": "Tidak ada tugas terbuka pada yang Anda ikuti",
       "assigned": "Tidak ada tugas dari Anda yang masih terbuka"
+    },
+    "suggestion": {
+      "title": "Usulan Coworker",
+      "from": "Dari {{meeting}}",
+      "state": "Usulan",
+      "accept": "Terima",
+      "drop": "Tolak",
+      "dropTitle": "Tolak usulan ini?",
+      "accepted": "{{name}} kini menjadi tindak lanjut",
+      "dropped": "{{name}} ditolak",
+      "needsOwner": "Membuka tugas rapat untuk mengisi penanggung jawab dan tenggat dulu"
+    },
+    "urgency": {
+      "critical": "Kritis",
+      "high": "Tinggi",
+      "medium": "Sedang",
+      "low": "Rendah"
     },
     "emptyBody": "Tambahkan to-do, atau aktivitas yang dijadwalkan orang lain untuk Anda muncul di sini.",
     "new": "Tugas baru",
@@ -2220,8 +2239,8 @@
     "markRead": "Tandai dibaca",
     "filter": {
       "all": "Semua",
-      "chat": "Chat {{count}}",
-      "records": "Catatan {{count}}"
+      "action": "Perlu tindakan {{count}}",
+      "info": "Info"
     },
     "noneTitle": "Semua sudah dibaca",
     "noneBody": "Sebutan, pesan langsung, dan catatan yang Anda ikuti muncul di sini.",

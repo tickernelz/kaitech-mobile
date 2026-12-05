@@ -9,17 +9,20 @@ import { useBottomInset } from '../../ui/insets';
 import { readableWidth, useOneLineUntilScaled } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
-import { Segmented, StateView } from '../../ui/Blocks';
+import { Segmented, StateView, useErrorText } from '../../ui/Blocks';
 import { Icon, type IconName } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { SearchField } from '../../ui/SearchField';
 import { PushHeader } from '../../ui/PushHeader';
 import { Text } from '../../ui/Text';
+import { showNotice } from '../../ui/undo';
+import { readProgrammes } from '../discovery/programmes';
 import { UploadCard } from './parts';
+import { allProgrammes, ProgrammeChip } from './ProgrammeChip';
 import { recordPage, type RecordKind } from './records';
 import { Refresh } from '../../ui/Refresh';
 import { useSession } from '../../auth/session';
-import { useUploads } from './uploads';
+import { retry, retryable, useUploads } from './uploads';
 
 const pageSize = 40;
 const settleMs = 300;
@@ -68,6 +71,9 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(pageSize);
   const [state, setState] = useState('');
+  const [programme, setProgramme] = useState(allProgrammes);
+  const errorText = useErrorText();
+  const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const uploads = useUploads(active?.id ?? null);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -76,7 +82,8 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
     }, settleMs);
     return () => clearTimeout(timer);
   }, [typed]);
-  const page = useResource(`mom.records.${kind}.${limit}.${state}.${search}`, (account) => recordPage(account, kind, search, limit, state));
+  const programmeId = programme === allProgrammes ? 0 : Number(programme);
+  const page = useResource(`mom.records.${kind}.${programmeId}.${limit}.${state}.${search}`, (account) => recordPage(account, kind, search, limit, state, programmeId));
   const states = page.data?.states ?? [];
   const lines = page.data?.lines ?? [];
   const pending = uploads.filter((one) => one.state !== 'done');
@@ -84,7 +91,21 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
 
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`mom-records-${kind}`}>
-      <PushHeader title={t(`mom.records.${kind}`)} subtitle={page.data ? t('mom.records.count', { count: page.data.total }) : undefined} />
+      <PushHeader
+        title={t(`mom.records.${kind}`)}
+        subtitle={page.data ? t('mom.records.count', { count: page.data.total }) : undefined}
+        actions={
+          <ProgrammeChip
+            programmes={programmes.data}
+            value={programme}
+            onChange={(next) => {
+              setProgramme(next);
+              setLimit(pageSize);
+            }}
+            testID="mom-records-programme"
+          />
+        }
+      />
       <FlatList
         data={lines}
         keyExtractor={(line) => String(line.id)}
@@ -135,18 +156,20 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
           const [tileBand, tileInk] = toneColors(colors, tileTone);
           const first = index === 0;
           const last = index === lines.length - 1;
+          const local = kind === 'recordings' && item.state === 'failed' ? uploads.find((one) => one.recordingId === item.id && retryable(one)) : undefined;
           return (
             <View
               style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.segmentFirst, last && styles.segmentLast]}
               testID={`mom-record-segment-${item.id}`}>
             {first ? null : <View style={[styles.divider, { backgroundColor: colors.line }]} testID="mom-record-rule" />}
+            <View style={styles.line}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={[item.title, label, item.detail].filter(Boolean).join(', ')}
               disabled={!item.meetingId || kind === 'removals'}
               onPress={item.meetingId && kind !== 'removals' ? () => router.push({ pathname: '/mom/[meeting]', params: { meeting: String(item.meetingId) } }) : undefined}
               testID={`mom-record-${item.id}`}
-              style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
+              style={({ pressed }) => [styles.row, styles.flex, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
               <View style={[styles.tile, { backgroundColor: tileBand }]} testID={`mom-record-tile-${item.id}`}>
                 <Icon name={tileIcon} size={22} color={tileInk} />
               </View>
@@ -167,6 +190,17 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
                 </View>
               </View>
             </Pressable>
+            {local ? (
+              <Button
+                kind="outline"
+                height={40}
+                label={t('mom.upload.retry')}
+                onPress={() => void retry(local.key).catch((error: unknown) => showNotice(errorText(error)))}
+                style={styles.retry}
+                testID={`mom-record-retry-${item.id}`}
+              />
+            ) : null}
+            </View>
             </View>
           );
         }}
@@ -203,7 +237,9 @@ const styles = StyleSheet.create({
   segmentFirst: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   segmentLast: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   divider: { height: stroke.thin, marginLeft: space.md + tileSize + space.md },
+  line: { flexDirection: 'row', alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  retry: { marginRight: space.md },
   tile: { width: tileSize, height: tileSize, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: space.xs },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

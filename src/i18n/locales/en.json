@@ -2187,6 +2187,7 @@
     },
     "whose": {
       "mine": "Mine",
+      "followed": "I follow",
       "assigned": "I assigned"
     },
     "section": {
@@ -2201,7 +2202,25 @@
     },
     "empty": {
       "mine": "No tasks for you",
+      "followed": "Nothing open on what you follow",
       "assigned": "Nothing you assigned is open"
+    },
+    "suggestion": {
+      "title": "Coworker suggestions",
+      "from": "From {{meeting}}",
+      "state": "Suggested",
+      "accept": "Accept",
+      "drop": "Reject",
+      "dropTitle": "Reject this suggestion?",
+      "accepted": "{{name}} is now a follow-up",
+      "dropped": "{{name}} rejected",
+      "needsOwner": "Opens the meeting tasks to give it an owner and a due date first"
+    },
+    "urgency": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
     },
     "emptyBody": "Add a to-do, or the activities others schedule for you show up here.",
     "new": "New task",
@@ -2220,8 +2239,8 @@
     "markRead": "Mark read",
     "filter": {
       "all": "All",
-      "chat": "Chat {{count}}",
-      "records": "Records {{count}}"
+      "action": "Needs action {{count}}",
+      "info": "Info"
     },
     "noneTitle": "You are all caught up",
     "noneBody": "Mentions, direct messages and records you follow show up here.",

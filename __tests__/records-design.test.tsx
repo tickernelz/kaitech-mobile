@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { measureRendered } from './fixtures/measure';
 import { colorsFor } from '../src/theme/tokens';
@@ -33,8 +33,19 @@ const mockPage = {
   ],
 };
 let mockShown: typeof mockPage = mockPage;
-jest.mock('../src/api/resource', () => ({ useResource: () => ({ data: mockShown, loading: false, error: undefined, refresh: jest.fn() }) }));
-jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => [{ key: 'k1', state: 'sending' }] }));
+const mockPaths: string[] = [];
+jest.mock('../src/api/resource', () => ({
+  useResource: (path: string) => {
+    mockPaths.push(path);
+    return { data: path === 'discovery.programmes' ? [{ id: 5, name: 'Gudang Contoh' }] : mockShown, loading: false, error: undefined, refresh: jest.fn() };
+  },
+}));
+const mockRetry = jest.fn(async (_key: string) => undefined);
+jest.mock('../src/features/mom/uploads', () => ({
+  useUploads: () => [{ key: 'k1', state: 'sending' }, { key: 'k3', state: 'failed', recordingId: 3 }, { key: 'k9', state: 'failed', recordingId: 2 }],
+  retryable: (upload: { state: string; recordingId?: number }) => upload.state === 'failed' && !!upload.recordingId,
+  retry: (key: string) => mockRetry(key),
+}));
 jest.mock('../src/features/mom/parts', () => ({ UploadCard: () => null }));
 
 require('../src/i18n');
@@ -44,6 +55,8 @@ const oneLine = (state: string) => ({ ...mockPage, total: 1, lines: [{ id: 1, ti
 
 beforeEach(() => {
   mockShown = mockPage;
+  mockPaths.length = 0;
+  mockRetry.mockClear();
 });
 
 describe('Recordings as the design draws them (Rekaman)', () => {
@@ -78,6 +91,25 @@ describe('Recordings as the design draws them (Rekaman)', () => {
     expect(screen.queryByTestId('records-record')).toBeNull();
     expect(screen.queryByTestId('records-upload')).toBeNull();
     expect(screen.queryByTestId('mom-record-rule')).toBeNull();
+  });
+
+  it('offers Try again only on a failed recording whose file the phone still holds, and it sends that file again', async () => {
+    await render(<RecordsScreen kind="recordings" />);
+    expect(screen.queryByTestId('mom-record-retry-1')).toBeNull();
+    expect(screen.queryByTestId('mom-record-retry-2')).toBeNull();
+    const retry = screen.getByTestId('mom-record-retry-3');
+    expect(retry).toHaveTextContent('Try again');
+    await fireEvent.press(retry);
+    expect(mockRetry).toHaveBeenCalledWith('k3');
+  });
+
+  it('the programme chip in the bar narrows the list to one programme', async () => {
+    await render(<RecordsScreen kind="recordings" />);
+    expect(screen.getByTestId('mom-records-programme')).toHaveTextContent('All programmes');
+    await fireEvent.press(screen.getByTestId('mom-records-programme'));
+    await fireEvent.press(screen.getByTestId('mom-records-programme-sheet-5'));
+    expect(screen.getByTestId('mom-records-programme')).toHaveTextContent('Gudang Contoh');
+    expect(mockPaths.at(-1)).toMatch(/^mom\.records\.recordings\.5\./);
   });
 
   it('keeps Removals rows in the card but not pressable', async () => {

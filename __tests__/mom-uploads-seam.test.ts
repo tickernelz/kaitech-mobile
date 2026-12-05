@@ -302,6 +302,34 @@ it('keeps a signed-out account gone when its request answers afterwards', async 
   expect(stored()).toEqual([]);
 });
 
+it('Try again on an upload the server marked failed reopens that recording and sends every part again', async () => {
+  signIn('u2_b');
+  const failed = { ...row('f1', 'u2_b', 'failed'), recordingId: 5, etags: { 1: '"old"' }, checksums: { 1: 'c' }, error: 'upload_failed' };
+  const uploads = load([failed]);
+  expect(uploads.retryable(uploads.uploadsOf('u2_b')[0])).toBe(true);
+  mockAnswer = (path) => (path.endsWith('/reopen') ? Promise.resolve({ status: 200, body: { ...begun, recording_id: 5 } }) : answer(path));
+  await uploads.retry('f1');
+  await uploads.drain();
+  expect(mockCalls.map((call) => call.path)).toEqual([
+    '/kaitech_mobile/mom/upload/5/reopen',
+    '/kaitech_mobile/mom/upload',
+    '/kaitech_mobile/mom/upload/5/sign',
+    '/kaitech_mobile/mom/upload/5/finish',
+  ]);
+  expect(uploads.uploadsOf('u2_b')[0].state).toBe('done');
+});
+
+it('Try again on an upload that failed only on the phone queues it without reopening, and a missing file is not retryable', async () => {
+  signIn('u2_b');
+  const failed = { ...row('f2', 'u2_b', 'failed'), recordingId: 5 };
+  const uploads = load([failed]);
+  mockAnswer = (path) => (path.endsWith('/reopen') ? Promise.resolve({ status: 409, body: { error_code: 'upload_not_failed' } }) : answer(path));
+  await uploads.retry('f2');
+  expect(uploads.uploadsOf('u2_b')[0].state).not.toBe('failed');
+  mockFiles.clear();
+  expect(uploads.retryable({ ...uploads.uploadsOf('u2_b')[0], state: 'failed' })).toBe(false);
+});
+
 it('deletes meeting recordings no queue row refers to and leaves other audio alone', () => {
   mockFiles.add('Audio/mom-crashed.m4a');
   mockFiles.add('ExpoAudio/mom-crashed-ios.m4a');

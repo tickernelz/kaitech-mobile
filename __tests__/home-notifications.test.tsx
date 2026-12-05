@@ -235,12 +235,19 @@ describe('Notifikasi', () => {
     expect(mockPush).toHaveBeenCalledWith('/settings/notifications');
   });
 
-  test('filter splits chat from records', async () => {
-    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'crm.lead')], more: false };
+  test('Needs action holds notices on records where an open activity waits on me; Info holds the rest', async () => {
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'crm.lead'), notice(3, 'crm.lead', { resId: 9 })], more: false };
+    mockData['activity.odoo'] = { activities: [activity(1, 'today', iso(0))], groups: [], meetings: [], truncated: false };
     await render(framed(<NotificationsScreen />));
-    await fireEvent.press(screen.getByTestId('notifications-filter-records'));
-    expect(screen.queryByTestId('notification-1')).toBeNull();
+    expect(screen.getByTestId('notifications-filter-action')).toHaveTextContent('Needs action 1', { exact: true });
+    await fireEvent.press(screen.getByTestId('notifications-filter-action'));
     expect(screen.getByTestId('notification-2')).toBeTruthy();
+    expect(screen.queryByTestId('notification-1')).toBeNull();
+    expect(screen.queryByTestId('notification-3')).toBeNull();
+    await fireEvent.press(screen.getByTestId('notifications-filter-info'));
+    expect(screen.queryByTestId('notification-2')).toBeNull();
+    expect(screen.getByTestId('notification-1')).toBeTruthy();
+    expect(screen.getByTestId('notification-3')).toBeTruthy();
   });
 
   test('an empty inbox says the reader is caught up; a failed load offers Try again', async () => {
