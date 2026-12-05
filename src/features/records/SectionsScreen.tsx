@@ -61,7 +61,7 @@ export function SectionsScreen({ programme, name }: { programme: number; name?: 
     });
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="sections-screen">
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="sections-screen">
       <PushHeader title={t('records.sections')} subtitle={name} />
       <ScrollView
         contentContainerStyle={styles.content}

@@ -9,7 +9,7 @@ export function FindingScreen({ id, programme }: { id: number; programme?: numbe
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="finding-screen">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="finding-screen">
       <PushHeader title={t('discovery.finding.title')} />
       <FindingView id={id} programme={programme} />
     </SafeAreaView>

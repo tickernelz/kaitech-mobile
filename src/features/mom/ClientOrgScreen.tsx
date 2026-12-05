@@ -91,7 +91,7 @@ export function ClientOrgScreen() {
     ...(data?.seesFollowups ? [{ value: 'aliases' as const, label: t('mom.clientOrg.tabs.aliases', { count: data.unlinked.length }) }] : []),
   ];
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-client-org">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-client-org">
       <PushHeader title={t('mom.clientOrg.title')} subtitle={client ? client.name : undefined} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={<Refresh onRefresh={board.refresh} />}>
         {data && data.clients.length > 1 ? (

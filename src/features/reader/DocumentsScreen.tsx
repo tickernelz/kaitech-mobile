@@ -38,7 +38,7 @@ export function DocumentsScreen({ programme }: { programme: number }) {
   const page = useResource(`reader.documents.${programme}.${limit}.${search}`, (account) => documents(account, programme, search, limit));
   const lines = page.data?.lines ?? [];
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="documents-screen">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="documents-screen">
       <PushHeader title={t('reader.documents')} subtitle={page.data ? t('reader.count', { n: page.data.total }) : undefined} />
       <FlatList
         data={lines}

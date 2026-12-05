@@ -213,7 +213,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   }
 
   return (
-    <SafeAreaView edges={twoPane ? ['top', 'right', 'bottom'] : ['top', 'left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info">
+    <SafeAreaView edges={twoPane ? ['right', 'bottom'] : ['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info">
       <PushHeader
         title={t('info.title')}
         onBack={onClose}
@@ -994,7 +994,7 @@ function HistoryPanel({ channelId, info, setting, canRestore, time, onClose, onR
   const isCurrent = (revision: Revision) =>
     revision.setting === 'instructions' && setting === 'instructions' ? revision.id === current : items.find((item) => item.setting === revision.setting) === revision;
   return (
-    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-history-panel">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-history-panel">
       <PushHeader title={setting === 'instructions' ? t('info.historyTitle') : t('info.cw.historyTitle')} onBack={onClose} />
       <ScrollView contentContainerStyle={styles.width}>
         {failure ? <Problem text={failureText(t, failure)} retry={t('info.retry')} onRetry={() => { setBusy(true); void load(0); }} /> : null}

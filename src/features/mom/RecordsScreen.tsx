@@ -71,7 +71,7 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
   const pending = uploads.filter((one) => one.state !== 'done');
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`mom-records-${kind}`}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`mom-records-${kind}`}>
       <PushHeader title={t(`mom.records.${kind}`)} subtitle={page.data ? t('mom.records.count', { count: page.data.total }) : undefined} />
       <FlatList
         data={lines}

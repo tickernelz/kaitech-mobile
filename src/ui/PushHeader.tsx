@@ -1,6 +1,7 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useOneLineUntilScaled } from '../layout/windowClass';
 import { space, useTheme } from '../theme';
 import { appBarHeight } from './AppBar';
@@ -27,7 +28,8 @@ export function PushHeader({
   const { colors } = useTheme();
   const titleLines = useOneLineUntilScaled();
   return (
-    <View style={[styles.header, { backgroundColor: colors.spine }]} testID={testID}>
+    <SafeAreaView edges={['top']} style={{ backgroundColor: colors.spine }} testID="push-header-top">
+    <View style={styles.header} testID={testID}>
       {back ? <BackButton onPress={onBack} fallback={fallback} /> : null}
       <View style={[styles.titles, !back && styles.titleInset]}>
         <Text variant="headline" accessibilityRole="header" numberOfLines={titleLines} style={{ color: colors.onSpine }}>
@@ -41,6 +43,7 @@ export function PushHeader({
       </View>
       {actions}
     </View>
+    </SafeAreaView>
   );
 }
 

@@ -104,7 +104,7 @@ export function EditorScreen({ recording }: { recording: number }) {
   const renderItem = useCallback(({ item }: { item: EditorSegment }) => <SegmentRow segment={item} onChoose={setChosen} />, []);
   if (!data) {
     return (
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-editor">
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-editor">
         <PushHeader title={t('mom.editor.title')} />
         <StateView loading={!view.error} error={view.error} onRetry={() => void view.refresh()} testID="editor" />
       </SafeAreaView>
@@ -140,7 +140,7 @@ export function EditorScreen({ recording }: { recording: number }) {
   ];
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-editor">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-editor">
       <PushHeader
         title={data.recording.name}
         subtitle={t('mom.editor.title')}

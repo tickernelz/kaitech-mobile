@@ -127,7 +127,8 @@ describe('pushed screen header', () => {
       </SafeAreaProvider>,
     );
     expect(style('push-header').minHeight).toBe(style('app-bar').height);
-    expect(style('push-header').backgroundColor).toBe(style('app-bar-surface').backgroundColor);
+    expect(style('push-header-top').backgroundColor).toBe(style('app-bar-surface').backgroundColor);
+    expect(screen.getByTestId('push-header-top').props.edges).toMatchObject({ top: 'additive', bottom: 'off' });
     const [tab, pushed] = screen.getAllByRole('header');
     expect(StyleSheet.flatten(tab.props.style).fontSize).toBe(19);
     expect(StyleSheet.flatten(pushed.props.style).fontSize).toBe(17);

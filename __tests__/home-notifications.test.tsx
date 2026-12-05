@@ -210,11 +210,13 @@ describe('Notifikasi', () => {
     expect(change().items).toEqual([]);
   });
 
-  test('draws the Notifikasi frame: spine bar under the status bar with a settings gear, an All chip without a count, and tiles tinted by kind', async () => {
+  test('draws the Notifikasi frame: spine bar that owns the status bar inset with a settings gear, an All chip without a count, and tiles tinted by kind', async () => {
     mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'ck.engagement'), notice(3, 'mail.activity')], more: false };
     const view = await render(framed(<NotificationsScreen />));
     const box = measureRendered(view.toJSON(), frame.width);
-    expect([box['notifications-bar'].top, box['notifications-bar'].height]).toEqual([insets.top, 56]);
+    expect(box['notifications-bar'].height).toBe(56);
+    expect(screen.getByTestId('notifications').props.edges).toMatchObject({ top: 'off' });
+    expect(within(screen.getByTestId('notifications')).getByTestId('push-header-top').props.edges).toMatchObject({ top: 'additive' });
     expect(screen.getByTestId('notifications-filter-all')).toHaveTextContent('All', { exact: true });
     const colors = colorsFor('light');
     const tint = (id: number) => StyleSheet.flatten(screen.getByTestId(`notification-tile-${id}`).props.style).backgroundColor;

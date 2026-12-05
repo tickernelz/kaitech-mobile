@@ -189,7 +189,7 @@ export function UsersScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="users-screen">
+    <SafeAreaView edges={['bottom']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="users-screen">
       <PushHeader title={t('users.title')} actions={<Button kind="secondary" label={t('users.invite.open')} onPress={() => setInviting(true)} testID="users-invite" />} />
       <FlatList
         data={error || (!people.length && loading) ? [] : people}

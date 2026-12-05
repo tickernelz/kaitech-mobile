@@ -99,7 +99,7 @@ export function MinutesPartScreen({ part, meeting }: { part: MinutesPart; meetin
           ? contextBlocks(data.context, label)
           : [];
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`minutes-${part}`}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`minutes-${part}`}>
       <PushHeader title={t(`mom.minutesParts.${part}.title`)} subtitle={data?.meeting} />
       <ScrollView contentContainerStyle={styles.content}>
         {!data ? (

@@ -69,3 +69,18 @@ it('leaves the footer to carry the capsule room, so the scroll stops above it', 
   const footer = screen.getByTestId('screen-footer');
   expect((StyleSheet.flatten(footer.props.style) as { paddingBottom: number }).paddingBottom).toBe(84 + 56 + 12);
 });
+
+it('lets a header own the top inset so the bar colour runs under the status bar, and keeps the top edge without one', async () => {
+  await renderScreen(
+    <Screen edges={['top', 'bottom']} testID="with-header" header={<View testID="bar" />}>
+      <Text>body</Text>
+    </Screen>,
+  );
+  expect(screen.getByTestId('with-header').props.edges).toMatchObject({ top: 'off', bottom: 'additive' });
+  await renderScreen(
+    <Screen edges={['top', 'bottom']} testID="bare">
+      <Text>body</Text>
+    </Screen>,
+  );
+  expect(screen.getByTestId('bare').props.edges).toMatchObject({ top: 'additive', bottom: 'additive' });
+});
