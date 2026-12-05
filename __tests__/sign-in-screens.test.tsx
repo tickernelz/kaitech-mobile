@@ -21,6 +21,13 @@ jest.mock('react-native-reanimated', () => {
   };
   return new Proxy(known, { get: (target, key) => (key in target ? target[key as keyof typeof target] : chain()) });
 });
+jest.mock('../src/ui/icons', () => {
+  const { View } = jest.requireActual('react-native');
+  return {
+    ...jest.requireActual('../src/ui/icons'),
+    Icon: ({ name, color }: { name: string; color: string }) => <View testID={`icon-${name}`} color={color} />,
+  };
+});
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual('react-native');
@@ -198,6 +205,14 @@ describe('two-factor screen', () => {
     await fireEvent.changeText(screen.getByTestId('two-factor-backup'), 'abcd-efgh-jkmn');
     await fireEvent.press(screen.getByTestId('two-factor-verify'));
     await waitFor(() => expect(sent[0]?.body).toEqual({ challenge: 'ch', backup_code: 'abcd-efgh-jkmn' }));
+  });
+});
+
+describe('scanner bar on Android', () => {
+  it('draws the close button in the colour it is given, so it shows on the dark camera screen', async () => {
+    const { IconButton } = require('../src/ui/IconButton.android') as typeof import('../src/ui/IconButton.android');
+    await render(<IconButton icon="close" label="Close" color="#F3F1F6" onPress={jest.fn()} testID="close" />);
+    expect(screen.getByTestId('icon-close', { includeHiddenElements: true }).props.color).toBe('#F3F1F6');
   });
 });
 
