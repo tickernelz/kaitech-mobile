@@ -130,11 +130,21 @@ describe('verifyTwoFactor', () => {
   it('drops the trust token when the account is removed from the phone', async () => {
     answer('/kaitech_mobile/login/verify', 200, { ...device, trust_token: 'trust-1' });
     const account = await verifyTwoFactor(two, { code: '123456' }, true);
-    await session.removeAccount(account.id);
-    await new Promise((resolve) => setImmediate(resolve));
+    await session.signOut(account.id);
     answer('/kaitech_mobile/login', 200, device);
     await signInWithPassword(endpoint, 'dewi@kaitech.example', 'secret', 'id');
     expect(loginCall().body.trust_token).toBeUndefined();
+  });
+
+  it('drops the trust token on sign-out even when no sign-in screen module was loaded', async () => {
+    let isolated!: typeof import('../src/auth/session');
+    jest.isolateModules(() => {
+      isolated = require('../src/auth/session') as typeof import('../src/auth/session');
+    });
+    const account = await isolated.addAccount(endpoint.origin, { token: 't', deviceId: 5, userId: 7, partnerId: 9, db: 'lab0', name: 'Dewi', login: 'dewi@kaitech.example' });
+    await isolated.saveTrust(endpoint.origin, 'Dewi@Kaitech.example ', 'trust-2');
+    await isolated.signOut(account.id);
+    expect(await isolated.readTrust(endpoint.origin, 'dewi@kaitech.example')).toBeNull();
   });
 
   it('sends a backup code and does not keep a token without trust', async () => {

@@ -1,9 +1,8 @@
 import { AppError, type ErrorCode } from './errors';
 import { accessAtSignIn, call, grantFrom, headers, type Account } from './oauth';
 import { normalizeDatabase, normalizeServer } from './server';
-import { addAccount } from './session';
+import { addAccount, readTrust, saveTrust } from './session';
 import { defaultServer, deviceName, platform, type ServerChoice } from './signIn';
-import { readTrust, saveTrust } from './trust';
 
 export type Endpoint = { origin: string; db: string };
 

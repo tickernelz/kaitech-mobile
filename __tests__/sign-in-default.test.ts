@@ -50,7 +50,7 @@ jest.mock('expo-secure-store', () => ({
 }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: (...args: unknown[]) => mockOpen(...args) }));
 jest.mock('../src/auth/pkce', () => ({ createPkce: async () => ({ verifier: 'v', challenge: 'c', state: 's' }) }));
-jest.mock('../src/auth/session', () => ({ addAccount: jest.fn(), onAccountForgotten: jest.fn(), getSession: () => ({ accounts: [] }), hash: (text: string) => text }));
+jest.mock('../src/auth/session', () => ({ addAccount: jest.fn() }));
 
 require('../src/i18n');
 const Welcome = (require('../src/app/welcome') as typeof import('../src/app/welcome')).default;

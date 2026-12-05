@@ -58,7 +58,7 @@ export function getSession(): SessionState {
   return state;
 }
 
-export function hash(text: string): string {
+function hash(text: string): string {
   let value = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     value ^= text.charCodeAt(i);
@@ -77,6 +77,22 @@ function tokenKey(id: string): string {
 
 export function tokenFor(id: string): Promise<string | null> {
   return SecureStore.getItemAsync(tokenKey(id), secure);
+}
+
+function trustKey(origin: string, login: string): string {
+  return `trust.${hash(`${origin}|${login.trim().toLowerCase()}`)}`;
+}
+
+export async function readTrust(origin: string, login: string): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(trustKey(origin, login), secure);
+  } catch {
+    return null;
+  }
+}
+
+export function saveTrust(origin: string, login: string, token: string): Promise<void> {
+  return SecureStore.setItemAsync(trustKey(origin, login), token, secure);
 }
 
 export async function addAccount(origin: string, grant: Grant, access?: Access): Promise<Account> {
@@ -129,6 +145,8 @@ async function leaving(id: string) {
 
 async function forget(id: string) {
   await SecureStore.deleteItemAsync(tokenKey(id), secure);
+  const account = state.accounts.find((candidate) => candidate.id === id);
+  if (account) await SecureStore.deleteItemAsync(trustKey(account.origin, account.login), secure).catch(() => undefined);
   forgetListeners.forEach((listener) => listener(id));
   const remaining = state.accounts.filter((account) => account.id !== id);
   set({
