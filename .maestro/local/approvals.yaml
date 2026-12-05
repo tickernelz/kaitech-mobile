@@ -61,6 +61,11 @@ name: Approvals on a phone signed in to a team account with two-step leave reque
     element:
       id: approvals-row-${SOURCE}-${APPROVE_ID}
     timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: approvals-box-done
+    direction: UP
+    timeout: 20000
 - tapOn:
     id: approvals-box-done
 - extendedWaitUntil:
