@@ -111,6 +111,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const { height: windowHeight } = useWindowDimensions();
   const closeRef = useRef<() => void>(() => undefined);
   const keyboardHeight = useKeyboardState((state) => state.height);
+  const lastKeyboardHeight = useRef(0);
+  useEffect(() => {
+    if (keyboardHeight > 0) lastKeyboardHeight.current = keyboardHeight;
+  }, [keyboardHeight]);
   const origin = useChat((state) => state.origin);
   const [laterBusy, setLaterBusy] = useState(false);
   const [canned, setCanned] = useState<Canned[]>([]);
@@ -399,7 +403,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const reopening = useRef(false);
   const formatBarSpace = useRef(0);
   const openPanel = () => {
-    setPanelHeight(halfPanelHeight(keyboardHeight, navInset) + (markup.showBar ? formatBarSpace.current : 0));
+    setPanelHeight(halfPanelHeight(keyboardHeight || lastKeyboardHeight.current, navInset) + (markup.showBar ? formatBarSpace.current : 0));
     setFull(false);
     reopening.current = false;
     setPanel(true);
