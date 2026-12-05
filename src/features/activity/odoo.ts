@@ -1,5 +1,5 @@
 import type { Account } from '../../auth/oauth';
-import { route, rpc, serverLanguage } from '../../api/odoo';
+import { bearer, route, rpc, serverLanguage } from '../../api/odoo';
 
 export type ActivityState = 'overdue' | 'today' | 'planned';
 
@@ -189,6 +189,16 @@ export async function assignedByMe(account: Account): Promise<Activity[]> {
     fields: activityFields,
     order: 'date_deadline asc, id asc',
     limit: overviewLimit,
+  });
+  return rows.map(activityFrom).filter((row): row is Activity => row !== null);
+}
+
+export async function followedByMe(account: Account): Promise<Activity[]> {
+  const { ids } = await bearer<{ ids: number[] }>(account, '/kaitech_mobile/tasks/followed');
+  if (!ids.length) return [];
+  const rows = await rpc<Record<string, unknown>[]>(account, 'mail.activity', 'search_read', [[['id', 'in', ids]]], {
+    fields: activityFields,
+    order: 'date_deadline asc, id asc',
   });
   return rows.map(activityFrom).filter((row): row is Activity => row !== null);
 }

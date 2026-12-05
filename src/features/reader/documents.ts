@@ -34,6 +34,48 @@ export async function readDocument(account: Account, id: number): Promise<Docume
   return { ...lineOf(row), body: row.body || '', programme: row.engagement_id ? row.engagement_id.id : 0, programmeName: row.engagement_id ? row.engagement_id.display_name : '' };
 }
 
+export type FoundDocument = { id: number; name: string; programme: string };
+
+export async function findDocuments(account: Account, search: string, limit = 20): Promise<FoundDocument[]> {
+  const said = search.trim();
+  const page = await rpc<{ records: { id: number; name: string; engagement_id: Named }[] }>(account, MODEL, 'web_search_read', [], {
+    domain: [['kind', '=', 'document'], ['final_state', '!=', 'withdrawn'], ...(said ? [['name', 'ilike', said]] : [])],
+    specification: { name: {}, engagement_id: { fields: { display_name: {} } } },
+    order: 'write_date desc, id desc',
+    limit,
+  });
+  return page.records.map((row) => ({ id: row.id, name: row.name, programme: row.engagement_id ? row.engagement_id.display_name : '' }));
+}
+
+export function documentUrl(origin: string, id: number): string {
+  return `${origin}/odoo/${MODEL}/${id}`;
+}
+
+export function documentIdOf(href: string, origin: string): number | null {
+  if (!origin || !href.startsWith(`${origin}/odoo/${MODEL}/`)) return null;
+  const found = /^(\d+)(?:[?#].*)?$/.exec(href.slice(origin.length + `/odoo/${MODEL}/`.length));
+  return found ? Number(found[1]) : null;
+}
+
+const titleWords = 60;
+
+export function documentTitle(author: string, text: string): string {
+  const line = text.split('\n').map((one) => one.trim()).find(Boolean) ?? '';
+  const words = line.length > titleWords ? `${line.slice(0, titleWords).trimEnd()}…` : line;
+  return author ? `${author}: ${words}` : words;
+}
+
+function odooTime(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+export async function saveAsDocument(account: Account, programme: number, said: { author: string; text: string; at: number }): Promise<number> {
+  const ids = await rpc<number[]>(account, MODEL, 'create', [
+    [{ engagement_id: programme, kind: 'document', name: documentTitle(said.author, said.text), body: said.text, ...(said.at ? { occurred_at: odooTime(said.at) } : {}) }],
+  ]);
+  return ids[0];
+}
+
 export function initialsOf(name: string): string {
   return name
     .split(/\s+/)

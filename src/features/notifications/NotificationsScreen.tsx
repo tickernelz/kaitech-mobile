@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
+import { useCan } from '../../auth/useAccess';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
@@ -21,13 +22,14 @@ import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
 import { useChatFormat } from '../chat/ui/format';
+import { useActivityOverview } from '../activity/useActivityOverview';
 import { rememberProgramme } from '../discovery/store';
-import { inbox, markAllRead, markRead, targetOf, type Notice, type NoticePage } from './inbox';
+import { heldRecords, inbox, markAllRead, markRead, targetOf, waitsOnMe, type Notice, type NoticePage } from './inbox';
 
 export const inboxPath = 'notifications.inbox';
 
-type Filter = 'all' | 'chat' | 'records';
-const filters: Filter[] = ['all', 'chat', 'records'];
+type Filter = 'all' | 'action' | 'info';
+const filters: Filter[] = ['all', 'action', 'info'];
 
 type Look = { icon: IconName; band: 'select' | 'warnBand' | 'neutralBand'; ink: 'selectInk' | 'warnInk' | 'neutralInk' };
 
@@ -51,6 +53,8 @@ export function NotificationsScreen() {
   const { listTime } = useChatFormat();
   const bottom = useBottomInset(space.lg);
   const page = useInbox();
+  const team = useCan('team');
+  const mine = useActivityOverview(team);
   const [older, setOlder] = useState<Notice[]>([]);
   const [more, setMore] = useState<boolean | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -60,11 +64,9 @@ export function NotificationsScreen() {
     const seen = new Set<number>();
     return [...(page.data?.items ?? []), ...older].filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
   }, [page.data, older]);
-  const shown = useMemo(
-    () => items.filter((item) => filter === 'all' || (filter === 'chat' ? item.model === 'discuss.channel' : item.model !== 'discuss.channel')),
-    [items, filter],
-  );
-  const counts = useMemo(() => ({ all: items.length, chat: items.filter((item) => item.model === 'discuss.channel').length, records: items.filter((item) => item.model !== 'discuss.channel').length }), [items]);
+  const held = useMemo(() => heldRecords(mine.data?.activities ?? []), [mine.data]);
+  const shown = useMemo(() => items.filter((item) => filter === 'all' || waitsOnMe(item, held) === (filter === 'action')), [items, filter, held]);
+  const waiting = useMemo(() => items.filter((item) => waitsOnMe(item, held)).length, [items, held]);
   const hasMore = more ?? page.data?.more ?? false;
   const connection = useConnection({ shown: items.length > 0, failed: page.error !== undefined && items.length > 0, refresh: () => void page.refresh() });
 
@@ -154,7 +156,7 @@ export function NotificationsScreen() {
             onRefresh={async () => {
               setOlder([]);
               setMore(null);
-              await page.refresh();
+              await Promise.all([page.refresh(), team ? mine.refresh() : undefined]);
             }}
           />
         }
@@ -164,11 +166,11 @@ export function NotificationsScreen() {
         ListHeaderComponent={
           <View style={styles.head}>
             <ConnectionBanner notice={connection.notice} onRetry={() => void page.refresh()} parentGap={space.md} testID="notifications-connection" />
-            {items.length ? (
+            {items.length && team ? (
               <ChipChoices<Filter>
                 role="tab"
                 inset={space.lg}
-                options={filters.map((key) => ({ value: key, label: key === 'all' ? t('notices.filter.all') : t(`notices.filter.${key}`, { count: counts[key] }) }))}
+                options={filters.map((key) => ({ value: key, label: t(`notices.filter.${key}`, { count: waiting }) }))}
                 value={filter}
                 onChange={setFilter}
                 testID="notifications-filter"

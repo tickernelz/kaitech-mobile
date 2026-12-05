@@ -232,7 +232,8 @@
     "reactions": "Siapa yang bereaksi",
     "translate": "Terjemahkan",
     "original": "Tampilkan asli",
-    "favoriteSticker": "Tambahkan ke stiker favorit"
+    "favoriteSticker": "Tambahkan ke stiker favorit",
+    "document": "Simpan ke Dokumen"
   },
   "push": {
     "channel": "Pesan"
@@ -363,6 +364,11 @@
     "due": "Jatuh tempo",
     "create": "Jadwalkan",
     "done": "Aktivitas dijadwalkan"
+  },
+  "document": {
+    "title": "Simpan ke Program mana?",
+    "none": "Tidak ada Program untuk menyimpan",
+    "done": "Tersimpan di dokumen {{programme}}"
   },
   "meeting": {
     "title": "Jadwalkan rapat",
@@ -1007,6 +1013,10 @@
   },
   "slash": {
     "task": "Buat tugas dari sini",
+    "doc": "Tempel dokumen",
+    "docTitle": "Tempel dokumen",
+    "docSearch": "Cari dokumen",
+    "docNone": "Tidak ada dokumen",
     "poll": "Buat polling",
     "location": "Kirim lokasi",
     "urgent": "Kirim sebagai mendesak",

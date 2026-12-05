@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useConnection } from '../../api/network';
-import type { Resource } from '../../api/resource';
+import { useResource, type Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
@@ -25,11 +25,13 @@ import { ActivitySheet } from '../activity/ActivitySheet';
 import { useDueLabel } from '../activity/due';
 import { byDue, markDone, overviewLimit, type Activity, type Overview } from '../activity/odoo';
 import { ScheduleSheet, type ScheduleMode } from '../activity/ScheduleSheet';
-import { useAssignedByMe } from '../activity/useActivityOverview';
+import { useAssignedByMe, useFollowedByMe } from '../activity/useActivityOverview';
 import { rememberProgramme } from '../discovery/store';
+import { Suggestions } from './Suggestions';
+import { suggestions } from './suggestions';
 
-export type Whose = 'mine' | 'assigned';
-const whose: Whose[] = ['mine', 'assigned'];
+export type Whose = 'mine' | 'followed' | 'assigned';
+const whose: Whose[] = ['mine', 'followed', 'assigned'];
 
 export function TasksPane({ mine }: { mine: Resource<Overview> }) {
   const { t } = useTranslation();
@@ -42,17 +44,20 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
   const due = useDueLabel();
   const [side, setSide] = useState<Whose>('mine');
   const assigned = useAssignedByMe(side === 'assigned');
+  const followed = useFollowedByMe(side === 'followed');
+  const proposals = useResource(side === 'mine' ? 'tasks.suggestions' : null, suggestions, 60_000, true);
   const [selected, setSelected] = useState<Activity | null>(null);
   const [form, setForm] = useState<ScheduleMode | null>(null);
   const [finishing, setFinishing] = useState<Set<number>>(new Set());
-  const source = side === 'mine' ? mine.data?.activities : assigned.data;
+  const others = side === 'followed' ? followed : assigned;
+  const source = side === 'mine' ? mine.data?.activities : others.data;
   const activities = useMemo(() => (source ?? []).filter((activity) => !finishing.has(activity.id)), [source, finishing]);
   const sections = useMemo(() => byDue(activities), [activities]);
-  const shownResource: Resource<unknown> = side === 'mine' ? mine : assigned;
+  const shownResource: Resource<unknown> = side === 'mine' ? mine : others;
   const connection = useConnection({ shown: activities.length > 0, failed: shownResource.error !== undefined && activities.length > 0, refresh: () => void shownResource.refresh() });
 
   const refreshBoth = async () => {
-    await Promise.all([mine.refresh(), side === 'assigned' ? assigned.refresh() : Promise.resolve()]);
+    await Promise.all([mine.refresh(), side === 'mine' ? proposals.refresh() : others.refresh()]);
   };
 
   const changed = () => {
@@ -91,7 +96,7 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
     } else void Linking.openURL(`${active.origin}/odoo/${model}/${id}`);
   };
 
-  const truncated = side === 'mine' ? !!mine.data?.truncated : (assigned.data?.length ?? 0) >= overviewLimit;
+  const truncated = side === 'mine' ? !!mine.data?.truncated : (others.data?.length ?? 0) >= overviewLimit;
 
   return (
     <>
@@ -111,6 +116,7 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
               testID="tasks-whose"
             />
             <ConnectionBanner notice={connection.notice} onRetry={() => void shownResource.refresh()} parentGap={space.md} testID="tasks-connection" />
+            {side === 'mine' ? <Suggestions items={proposals.data ?? []} onChanged={() => void refreshBoth()} /> : null}
           </View>
         }
         renderSectionHeader={({ section }) => (
@@ -125,7 +131,7 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
           <TaskLine
             activity={item}
             when={due(item.deadline, true)}
-            showOwner={side === 'assigned'}
+            showOwner={side !== 'mine'}
             first={index === 0}
             last={index === section.data.length - 1}
             busy={finishing.has(item.id)}

@@ -23,11 +23,10 @@ import { Button } from '../../ui/Button';
 import { Text } from '../../ui/Text';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Segmented, StateView } from '../../ui/Blocks';
-import { ChoiceSheet } from '../../ui/ChoiceSheet';
-import { Icon } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { board, boardPageSize, type Board } from './api';
 import { MeetingView } from './MeetingView';
+import { allProgrammes, ProgrammeChip } from './ProgrammeChip';
 import { MeetingChip, MeetingStatusIcon, RecordingCard, SmallButton, UploadCard, needsAction, finalOf, statusTone, useMomFormat, useStatusLabel } from './parts';
 import { RecorderBar } from './RecorderScreen';
 import { RemoveRecording } from './RemoveRecording';
@@ -52,13 +51,12 @@ export function MomHome() {
   const [limit, setLimit] = useState(boardPageSize);
   const [selection, setSelection] = useState<{ account: string; meeting: number } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [stage, setStage] = useState<Stage>('all');
-  const [programmeId, setProgrammeId] = useState('all');
+  const [programmeId, setProgrammeId] = useState(allProgrammes);
   const momAdmin = useCan('mom.admin');
   const [removing, setRemoving] = useState<{ meeting: number; title: string } | null>(null);
   const selected = selection && selection.account === active?.id ? selection.meeting : null;
-  const meetings = useResource(`mom.board.${programmeId === 'all' ? 0 : programmeId}.${limit}`, (account) => board(account, limit, programmeId === 'all' ? 0 : Number(programmeId)), undefined, limit === boardPageSize);
+  const meetings = useResource(`mom.board.${programmeId === allProgrammes ? 0 : programmeId}.${limit}`, (account) => board(account, limit, programmeId === allProgrammes ? 0 : Number(programmeId)), undefined, limit === boardPageSize);
   const programmes = { data: meetings.data?.programmes };
   const uploads = useUploads(active?.id ?? null);
   const recording = useRecording();
@@ -108,23 +106,8 @@ export function MomHome() {
   const arrive = useArrival(!meetings.data);
   const refreshMeetings = () => void meetings.refresh();
   const connection = useConnection({ shown: rows.length > 0, failed: meetings.error !== undefined, refresh: refreshMeetings });
-  const programmeName = programmeId === 'all' ? t('mom.allProgrammes') : programmes?.data?.find((row) => String(row.id) === programmeId)?.name ?? t('mom.allProgrammes');
   const menu = <IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="mom-menu" />;
-  const picker = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('mom.pickProgramme')}
-      onPress={() => setPickerOpen(true)}
-      hitSlop={pickerSlop}
-      testID="mom-programme"
-      style={({ pressed }) => [styles.picker, { backgroundColor: pressed ? colors.surface2 : colors.spineChip }]}>
-      <View style={[styles.pickerDot, { backgroundColor: colors.focus }]} />
-      <Text variant="footnote" numberOfLines={1} style={[styles.pickerName, { color: colors.onSpine }]}>
-        {programmeName}
-      </Text>
-      <Icon name="chevronDown" size={16} color={colors.spineSoft} />
-    </Pressable>
-  );
+  const picker = <ProgrammeChip programmes={programmes.data} value={programmeId} onChange={setProgrammeId} testID="mom-programme" />;
   const list = (
     <View style={styles.fill}>
       <TopAppBar
@@ -200,19 +183,6 @@ export function MomHome() {
           <SmallButton label={t('mom.more')} onPress={() => setLimit((count) => count + boardPageSize)} testID="mom-more" />
         ) : null}
       </ScrollView>
-      {pickerOpen ? (
-        <ChoiceSheet
-          title={t('mom.pickProgramme')}
-          options={[{ value: 'all', label: t('mom.allProgrammes') }, ...(programmes?.data ?? []).map((row) => ({ value: String(row.id), label: row.name }))]}
-          value={programmeId}
-          onPick={(next) => {
-            setProgrammeId(next);
-            setPickerOpen(false);
-          }}
-          onClose={() => setPickerOpen(false)}
-          testID="mom-programme-sheet"
-        />
-      ) : null}
     </View>
   );
 
@@ -353,8 +323,6 @@ const MeetingLine = memo(function MeetingLine({
 
 const firstRows = 10;
 const tileSize = 40;
-const pickerHeight = 32;
-const pickerSlop = { top: 8, bottom: 8, left: 0, right: 0 };
 const laterRows = 5;
 
 const styles = StyleSheet.create({
@@ -363,9 +331,6 @@ const styles = StyleSheet.create({
   centerText: { textAlign: 'center', maxWidth: readableWidth },
   content: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   stack: { gap: space.md },
-  picker: { flexDirection: 'row', alignItems: 'center', gap: space.x6, height: pickerHeight, paddingHorizontal: space.x10, borderRadius: radius.pill, maxWidth: 170 },
-  pickerDot: { width: 6, height: 6, borderRadius: radius.pill },
-  pickerName: { flexShrink: 1 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2, paddingBottom: space.md },
   group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },

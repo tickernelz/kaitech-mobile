@@ -9,7 +9,8 @@ import { Icon, type IconName } from '../../ui/icons';
 import type { RowBind } from '../../ui/RowActions';
 import { RowIcon } from '../../ui/RowIcon';
 import { Text } from '../../ui/Text';
-import { Chip } from '../../ui/Blocks';
+import { Chip, useErrorText } from '../../ui/Blocks';
+import { showNotice } from '../../ui/undo';
 import type { MeetingRow } from './api';
 import { clock, useRecorderClock, type Recording } from './recorder';
 import { isPending, sentBytes, type Upload } from './upload';
@@ -190,6 +191,7 @@ function uploadTone(state: Upload['state'], colors: Colors): string {
 export function UploadCard({ upload }: { upload: Upload }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const errorText = useErrorText();
   const format = useMomFormat();
   const share = upload.state === 'done' ? 1 : upload.size ? sentBytes(upload) / upload.size : 0;
   const reason = t(`mom.errors.${upload.error ?? 'unknown'}` as never, { defaultValue: t('mom.errors.unknown') }) as string;
@@ -221,7 +223,7 @@ export function UploadCard({ upload }: { upload: Upload }) {
       {upload.state !== 'failed' ? <Progress share={share} color={uploadTone(upload.state, colors)} track={colors.line} /> : null}
       <View style={styles.actions}>
         {upload.state === 'failed' || upload.state === 'waiting' ? (
-          <SmallButton label={t('mom.upload.retry')} onPress={() => retry(upload.key)} testID="upload-retry" />
+          <SmallButton label={t('mom.upload.retry')} onPress={() => void retry(upload.key).catch((error: unknown) => showNotice(errorText(error)))} testID="upload-retry" />
         ) : null}
         {upload.state === 'done' ? (
           <SmallButton label={t('mom.upload.dismiss')} onPress={() => dismiss(upload.key)} testID="upload-dismiss" />
