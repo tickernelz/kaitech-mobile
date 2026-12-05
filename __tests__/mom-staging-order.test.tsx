@@ -1,4 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { measureRendered } from './fixtures/measure';
+import { colorsFor } from '../src/theme/tokens';
 import type { Board } from '../src/features/mom/api';
 
 require('../src/i18n');
@@ -107,4 +110,21 @@ it('asks the board for one programme when a programme is picked', async () => {
   await act(async () => fireEvent(screen.getByTestId('mom-programme'), 'press'));
   await act(async () => fireEvent.press(screen.getByTestId('mom-programme-sheet-1')));
   expect(mockBoard.mock.calls.at(-1)?.[2]).toBe(1);
+});
+
+it('draws the MoM · Daftar frame: counted segments, a 32 dp programme chip on the spine, 71 dp rows and a 1 dp rule from 64 dp', async () => {
+  account = { ...account, id: 'u2_frame' };
+  mockFocused = true;
+  const { MomHome } = require('../src/features/mom/MomHome') as typeof import('../src/features/mom/MomHome');
+  const view = await render(<MomHome />);
+  await idle(60);
+  expect(screen.getByText('Draft 10', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByText('Official 30', { includeHiddenElements: true })).toBeTruthy();
+  const chip = StyleSheet.flatten(screen.getByTestId('mom-programme').props.style);
+  expect([chip.height, chip.backgroundColor]).toEqual([32, colorsFor('light').spineChip]);
+  const box = measureRendered(view.toJSON(), 412);
+  expect(box['meeting-1'].height).toBe(71);
+  const rules = within(screen.getByTestId('mom-group-final')).getAllByTestId('mom-divider', { includeHiddenElements: true });
+  expect(rules).toHaveLength(29);
+  expect(StyleSheet.flatten(rules[0].props.style)).toMatchObject({ height: 1, marginLeft: 64 });
 });
