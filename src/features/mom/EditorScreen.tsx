@@ -14,6 +14,7 @@ import { readableWidth } from '../../layout/windowClass';
 import { radius, space, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { IconButton } from '../../ui/IconButton';
+import { SheetHandle, sheetTop } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
@@ -298,6 +299,7 @@ function SegmentSheet({ segment, view, editable, onPlay, onClose }: { segment: E
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('mom.menu.close')}>
           <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="segment-sheet">
+            <SheetHandle testID="segment-sheet-handle" />
             <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
               <Text variant="footnote" tone="inkSoft">
                 {[segment.clock, segment.person || segment.speaker].join(' · ')}
@@ -379,7 +381,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   segment: { flexDirection: 'row', gap: space.md, paddingVertical: space.sm, borderRadius: radius.md },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg },
   sheetBody: { gap: space.sm, paddingBottom: space.sm },
   item: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.sm, borderRadius: radius.md },
 });

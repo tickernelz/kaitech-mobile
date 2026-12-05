@@ -5,9 +5,8 @@ import { Overlay } from '../../ui/Overlay';
 import { Pressable } from '../../ui/Pressable';
 import { radius, space, useTheme } from '../../theme';
 import type { IconName } from '../../ui/icons';
-import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
-import { SheetItem, SheetSection } from '../../ui/Sheet';
+import { SheetHandle, SheetHead, SheetItem, SheetSection, sheetTop } from '../../ui/Sheet';
 import { useBottomInset, useTopInset } from '../../ui/insets';
 
 const searchFrom = 12;
@@ -58,9 +57,8 @@ export function MoreSheet({
           onPress={() => undefined}
           accessibilityViewIsModal
           testID={testID}>
-          <Text variant="title" accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
+          <SheetHandle testID={`${testID}-handle`} />
+          <SheetHead title={title} onClose={onClose} closeTestID={`${testID}-close`} titleTestID={`${testID}-title`} />
           {searchable ? (
             <View style={styles.search}>
               <SearchField
@@ -104,9 +102,8 @@ export function MoreSheet({
 
 const styles = StyleSheet.create({
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg },
   raised: { borderRadius: radius.sheet },
-  title: { paddingHorizontal: space.sm, paddingBottom: space.sm },
   search: { paddingHorizontal: space.sm, paddingBottom: space.sm },
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { gap: space.sm, paddingBottom: space.sm },

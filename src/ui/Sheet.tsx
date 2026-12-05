@@ -33,26 +33,7 @@ export function Sheet({
   const keyboard = useKeyboardState((state) => (state.isVisible ? state.height : 0));
   const bottomInset = useBottomInset(space.lg, keyboard > 0);
   const head = title ? (
-    <View style={styles.head}>
-      {onBack ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('row.back')} onPress={onBack} hitSlop={8} style={styles.close} testID={testID ? `${testID}-back` : undefined}>
-          <Icon name="back" color={colors.ink} />
-        </Pressable>
-      ) : null}
-      <View style={styles.fill}>
-        <Text variant="hero" accessibilityRole="header" testID={testID ? `${testID}-title` : undefined}>
-          {title}
-        </Text>
-        {detail ? (
-          <Text variant="footnote" tone="inkSoft">
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('sheet.close')} onPress={onClose} style={styles.close} testID={testID ? `${testID}-close` : undefined}>
-        <Icon name="close" color={colors.inkSoft} />
-      </Pressable>
-    </View>
+    <SheetHead title={title} detail={detail} onBack={onBack} onClose={onClose} backTestID={testID ? `${testID}-back` : undefined} closeTestID={testID ? `${testID}-close` : undefined} titleTestID={testID ? `${testID}-title` : undefined} />
   ) : null;
   const body = scroll ? (
     <ScrollView style={styles.grow} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bounces={false}>
@@ -79,7 +60,7 @@ export function Sheet({
           onPress={() => undefined}
           accessibilityViewIsModal
           testID={testID}>
-          <View style={[styles.handle, { backgroundColor: colors.line }]} testID={testID ? `${testID}-handle` : undefined} />
+          <SheetHandle testID={testID ? `${testID}-handle` : undefined} />
           {body}
           {foot}
         </Pressable>
@@ -87,6 +68,60 @@ export function Sheet({
     </Overlay>
   );
 }
+
+export function SheetHandle({ testID }: { testID?: string }) {
+  const { colors } = useTheme();
+  return <View style={[styles.handle, { backgroundColor: colors.line }]} testID={testID} />;
+}
+
+export function SheetHead({
+  title,
+  detail,
+  onBack,
+  onClose,
+  titleLines,
+  backTestID,
+  closeTestID,
+  titleTestID,
+}: {
+  title: string;
+  detail?: string;
+  onBack?: () => void;
+  onClose?: () => void;
+  titleLines?: number;
+  backTestID?: string;
+  closeTestID?: string;
+  titleTestID?: string;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={styles.head}>
+      {onBack ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('row.back')} onPress={onBack} style={styles.close} testID={backTestID}>
+          <Icon name="back" color={colors.ink} />
+        </Pressable>
+      ) : null}
+      <View style={styles.fill}>
+        <Text variant="hero" accessibilityRole="header" numberOfLines={titleLines} testID={titleTestID}>
+          {title}
+        </Text>
+        {detail ? (
+          <Text variant="footnote" tone="inkSoft">
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+      {onClose ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('sheet.close')} onPress={onClose} style={styles.close} testID={closeTestID}>
+          <Icon name="close" color={colors.inkSoft} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export const sheetTop = space.x10;
 
 export function SheetItem({
   icon,
@@ -141,7 +176,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   grow: { flexGrow: 0 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.x10 },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop },
   handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: space.x14 },
   body: { paddingHorizontal: space.lg, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingBottom: space.x10 },

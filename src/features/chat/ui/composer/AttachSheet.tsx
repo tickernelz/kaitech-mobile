@@ -12,7 +12,7 @@ import { useLargeText } from '../../../../layout/windowClass';
 import { useCoverWhile } from '../../../../ui/cover';
 import { Overlay } from '../../../../ui/Overlay';
 import { Pressable } from '../../../../ui/Pressable';
-import { SheetItem } from '../../../../ui/Sheet';
+import { SheetHandle, SheetItem, sheetTop } from '../../../../ui/Sheet';
 import { Text } from '../../../../ui/Text';
 import { attachSources, type AttachSource } from '../attach';
 import { useReduceMotion } from '../../../../theme/reduceMotion';
@@ -92,7 +92,7 @@ export function AttachSheet({
         <Pressable style={styles.fill} onPress={onClose} accessibilityLabel={t('composer.closeSheet')} accessibilityRole="button" />
       </Animated.View>
       <Animated.View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset, maxHeight: height - top - space.xl }, sheet]} accessibilityViewIsModal testID="attach-sheet">
-        <View style={[styles.handle, { backgroundColor: colors.lineStrong }]} />
+        <SheetHandle testID="attach-sheet-handle" />
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} bounces={false} testID="attach-scroll">
         <View style={styles.grid}>
           {[
@@ -155,8 +155,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   inWindow: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10 },
   fill: { flex: 1 },
-  sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.sm },
-  handle: { alignSelf: 'center', width: 32, height: 4, borderRadius: radius.pill, marginBottom: space.sm },
+  sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: space.lg, paddingTop: sheetTop, gap: space.sm },
   body: { flexGrow: 0 },
   bodyContent: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg },
