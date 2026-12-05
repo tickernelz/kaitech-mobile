@@ -1,7 +1,7 @@
 import { rpc } from '../../api/odoo';
 import type { Account } from '../../auth/oauth';
 
-export type DocumentLine = { id: number; name: string; changedAt: string; changedBy: string; state: string };
+export type DocumentLine = { id: number; name: string; changedAt: string; changedBy: string; changedById: number; state: string };
 export type DocumentBody = DocumentLine & { body: string; programme: number; programmeName: string };
 
 type Named = { id: number; display_name: string } | false;
@@ -11,7 +11,7 @@ const MODEL = 'ck.source.text';
 export const documentPage = 40;
 
 function lineOf(row: Raw): DocumentLine {
-  return { id: row.id, name: row.name, changedAt: row.write_date, changedBy: row.write_uid ? row.write_uid.display_name : '', state: row.final_state };
+  return { id: row.id, name: row.name, changedAt: row.write_date, changedBy: row.write_uid ? row.write_uid.display_name : '', changedById: row.write_uid ? row.write_uid.id : 0, state: row.final_state };
 }
 
 export async function documents(account: Account, programme: number, search: string, limit = documentPage): Promise<{ lines: DocumentLine[]; total: number }> {

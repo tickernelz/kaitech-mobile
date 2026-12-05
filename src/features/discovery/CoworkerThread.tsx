@@ -26,6 +26,8 @@ import { galleryItems } from '../chat/media/viewer';
 import { useVoiceHold, type Voice } from '../chat/ui/useVoiceHold';
 import { ask, cards as readCards, panel, transcript, type Card, type Cursor, type Document, type TranscriptItem } from './api';
 import { DecisionCard } from './DecisionCard';
+import { parseServerDate } from './dates';
+import { KMark } from '../../ui/KMark';
 import { chatAttachments } from './files';
 import { ItemsContext, ThreadContext, type Thread } from './kt/place';
 import { Markdown } from './Markdown';
@@ -37,7 +39,6 @@ import { viewConversation } from './viewing';
 import { entriesOf, mergeItems, stepCount, stepLine, type Entry } from './thread';
 import { StateView, useErrorText } from '../../ui/Blocks';
 import { notify } from '../../ui/dialog';
-import { touchTarget } from '../../ui/touch';
 import { hideWhen } from '../../ui/cover';
 
 const bottomSlack = 48;
@@ -167,21 +168,23 @@ function Steps({ entry }: { entry: Extract<Entry, { kind: 'steps' }> }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  const count = t('discovery.thread.steps', { count: stepCount(entry.steps) });
+  const said = stepLine(entry.steps);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
-      onPress={() => setOpen((value) => !value)}
-      style={[styles.steps, { borderColor: colors.line, backgroundColor: colors.surface2 }]}>
-      <View style={styles.row}>
-        <Icon name="steps" size={16} color={colors.inkSoft} />
-        <Text variant="footnote" tone="inkSoft" style={styles.fill} numberOfLines={open ? undefined : 2}>
-          {stepLine(entry.steps) || t('discovery.thread.steps', { count: stepCount(entry.steps) })}
+    <View style={styles.stepsWrap}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((value) => !value)}
+        hitSlop={{ top: 11, bottom: 11 }}
+        style={[styles.steps, { borderColor: colors.line }]}
+        testID="coworker-steps">
+        <Icon name="steps" size={16} color={colors.inkFaint} />
+        <Text variant="footnote" tone="inkFaint" style={styles.shrink} numberOfLines={1}>
+          {said ? `${said} · ${count}` : count}
         </Text>
-        <Text variant="footnote" tone="inkFaint">
-          {t('discovery.thread.steps', { count: stepCount(entry.steps) })}
-        </Text>
-      </View>
+        <Icon name={open ? 'chevronDown' : 'forward'} size={14} color={colors.inkFaint} />
+      </Pressable>
       {open
         ? entry.steps
             .filter((step) => step.kind === 'tool_call')
@@ -191,8 +194,30 @@ function Steps({ entry }: { entry: Extract<Entry, { kind: 'steps' }> }) {
               </Text>
             ))
         : null}
-    </Pressable>
+    </View>
   );
+}
+
+function Speaker({ at }: { at: string }) {
+  const { t } = useTranslation();
+  const { clock } = useChatFormat();
+  const when = parseServerDate(at)?.getTime();
+  return (
+    <View style={styles.speaker} testID="coworker-speaker">
+      <KMark size={22} />
+      <Text variant="footnote" tone="inkSoft">
+        {when === undefined ? t('discovery.thread.title') : t('discovery.thread.who', { time: clock(when) })}
+      </Text>
+    </View>
+  );
+}
+
+function turnOf(entry: Entry): number {
+  return entry.kind === 'steps' ? entry.steps[0].turnId : entry.item.turnId;
+}
+
+function atOf(entry: Entry): string {
+  return entry.kind === 'steps' ? entry.steps[0].occurredAt : entry.item.occurredAt;
 }
 
 export function CoworkerThread({
@@ -330,6 +355,15 @@ export function CoworkerThread({
   };
 
   const entries = useMemo(() => entriesOf(thread.items), [thread.items]);
+  const speaks = useMemo(() => {
+    const first = new Set<string>();
+    entries.forEach((entry, index) => {
+      if (entry.kind === 'request' || entry.kind === 'job') return;
+      const before = entries[index - 1];
+      if (!before || before.kind === 'request' || before.kind === 'job' || turnOf(before) !== turnOf(entry)) first.add(entry.id);
+    });
+    return first;
+  }, [entries]);
   const shownItems = useRef(thread.items);
   shownItems.current = thread.items;
   const gallery = useCallback(() => galleryItems(shownItems.current.flatMap((item) => chatAttachments(item.attachments))), []);
@@ -343,6 +377,16 @@ export function CoworkerThread({
 
   const render = ({ item }: { item: Entry | Pending | Card }) => {
     if ('title' in item) return <DecisionCard card={item} onAnswered={onAnswered} />;
+    if ('key' in item || !speaks.has(item.id)) return said(item);
+    return (
+      <View style={styles.turn}>
+        <Speaker at={atOf(item)} />
+        {said(item)}
+      </View>
+    );
+  };
+
+  const said = (item: Entry | Pending) => {
     if ('key' in item) {
       return (
         <View style={styles.pendingWrap}>
@@ -519,11 +563,15 @@ const styles = StyleSheet.create({
   staged: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
   fill: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  list: { padding: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  bubble: { borderRadius: radius.card, paddingHorizontal: space.lg, paddingVertical: space.md, maxWidth: '88%' },
-  mine: { alignSelf: 'flex-end', borderBottomRightRadius: radius.sm },
-  theirs: { alignSelf: 'flex-start', borderWidth: stroke.thin, borderBottomLeftRadius: radius.sm },
-  steps: { minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.md, borderWidth: stroke.thin, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.xs },
+  list: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md, gap: space.x10, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  bubble: { borderRadius: radius.card },
+  mine: { alignSelf: 'flex-end', maxWidth: 280, paddingHorizontal: space.md, paddingVertical: space.sm },
+  theirs: { alignSelf: 'stretch', borderWidth: stroke.thin, padding: space.md, gap: space.sm },
+  turn: { gap: space.x10 },
+  speaker: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  stepsWrap: { gap: space.xs, alignItems: 'flex-start' },
+  steps: { flexDirection: 'row', alignItems: 'center', gap: space.x6, borderRadius: radius.pill, borderWidth: stroke.thin, paddingHorizontal: space.sm, paddingVertical: space.x3, maxWidth: '100%' },
+  shrink: { flexShrink: 1 },
   failure: { borderRadius: radius.card, padding: space.lg, gap: space.xs },
   pendingWrap: { gap: space.xs },
   status: { alignSelf: 'flex-end' },

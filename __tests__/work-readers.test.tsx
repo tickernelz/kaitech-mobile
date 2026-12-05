@@ -126,7 +126,7 @@ describe('documents of a programme', () => {
     const [, model, method, , kwargs] = mockRpc.mock.calls[0];
     expect([model, method]).toEqual(['ck.source.text', 'web_search_read']);
     expect(kwargs.domain).toEqual([['engagement_id', '=', 3], ['kind', '=', 'document'], ['final_state', '!=', 'withdrawn'], ['name', 'ilike', 'retur']]);
-    expect(page).toEqual({ total: 1, lines: [{ id: 9, name: 'SOP Retur', changedAt: '2026-12-03 10:00:00', changedBy: 'Sari Rahayu', state: 'final' }] });
+    expect(page).toEqual({ total: 1, lines: [{ id: 9, name: 'SOP Retur', changedAt: '2026-12-03 10:00:00', changedBy: 'Sari Rahayu', changedById: 2, state: 'final' }] });
   });
 
   test('reading a document returns its text, and an empty body stays empty', async () => {

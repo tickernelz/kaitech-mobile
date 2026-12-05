@@ -124,7 +124,17 @@ describe('Beranda', () => {
 
   test('before anything loads it draws the skeleton, and a failed first load offers Try again', async () => {
     const view = await render(framed(<TeamHome />));
-    expect(screen.getByTestId('home-loading')).toBeTruthy();
+    const skeleton = screen.getByTestId('home-loading');
+    expect(StyleSheet.flatten(skeleton.props.style)).toMatchObject({ gap: 14 });
+    type Node = { props: { style?: object }; children: readonly (Node | string)[] };
+    const walk = (node: Node): Node[] => [node, ...node.children.flatMap((child) => (typeof child === 'string' ? [] : walk(child)))];
+    const widths = (height: number) =>
+      walk(skeleton as unknown as Node)
+        .map((node) => StyleSheet.flatten(node.props.style) as { width?: number; height?: number } | undefined)
+        .filter((style) => style?.height === height)
+        .map((style) => style?.width);
+    expect(widths(14)).toEqual([190, 170, 200, 180, 200]);
+    expect(widths(12)).toEqual([150, 200, 120, 110, 130]);
     mockErrors['activity.odoo'] = new Error('server');
     await view.rerender(framed(<TeamHome />));
     await fireEvent.press(screen.getByText('Try again'));

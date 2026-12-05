@@ -48,23 +48,20 @@ export function DecisionCard({ card, onAnswered }: { card: Card; onAnswered?: (n
     <View
       testID={`card-${card.id}`}
       accessibilityLabel={card.title}
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: open ? colors.warnInk : colors.line }]}>
-      <View style={[styles.band, { backgroundColor: open ? colors.warnBand : colors.surface2 }]}>
-        <Icon name="decision" size={20} color={open ? colors.warnInk : colors.inkSoft} />
-        <Text variant="label" style={{ color: open ? colors.warnInk : colors.inkSoft }}>
-          {card.settled
+      style={[styles.card, open ? { backgroundColor: colors.warnBand } : [styles.closed, { backgroundColor: colors.surface, borderColor: colors.line }]]}>
+      <View style={styles.band} testID={`card-${card.id}-band`}>
+        <Icon name={open ? 'clock' : 'decision'} size={18} color={open ? colors.warnInk : colors.inkSoft} />
+        <Text variant="footnote" accessibilityRole="header" style={[styles.fill, { color: open ? colors.warnInk : colors.inkSoft }]}>
+          {`${card.settled
             ? t('discovery.card.settled')
             : card.withdrawn
               ? t('discovery.card.withdrawn')
               : waiting
                 ? t('discovery.card.confirm')
-                : t('discovery.card.needsYou')}
+                : t('discovery.card.needsYou')}. ${card.title}`}
         </Text>
       </View>
       <View style={styles.body}>
-        <Text variant="headline" accessibilityRole="header">
-          {card.title}
-        </Text>
         {card.stage ? (
           <Text variant="footnote" tone="inkFaint">
             {card.stage}
@@ -117,6 +114,8 @@ export function DecisionCard({ card, onAnswered }: { card: Card; onAnswered?: (n
         {waiting ? (
           <View style={styles.actions}>
             <Button
+              kind="outline"
+              height={40}
               label={t('discovery.card.agree')}
               busy={busy === 'agree'}
               disabled={busy !== null}
@@ -125,7 +124,8 @@ export function DecisionCard({ card, onAnswered }: { card: Card; onAnswered?: (n
               style={styles.action}
             />
             <Button
-              kind="secondary"
+              kind="outline"
+              height={40}
               label={t('discovery.card.contradict')}
               busy={busy === 'contradict'}
               disabled={busy !== null}
@@ -141,12 +141,14 @@ export function DecisionCard({ card, onAnswered }: { card: Card; onAnswered?: (n
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden', width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  band: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  body: { padding: space.lg, gap: space.sm },
-  item: { borderTopWidth: stroke.hairline, paddingTop: space.sm, gap: 2 },
+  card: { borderRadius: radius.card, padding: space.md, gap: space.x10, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  closed: { borderWidth: stroke.thin },
+  band: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  fill: { flex: 1 },
+  body: { gap: space.sm },
+  item: { borderTopWidth: stroke.thin, paddingTop: space.sm, gap: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   restated: { borderRadius: radius.md, padding: space.md, gap: space.xs },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   action: { flexGrow: 1, flexBasis: 140 },
 });
