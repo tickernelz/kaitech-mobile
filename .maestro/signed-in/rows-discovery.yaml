@@ -71,14 +71,11 @@ onFlowComplete:
     element:
       id: ${output.row}
     timeout: 30000
-- swipe:
-    from:
-      id: ${output.row}
-    direction: RIGHT
-- extendedWaitUntil:
-    visible:
-      id: ${output.row + '-swipe-rename'}
-    timeout: 5000
+- runFlow:
+    file: ../shared/swipe-row-right.yaml
+    env:
+      ROW: ${output.row}
+      ACTION: rename
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
@@ -101,14 +98,11 @@ onFlowComplete:
     visible:
       text: ${output.renamed}
     timeout: 15000
-- swipe:
-    from:
-      id: ${output.row}
-    direction: LEFT
-- extendedWaitUntil:
-    visible:
-      id: ${output.row + '-swipe-remove'}
-    timeout: 5000
+- runFlow:
+    file: ../shared/swipe-row-left.yaml
+    env:
+      ROW: ${output.row}
+      ACTION: remove
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
@@ -190,10 +184,24 @@ onFlowComplete:
       SCREEN: r13-evidence-more
 - tapOn:
     id: row-action-copy
+- extendedWaitUntil:
+    visible:
+      id: clipboard_preview
+    timeout: 10000
+    optional: true
 - tapOn:
-    id: header-back
+    point: 50%,4%
+- extendedWaitUntil:
+    notVisible:
+      id: clipboard_preview
+    timeout: 10000
+- runFlow: ../shared/back-to-tabs.yaml
 - tapOn:
     id: tab-button-tasks
+- extendedWaitUntil:
+    visible:
+      id: tab-tasks
+    timeout: 15000
 - extendedWaitUntil:
     visible:
       id: activities-add-todo
@@ -249,6 +257,15 @@ onFlowComplete:
     from:
       text: ${output.todo}
     direction: RIGHT
+- runFlow:
+    when:
+      notVisible:
+        id: activity-odoo-[0-9]+-swipe-edit
+    commands:
+      - swipe:
+          from:
+            text: ${output.todo}
+          direction: RIGHT
 - extendedWaitUntil:
     visible:
       id: activity-odoo-[0-9]+-swipe-edit

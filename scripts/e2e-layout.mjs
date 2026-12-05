@@ -8,7 +8,8 @@ if (!out || !size || !orientation || !language) {
   process.exit(2);
 }
 
-const tabs = { chat: 'chat-list', discovery: 'tab-discovery', mom: 'tab-mom', activity: 'tab-activity' };
+const tabs = { home: 'tab-home', chat: 'chat-list', tasks: 'tab-tasks', work: 'tab-work' };
+const withoutPull = new Set(['work']);
 const barDp = { min: 56, max: 64 };
 const contentGapDp = 24;
 const composerGapDp = 8;
@@ -31,7 +32,7 @@ function parse(xml) {
     }
     const attrs = Object.fromEntries([...match[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((pair) => [pair[1], pair[2]]));
     const [left, top, right, bottom] = attrs.bounds.match(/-?\d+/g).map(Number);
-    const node = { id: attrs['resource-id'], text: attrs.text, cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
+    const node = { id: attrs['resource-id'], text: attrs.text, desc: attrs['content-desc'], cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
     stack.at(-1).children.push(node);
     if (!match[2]) stack.push(node);
   }
@@ -105,7 +106,8 @@ for (const [tab, rootId] of Object.entries(tabs)) {
     continue;
   }
   const inside = (node) => node.left >= root.left && node.right <= root.right && node.top >= root.top && node.bottom <= root.bottom;
-  const title = find(screen, 'app-bar-title');
+  const heading = find(screen, 'app-bar-title') ?? find(screen, 'app-bar-switcher');
+  const title = heading && { ...heading, text: heading.text || heading.desc };
   const search = find(screen, 'open-search');
   const profile = find(screen, 'open-settings');
   const screenWidth = screen.children[0].right;
@@ -134,6 +136,10 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   const twin = title?.text && [...walk(screen)].find((node) => inside(node) && !navigation.has(node) && node.top >= bar.bottom && node.text === title.text);
   if (twin) failures.push(`${tab}: a second title ${box(twin)} under the bar`);
   screenshot(`layout-${tab}`);
+  if (withoutPull.has(tab)) {
+    lines.push(`${tab}: a fixed hub without pull to refresh`);
+    continue;
+  }
 
   const x = (bar.left + bar.right) >> 1;
   const indicator = (tree) => [...walk(tree)].find((node) => node.cls === 'android.widget.ImageView' && !node.id && Math.abs((node.left + node.right) / 2 - x) <= 8 * scale);
@@ -373,6 +379,38 @@ function aboveKeyboard(state) {
   return dump();
 }
 
+const reachDp = 48;
+const reached = new Map();
+
+function proveReach(tree) {
+  const probes = [
+    ['composer-attach', ['attach-sheet']],
+    ['composer-send-slot', ['voice-short-hint', 'permission-microphone-dialog', 'permission-microphone-blocked-dialog']],
+  ];
+  const edge = Math.round((reachDp - 0.5) * scale);
+  for (const [id, answers] of probes) {
+    const node = find(tree, id);
+    if (!node) continue;
+    const narrow = dp(node.right - node.left) < reachDp - 0.5;
+    const short = dp(node.bottom - node.top) < reachDp - 0.5;
+    if (!narrow && !short) continue;
+    const x = narrow ? node.left + edge : (node.left + node.right) >> 1;
+    const y = short ? node.top + edge : (node.top + node.bottom) >> 1;
+    adb('shell', 'input', 'tap', String(x), String(y));
+    let answer;
+    for (let attempt = 0; attempt < 10 && !answer; attempt++) {
+      sleep(500);
+      const now = dump();
+      answer = answers.find((one) => find(now, one));
+    }
+    lines.push(`composer reach: ${id} shows ${box(node)} ${dp(node.right - node.left)}x${dp(node.bottom - node.top)}dp, a tap at ${x},${y}, ${reachDp - 0.5}dp from its ${short ? 'top' : 'left'} edge, ${answer ? `opened ${answer}` : 'opened nothing'}`);
+    if (!answer) continue;
+    reached.set(id, `${node.right - node.left}x${node.bottom - node.top}`);
+    if (answer !== 'voice-short-hint') adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+    waitFor(answer, false);
+  }
+}
+
 function composerParts(tree) {
   return Object.fromEntries(['composer-row', 'composer-attach', 'composer-capsule', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
 }
@@ -389,7 +427,7 @@ function checkComposer(state, parts) {
   lines.push(`composer ${state}: row ${box(row)} ${dp(row.bottom - row.top)}dp, ${[attach && `attach ${box(attach)}`, capsule && `field ${box(capsule)}`, `slot ${box(slot)}`].filter(Boolean).join(', ')}`);
   if (attach && capsule && attach.right > capsule.left + 1) failures.push(`composer ${state}: add ${box(attach)} overlaps the field ${box(capsule)}`);
   for (const [id, node] of [['composer-attach', attach], ['composer-send-slot', slot]]) {
-    if (node && (dp(node.right - node.left) < 47.5 || dp(node.bottom - node.top) < 47.5)) failures.push(`composer ${state}: ${id} ${box(node)} is under 48dp`);
+    if (node && (dp(node.right - node.left) < reachDp - 0.5 || dp(node.bottom - node.top) < reachDp - 0.5) && reached.get(id) !== `${node.right - node.left}x${node.bottom - node.top}`) failures.push(`composer ${state}: ${id} ${box(node)} is under ${reachDp}dp, and a tap at its ${reachDp}dp edge reached nothing`);
   }
   if (capsule) {
     const centre = (node) => (node.left + node.right) / 2;
@@ -417,6 +455,7 @@ if (peer) {
   else {
     tapNode(conversation);
     const empty = waitFor('composer-row');
+    if (empty) proveReach(empty);
     const before = empty && checkComposer('empty', composerParts(empty));
     screenshot('composer-empty');
     const input = empty && find(empty, 'composer-input');
