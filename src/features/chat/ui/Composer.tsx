@@ -503,13 +503,14 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
               accessibilityRole="button"
               accessibilityLabel={`${item.command}, ${item.label}`}
               onPress={() => pickSlash(item)}
-              style={({ pressed }) => [styles.command, index > 0 && { borderTopWidth: stroke.thin, borderTopColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}
+              style={({ pressed }) => [styles.command, pressed && { backgroundColor: colors.surface2 }]}
               testID={`slash-${item.key}`}>
-              <View style={[styles.commandTile, { backgroundColor: colors.select }]}>
+              {index > 0 ? <View style={[styles.commandRule, { backgroundColor: colors.line }]} testID={`slash-${item.key}-rule`} /> : null}
+              <View style={[styles.commandTile, { backgroundColor: colors.select }]} testID={`slash-${item.key}-tile`}>
                 <Icon name={item.icon} size={20} color={colors.selectInk} />
               </View>
-              <View style={styles.flex}>
-                <Text variant="headline" numberOfLines={1}>
+              <View style={styles.commandText}>
+                <Text variant="row" numberOfLines={1} testID={`slash-${item.key}-command`}>
                   {item.command}
                 </Text>
                 <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
@@ -708,7 +709,9 @@ const styles = StyleSheet.create({
   suggestions: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md },
   command: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm },
-  commandTile: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  commandTile: { width: 36, height: 36, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  commandText: { flex: 1, gap: space.xs },
+  commandRule: { position: 'absolute', top: 0, left: 60, right: 0, height: stroke.thin },
   replyBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.sm, paddingLeft: space.md },
   staged: { gap: space.sm },
 });

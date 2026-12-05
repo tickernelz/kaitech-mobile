@@ -17,6 +17,7 @@ export function Sheet({
   children,
   footer,
   scroll = true,
+  gap = space.xs,
   testID,
 }: {
   title?: string;
@@ -26,6 +27,7 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
+  gap?: number;
   testID?: string;
 }) {
   const { t } = useTranslation();
@@ -36,12 +38,12 @@ export function Sheet({
     <SheetHead title={title} detail={detail} onBack={onBack} onClose={onClose} backTestID={testID ? `${testID}-back` : undefined} closeTestID={testID ? `${testID}-close` : undefined} titleTestID={testID ? `${testID}-title` : undefined} />
   ) : null;
   const body = scroll ? (
-    <ScrollView style={styles.grow} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" bounces={false}>
+    <ScrollView style={styles.grow} contentContainerStyle={[styles.body, { gap }]} testID={testID ? `${testID}-body` : undefined} keyboardShouldPersistTaps="handled" bounces={false}>
       {head}
       {children}
     </ScrollView>
   ) : (
-    <View style={styles.body}>
+    <View style={[styles.body, { gap }]} testID={testID ? `${testID}-body` : undefined}>
       {head}
       {children}
     </View>
@@ -155,9 +157,9 @@ export function SheetItem({
       onPress={onPress}
       style={({ pressed }) => [styles.item, (pressed || selected) && { backgroundColor: colors.surface2 }, disabled && styles.dim]}
       testID={testID}>
-      {icon ? <Icon name={icon} color={ink} /> : null}
+      {icon ? <Icon name={icon} size={22} color={ink} /> : null}
       <View style={styles.fill}>
-        <Text variant="body" style={{ color: ink }}>
+        <Text variant="bodyStrong" style={{ color: ink }}>
           {label}
         </Text>
         {detail ? (
@@ -178,11 +180,11 @@ const styles = StyleSheet.create({
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop },
   handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2 },
-  body: { paddingHorizontal: space.lg, gap: space.xs },
+  body: { paddingHorizontal: space.lg },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingBottom: space.x10 },
   close: { borderRadius: radius.pill, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.sm, paddingVertical: space.sm, borderRadius: radius.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.x14, minHeight: 48, paddingHorizontal: space.sm, paddingVertical: space.sm, borderRadius: radius.md },
   dim: { opacity: 0.5 },
   section: { paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.xs },
 });
