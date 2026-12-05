@@ -7,7 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
-import { readableWidth } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled } from '../../layout/windowClass';
 import { radius, space, stroke, type as typography, useTheme } from '../../theme';
 import { RowActions } from '../../ui/RowActions';
 import { Text } from '../../ui/Text';
@@ -47,6 +47,7 @@ const filters: Filter[] = ['all', 'chat', 'people', 'tasks', 'discovery', 'mom']
 const debounceMs = 300;
 const leadSize = 40;
 const capsuleHeight = 52;
+const linkSlop = { top: 14, bottom: 14, left: space.md, right: space.md };
 const maxLength = 64;
 
 export function SearchScreen() {
@@ -55,6 +56,7 @@ export function SearchScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { top } = useSafeAreaInsets();
+  const lines = useOneLineUntilScaled();
   const { active } = useSession();
   const inset = useBottomInset(0);
   const listBottom = useCapsulePadding(space.lg, inset);
@@ -281,11 +283,11 @@ export function SearchScreen() {
         }
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHead}>
-            <Text variant="headline" accessibilityRole="header" style={styles.fill} numberOfLines={1}>
+            <Text variant="headline" accessibilityRole="header" style={styles.fill} numberOfLines={lines}>
               {section.title}
             </Text>
             {section.more ? (
-              <Pressable accessibilityRole="button" onPress={section.more} hitSlop={space.md} testID={`search-more-${section.key}`}>
+              <Pressable accessibilityRole="button" onPress={section.more} hitSlop={linkSlop} testID={`search-more-${section.key}`}>
                 <Text variant="button" tone="link">
                   {t('search.seeAll', { count: section.total })}
                 </Text>
@@ -315,10 +317,10 @@ export function SearchScreen() {
                     style={({ pressed }) => [styles.hit, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
                     {lead(item)}
                     <View style={styles.hitText}>
-                      <Text variant="row" numberOfLines={1}>
+                      <Text variant="row" numberOfLines={lines}>
                         {item.title}
                       </Text>
-                      <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
+                      <Text variant="footnote" tone="inkSoft" numberOfLines={lines}>
                         {item.detail}
                       </Text>
                     </View>
@@ -348,7 +350,7 @@ export function SearchScreen() {
                   style={({ pressed }) => [styles.hit, styles.card, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line }]}>
                   <RowIcon name="star" />
                   <View style={styles.hitText}>
-                    <Text variant="row" numberOfLines={1}>
+                    <Text variant="row" numberOfLines={lines}>
                       {tc('starredList.title')}
                     </Text>
                   </View>

@@ -1,5 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { measureRendered } from './fixtures/measure';
+import { colorsFor } from '../src/theme/tokens';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const mockPush = jest.fn();
@@ -25,7 +27,19 @@ jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemS
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: { id: 'u1_a', origin: 'https://lab0.test', db: 'lab0', userId: 1, partnerId: 3, name: 'Saya', login: 'saya@example.com' } }), onAccountForgotten: () => undefined, accountKnown: () => true }));
-jest.mock('../src/features/activity/useActivityOverview', () => ({ useActivityOverview: () => ({ data: undefined, loading: false, error: undefined, refresh: jest.fn() }) }));
+jest.mock('../src/features/activity/useActivityOverview', () => ({
+  useActivityOverview: () => ({
+    data: {
+      activities: [
+        { id: 5, summary: 'Konfirmasi stok selisih', typeName: 'To-Do', resName: 'Gudang', note: '', state: 'overdue' },
+        { id: 6, summary: 'Cek stok selisih', typeName: 'To-Do', resName: 'Gudang', note: '', state: 'today' },
+      ],
+    },
+    loading: false,
+    error: undefined,
+    refresh: jest.fn(),
+  }),
+}));
 jest.mock('../src/features/discovery/api', () => ({
   search: jest.fn(async () => ({
     chat: [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({ message_id: id, channel_id: 30 + id, channel_name: `Tim ${id}`, author: 'Budi', text: 'Stok selisih' })),
@@ -85,5 +99,17 @@ describe('Search as the design draws it', () => {
     expect(first.height).toBe(1 + 67 + 1);
     expect(screen.getByTestId('search-more-chat')).toHaveTextContent('All 8');
     expect(screen.queryByTestId('search-hit-more-chat')).toBeNull();
+  });
+
+  it('marks an overdue task with the danger flag tile and leaves other tasks on the select tile', async () => {
+    await searched();
+    const colors = colorsFor('light');
+    const well = (testID: string, icon: string) => {
+      let node = within(screen.getByTestId(testID)).getByTestId(icon, { includeHiddenElements: true }).parent;
+      while (node && !StyleSheet.flatten(node.props.style)?.backgroundColor) node = node.parent;
+      return StyleSheet.flatten(node?.props.style).backgroundColor;
+    };
+    expect(well('search-hit-task-5', 'icon-flag')).toBe(colors.dangerBand);
+    expect(well('search-hit-task-6', 'icon-task')).toBe(colors.select);
   });
 });
