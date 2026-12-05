@@ -8,6 +8,7 @@ import { Button } from '../../../ui/Button';
 import { notify } from '../../../ui/dialog';
 import { Icon } from '../../../ui/icons';
 import { Pressable } from '../../../ui/Pressable';
+import { PushHeader } from '../../../ui/PushHeader';
 import { Text } from '../../../ui/Text';
 import { useChat } from '../chat';
 import { formatCoordinates, mapsAppUrl, type Point } from '../geo';
@@ -28,11 +29,14 @@ export function PlaceScreen({ channelId, messageId }: { channelId: number; messa
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   if (!message || !place) {
     return (
-      <SafeAreaView style={[styles.fill, styles.empty, { backgroundColor: colors.canvas }]} testID="place-missing">
-        <Text variant="callout" tone="inkSoft">
-          {t('act.failed')}
-        </Text>
-        <Button label={t('composer.closeSheet')} kind="secondary" onPress={close} />
+      <SafeAreaView style={[styles.fill, { backgroundColor: colors.canvas }]} edges={['left', 'right', 'bottom']} testID="place-missing">
+        <PushHeader title={t('rich.location')} onBack={close} />
+        <View style={[styles.fill, styles.empty]}>
+          <Text variant="callout" tone="inkSoft">
+            {t('act.failed')}
+          </Text>
+          <Button label={t('composer.closeSheet')} kind="secondary" onPress={close} />
+        </View>
       </SafeAreaView>
     );
   }
@@ -55,20 +59,8 @@ export function PlaceScreen({ channelId, messageId }: { channelId: number; messa
     }
   };
   return (
-    <SafeAreaView style={[styles.fill, { backgroundColor: colors.canvas }]} edges={['top', 'bottom']} testID="place-screen">
-      <View style={styles.bar}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('composer.closeSheet')} onPress={close} hitSlop={8} style={styles.icon} testID="place-close">
-          <Icon name="back" color={colors.ink} />
-        </Pressable>
-        <View style={styles.fill}>
-          <Text variant="headline" numberOfLines={1} accessibilityRole="header" style={{ color: colors.ink }}>
-            {title}
-          </Text>
-          <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
-            {message.authorId === partnerId ? t('location.you') : message.author}
-          </Text>
-        </View>
-      </View>
+    <SafeAreaView style={[styles.fill, { backgroundColor: colors.canvas }]} edges={['left', 'right', 'bottom']} testID="place-screen">
+      <PushHeader title={title} subtitle={message.authorId === partnerId ? t('location.you') : message.author} onBack={close} testID="place-bar" />
       <TileMap
         center={center}
         zoom={zoom}
@@ -85,8 +77,8 @@ export function PlaceScreen({ channelId, messageId }: { channelId: number; messa
           ) : null
         }
       />
-      <View style={[styles.panel, { backgroundColor: colors.surface, borderTopColor: colors.line }]}>
-        <Text variant="callout" style={[styles.bold, { color: colors.ink }]}>
+      <View style={[styles.panel, { backgroundColor: colors.surface, borderTopColor: colors.line }]} testID="place-panel">
+        <Text variant="row">
           {place.live ? title : place.name || t('location.unknownPlace')}
         </Text>
         <Text variant="footnote" tone="inkSoft" testID="place-detail">
@@ -104,10 +96,7 @@ export function PlaceScreen({ channelId, messageId }: { channelId: number; messa
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   empty: { alignItems: 'center', justifyContent: 'center', gap: space.lg },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.sm, paddingVertical: space.sm },
-  icon: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  recenter: { position: 'absolute', right: 8, bottom: 32, width: 44, height: 44, borderRadius: 22, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
-  panel: { borderTopWidth: stroke.hairline, padding: space.lg, gap: space.xs },
-  bold: { fontWeight: '600' },
+  recenter: { position: 'absolute', right: space.sm, bottom: space.xxl, width: 48, height: 48, borderRadius: radius.pill, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
+  panel: { borderTopWidth: stroke.thin, padding: space.lg, gap: space.xs },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
 });

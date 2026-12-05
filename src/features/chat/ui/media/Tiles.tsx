@@ -148,12 +148,12 @@ export const VideoTile = memo(function VideoTile({ attachment, origin, width, on
       ) : null}
       {state === 'shown' ? (
         <View style={styles.center}>
-          <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+          <View style={[styles.play, { backgroundColor: colors.stageRaised }]}>
             <Icon name="play" variant="fill" color={colors.onStage} />
           </View>
         </View>
       ) : null}
-      <View style={[styles.badge, { backgroundColor: colors.stageScrim }]}>
+      <View style={[styles.badge, { backgroundColor: colors.stageRaised }]}>
         <Icon name="video" size={14} color={colors.onStage} />
         <Text variant="label" style={{ color: colors.onStage }} testID="video-duration">
           {meta.durationMs ? clock(meta.durationMs) : bytes(attachment.size)}

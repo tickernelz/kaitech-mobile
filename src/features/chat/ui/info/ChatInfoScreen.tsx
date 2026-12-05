@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,9 +10,12 @@ import { useBottomInset } from '../../../../ui/insets';
 import { readableWidth, useLargeText } from '../../../../layout/windowClass';
 import { radius, space, stroke, type as typography, useTheme } from '../../../../theme';
 import { Banner } from '../../../../ui/Banner';
+import { Card, Chip, Segmented } from '../../../../ui/Blocks';
 import { Button } from '../../../../ui/Button';
 import { confirm, choose } from '../../../../ui/dialog';
 import { Icon, type IconName } from '../../../../ui/icons';
+import { Divider, Row, Section } from '../../../../ui/List';
+import { RowIcon } from '../../../../ui/RowIcon';
 import { IconButton } from '../../../../ui/IconButton';
 import { Pressable } from '../../../../ui/Pressable';
 import { PushHeader } from '../../../../ui/PushHeader';
@@ -213,7 +216,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
   }
 
   return (
-    <SafeAreaView edges={twoPane ? ['right', 'bottom'] : ['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info">
+    <SafeAreaView edges={twoPane ? ['right', 'bottom'] : ['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID="chat-info">
       <PushHeader
         title={t('info.title')}
         onBack={onClose}
@@ -224,12 +227,12 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]} stickyHeaderIndices={[1]}>
         <View style={styles.width}>
           <View style={styles.hero}>
-            <Avatar name={name} seed={conversation?.partnerId ?? channelId} size={104} partnerId={direct ? conversation?.partnerId : undefined} photo={direct ? undefined : (conversation?.photo ?? null)} icon={kind === 'channel' ? 'hash' : kind === 'thread' ? 'thread' : kind === 'group' ? 'people' : undefined} />
-            <Text variant="title" style={styles.center} accessibilityRole="header" testID="chat-info-name">
+            <Avatar name={name} seed={conversation?.partnerId ?? channelId} size={72} partnerId={direct ? conversation?.partnerId : undefined} photo={direct ? undefined : (conversation?.photo ?? null)} icon={kind === 'channel' ? 'hash' : kind === 'thread' ? 'thread' : kind === 'group' ? 'people' : undefined} />
+            <Text variant="hero" style={styles.center} accessibilityRole="header" testID="chat-info-name">
               {name}
             </Text>
             {info ? (
-              <Text variant="callout" tone="inkSoft" style={styles.center} testID="chat-info-meta">
+              <Text variant="footnote" tone="inkSoft" style={styles.center} testID="chat-info-meta">
                 {meta}
               </Text>
             ) : loading ? (
@@ -259,38 +262,24 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
           <View style={[styles.quick, largeText && styles.quickLarge]} testID="chat-info-quick">
             {quick.map((action) => (
               <Pressable key={action.key} accessibilityRole="button" accessibilityLabel={action.label} onPress={action.onPress} style={[styles.quickItem, largeText && styles.quickItemLarge]} testID={'chat-info-' + action.key}>
-                <View style={[styles.quickIcon, { backgroundColor: colors.surface2 }]}>
-                  <Icon name={action.icon} color={colors.ink} />
+                <View style={[styles.quickIcon, { backgroundColor: colors.select }]} testID={'chat-info-' + action.key + '-tile'}>
+                  <Icon name={action.icon} size={22} color={colors.selectInk} />
                 </View>
-                <Text variant="footnote" numberOfLines={largeText ? 3 : 2} style={styles.center}>
+                <Text variant="footnote" tone="inkSoft" numberOfLines={largeText ? 3 : 2} style={styles.center}>
                   {action.label}
                 </Text>
               </Pressable>
             ))}
           </View>
         </View>
-        <View>
-          <ScrollView
-            horizontal
-            scrollEnabled={largeText}
-            showsHorizontalScrollIndicator={false}
-            style={[styles.tabs, { backgroundColor: colors.surface, borderBottomColor: colors.line, borderTopColor: colors.canvas }]}
-            contentContainerStyle={styles.tabsFill}
-            accessibilityRole="tablist"
-            testID="chat-info-tabs">
-            {tabList.map((item) => (
-              <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)} style={largeText ? styles.tabLarge : styles.tab} testID={'chat-info-tab-' + item}>
-                <Text variant="headline" tone={tab === item ? 'primary' : 'inkSoft'} numberOfLines={1}>
-                  {t(`info.${item}`)}
-                </Text>
-                {tab === item ? <View style={[styles.tabLine, { backgroundColor: colors.primary }]} /> : null}
-              </Pressable>
-            ))}
-          </ScrollView>
+        <View style={[styles.tabs, !largeText && styles.tabsPad, { backgroundColor: colors.canvas }]} testID="chat-info-tabs">
+          <Segmented options={tabList.map((item) => ({ value: item, label: t(`info.${item}`) }))} value={tab} onChange={setTab} inset={largeText ? space.lg : undefined} testID="chat-info-tab" />
         </View>
         <View style={styles.width}>
           {failure && !info ? (
-            <Problem text={failureText(t, failure)} onRetry={() => void load()} retry={t('info.retry')} />
+            <View style={styles.tabBody}>
+              <Problem text={failureText(t, failure)} onRetry={() => void load()} retry={t('info.retry')} />
+            </View>
           ) : !info ? (
             <Skeleton />
           ) : tab === 'media' ? (
@@ -397,7 +386,7 @@ function Problem({ text, retry, onRetry }: { text: string; retry: string; onRetr
 function Skeleton() {
   const { colors } = useTheme();
   return (
-    <View testID="chat-info-loading" accessibilityLabel="" importantForAccessibility="no-hide-descendants">
+    <View testID="chat-info-loading" accessibilityLabel="" importantForAccessibility="no-hide-descendants" style={styles.tabBody}>
       {[0, 1, 2, 3, 4].map((row) => (
         <View key={row} style={styles.row}>
           <View style={[styles.boneAvatar, { backgroundColor: colors.surface2 }]} />
@@ -510,12 +499,13 @@ function MembersTab({
   };
 
   const left = total - members.length;
+  const adding = team && !!can?.addMembers && !term && !picking;
   return (
-    <View testID="chat-info-members">
+    <View testID="chat-info-members" style={[styles.tabBody, styles.tight]}>
       <Text variant="callout" tone="inkSoft" style={styles.count}>
         {t('info.memberCount', { count: total || info.memberCount })}
       </Text>
-      {info.memberCount > 10 || term ? <SearchField label={t('info.searchMembers')} value={search} onChangeText={setSearch} style={styles.search} returnKeyType="search" testID="chat-info-search" /> : null}
+      {info.memberCount > 10 || term ? <SearchField label={t('info.searchMembers')} value={search} onChangeText={setSearch} returnKeyType="search" testID="chat-info-search" /> : null}
       {picking ? (
         <View style={[styles.band, { backgroundColor: colors.warnBand }]} accessibilityRole="alert" testID="chat-info-picking">
           <Text variant="callout" tone="warnInk" style={styles.flex}>
@@ -524,69 +514,62 @@ function MembersTab({
           <Button label={t('info.stay')} kind="plain" onPress={onStopPicking} testID="chat-info-stay" />
         </View>
       ) : null}
-      {team && can?.addMembers && !term && !picking ? (
-        <Pressable accessibilityRole="button" onPress={() => setInviting(true)} style={styles.row} testID="chat-info-add">
-          <View style={[styles.rowIcon, { backgroundColor: colors.primary }]}>
-            <Icon name="add" color={colors.onPrimary} />
-          </View>
-          <Text variant="body" style={styles.flex}>
-            {t('info.addMembers')}
-          </Text>
-        </Pressable>
-      ) : null}
       {failure ? <Problem text={failureText(t, failure)} retry={t('info.retry')} onRetry={() => more(0)} /> : null}
       {ready && !members.length && !failure ? (
         <Text variant="callout" tone="inkSoft" style={styles.count}>
           {t('info.noMatch', { search: term })}
         </Text>
       ) : null}
-      {members.map((member) => {
-        const actions = can ? memberActions(member, can) : [];
-        const tappable = picking ? !member.isSelf && !member.isAgent && member.role !== null : actions.length > 0 || (!member.isSelf && !member.isAgent);
-        const label = [member.name, member.role === 'owner' || member.role === 'admin' ? t(`members.role.${member.role}`) : '', member.isAgent ? t('info.coworker') : '', member.isSelf ? t('info.you') : ''].filter(Boolean).join(', ');
-        const content = (
-          <>
-            <Avatar name={member.name} seed={member.partnerId} size={40} partnerId={member.partnerId} />
-            <View style={styles.flex}>
-              <Text variant="body">{member.name}</Text>
-              {member.isAgent || member.isSelf ? (
-                <Text variant="footnote" tone="inkSoft">
-                  {member.isAgent ? t('info.coworker') : t('info.you')}
-                </Text>
-              ) : null}
-            </View>
-            {member.role === 'owner' ? (
-              <View style={[styles.badge, { backgroundColor: colors.select }]} testID={'chat-info-badge-' + member.partnerId}>
-                <Text variant="label" tone="selectInk">
-                  {t('members.role.owner')}
-                </Text>
+      {adding || members.length ? (
+        <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="chat-info-member-list">
+          {adding ? (
+            <Pressable accessibilityRole="button" onPress={() => setInviting(true)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]} testID="chat-info-add">
+              <RowIcon name="add" />
+              <Text variant="row" style={styles.flex}>
+                {t('info.addMembers')}
+              </Text>
+            </Pressable>
+          ) : null}
+          {members.map((member, index) => {
+            const actions = can ? memberActions(member, can) : [];
+            const tappable = picking ? !member.isSelf && !member.isAgent && member.role !== null : actions.length > 0 || (!member.isSelf && !member.isAgent);
+            const label = [member.name, member.role === 'owner' || member.role === 'admin' ? t(`members.role.${member.role}`) : '', member.isAgent ? t('info.coworker') : '', member.isSelf ? t('info.you') : ''].filter(Boolean).join(', ');
+            const content = (
+              <>
+                <Avatar name={member.name} seed={member.partnerId} size={40} partnerId={member.partnerId} />
+                <View style={styles.flex}>
+                  <Text variant="row">{member.name}</Text>
+                  {member.isAgent || member.isSelf ? (
+                    <Text variant="footnote" tone="inkSoft">
+                      {member.isAgent ? t('info.coworker') : t('info.you')}
+                    </Text>
+                  ) : null}
+                </View>
+                {member.role === 'owner' || member.role === 'admin' ? (
+                  <View testID={'chat-info-badge-' + member.partnerId}>
+                    <Chip label={t(`members.role.${member.role}`)} tone={member.role === 'owner' ? 'select' : 'neutral'} />
+                  </View>
+                ) : null}
+              </>
+            );
+            const testID = `chat-info-member-${member.partnerId}`;
+            return (
+              <View key={member.memberId}>
+                {index || adding ? <Divider inset={tileInset} /> : null}
+                {tappable ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => void act(member)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]} testID={testID}>
+                    {content}
+                  </Pressable>
+                ) : (
+                  <View accessible accessibilityLabel={label} style={styles.row} testID={testID}>
+                    {content}
+                  </View>
+                )}
               </View>
-            ) : member.role === 'admin' ? (
-              <View style={[styles.badge, { borderColor: colors.lineStrong, borderWidth: stroke.thin }]} testID={'chat-info-badge-' + member.partnerId}>
-                <Text variant="label" tone="inkSoft">
-                  {t('members.role.admin')}
-                </Text>
-              </View>
-            ) : null}
-          </>
-        );
-        const testID = `chat-info-member-${member.partnerId}`;
-        return tappable ? (
-          <Pressable
-            key={member.memberId}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            onPress={() => void act(member)}
-            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
-            testID={testID}>
-            {content}
-          </Pressable>
-        ) : (
-          <View key={member.memberId} accessible accessibilityLabel={label} style={styles.row} testID={testID}>
-            {content}
-          </View>
-        );
-      })}
+            );
+          })}
+        </View>
+      ) : null}
       {busy ? <ActivityIndicator color={colors.primary} style={styles.pad} /> : left > 0 ? (
         <Pressable accessibilityRole="button" onPress={() => more(members.length)} style={styles.more} testID="chat-info-more">
           <Text variant="headline" tone="link">
@@ -601,7 +584,6 @@ function MembersTab({
 
 function SettingsTab({ info, direct, canEdit, muted, time, coworker, onEdit, onHistory, onNotify, onProfile, onLeave }: { info: ChatInfo; direct: boolean; canEdit: boolean; muted: boolean; time: (at: number | null) => string; coworker: ReactNode; onEdit: () => void; onHistory: () => void; onNotify: () => void; onProfile?: () => void; onLeave?: () => void }) {
   const { t } = useTranslation('chat');
-  const { colors } = useTheme();
   const said = info.instructions;
   const by =
     said.via === 'coworker'
@@ -612,73 +594,86 @@ function SettingsTab({ info, direct, canEdit, muted, time, coworker, onEdit, onH
         ? t('info.restoredBy', { name: said.updatedBy ?? '', date: time(said.updatedOn) })
         : t('info.changedBy', { name: said.updatedBy ?? '', date: time(said.updatedOn) });
   return (
-    <View testID="chat-info-settings">
-      <Text variant="headline" tone="primary" accessibilityRole="header" style={styles.section}>
-        {t('info.instructions')}
-      </Text>
-      <View style={[styles.box, { backgroundColor: colors.surface2 }]} testID="chat-info-instructions">
-        {said.text ? (
-          <>
-            <Text variant="callout" numberOfLines={6}>
-              {said.text}
-            </Text>
-            <Text variant="footnote" tone="inkSoft">
-              {by}
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text variant="headline">{t('info.noInstructions')}</Text>
-            <Text variant="callout" tone="inkSoft">
-              {t('info.noInstructionsBody')}
-            </Text>
-          </>
-        )}
-        <View style={styles.buttons}>
-          {canEdit ? <Button label={said.text ? t('info.edit') : t('info.write')} kind={said.text ? 'secondary' : 'primary'} onPress={onEdit} testID="chat-info-instructions-edit" /> : null}
-          {said.revisionId !== null || said.text ? <Button label={t('info.history')} kind="plain" onPress={onHistory} testID="chat-info-history" /> : null}
-        </View>
+    <View testID="chat-info-settings" style={styles.tabBody}>
+      <View style={styles.group}>
+        <Heading text={t('info.instructions')} />
+        <Card testID="chat-info-instructions">
+          {said.text ? (
+            <>
+              <Text variant="callout" numberOfLines={6}>
+                {said.text}
+              </Text>
+              <Text variant="footnote" tone="inkSoft">
+                {by}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text variant="row">{t('info.noInstructions')}</Text>
+              <Text variant="callout" tone="inkSoft">
+                {t('info.noInstructionsBody')}
+              </Text>
+            </>
+          )}
+          <View style={styles.buttons}>
+            {canEdit ? <Button label={said.text ? t('info.edit') : t('info.write')} kind={said.text ? 'secondary' : 'primary'} onPress={onEdit} testID="chat-info-instructions-edit" /> : null}
+            {said.revisionId !== null || said.text ? <Button label={t('info.history')} kind="plain" onPress={onHistory} testID="chat-info-history" /> : null}
+          </View>
+        </Card>
+        <Text variant="footnote" tone="inkSoft" style={styles.note}>
+          {direct ? t('info.whoDirect') : t('info.whoGroup')}
+        </Text>
       </View>
-      <Text variant="footnote" tone="inkSoft" style={styles.note}>
-        {direct ? t('info.whoDirect') : t('info.whoGroup')}
-      </Text>
       {coworker}
-      <Text variant="headline" tone="primary" accessibilityRole="header" style={styles.section}>
-        {t('info.conversation')}
-      </Text>
-      <SettingRow icon={muted ? 'bellOff' : 'bell'} title={t('info.notifications')} detail={muted ? t('info.mutedNow') : t('info.everyMessage')} onPress={onNotify} testID="chat-info-notifications" />
-      {info.starred !== null ? <SettingRow icon="star" title={t('info.starred')} detail={info.starred ? t('info.starredCount', { count: info.starred }) : t('info.starredNone')} testID="chat-info-starred" /> : null}
-      {direct && info.commonGroups !== null ? <SettingRow icon="people" title={t('info.commonGroups')} detail={info.commonGroups ? t('info.commonCount', { count: info.commonGroups }) : t('info.commonNone')} testID="chat-info-common" /> : null}
-      {onProfile ? <SettingRow icon="contact" title={t('info.profile')} onPress={onProfile} testID="chat-info-profile" /> : null}
-      {!direct && info.createdBy ? <SettingRow icon="clock" title={t('info.createdBy', { name: info.createdBy })} detail={time(info.createdOn)} testID="chat-info-created" /> : null}
+      <Section title={t('info.conversation')}>
+        <Rows>
+          <SettingRow icon={muted ? 'bellOff' : 'bell'} title={t('info.notifications')} detail={muted ? t('info.mutedNow') : t('info.everyMessage')} onPress={onNotify} testID="chat-info-notifications" />
+          {info.starred !== null ? <SettingRow icon="star" title={t('info.starred')} detail={info.starred ? t('info.starredCount', { count: info.starred }) : t('info.starredNone')} testID="chat-info-starred" /> : null}
+          {direct && info.commonGroups !== null ? <SettingRow icon="people" title={t('info.commonGroups')} detail={info.commonGroups ? t('info.commonCount', { count: info.commonGroups }) : t('info.commonNone')} testID="chat-info-common" /> : null}
+          {onProfile ? <SettingRow icon="contact" title={t('info.profile')} onPress={onProfile} testID="chat-info-profile" /> : null}
+          {!direct && info.createdBy ? <SettingRow icon="clock" title={t('info.createdBy', { name: info.createdBy })} detail={time(info.createdOn)} testID="chat-info-created" /> : null}
+        </Rows>
+      </Section>
       {onLeave ? (
-        <View style={[styles.leave, { borderTopColor: colors.canvas }]}>
+        <Section>
           <SettingRow icon="leave" title={t(info.kind === 'thread' ? 'info.leaveThread' : info.kind === 'channel' ? 'info.leaveChannel' : 'info.leaveGroup')} danger onPress={onLeave} testID="chat-info-leave" />
-        </View>
+        </Section>
       ) : null}
     </View>
+  );
+}
+
+const tileInset = space.md + 40 + space.md;
+
+function Rows({ children }: { children: ReactNode }) {
+  return Children.toArray(children).map((child, index) => (
+    <View key={index}>
+      {index ? <Divider inset={tileInset} /> : null}
+      {child}
+    </View>
+  ));
+}
+
+function Heading({ text }: { text: string }) {
+  return (
+    <Text variant="headline" accessibilityRole="header" style={styles.heading}>
+      {text}
+    </Text>
   );
 }
 
 function SettingRow({ icon, title, detail, onPress, danger, testID }: { icon: IconName; title: string; detail?: string; onPress?: () => void; danger?: boolean; testID: string }) {
   const { colors } = useTheme();
   return (
-    <Pressable accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]} testID={testID}>
-      <View style={styles.rowIcon}>
-        <Icon name={icon} color={danger ? colors.dangerInk : colors.inkSoft} />
-      </View>
-      <View style={styles.flex}>
-        <Text variant="body" tone={danger ? 'dangerInk' : 'ink'}>
-          {title}
-        </Text>
-        {detail ? (
-          <Text variant="footnote" tone="inkSoft">
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-      {onPress && !danger ? <Icon name="forward" size={20} color={colors.inkFaint} /> : null}
-    </Pressable>
+    <Row
+      leading={<RowIcon name={icon} tone={danger ? 'danger' : 'neutral'} />}
+      title={title}
+      detail={detail}
+      tone={danger ? 'dangerInk' : 'ink'}
+      onPress={onPress}
+      trailing={onPress && !danger ? <Icon name="forward" size={20} color={colors.inkFaint} /> : undefined}
+      testID={testID}
+    />
   );
 }
 
@@ -793,10 +788,8 @@ function CoworkerSection({
   };
 
   return (
-    <View testID="chat-info-coworker">
-      <Text variant="headline" tone="primary" accessibilityRole="header" style={styles.section}>
-        {t('info.cw.title')}
-      </Text>
+    <View testID="chat-info-coworker" style={styles.group}>
+      <Heading text={t('info.cw.title')} />
       {follows || own ? (
         <View style={[styles.band, { backgroundColor: colors.select }]} testID="chat-info-cw-source">
           <Icon name="thread" size={20} color={colors.selectInk} />
@@ -823,10 +816,14 @@ function CoworkerSection({
           ) : null}
         </View>
       ) : null}
-      <SettingRow icon="contact" title={t('info.cw.name')} detail={settings.name.effective ?? t('info.coworker')} onPress={canEdit ? onName : undefined} testID="chat-info-cw-name" />
-      <SettingRow icon="chat" title={t('info.cw.modeRow')} detail={t(`info.cw.mode.${mode}`)} onPress={canEdit ? () => void pickMode() : undefined} testID="chat-info-cw-mode" />
-      {direct ? null : <SettingRow icon="people" title={t('info.cw.callersRow')} detail={t(`info.cw.callers.${callers}`)} onPress={canEdit ? () => void pickCallers() : undefined} testID="chat-info-cw-callers" />}
-      <SettingRow icon={mute.active ? 'bellOff' : 'bell'} title={t('info.cw.muteRow')} detail={muteText} onPress={canEdit ? () => void pickMute() : undefined} testID="chat-info-cw-mute" />
+      <Section>
+        <Rows>
+          <SettingRow icon="contact" title={t('info.cw.name')} detail={settings.name.effective ?? t('info.coworker')} onPress={canEdit ? onName : undefined} testID="chat-info-cw-name" />
+          <SettingRow icon="chat" title={t('info.cw.modeRow')} detail={t(`info.cw.mode.${mode}`)} onPress={canEdit ? () => void pickMode() : undefined} testID="chat-info-cw-mode" />
+          {direct ? null : <SettingRow icon="people" title={t('info.cw.callersRow')} detail={t(`info.cw.callers.${callers}`)} onPress={canEdit ? () => void pickCallers() : undefined} testID="chat-info-cw-callers" />}
+          <SettingRow icon={mute.active ? 'bellOff' : 'bell'} title={t('info.cw.muteRow')} detail={muteText} onPress={canEdit ? () => void pickMute() : undefined} testID="chat-info-cw-mute" />
+        </Rows>
+      </Section>
       <Text variant="footnote" tone="inkSoft" style={styles.note}>
         {by}
       </Text>
@@ -835,7 +832,7 @@ function CoworkerSection({
           {direct ? t('info.whoDirect') : t('info.cw.who')}
         </Text>
       )}
-      <View style={[styles.buttons, styles.cwButtons]}>
+      <View style={styles.buttons}>
         <Button label={t('info.history')} kind="plain" onPress={onHistory} testID="chat-info-cw-history" />
         {canEdit && !follows && settings.changedBy ? <Button label={t('info.cw.reset')} kind="plain" onPress={onReset} testID="chat-info-cw-reset" /> : null}
       </View>
@@ -861,14 +858,13 @@ function NameEditor({ channelId, settings, onClose, onSaved }: { channelId: numb
   };
   const problem = tooLong ? t('info.cw.nameTooLong', { max: settings.nameLimit }) : error;
   return (
-    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-name-editor">
-      <View style={[styles.editorBar, { borderBottomColor: colors.line }]}>
-        <IconButton icon="close" label={t('act.cancel')} onPress={onClose} testID="chat-info-name-close" />
-        <Text variant="headline" style={styles.flex} accessibilityRole="header">
-          {t('info.cw.name')}
-        </Text>
-        <Button label={t('info.save')} busy={busy} disabled={tooLong || draft.trim() === (settings.name.value ?? '')} onPress={() => void save()} style={styles.saveButton} testID="chat-info-name-save" />
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID="chat-info-name-editor">
+      <PushHeader
+        title={t('info.cw.name')}
+        onBack={onClose}
+        actions={<Button label={t('info.save')} busy={busy} disabled={tooLong || draft.trim() === (settings.name.value ?? '')} onPress={() => void save()} style={styles.saveButton} testID="chat-info-name-save" />}
+        testID="chat-info-name-bar"
+      />
       <View style={[styles.width, styles.editor]}>
         <TextInput
           value={draft}
@@ -879,7 +875,7 @@ function NameEditor({ channelId, settings, onClose, onSaved }: { channelId: numb
           accessibilityLabel={t('info.cw.name')}
           selectionColor={colors.focus}
           onSubmitEditing={() => void save()}
-          style={[typography.body, styles.nameInput, { color: colors.ink, borderColor: problem ? colors.dangerInk : colors.focus }]}
+          style={[typography.body, styles.nameInput, { color: colors.ink, backgroundColor: colors.surface, borderColor: problem ? colors.dangerInk : colors.line }]}
           testID="chat-info-name-input"
         />
         <Text variant="footnote" tone={problem ? 'dangerInk' : 'inkSoft'} accessibilityRole={problem ? 'alert' : undefined} accessibilityLiveRegion="polite" testID="chat-info-name-hint">
@@ -914,14 +910,13 @@ function InstructionsEditor({ channelId, chatName, info, onClose, onSaved }: { c
     else setError(failureText(t, done));
   };
   return (
-    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-editor">
-      <View style={[styles.editorBar, { borderBottomColor: colors.line }]}>
-        <IconButton icon="close" label={t('act.cancel')} onPress={() => void close()} testID="chat-info-editor-close" />
-        <Text variant="headline" style={styles.flex} accessibilityRole="header">
-          {t('info.instructions')}
-        </Text>
-        <Button label={t('info.save')} busy={busy} disabled={tooLong || same} onPress={() => void save()} style={styles.saveButton} testID="chat-info-editor-save" />
-      </View>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID="chat-info-editor">
+      <PushHeader
+        title={t('info.instructions')}
+        onBack={() => void close()}
+        actions={<Button label={t('info.save')} busy={busy} disabled={tooLong || same} onPress={() => void save()} style={styles.saveButton} testID="chat-info-editor-save" />}
+        testID="chat-info-editor-bar"
+      />
       <ScrollView contentContainerStyle={[styles.width, styles.editor]} keyboardShouldPersistTaps="handled">
         <Text variant="callout" tone="inkSoft">
           {t('info.editorHint', { name: chatName })}
@@ -934,7 +929,7 @@ function InstructionsEditor({ channelId, chatName, info, onClose, onSaved }: { c
           textAlignVertical="top"
           accessibilityLabel={t('info.instructions')}
           selectionColor={colors.focus}
-          style={[typography.body, styles.input, { color: colors.ink, borderColor: tooLong ? colors.dangerInk : colors.focus }]}
+          style={[typography.body, styles.input, { color: colors.ink, backgroundColor: colors.surface, borderColor: tooLong ? colors.dangerInk : colors.line }]}
           testID="chat-info-editor-input"
         />
         <Text variant="footnote" tone={tooLong ? 'dangerInk' : 'inkSoft'} accessibilityLiveRegion="polite" testID="chat-info-editor-count">
@@ -994,17 +989,21 @@ function HistoryPanel({ channelId, info, setting, canRestore, time, onClose, onR
   const isCurrent = (revision: Revision) =>
     revision.setting === 'instructions' && setting === 'instructions' ? revision.id === current : items.find((item) => item.setting === revision.setting) === revision;
   return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.surface }]} testID="chat-info-history-panel">
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID="chat-info-history-panel">
       <PushHeader title={setting === 'instructions' ? t('info.historyTitle') : t('info.cw.historyTitle')} onBack={onClose} />
-      <ScrollView contentContainerStyle={styles.width}>
+      <ScrollView contentContainerStyle={[styles.width, styles.tabBody]}>
         {failure ? <Problem text={failureText(t, failure)} retry={t('info.retry')} onRetry={() => { setBusy(true); void load(0); }} /> : null}
-        {items.map((revision) => {
+        {items.length ? (
+        <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="chat-info-revisions">
+        {items.map((revision, index) => {
           const now = isCurrent(revision);
           return (
-            <View key={revision.id} style={styles.revision} testID={'chat-info-revision-' + revision.id}>
+            <View key={revision.id}>
+            {index ? <Divider inset={space.md + 10 + space.md} /> : null}
+            <View style={styles.revision} testID={'chat-info-revision-' + revision.id}>
               <View style={[styles.dot, now ? { backgroundColor: colors.primary } : { borderColor: colors.edge, borderWidth: 2 }]} />
               <View style={styles.flex}>
-                <Text variant="headline">{who(revision)}</Text>
+                <Text variant="row">{who(revision)}</Text>
                 <Text variant="footnote" tone="inkSoft">
                   {time(revision.date)}
                 </Text>
@@ -1014,18 +1013,19 @@ function HistoryPanel({ channelId, info, setting, canRestore, time, onClose, onR
                     : t('info.cw.change', { setting: t(`info.cw.setting.${settingKey(revision.setting)}`), before: settingText(revision.setting, revision.previous), after: settingText(revision.setting, revision.text) })}
                 </Text>
                 {now ? (
-                  <View style={[styles.badge, styles.badgeStart, { backgroundColor: colors.select }]}>
-                    <Text variant="label" tone="selectInk">
-                      {t('info.current')}
-                    </Text>
+                  <View style={styles.badgeStart}>
+                    <Chip label={t('info.current')} tone="select" />
                   </View>
                 ) : canRestore ? (
                   <Button label={t('info.restore')} kind="secondary" onPress={() => void restore(revision)} style={styles.badgeStart} testID={'chat-info-restore-' + revision.id} />
                 ) : null}
               </View>
             </View>
+          </View>
           );
         })}
+        </View>
+        ) : null}
         {busy ? <ActivityIndicator color={colors.primary} style={styles.pad} /> : items.length < total ? <Button label={t('info.older')} kind="plain" onPress={() => { setBusy(true); void load(items.length); }} /> : null}
       </ScrollView>
     </SafeAreaView>
@@ -1043,39 +1043,33 @@ const styles = StyleSheet.create({
   quickItem: { flex: 1, maxWidth: 88, alignItems: 'center', gap: space.xs, minHeight: touchTarget },
   quickLarge: { flexWrap: 'wrap', rowGap: space.lg },
   quickItemLarge: { flexBasis: '45%', maxWidth: undefined },
-  quickIcon: { width: 64, height: 48, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
-  tabs: { borderBottomWidth: stroke.hairline, borderTopWidth: space.sm, paddingHorizontal: space.sm },
-  tabsFill: { flexGrow: 1 },
-  tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  tabLarge: { flexGrow: 1, minHeight: 48, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center' },
-  tabLine: { position: 'absolute', bottom: 0, left: '22%', right: '22%', height: 3, borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
-  count: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xs },
-  search: { marginHorizontal: space.lg, marginVertical: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },
-  rowIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  badge: { borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs / 2 },
+  quickIcon: { width: 48, height: 48, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  tabs: { paddingVertical: space.sm },
+  tabsPad: { paddingHorizontal: space.lg },
+  tabBody: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.xl },
+  group: { gap: space.sm },
+  heading: { paddingHorizontal: 2 },
+  list: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
+  count: { paddingHorizontal: 2 },
+  tight: { gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, padding: space.md },
   badgeStart: { alignSelf: 'flex-start', marginTop: space.sm },
   more: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   pad: { padding: space.lg },
   bone: { height: 14, borderRadius: radius.sm },
   boneMeta: { width: 120, marginTop: space.xs },
   boneAvatar: { width: 40, height: 40, borderRadius: radius.pill },
-  problem: { margin: space.lg, padding: space.lg, borderRadius: radius.card, gap: space.md },
-  section: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.sm },
-  box: { marginHorizontal: space.lg, padding: space.lg, borderRadius: radius.card, gap: space.sm },
+  problem: { padding: space.lg, borderRadius: radius.card, gap: space.md },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs },
-  note: { paddingHorizontal: space.xl, paddingTop: space.sm },
-  leave: { borderTopWidth: space.sm, marginTop: space.sm },
+  note: { paddingHorizontal: 2 },
   toast: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, borderRadius: radius.md, paddingVertical: space.sm, paddingLeft: space.lg, paddingRight: space.xs, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   toastAction: { minHeight: touchTarget, minWidth: touchTarget, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center' },
-  band: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: space.lg, marginTop: space.sm, paddingLeft: space.md, borderRadius: radius.md },
-  editorBar: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 56, paddingHorizontal: space.xs, borderBottomWidth: stroke.hairline },
+  band: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md, borderRadius: radius.card },
   saveButton: { marginRight: space.sm },
   editor: { padding: space.lg, gap: space.sm },
-  input: { minHeight: 240, borderWidth: 2, borderRadius: radius.field, padding: space.lg },
-  revision: { flexDirection: 'row', gap: space.lg, padding: space.lg },
+  input: { minHeight: 240, borderWidth: stroke.thin, borderRadius: radius.field, padding: space.lg },
+  revision: { flexDirection: 'row', gap: space.md, padding: space.md },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: space.sm },
   revisionText: { marginTop: space.xs },
-  cwButtons: { paddingHorizontal: space.sm },
-  nameInput: { minHeight: 52, borderWidth: 2, borderRadius: radius.field, paddingHorizontal: space.lg },
+  nameInput: { minHeight: 52, borderWidth: stroke.thin, borderRadius: radius.field, paddingHorizontal: space.lg },
 });

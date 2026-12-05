@@ -51,7 +51,7 @@ export function CallTile({
         </View>
       )}
       {bare ? null : (
-        <View style={[styles.label, { backgroundColor: colors.stageScrim }]}>
+        <View style={[styles.label, { backgroundColor: colors.stageRaised }]}>
           <Text variant="footnote" numberOfLines={1} style={[styles.name, { color: colors.onStage }]}>
             {person.local ? t('you') : person.name}
           </Text>
