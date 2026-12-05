@@ -1,10 +1,10 @@
 {
   "metrics": {
     "android.apk_x86_64_bytes": {
-      "value": 56207225,
+      "value": 69825074,
       "maxIncrease": 0.15,
       "unit": "bytes",
-      "source": "run 44824949991, SHA e866df1 (exact bytes from the perf artifact); F2 Calls (ZHA-7240): @livekit/react-native-webrtc 150.2.0 native libraries, livekit-client loaded eagerly by the call screen, the local Android call module and the call screens; was 55396270 at 6cab11b"
+      "source": "run 47574362817, SHA d71d0fd (exact bytes from the perf artifact): expo-camera 58.0.14 with its bundled ML Kit barcode model (libbarhopper_v3) for the Connect phone QR scanner (ZHA-9247), +7523688 bytes on main 2522d11 (62301386, run 47567406752); was 56207225 at e866df1, from run 44824949991; F2 Calls (ZHA-7240): @livekit/react-native-webrtc 150.2.0 native libraries, livekit-client loaded eagerly by the call screen, the local Android call module and the call screens; was 55396270 at 6cab11b"
     },
     "android.apk_universal_bytes": {
       "value": 159582781,
