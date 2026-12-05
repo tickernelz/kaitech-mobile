@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import type { BotAction } from '../src/features/chat/kaibot';
 
 const mockBotActions = jest.fn();
@@ -134,6 +135,17 @@ describe('KaiBot card', () => {
     expect(screen.queryByTestId('kaibot-note-9')).toBeNull();
     await fireEvent.press(screen.getByTestId('kaibot-open-9'));
     expect(onOpen).toHaveBeenCalledWith({ model: 'project.task', id: 4 });
+  });
+
+  it('draws the KaiBot · Konfirmasi card: 15/21 title, 44 dp buttons and the note 10 dp below with the shield on top', async () => {
+    mockBotActions.mockResolvedValue({ ok: true, value: new Map([[5, card()]]) });
+    await render(<Probe messageId={5} />);
+    await waitFor(() => expect(screen.getByTestId('kaibot-card-9')).toBeTruthy());
+    expect(StyleSheet.flatten(screen.getByTestId('kaibot-title-9').props.style)).toMatchObject({ fontSize: 15, lineHeight: 21 });
+    expect(StyleSheet.flatten(screen.getByTestId('kaibot-confirm-9').props.style)).toMatchObject({ minHeight: 42 });
+    expect(StyleSheet.flatten(screen.getByTestId('kaibot-cancel-9').props.style)).toMatchObject({ minHeight: 42 });
+    expect(StyleSheet.flatten(screen.getByTestId('kaibot-note-9').props.style)).toMatchObject({ alignItems: 'flex-start', gap: 10, paddingVertical: 10, paddingHorizontal: 12 });
+    expect(StyleSheet.flatten(screen.getByTestId('kaibot-card-9').parent?.props.style)).toMatchObject({ gap: 10 });
   });
 
   it('cancels, and shows the refusal in its own words when a decision fails', async () => {

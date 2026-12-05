@@ -77,13 +77,13 @@ export const KaiBotCard = memo(function KaiBotCard({
       <View style={styles.column}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={`kaibot-card-${card.id}`}>
           <View style={styles.head}>
-            <Icon name="task" size={16} color={colors.inkSoft} />
-            <Text variant="callout" style={[styles.flex, styles.strong]}>
+            <Icon name="task" size={18} color={colors.inkSoft} />
+            <Text variant="button" style={styles.flex}>
               {t('kaibot.newTask')}
             </Text>
             <Chip label={t(`kaibot.state.${card.state}`)} tone={tones[card.state]} />
           </View>
-          <Text variant="headline">{card.title}</Text>
+          <Text variant="row" testID={`kaibot-title-${card.id}`}>{card.title}</Text>
           {card.lines.map((line, index) => (
             <Text key={String(index)} variant="footnote" tone="inkSoft">
               {line}
@@ -96,8 +96,8 @@ export const KaiBotCard = memo(function KaiBotCard({
           ) : null}
           {open ? (
             <View style={styles.row}>
-              <Button label={t('kaibot.confirm')} busy={busy === 'confirm'} disabled={busy !== null} onPress={() => void decide(true)} style={styles.flex} testID={`kaibot-confirm-${card.id}`} />
-              <Button label={t('kaibot.cancel')} kind="outline" busy={busy === 'cancel'} disabled={busy !== null} onPress={() => void decide(false)} testID={`kaibot-cancel-${card.id}`} />
+              <Button label={t('kaibot.confirm')} height={44} busy={busy === 'confirm'} disabled={busy !== null} onPress={() => void decide(true)} style={styles.flex} testID={`kaibot-confirm-${card.id}`} />
+              <Button label={t('kaibot.cancel')} kind="outline" height={44} busy={busy === 'cancel'} disabled={busy !== null} onPress={() => void decide(false)} testID={`kaibot-cancel-${card.id}`} />
             </View>
           ) : null}
           {card.state === 'done' && card.record ? (
@@ -119,10 +119,9 @@ export const KaiBotCard = memo(function KaiBotCard({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  strong: { fontWeight: '600' },
-  column: { flex: 1, gap: space.md },
+  column: { flex: 1, gap: space.x10 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.sm },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.x6 },
   row: { flexDirection: 'row', gap: space.sm },
-  note: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.card, paddingVertical: space.md, paddingHorizontal: space.md },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: space.x10, borderRadius: radius.card, paddingVertical: space.x10, paddingHorizontal: space.md },
 });
