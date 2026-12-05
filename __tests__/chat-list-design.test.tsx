@@ -95,18 +95,21 @@ jest.mock('@shopify/flash-list', () => {
 require('../src/i18n');
 
 const mockPush = jest.fn();
+const mockOpenChat = jest.fn();
+const mockOpened = jest.fn();
+jest.mock('../src/features/chat/newConversation', () => ({ openChatWith: (id: number) => mockOpenChat(id) }));
 const { ConversationList } = require('../src/features/chat/ui/ConversationList') as typeof import('../src/features/chat/ui/ConversationList');
 const { noFeatures } = require('../src/features/chat/features') as typeof import('../src/features/chat/features');
 
 const metrics = { frame: { x: 0, y: 0, width: 411, height: 914 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
 const hidden = { includeHiddenElements: true };
-const gudang = { id: 5, name: 'Gudang Contoh', client: 'PT Contoh', state: 'active', state_label: 'Aktif', waiting: 2, last_activity_at: '2026-12-05 02:38:00' };
+const gudang = { id: 5, name: 'Sample Warehouse', client: 'Sample Client', state: 'active', state_label: 'Active', waiting: 2, last_activity_at: '2026-12-05 02:38:00' };
 
 function conversation(id: number, extra: Partial<Conversation> = {}): Conversation {
   return { id, type: 'group', name: `Room ${id}`, partnerId: null, photo: null, unread: 0, mutedUntil: null, activityAt: id, last: null, pinned: null, archived: null, ...extra };
 }
 
-function seed(conversations: Conversation[], on: string[] = ['chat_filters', 'agents']) {
+function seed(conversations: Conversation[], on: string[] = ['chat_filters', 'agents'], kaibotPartnerId: number | null = null) {
   mockState = {
     conversations,
     archived: [],
@@ -116,7 +119,7 @@ function seed(conversations: Conversation[], on: string[] = ['chat_filters', 'ag
     listError: null,
     online: true,
     pending: [],
-    features: { ...noFeatures, on, coworkerPartnerId: 90 },
+    features: { ...noFeatures, on, coworkerPartnerId: 90, kaibotPartnerId },
     starred: 0,
     accountId: 'u1_a',
     partnerId: 3,
@@ -126,7 +129,7 @@ function seed(conversations: Conversation[], on: string[] = ['chat_filters', 'ag
 async function show() {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <ConversationList selectedId={null} onOpen={() => undefined} onNew={() => undefined} archive={false} />
+      <ConversationList selectedId={null} onOpen={mockOpened} onNew={() => undefined} archive={false} />
     </SafeAreaProvider>,
   );
 }
@@ -137,6 +140,53 @@ beforeEach(() => {
   mockTeam = true;
   mockProgrammes = [gudang];
   mockPush.mockClear();
+  mockOpenChat.mockReset();
+  mockOpened.mockClear();
+});
+
+describe('KaiBot in the Chat list', () => {
+  const on = ['chat_filters', 'agents', 'kaibot'];
+
+  it('offers KaiBot until its chat exists, and opens that chat through lab0', async () => {
+    mockOpenChat.mockResolvedValue({ ok: true, value: 44 });
+    seed([conversation(1)], on, 77);
+    await show();
+    const row = screen.getByTestId('chat-kaibot-open');
+    expect(within(row).getByText('KaiBot')).toBeTruthy();
+    expect(within(row).getByTestId('k-mark', hidden)).toBeTruthy();
+    await fireEvent.press(row);
+    expect(mockOpenChat).toHaveBeenCalledWith(77);
+    expect(mockOpened).toHaveBeenCalledWith(44);
+  });
+
+  it('lists the existing KaiBot chat with the K mark instead of the offer', async () => {
+    seed([conversation(3, { type: 'chat', partnerId: 77, name: 'KaiBot', bot: 'kaibot', agent: true })], on, 77);
+    await show();
+    expect(screen.queryByTestId('chat-kaibot-open')).toBeNull();
+    expect(within(screen.getByTestId('row-3')).getByTestId('k-mark', hidden)).toBeTruthy();
+  });
+
+  it('shows no KaiBot while the server has it off, has no KaiBot partner, or for people outside the team', async () => {
+    seed([], ['chat_filters', 'agents'], 77);
+    await show();
+    expect(screen.queryByTestId('chat-kaibot-open')).toBeNull();
+    seed([], on, null);
+    await show();
+    expect(screen.queryByTestId('chat-kaibot-open')).toBeNull();
+    mockTeam = false;
+    seed([], on, 77);
+    await show();
+    expect(screen.queryByTestId('chat-kaibot-open')).toBeNull();
+  });
+
+  it('keeps the list in place and does not open anything when lab0 refuses the chat', async () => {
+    mockOpenChat.mockResolvedValue({ ok: false, code: 'network', detail: null });
+    seed([], on, 77);
+    await show();
+    await fireEvent.press(screen.getByTestId('chat-kaibot-open'));
+    expect(mockOpened).not.toHaveBeenCalled();
+    expect(screen.getByTestId('chat-kaibot-open')).toBeTruthy();
+  });
 });
 
 describe('Chat list filters', () => {
@@ -173,7 +223,7 @@ describe('Coworker in the Chat list', () => {
     seed([conversation(1)]);
     await show();
     const row = screen.getByTestId('chat-coworker-open');
-    expect(within(row).getByText('Coworker · Gudang Contoh')).toBeTruthy();
+    expect(within(row).getByText('Coworker · Sample Warehouse')).toBeTruthy();
     expect(within(row).getByText('Waiting for you: 2 decisions')).toBeTruthy();
     expect(within(row).getByTestId('k-mark', hidden)).toBeTruthy();
     await fireEvent.press(row);

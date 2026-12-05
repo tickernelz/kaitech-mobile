@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { useTheme } from '../../../theme';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { space, useTheme } from '../../../theme';
 import { KMark } from '../../../ui/KMark';
 import { Pressable } from '../../../ui/Pressable';
 import { Text } from '../../../ui/Text';
@@ -51,6 +51,35 @@ export const CoworkerRow = memo(function CoworkerRow({ programme, onPress }: { p
   );
 });
 
+export const KaiBotRow = memo(function KaiBotRow({ busy, onPress }: { busy: boolean; onPress: () => void }) {
+  const { t } = useTranslation('chat');
+  const { colors } = useTheme();
+  const name = t('kaibot.name');
+  const preview = t('kaibot.start');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${preview}`}
+      accessibilityState={{ busy }}
+      disabled={busy}
+      onPress={onPress}
+      testID="chat-kaibot-open"
+      style={({ pressed }) => [chatRow.row, { backgroundColor: pressed ? colors.surface2 : colors.canvas }]}>
+      <KMark size={rowAvatar} />
+      <View style={chatRow.body}>
+        <Text variant="headline" numberOfLines={1}>
+          {name}
+        </Text>
+        <Text variant="callout" tone="inkSoft" numberOfLines={1}>
+          {preview}
+        </Text>
+      </View>
+      {busy ? <ActivityIndicator color={colors.primary} style={styles.busy} /> : null}
+    </Pressable>
+  );
+});
+
 const styles = StyleSheet.create({
+  busy: { marginRight: space.lg },
   flex: { flex: 1 },
 });

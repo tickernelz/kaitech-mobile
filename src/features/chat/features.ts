@@ -8,6 +8,7 @@ export type ChatFeatures = {
   channelAdmin: boolean;
   agentPartnerIds: number[];
   coworkerPartnerId: number | null;
+  kaibotPartnerId: number | null;
   translateAuto: boolean;
   translateLanguage: string | null;
   urgentQuota: number | null;
@@ -23,6 +24,7 @@ export const noFeatures: ChatFeatures = {
   channelAdmin: false,
   agentPartnerIds: [],
   coworkerPartnerId: null,
+  kaibotPartnerId: null,
   translateAuto: false,
   translateLanguage: null,
   urgentQuota: null,
@@ -72,6 +74,7 @@ export function featuresFromSession(info: unknown): ChatFeatures {
     channelAdmin: globals.kaitech_chat_channel_admin === true,
     agentPartnerIds: Array.isArray(globals.kaitech_chat_agent_partner_ids) ? globals.kaitech_chat_agent_partner_ids.map(idOf).filter((item): item is number => item !== null) : [],
     coworkerPartnerId: idOf(globals.kaitech_chat_coworker_partner_id),
+    kaibotPartnerId: idOf(globals.kaitech_chat_kaibot_partner_id),
     translateAuto: globals.kaitech_chat_translate_auto === true,
     translateLanguage: typeof globals.kaitech_chat_translate_language === 'string' ? globals.kaitech_chat_translate_language : null,
     urgentQuota: numberOr(globals.kaitech_chat_urgent_quota),
@@ -93,6 +96,7 @@ export function featuresFromCache(value: unknown): ChatFeatures {
     channelAdmin: pick('channelAdmin', flag),
     agentPartnerIds: pick('agentPartnerIds', (item) => Array.isArray(item) && item.every((id) => typeof id === 'number')),
     coworkerPartnerId: pick('coworkerPartnerId', count),
+    kaibotPartnerId: pick('kaibotPartnerId', count),
     translateAuto: pick('translateAuto', flag),
     translateLanguage: pick('translateLanguage', (item) => item === null || typeof item === 'string'),
     urgentQuota: pick('urgentQuota', count),
