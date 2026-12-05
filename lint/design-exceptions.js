@@ -22,7 +22,6 @@ module.exports = {
     spacing: [4, 4],
   },
   'src/features/chat/ui/PollCard.tsx': {
-    'icon-size': [14],
     spacing: [30],
   },
   'src/features/chat/ui/RichText.tsx': {
@@ -50,21 +49,11 @@ module.exports = {
   'src/features/chat/ui/composer/panel/states.tsx': {
     spacing: [4, 4],
   },
-  'src/features/chat/ui/coworker/Tickets.tsx': {
-    'icon-size': [14],
-  },
-  'src/features/chat/ui/media/Tiles.tsx': {
-    'icon-size': [14],
-  },
   'src/features/discovery/KtBlockView.tsx': {
     'icon-size': [12],
     spacing: [4, 3],
   },
-  'src/features/discovery/kt/Artifact.tsx': {
-    'icon-size': [14],
-  },
   'src/features/discovery/kt/Catalog.tsx': {
-    'icon-size': [14],
     radius: [5],
     spacing: [1, 4],
   },
@@ -78,12 +67,6 @@ module.exports = {
   'src/features/discovery/kt/Linked.tsx': {
     'icon-size': [28, 12],
     spacing: [1],
-  },
-  'src/features/discovery/kt/Numbers.tsx': {
-    'icon-size': [14],
-  },
-  'src/features/discovery/kt/Saying.tsx': {
-    'icon-size': [14],
   },
   'src/features/discovery/kt/Table.tsx': {
     'icon-size': [12],

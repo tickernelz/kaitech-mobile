@@ -175,6 +175,7 @@
     "thread": {
       "title": "Coworker",
       "new": "Percakapan baru",
+      "who": "Coworker · {{time}}",
       "emptyTitle": "Tanya Coworker soal program ini",
       "emptyBody": "Jawaban disertai bukti dari catatan program.",
       "placeholder": "Tanya Coworker",

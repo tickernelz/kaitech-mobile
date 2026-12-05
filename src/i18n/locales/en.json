@@ -175,6 +175,7 @@
     "thread": {
       "title": "Coworker",
       "new": "New conversation",
+      "who": "Coworker · {{time}}",
       "emptyTitle": "Ask the Coworker about this programme",
       "emptyBody": "Answers cite the programme record.",
       "placeholder": "Ask the Coworker",
