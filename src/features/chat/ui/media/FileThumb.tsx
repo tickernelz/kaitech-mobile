@@ -97,7 +97,7 @@ export function LocalThumb({ uri, name, mimetype, size }: { uri: string; name: s
         testID="local-thumb-image"
       />
       {kind === 'video' && size !== 'chip' ? (
-        <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+        <View style={[styles.play, { backgroundColor: colors.stageRaised }]}>
           <Icon name="play" variant="fill" size={16} color={colors.onStage} />
         </View>
       ) : null}

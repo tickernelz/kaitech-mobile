@@ -47,7 +47,7 @@ export function FindingView({ id, programme }: { id: number; programme?: number 
           const at = parseServerDate(side.stated_at);
           return (
             <View key={side.id} style={[styles.side, { borderColor: colors.line }]} testID={`finding-side-${side.id}`}>
-              <View style={[styles.sideIcon, { backgroundColor: colors.surface2 }]}>
+              <View style={[styles.sideIcon, { backgroundColor: colors.select }]}>
                 <Icon name={sourceIcon(side.source_kind)} size={20} color={colors.selectInk} />
               </View>
               <View style={styles.fill}>

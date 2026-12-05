@@ -1771,12 +1771,15 @@
       "offline": "Offline"
     },
     "missing": "Orang ini tidak tersedia",
-    "message": "Kirim pesan",
     "jobTitle": "Jabatan",
     "company": "Perusahaan",
     "email": "Email",
     "phone": "Telepon",
-    "viewProfile": "Lihat profil di web"
+    "viewProfile": "Lihat profil di web",
+    "title": "Profil",
+    "more": "Lainnya",
+    "chat": "Chat",
+    "call": "Panggil"
   },
   "dialog": {
     "cancel": "Batal",
