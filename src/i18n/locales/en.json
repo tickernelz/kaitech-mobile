@@ -2287,6 +2287,7 @@
     "daysAgo_other": "{{count}} days ago · {{time}}",
     "dateAt": "{{date}} · {{time}}",
     "loadingMore": "Loading more…",
+    "moreFailed": "Couldn't load more. Pull down to try again.",
     "empty": {
       "waiting": "Nothing waiting",
       "mine": "You have no requests yet",

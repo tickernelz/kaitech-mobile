@@ -2287,6 +2287,7 @@
     "daysAgo_other": "{{count}} hari · {{time}}",
     "dateAt": "{{date}} · {{time}}",
     "loadingMore": "Memuat lagi…",
+    "moreFailed": "Gagal memuat lagi. Tarik ke bawah untuk mencoba lagi.",
     "empty": {
       "waiting": "Tidak ada yang menunggu",
       "mine": "Belum ada pengajuan Anda",

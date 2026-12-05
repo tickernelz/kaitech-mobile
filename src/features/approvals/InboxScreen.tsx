@@ -20,6 +20,7 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Refresh } from '../../ui/Refresh';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
+import { showNotice } from '../../ui/undo';
 import { boxes, readPage, type ApprovalItem, type Box } from './api';
 import { mergeItems, rowView, sectionsOf, whenOf, type ChipText, type When } from './format';
 import { useApprovalPage } from './useApprovals';
@@ -86,6 +87,7 @@ export function InboxScreen() {
       setMore({ key: listKey, items: mergeItems(extra?.items ?? [], answer.items), next: answer.next });
     } catch {
       setMore({ key: listKey, items: extra?.items ?? [], next });
+      showNotice(t('approvals.moreFailed'));
     } finally {
       setLoadingMore(false);
     }

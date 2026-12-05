@@ -120,12 +120,12 @@ describe('approvals api', () => {
   });
 
   test('a repeated decision of mine reads as done; someone else’s reads as already decided; other refusals stay errors', async () => {
-    const mine = rawDetail({ state: 'approved', decision: { verdict: 'approved', by: 'Dewi Lestari', reason: null, decided_at: '2026-12-05T01:00:00Z' } });
+    const mine = rawDetail({ state: 'approved', decision: { verdict: 'approved', by: 'Sari', user_id: 9, reason: null, decided_at: '2026-12-05T01:00:00Z' } });
     mockBearer.mockRejectedValueOnce(new ApiError('already_decided', 409, null, null, mine));
     expect(await api.decide(mockAccount as never, 'leave', 4, 'approve')).toMatchObject({ already: false });
-    const theirs = rawDetail({ state: 'rejected', decision: { verdict: 'rejected', by: 'Sari', reason: 'No', decided_at: null } });
+    const theirs = rawDetail({ state: 'approved', decision: { verdict: 'approved', by: 'Dewi Lestari', user_id: 12, reason: null, decided_at: null } });
     mockBearer.mockRejectedValueOnce(new ApiError('already_decided', 409, null, null, theirs));
-    expect(await api.decide(mockAccount as never, 'leave', 4, 'approve')).toMatchObject({ already: true, approval: { decision: { by: 'Sari' } } });
+    expect(await api.decide(mockAccount as never, 'leave', 4, 'approve')).toMatchObject({ already: true, approval: { decision: { by: 'Dewi Lestari', userId: 12 } } });
     mockBearer.mockRejectedValueOnce(new ApiError('not_approver', 403));
     await expect(api.decide(mockAccount as never, 'leave', 4, 'approve')).rejects.toMatchObject({ code: 'not_approver' });
     mockBearer.mockRejectedValueOnce(new ApiError('already_decided', 409, null, null, null));
@@ -175,6 +175,16 @@ describe('Persetujuan inbox', () => {
     expect(screen.getByTestId('approvals-row-leave-2')).toHaveTextContent('Step 2 of 3', { exact: false });
     await fireEvent.press(screen.getByTestId('approvals-row-leave-1'));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/approvals/[source]/[id]', params: { source: 'leave', id: '1' } });
+  });
+
+  test('a failed next page is said, and the rows already shown stay', async () => {
+    mockData['approvals.waiting.all'] = page([rawItem(1)], { next_offset: 30 });
+    mockBearer.mockRejectedValueOnce(new ApiError('server', 502));
+    await render(framed(<InboxScreen />));
+    await fireEvent(screen.getByTestId('approvals-list'), 'onEndReached');
+    expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/approvals', { query: { box: 'waiting', limit: 30, offset: 30 } });
+    expect(mockNotice).toHaveBeenCalledWith("Couldn't load more. Pull down to try again.");
+    expect(screen.getByTestId('approvals-row-leave-1')).toBeTruthy();
   });
 
   test('an empty waiting box says nothing waits; other boxes have their own empty line', async () => {

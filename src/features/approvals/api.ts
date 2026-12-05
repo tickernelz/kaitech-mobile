@@ -27,7 +27,7 @@ export type ApprovalPage = { sources: Source[]; waiting: number; items: Approval
 
 export type Field = { label: string; value: string };
 export type Line = { label: string; detail: string; value: string };
-export type Decision = { verdict: 'approved' | 'rejected'; by: string; reason: string | null; decidedAt: string | null };
+export type Decision = { verdict: 'approved' | 'rejected'; by: string; userId: number | null; reason: string | null; decidedAt: string | null };
 export type Step = { name: string; role: string; state: StepState; isMe: boolean; decidedAt: string | null };
 
 export type ApprovalDetail = ApprovalItem & {
@@ -121,7 +121,7 @@ export function pageFrom(value: unknown): ApprovalPage {
 
 function decisionFrom(value: unknown): Decision | null {
   if (!isRecord(value) || (value.verdict !== 'approved' && value.verdict !== 'rejected')) return null;
-  return { verdict: value.verdict, by: str(value.by), reason: text(value.reason), decidedAt: text(value.decided_at) };
+  return { verdict: value.verdict, by: str(value.by), userId: whole(value.user_id), reason: text(value.reason), decidedAt: text(value.decided_at) };
 }
 
 function stepFrom(value: unknown): Step | null {
@@ -189,9 +189,9 @@ export type Verdict = 'approve' | 'reject';
 
 export type Decided = { approval: ApprovalDetail; already: boolean };
 
-export function settledByMe(approval: ApprovalDetail, verdict: Verdict, name: string): boolean {
+export function settledByMe(approval: ApprovalDetail, verdict: Verdict, userId: number): boolean {
   const wanted = verdict === 'approve' ? 'approved' : 'rejected';
-  return approval.decision?.verdict === wanted && approval.decision.by === name;
+  return approval.decision?.verdict === wanted && approval.decision.userId === userId;
 }
 
 export async function decide(account: Account, source: string, id: number, verdict: Verdict, reason?: string): Promise<Decided> {
@@ -201,6 +201,6 @@ export async function decide(account: Account, source: string, id: number, verdi
   } catch (error) {
     const approval = error instanceof ApiError && error.code === 'already_decided' ? detailFrom(error.body) : null;
     if (!approval) throw error;
-    return { approval, already: !settledByMe(approval, verdict, account.name) };
+    return { approval, already: !settledByMe(approval, verdict, account.userId) };
   }
 }
