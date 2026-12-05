@@ -32,12 +32,19 @@ const mockPage = {
     { id: 3, title: 'rapat-ap.m4a', state: 'failed', detail: '190 MB', meetingId: 9 },
   ],
 };
-jest.mock('../src/api/resource', () => ({ useResource: () => ({ data: mockPage, loading: false, error: undefined, refresh: jest.fn() }) }));
+let mockShown: typeof mockPage = mockPage;
+jest.mock('../src/api/resource', () => ({ useResource: () => ({ data: mockShown, loading: false, error: undefined, refresh: jest.fn() }) }));
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => [{ key: 'k1', state: 'sending' }] }));
 jest.mock('../src/features/mom/parts', () => ({ UploadCard: () => null }));
 
 require('../src/i18n');
 const { RecordsScreen } = require('../src/features/mom/RecordsScreen') as typeof import('../src/features/mom/RecordsScreen');
+
+const oneLine = (state: string) => ({ ...mockPage, total: 1, lines: [{ id: 1, title: 'Notulen rapat', state, detail: '3 Nov', meetingId: 7 }] });
+
+beforeEach(() => {
+  mockShown = mockPage;
+});
 
 describe('Recordings as the design draws them (Rekaman)', () => {
   it('shows the safe-close note with its icon, one card of 71 dp rows with 1 dp rules from 64 dp, and tiles tinted by state', async () => {
@@ -57,5 +64,28 @@ describe('Recordings as the design draws them (Rekaman)', () => {
     expect([tile(1), tile(2), tile(3)]).toEqual([colors.select, colors.okBand, colors.dangerBand]);
     const box = measureRendered(view.toJSON(), 412);
     expect(box['mom-record-1'].height).toBe(71);
+  });
+
+  it('gives the Minutes list the same card with its own tile icon tinted by state, and no record or upload buttons', async () => {
+    mockShown = oneLine('transcribed');
+    await render(<RecordsScreen kind="minutes" />);
+    const colors = colorsFor('light');
+    const tile = screen.getByTestId('mom-record-tile-1');
+    expect(StyleSheet.flatten(tile.props.style).backgroundColor).toBe(colors.okBand);
+    expect(within(tile).getByTestId('icon-minutes', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(tile).queryByTestId('icon-checkCircle', { includeHiddenElements: true })).toBeNull();
+    expect(StyleSheet.flatten(screen.getByTestId('mom-record-segment-1').props.style)).toMatchObject({ borderTopWidth: 1, borderBottomWidth: 1, borderTopLeftRadius: 10, borderBottomLeftRadius: 10 });
+    expect(screen.queryByTestId('records-record')).toBeNull();
+    expect(screen.queryByTestId('records-upload')).toBeNull();
+    expect(screen.queryByTestId('mom-record-rule')).toBeNull();
+  });
+
+  it('keeps Removals rows in the card but not pressable', async () => {
+    mockShown = oneLine('failed');
+    await render(<RecordsScreen kind="removals" />);
+    expect(screen.getByTestId('mom-record-1')).toBeDisabled();
+    const tile = screen.getByTestId('mom-record-tile-1');
+    expect(within(tile).getByTestId('icon-trash', { includeHiddenElements: true })).toBeTruthy();
+    expect(StyleSheet.flatten(tile.props.style).backgroundColor).toBe(colorsFor('light').dangerBand);
   });
 });
