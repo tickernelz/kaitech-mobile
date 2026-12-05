@@ -28,7 +28,7 @@ export function DocumentScreen({ id }: { id: number }) {
       ) : (
         <DocumentReader
           title={data.name}
-          byline={data.changedBy ? { initials: initialsOf(data.changedBy), text: [data.changedBy, at ? t('reader.changed', { when: date(at) }) : ''].filter(Boolean).join(' · ') } : undefined}
+          byline={data.changedBy ? { initials: initialsOf(data.changedBy), seed: data.changedById, text: [data.changedBy, at ? t('reader.changed', { when: date(at) }) : ''].filter(Boolean).join(' · ') } : undefined}
           body={data.body || t('reader.emptyBody')}
           note={data.state === 'draft' ? { tone: 'warn', text: t('reader.draftNote') } : undefined}
           footer={

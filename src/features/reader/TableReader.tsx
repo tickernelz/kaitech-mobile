@@ -1,9 +1,10 @@
 import { FlashList } from '@shopify/flash-list';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { radius, space, stroke, useTheme, type Colors } from '../../theme';
+import { radius, space, stroke, touch, useTheme, type Colors } from '../../theme';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
+import { useOneLineUntilScaled } from '../../layout/windowClass';
 
 export type TableTone = 'ok' | 'warn' | 'danger' | 'info' | 'neutral';
 export type TableColumn = { key: string; label: string };
@@ -14,7 +15,7 @@ const paint: Record<TableTone, [keyof Colors, keyof Colors]> = {
   warn: ['warnBand', 'warnInk'],
   danger: ['dangerBand', 'dangerInk'],
   info: ['infoBand', 'infoInk'],
-  neutral: ['surface2', 'inkSoft'],
+  neutral: ['neutralBand', 'neutralInk'],
 };
 
 const toneWords: [TableTone, string[]][] = [
@@ -33,7 +34,7 @@ export function StatusPill({ label, tone }: { label: string; tone: TableTone }) 
   const { colors } = useTheme();
   const [band, ink] = paint[tone];
   return (
-    <View style={[styles.pill, { backgroundColor: colors[band] }]}>
+    <View style={[styles.pill, { backgroundColor: colors[band] }]} testID="status-pill">
       <View style={[styles.dot, { backgroundColor: colors[ink] }]} />
       <Text variant="label" numberOfLines={1} style={{ color: colors[ink] }}>
         {label}
@@ -72,13 +73,14 @@ export function TableReader<T>({
   testID?: string;
 }) {
   const { colors } = useTheme();
+  const lines = useOneLineUntilScaled();
   const head = (
     <>
       {header}
       {items.length ? (
-        <View style={[styles.head, { backgroundColor: colors.surface2, borderColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.head, { backgroundColor: colors.surface2, borderColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={testID ? `${testID}-head` : undefined}>
           {columns.map((column, index) => (
-            <Text key={column.key} variant="label" tone="inkSoft" numberOfLines={1} style={index ? styles.cell : styles.first}>
+            <Text key={column.key} variant="label" tone="inkSoft" numberOfLines={1} style={styles.cell}>
               {column.label}
             </Text>
           ))}
@@ -120,7 +122,7 @@ export function TableReader<T>({
               last && styles.lastRow,
             ]}>
             {columns.map((column, at) => (
-              <Text key={column.key} variant={at ? 'footnote' : 'callout'} tone={at ? 'inkSoft' : 'ink'} numberOfLines={2} style={at ? styles.cell : [styles.first, styles.strong]}>
+              <Text key={column.key} variant={at ? 'callout' : 'button'} tone={at ? 'inkSoft' : 'ink'} numberOfLines={lines} style={styles.cell}>
                 {cells.cells[at] ?? ''}
               </Text>
             ))}
@@ -134,13 +136,11 @@ export function TableReader<T>({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 36, paddingHorizontal: space.md, borderWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.md, paddingVertical: space.sm, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, borderBottomWidth: stroke.thin },
-  lastRow: { borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
-  first: { flex: 1.2 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.x14, paddingVertical: space.x10, borderTopWidth: stroke.thin, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, paddingHorizontal: space.x14, paddingVertical: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin },
+  lastRow: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   cell: { flex: 1 },
-  status: { flexShrink: 0, minWidth: 80, alignItems: 'flex-end' },
-  strong: { fontWeight: '600' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, minHeight: 22 },
+  status: { flexShrink: 0 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: space.x5, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.x3 },
   dot: { width: 6, height: 6, borderRadius: radius.pill },
 });
