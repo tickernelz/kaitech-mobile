@@ -555,7 +555,7 @@
     "noneTitle": "No results",
     "noneBody": "Try other words or ask the Coworker.",
     "hintTitle": "Search everything",
-    "seeAll": "See all {{count}}",
+    "seeAll": "All {{count}}",
     "clear": "Clear search"
   },
   "mom": {
