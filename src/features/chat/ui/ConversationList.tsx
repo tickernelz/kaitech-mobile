@@ -350,7 +350,7 @@ export function ConversationList({
         {chips}
       </ChipRow>
       <Reveal shown={!online} gap={space.md}>
-        <Banner tone="warn" icon="cloudOff" text={pending.length ? t('list.offlineQueued', { count: pending.length }) : t('list.offline')} testID="chat-offline" />
+        <Banner tone="neutral" icon="wifiOff" text={pending.length ? t('list.offlineQueued', { count: pending.length }) : t('list.offline')} testID="chat-offline" />
       </Reveal>
       {!pushSupported ? (
         <View style={styles.gap}>

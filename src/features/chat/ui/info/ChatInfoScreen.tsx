@@ -220,7 +220,7 @@ export function ChatInfoScreen({ channelId, twoPane, onClose }: { channelId: num
         actions={can?.editInfo && !direct ? <IconButton icon="edit" label={t('info.edit')} onPress={() => setSheet('rename')} testID="chat-info-edit" /> : undefined}
         testID="chat-info-header"
       />
-      {offline ? <Banner tone="warn" icon="cloudOff" text={t('info.offline', { time: time(loadedAt) })} action={{ label: t('info.retry'), onPress: () => void load() }} testID="chat-info-offline" /> : null}
+      {offline ? <Banner tone="neutral" icon="wifiOff" text={t('info.offline', { time: time(loadedAt) })} action={{ label: t('info.retry'), onPress: () => void load() }} testID="chat-info-offline" /> : null}
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: scrollBottom }]} stickyHeaderIndices={[1]}>
         <View style={styles.width}>
           <View style={styles.hero}>
