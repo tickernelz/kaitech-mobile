@@ -16,6 +16,7 @@ import { useRecording } from '../mom/recorder';
 import { useUploads } from '../mom/uploads';
 import { useResource } from '../../api/resource';
 import { readProgrammes } from '../discovery/programmes';
+import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 
 type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number };
@@ -70,10 +71,13 @@ export function WorkScreen() {
   const uploads = useUploads(active?.id ?? null);
   const running = uploads.filter((one) => one.state === 'sending' || one.state === 'queued' || one.state === 'waiting').length + (recordingHere ? 1 : 0);
   const listBottom = useCapsulePadding(space.xxl + useTabBarSpace());
+  const email = useResource(mailboxesPath, mailboxes, 60_000, true);
+  const unreadEmail = (email.data?.mailboxes ?? []).reduce((sum, one) => sum + one.unread, 0);
   const meetings: Module[] = [
     { key: 'record', icon: 'mic', label: t('work.record'), href: recordingHere ? '/mom/record' : '/mom/new' },
     { key: 'mom', icon: 'minutes', label: t('work.mom'), href: '/mom' },
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
+    { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail },
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);
@@ -94,7 +98,7 @@ export function WorkScreen() {
         }
       />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
-        <Group title={t('work.meetings')} modules={meetings} />
+        <Group title={t('work.meetingsAndEmail')} modules={meetings} />
         <Group title={t('work.filesAndData')} modules={data} />
       </ScrollView>
     </SafeAreaView>

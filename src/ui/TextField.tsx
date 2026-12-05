@@ -1,6 +1,6 @@
-import { useState, type ComponentRef, type Ref } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { radius, space, type as typography, useTheme } from '../theme';
+import { radius, space, touch, type as typography, useTheme } from '../theme';
 import { Text } from './Text';
 
 export type TextFieldRef = ComponentRef<typeof TextInput>;
@@ -13,12 +13,13 @@ export function TextField({
   label,
   hint,
   error,
+  trailing,
   style,
   ref,
   onFocus,
   onBlur,
   ...props
-}: Omit<TextInputProps, 'ref'> & { label: string; hint?: string; error?: string | null; ref?: Ref<TextFieldRef> }) {
+}: Omit<TextInputProps, 'ref'> & { label: string; hint?: string; error?: string | null; trailing?: ReactNode; ref?: Ref<TextFieldRef> }) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const edge = error ? colors.danger : focused ? colors.focus : colors.line;
@@ -43,9 +44,10 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[typography.bodyStrong, styles.input, { color: colors.ink }, style]}
+          style={[typography.bodyStrong, styles.input, trailing ? styles.inputBeforeTrailing : null, { color: colors.ink }, style]}
           {...props}
         />
+        {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       </View>
       {error ? (
         <Text
@@ -70,4 +72,6 @@ const styles = StyleSheet.create({
   field: { minHeight: fieldHeight, borderRadius: radius.field, borderWidth: 1 },
   input: { minHeight: fieldHeight - 2, paddingLeft: labelInset, paddingRight: space.md - 1, paddingTop: space.xl + space.x3, paddingBottom: space.sm + 1 },
   label: { position: 'absolute', top: space.sm + 1, left: labelInset, right: space.md - 1 },
+  inputBeforeTrailing: { paddingRight: touch.min },
+  trailing: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
 });

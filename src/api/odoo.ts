@@ -10,6 +10,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly detail: string | null = null,
     readonly reason: string | null = null,
+    readonly retryAfter: number | null = null,
   ) {
     super(code);
     this.name = 'ApiError';
@@ -42,7 +43,8 @@ export async function bearerHeaders(account: Account): Promise<Record<string, st
 function refused(account: Account, status: number, body: Record<string, unknown> | null): never {
   if (status === 401) ended(account);
   const code = typeof body?.error_code === 'string' ? body.error_code : status >= 500 ? 'server' : 'unknown';
-  throw new ApiError(code, status, code === 'refused' && typeof body?.message === 'string' ? body.message : null);
+  const retryAfter = typeof body?.retry_after === 'number' && body.retry_after > 0 ? body.retry_after : null;
+  throw new ApiError(code, status, code === 'refused' && typeof body?.message === 'string' ? body.message : null, null, retryAfter);
 }
 
 function queryOf(query?: Record<string, string | number>): string {
@@ -54,7 +56,7 @@ function queryOf(query?: Record<string, string | number>): string {
 export async function bearer<T>(
   account: Account,
   path: string,
-  init: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown; query?: Record<string, string | number> } = {},
+  init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; query?: Record<string, string | number> } = {},
 ): Promise<T> {
   const { status, body } = await call(`${account.origin}${path}${queryOf(init.query)}`, {
     method: init.method ?? 'GET',
@@ -62,7 +64,7 @@ export async function bearer<T>(
     headers: headers(account.db, await tokenOf(account)),
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
-  if (status !== 200) refused(account, status, body);
+  if (status < 200 || status >= 300) refused(account, status, body);
   return body as T;
 }
 
