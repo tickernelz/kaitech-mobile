@@ -5,7 +5,7 @@ import { showNotice } from './undo';
 
 export type ChoiceTone = 'primary' | 'danger' | 'cancel' | 'plain';
 export type DialogChoice = { key: string; label: string; tone?: ChoiceTone };
-export type DialogInput = { label: string; value?: string; placeholder?: string; secure?: boolean; multiline?: boolean; required?: boolean };
+export type DialogInput = { label: string; value?: string; placeholder?: string; secure?: boolean; multiline?: boolean; required?: boolean; maxLength?: number };
 export type DialogSpec = { title?: string; body?: string; icon?: IconName; danger?: boolean; choices: DialogChoice[]; input?: DialogInput; testID?: string };
 export type DialogAnswer = { key: string; text: string };
 export type OpenDialog = DialogSpec & { id: number };

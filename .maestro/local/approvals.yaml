@@ -1,0 +1,84 @@
+appId: io.kaitech.mobile
+name: Approvals on a phone signed in to a team account with two-step leave requests waiting on it - Beranda shows them, reject one with a reason, approve the other (it stays under In progress), and find both under Done (decides two lab0 records; create them first and delete them afterwards)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-home
+    timeout: 30000
+- tapOn:
+    id: tab-button-home
+- extendedWaitUntil:
+    visible:
+      id: home-waiting-approval-${SOURCE}-.*
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- tapOn:
+    id: work-approvals
+- scrollUntilVisible:
+    element:
+      id: approvals-row-${SOURCE}-${REJECT_ID}
+    timeout: 20000
+- tapOn:
+    id: approvals-row-${SOURCE}-${REJECT_ID}
+- extendedWaitUntil:
+    visible:
+      id: approval-reject
+    timeout: 20000
+- tapOn:
+    id: approval-reject
+- tapOn:
+    id: approvals-reject-dialog-input
+- inputText: ${REASON}
+- tapOn:
+    id: approvals-reject-dialog-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: approvals-row-${SOURCE}-${REJECT_ID}
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: approvals-row-${SOURCE}-${APPROVE_ID}
+    timeout: 20000
+- tapOn:
+    id: approvals-row-${SOURCE}-${APPROVE_ID}
+- extendedWaitUntil:
+    visible:
+      id: approval-approve
+    timeout: 20000
+- tapOn:
+    id: approval-approve
+- extendedWaitUntil:
+    visible:
+      id: approvals-list
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: approvals-section-running
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: approvals-row-${SOURCE}-${APPROVE_ID}
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: approvals-box-done
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: approvals-box-done
+- extendedWaitUntil:
+    visible:
+      id: approvals-row-${SOURCE}-${REJECT_ID}
+    timeout: 20000
+- assertVisible:
+    id: approvals-row-${SOURCE}-${APPROVE_ID}
+- tapOn:
+    id: approvals-row-${SOURCE}-${REJECT_ID}
+- extendedWaitUntil:
+    visible:
+      id: approval-decision
+    timeout: 20000
+- assertNotVisible:
+    id: approval-actions

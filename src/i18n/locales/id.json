@@ -170,7 +170,15 @@
       "team_only": "Ini untuk tim Kaitech.",
       "role_required": "Peranmu tidak bisa melakukan ini.",
       "file_missing": "Pilih berkas dulu.",
-      "person_not_found": "Orang ini tidak ada di direktorimu."
+      "person_not_found": "Orang ini tidak ada di direktorimu.",
+      "approval_not_found": "Pengajuan ini sudah tidak ada, atau bukan untuk Anda buka.",
+      "not_approver": "Anda bukan penyetuju di langkah ini.",
+      "already_decided": "Pengajuan ini sudah diputuskan.",
+      "approval_refused": "Pengajuan ini tidak bisa diputuskan. Buka di web untuk melihat sebabnya.",
+      "attendance_conflict": "Menolak ini akan membuka lagi absen yang sudah punya absen sesudahnya. HR membetulkan jamnya di web.",
+      "reason_missing": "Tulis alasannya.",
+      "reason_too_long": "Alasannya lebih dari 500 karakter.",
+      "source_invalid": "Jenis pengajuan ini sudah tidak tersedia."
     },
     "home": {
       "gates": "{{signed}} dari {{total}} gerbang diteken",
@@ -1898,7 +1906,8 @@
     "deadlines": "Tenggat dekat",
     "deadlinesNone": "Tidak ada yang jatuh tempo hari ini atau terlambat.",
     "all": "Semua",
-    "loading": "Memuat beranda"
+    "loading": "Memuat beranda",
+    "allApprovals": "Semua persetujuan"
   },
   "users": {
     "title": "Pengguna",
@@ -2158,6 +2167,7 @@
     "linkToFlow": "Tautkan ke flow {{code}}"
   },
   "work": {
+    "meetings": "Rapat dan email",
     "programmes": "Program",
     "record": "Rekam",
     "mom": "MoM",
@@ -2165,8 +2175,13 @@
     "recordings": "Rekaman",
     "filesAndData": "Berkas dan data",
     "documents": "Dokumen",
-    "meetingsAndEmail": "Rapat dan email",
-    "email": "Email"
+    "attendance": "Kehadiran",
+    "approvals": "Persetujuan",
+    "approvalsWaiting_one": "Persetujuan, {{count}} menunggu",
+    "approvalsWaiting_other": "Persetujuan, {{count}} menunggu",
+    "email": "Email",
+    "emailUnread_one": "Email, {{count}} belum dibaca",
+    "emailUnread_other": "Email, {{count}} belum dibaca"
   },
   "reader": {
     "documents": "Dokumen",
@@ -2250,6 +2265,73 @@
     "loadingMore": "Memuat notifikasi lama…",
     "openUnreadMore_one": "Notifikasi, sedikitnya {{count}} belum dibaca",
     "openUnreadMore_other": "Notifikasi, sedikitnya {{count}} belum dibaca"
+  },
+  "approvals": {
+    "title": "Persetujuan",
+    "box": {
+      "waiting": "Menunggu",
+      "waitingCount": "Menunggu {{count}}",
+      "mine": "Saya ajukan",
+      "done": "Selesai"
+    },
+    "running": "Sedang berjalan",
+    "filter": "Saring jenis",
+    "filterOn": "Saring jenis, aktif",
+    "allSources": "Semua",
+    "state": {
+      "needsMe": "Menunggu Anda",
+      "at": "Di {{stage}}",
+      "waiting": "Menunggu",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "cancelled": "Dibatalkan"
+    },
+    "step": "Langkah {{step}} dari {{steps}}",
+    "daysAgo_one": "{{count}} hari · {{time}}",
+    "daysAgo_other": "{{count}} hari · {{time}}",
+    "dateAt": "{{date}} · {{time}}",
+    "loadingMore": "Memuat lagi…",
+    "moreFailed": "Gagal memuat lagi. Tarik ke bawah untuk mencoba lagi.",
+    "empty": {
+      "waiting": "Tidak ada yang menunggu",
+      "mine": "Belum ada pengajuan Anda",
+      "done": "Belum ada yang Anda putuskan"
+    },
+    "emptyFiltered": "Tidak ada pengajuan jenis ini",
+    "nothingTitle": "Tidak ada yang menunggu Anda",
+    "nothingBody": "Pengajuan baru akan muncul di sini.",
+    "detailTitle": {
+      "leave": "Pengajuan cuti",
+      "attendance": "Koreksi absen",
+      "contract": "Kontrak",
+      "purchase": "Pembelian",
+      "other": "Pengajuan"
+    },
+    "reasonLabel": "Alasan",
+    "lines": "Rincian",
+    "flowTitle": "Alur persetujuan",
+    "flow": {
+      "done": "Disetujui",
+      "current": "Menunggu",
+      "yourTurn": "Giliran Anda",
+      "next": "Berikutnya",
+      "rejected": "Ditolak",
+      "skipped": "Dilewati"
+    },
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "cancel": "Batal",
+    "rejectTitle": "Tolak pengajuan ini?",
+    "rejectBody": "Alasan Anda dicatat di pengajuan untuk {{name}}.",
+    "reason": "Alasan",
+    "approvedBy": "Disetujui {{name}}",
+    "rejectedBy": "Ditolak {{name}}",
+    "approvedNotice": "Disetujui: {{title}}",
+    "rejectedNotice": "Ditolak: {{title}}",
+    "alreadyTitle": "Sudah diputuskan",
+    "alreadyBy": "{{name}} sudah memutuskan pengajuan ini lebih dulu.",
+    "alreadyBody": "Pengajuan ini sudah diputuskan lebih dulu.",
+    "failedTitle": "Belum terkirim"
   },
   "email": {
     "title": "Email",

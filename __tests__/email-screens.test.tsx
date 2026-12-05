@@ -180,7 +180,7 @@ describe('Email · Hubungkan', () => {
 
   it('says how long to wait after too many refused passwords', async () => {
     mockData.set('email.mailboxes', { mailboxes: [], max_attachment_bytes: 10 });
-    mockApi.connect.mockRejectedValueOnce(new ApiError('email_login_cooldown', 429, null, null, 240));
+    mockApi.connect.mockRejectedValueOnce(new ApiError('email_login_cooldown', 429, null, null, { error_code: 'email_login_cooldown', retry_after: 240 }));
     await render(framed(<EmailHome />));
     await fireEvent.changeText(screen.getByTestId('email-connect-address'), 'dewi@kaitech.example');
     await fireEvent.changeText(screen.getByTestId('email-connect-password'), 'x');

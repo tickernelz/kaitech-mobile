@@ -21,7 +21,13 @@ let mockUploads: { state: string }[] = [];
 let mockProgrammes: { id: number }[] | undefined = undefined;
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads }));
 let mockMail: { mailboxes: { unread: number }[] } | undefined = undefined;
-jest.mock('../src/api/resource', () => ({ useResource: (path: string) => ({ data: path === 'email.mailboxes' ? mockMail : mockProgrammes }) }));
+let mockApprovals: unknown = undefined;
+jest.mock('../src/api/resource', () => ({
+  useResource: (path: string | null) => ({
+    data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : undefined,
+    refresh: async () => undefined,
+  }),
+}));
 jest.mock('../src/features/discovery/store', () => ({ useLastProgramme: () => 5 }));
 jest.mock('../src/features/client/ClientHome', () => ({ ClientHome: () => {
   const { Text } = require('react-native');
@@ -47,6 +53,7 @@ beforeEach(() => {
   mockUploads = [];
   mockProgrammes = undefined;
   mockMail = undefined;
+  mockApprovals = undefined;
 });
 
 describe('Kerja hub', () => {
@@ -96,8 +103,25 @@ describe('Kerja hub', () => {
     mockMail = { mailboxes: [{ unread: 2 }, { unread: 1 }] };
     await view.rerender(framed(<WorkScreen />));
     expect(screen.getByTestId('work-email')).toHaveTextContent('3', { exact: false });
+    expect(screen.getByTestId('work-email').props.accessibilityLabel).toBe('Email, 3 unread');
     await act(async () => fireEvent.press(screen.getByTestId('work-email')));
     expect(mockPush).toHaveBeenLastCalledWith('/email');
+  });
+
+  test('Approvals sits under Attendance with its waiting count, and is absent when the server has no approval source', async () => {
+    const view = await render(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-approvals')).toBeNull();
+    mockApprovals = { sources: [], waiting: 0, items: [], next: null };
+    await view.rerender(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-approvals')).toBeNull();
+    mockApprovals = { sources: [{ key: 'leave', label: 'Leave' }], waiting: 2, items: [], next: null };
+    await view.rerender(framed(<WorkScreen />));
+    const tile = screen.getByTestId('work-approvals');
+    expect(tile).toHaveTextContent('2', { exact: false });
+    expect(tile.props.accessibilityLabel).toBe('Approvals, 2 waiting');
+    expect(screen.getByText('Attendance')).toBeTruthy();
+    await act(async () => fireEvent.press(tile));
+    expect(mockPush).toHaveBeenLastCalledWith('/approvals');
   });
 
   test('every module is a labelled button at least 48 dp tall', async () => {

@@ -28,7 +28,8 @@ export function useEmailErrorText() {
   const fallback = useErrorText();
   return (error: unknown) => {
     if (!(error instanceof ApiError)) return fallback(error);
-    if (error.code === 'email_login_cooldown' && error.retryAfter) return t('email.errors.email_login_cooldown_for', { minutes: Math.max(1, Math.ceil(error.retryAfter / 60)) });
+    const wait = error.body?.retry_after;
+    if (error.code === 'email_login_cooldown' && typeof wait === 'number' && wait > 0) return t('email.errors.email_login_cooldown_for', { minutes: Math.max(1, Math.ceil(wait / 60)) });
     return t(`email.errors.${error.code}` as never, { defaultValue: fallback(error) }) as string;
   };
 }

@@ -57,6 +57,8 @@ KaiBot on the phone (ZHA-9243): `.maestro/local/kaibot.yaml` starts from a team 
 
 Email on the phone (ZHA-9251): `.maestro/local/email-connect.yaml` starts from a team session on the phone that has no mailbox connected. It opens Email from Kerja, types `-e ADDRESS=<address>` and `-e PASSWORD=<wrong password>`, shows and hides the password, presses Connect, expects the mail server's refusal on the password field, and goes back to Kerja. Nothing is stored on the server; five refusals in a row for one person start the server's sign-in wait, so use a fresh address per day of runs. Never pass a real password to it: Maestro writes its inputs to its own log.
 
+Approvals on the phone (ZHA-9249): `.maestro/local/approvals.yaml` starts from a team session on the phone with two leave requests waiting on that account: Beranda shows the first under Waiting for you, Kerja > Approvals opens it, Reject sends `-e REASON=<text>`, Approve decides the other (a two-step leave stays under In progress), and Done lists both with the decision on the detail. Variables: `-e SOURCE=leave -e REJECT_ID=<id> -e APPROVE_ID=<id>`. Create the two requests on lab0 first (an employee whose time off manager is the phone account) and delete them afterwards.
+
 ## Device matrix
 
 The superapp must be responsive on phones and tablets, Android and iOS, portrait and landscape. Every Android cell is its own job with its own emulator, so all eight cells run in parallel.

@@ -51,9 +51,9 @@ describe('email API', () => {
     serve(429, { error: 'cooldown', error_code: 'email_login_cooldown', retry_after: 240 });
     const refused = await connect(account, 'dewi@kaitech.io', 'x').catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(ApiError);
-    expect(refused).toMatchObject({ code: 'email_login_cooldown', status: 429, retryAfter: 240 });
+    expect(refused).toMatchObject({ code: 'email_login_cooldown', status: 429, body: { retry_after: 240 } });
     serve(400, { error: 'login', error_code: 'email_login_failed' });
-    await expect(connect(account, 'dewi@kaitech.io', 'x')).rejects.toMatchObject({ code: 'email_login_failed', retryAfter: null });
+    await expect(connect(account, 'dewi@kaitech.io', 'x')).rejects.toMatchObject({ code: 'email_login_failed', status: 400 });
   });
 
   it('asks for a page of threads with the filter, the search only when typed, and the offset', async () => {

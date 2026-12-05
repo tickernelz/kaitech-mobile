@@ -1,17 +1,22 @@
 import type { IconName } from '../../ui/icons';
+import type { ApprovalItem } from '../approvals/api';
 import type { Activity } from '../activity/odoo';
 import { daysUntil } from '../activity/odoo';
 import type { TicketRow } from '../chat/tickets';
 import type { BriefingItem } from '../discovery/api';
 
 export type Waiting =
+  | { kind: 'approval'; key: string; item: ApprovalItem; title: string; detail: string }
   | { kind: 'ticket'; key: string; row: TicketRow; title: string; detail: string }
   | { kind: 'briefing'; key: string; item: BriefingItem; icon: IconName; title: string; detail: string };
 
 const waitingKinds = new Set(['card', 'coworker_asks', 'answer', 'chase']);
 const briefingIcons: Record<string, IconName> = { card: 'decision', coworker_asks: 'chatHelp', answer: 'chat', chase: 'history' };
 
-export function homeWaiting(tickets: TicketRow[], items: BriefingItem[]): Waiting[] {
+export function homeWaiting(approvals: ApprovalItem[], approvalLabel: string, tickets: TicketRow[], items: BriefingItem[]): Waiting[] {
+  const fromApprovals: Waiting[] = approvals
+    .filter((item) => item.needsMe)
+    .map((item) => ({ kind: 'approval', key: `approval-${item.source}-${item.id}`, item, title: item.title, detail: [approvalLabel, item.summary].filter(Boolean).join(' · ') }));
   const fromTickets: Waiting[] = tickets.map((row) => ({
     kind: 'ticket',
     key: `ticket-${row.id}`,
@@ -29,7 +34,7 @@ export function homeWaiting(tickets: TicketRow[], items: BriefingItem[]): Waitin
       title: item.headline,
       detail: item.engagement,
     }));
-  return [...fromTickets, ...fromBriefing];
+  return [...fromApprovals, ...fromTickets, ...fromBriefing];
 }
 
 const nearDays = 1;
