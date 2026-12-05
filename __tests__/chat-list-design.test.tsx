@@ -122,7 +122,7 @@ const { noFeatures } = require('../src/features/chat/features') as typeof import
 
 const metrics = { frame: { x: 0, y: 0, width: 411, height: 914 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
 const hidden = { includeHiddenElements: true };
-const gudang = { id: 5, name: 'Gudang Contoh', client: 'PT Contoh', state: 'active', state_label: 'Aktif', waiting: 2, last_activity_at: '2026-12-05 02:38:00' };
+const gudang = { id: 5, name: 'Sample Warehouse', client: 'Sample Client', state: 'active', state_label: 'Active', waiting: 2, last_activity_at: '2026-12-05 02:38:00' };
 
 function conversation(id: number, extra: Partial<Conversation> = {}): Conversation {
   return { id, type: 'group', name: `Room ${id}`, partnerId: null, photo: null, unread: 0, mutedUntil: null, activityAt: id, last: null, pinned: null, archived: null, ...extra };
@@ -242,7 +242,7 @@ describe('Coworker in the Chat list', () => {
     seed([conversation(1)]);
     await show();
     const row = screen.getByTestId('chat-coworker-open');
-    expect(within(row).getByText('Coworker · Gudang Contoh')).toBeTruthy();
+    expect(within(row).getByText('Coworker · Sample Warehouse')).toBeTruthy();
     expect(within(row).getByText('Waiting for you: 2 decisions')).toBeTruthy();
     expect(within(row).getByTestId('k-mark', hidden)).toBeTruthy();
     await fireEvent.press(row);

@@ -523,7 +523,7 @@ describe('captions for several files', () => {
 
 
 describe('slash commands', () => {
-  const said = { id: 41, channelId: 12, authorId: 7, author: 'Budi', body: '<p>Stok selisih 12 unit</p>', date: 1, type: 'comment', attachments: [], parentId: null, reactions: [] };
+  const said = { id: 41, channelId: 12, authorId: 7, author: 'Budi', body: '<p>Stock is 12 units short</p>', date: 1, type: 'comment', attachments: [], parentId: null, reactions: [] };
 
   async function showWith(props: Record<string, unknown>) {
     await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn(), ...props }), createElement(DialogLayer, { root: true })));

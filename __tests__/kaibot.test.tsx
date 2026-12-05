@@ -11,6 +11,7 @@ jest.mock('../src/features/chat/kaibot', () => ({
   decideBotAction: (id: number, agree: boolean) => mockDecide(id, agree),
 }));
 jest.mock('../src/features/chat/chat', () => ({
+  chatClient: () => ({ account: { id: 'u1_a' } }),
   onRealtimeNotifications: (listener: typeof mockListener) => {
     mockListener = listener;
     return () => {
@@ -59,8 +60,8 @@ const raw = {
   id: 9,
   kind: 'task.create',
   state: 'prepared',
-  title: 'Laporan mingguan',
-  lines: ['Budi Santoso · Sun 6 Dec 2026, 17.00 · Gudang Contoh'],
+  title: 'Weekly report',
+  lines: ['Budi Santoso · Sun 6 Dec 2026, 17.00 · Sample Warehouse'],
   deadline: '2026-12-06 10:00:00',
   can_decide: true,
   record: null,
@@ -71,7 +72,7 @@ const card = (extra: Partial<BotAction> = {}): BotAction => ({ ...(botActionFrom
 
 describe('KaiBot contract', () => {
   it('reads a card as lab0 sends it and drops shapes it does not know', () => {
-    expect(botActionFrom(raw)).toEqual({ id: 9, kind: 'task.create', state: 'prepared', title: 'Laporan mingguan', lines: [raw.lines[0]], canDecide: true, record: null, error: null });
+    expect(botActionFrom(raw)).toEqual({ id: 9, kind: 'task.create', state: 'prepared', title: 'Weekly report', lines: [raw.lines[0]], canDecide: true, record: null, error: null });
     expect(botActionFrom({ ...raw, record: { model: 'project.task', id: 4, url: '/odoo/project.task/4' }, state: 'done' })?.record).toEqual({ model: 'project.task', id: 4 });
     expect(botActionFrom({ ...raw, kind: 'mail.send' })).toBeNull();
     expect(botActionFrom({ ...raw, state: 'running' })).toBeNull();
@@ -81,6 +82,17 @@ describe('KaiBot contract', () => {
   it('answers every asked message, with no card where lab0 left it out', () => {
     expect(botActionsFrom({ '5': raw }, [5, 6])).toEqual(new Map([[5, card()], [6, null]]));
     expect(botActionsFrom('oops', [5])).toEqual(new Map([[5, null]]));
+  });
+
+  it('asks for more than 200 replies in pages of 200 so no card is dropped', async () => {
+    const { route } = jest.requireMock('../src/api/odoo') as { route: jest.Mock };
+    route.mockImplementation(async (_account: unknown, _path: string, params: { message_ids: number[] }) => Object.fromEntries(params.message_ids.map((id) => [String(id), { ...raw, id }])));
+    const { botActions: actual } = jest.requireActual('../src/features/chat/kaibot') as typeof import('../src/features/chat/kaibot');
+    const ids = Array.from({ length: 201 }, (_, index) => index + 1);
+    const result = await actual(ids);
+    expect(route.mock.calls.map((call) => (call[2] as { message_ids: number[] }).message_ids.length)).toEqual([200, 1]);
+    expect(result.ok && result.value.get(201)?.id).toBe(201);
+    route.mockReset();
   });
 
   it('reads the bus notice and the identity, directory role and conversation flag', () => {
@@ -136,12 +148,12 @@ describe('KaiBot card', () => {
   });
 
   it('shows no buttons to someone who cannot decide, and the server error of a failed card', async () => {
-    mockBotActions.mockResolvedValue({ ok: true, value: new Map([[5, card({ canDecide: false })], [6, card({ id: 10, state: 'failed', canDecide: false, error: 'Anda tidak boleh membuat tugas di proyek ini.' })]]) });
+    mockBotActions.mockResolvedValue({ ok: true, value: new Map([[5, card({ canDecide: false })], [6, card({ id: 10, state: 'failed', canDecide: false, error: 'You may not create tasks in this project.' })]]) });
     await render(<Probe messageId={5} />);
     await waitFor(() => expect(screen.getByTestId('kaibot-card-9')).toBeTruthy());
     expect(screen.queryByTestId('kaibot-confirm-9')).toBeNull();
     await render(<Probe messageId={6} />);
-    await waitFor(() => expect(screen.getByText('Anda tidak boleh membuat tugas di proyek ini.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('You may not create tasks in this project.')).toBeTruthy());
     expect(screen.getByText('Failed')).toBeTruthy();
   });
 

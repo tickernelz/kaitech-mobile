@@ -46,8 +46,14 @@ export function botActionsFrom(body: unknown, asked: readonly number[]): Map<num
 }
 
 export function botActions(messageIds: number[]) {
-  const asked = messageIds.slice(0, maxIds);
-  return run(async (account) => botActionsFrom(await route<unknown>(account, '/kaitech_chat/bot/actions', { message_ids: asked }), asked));
+  return run(async (account) => {
+    const out = new Map<number, BotAction | null>();
+    for (let at = 0; at < messageIds.length; at += maxIds) {
+      const asked = messageIds.slice(at, at + maxIds);
+      for (const [id, card] of botActionsFrom(await route<unknown>(account, '/kaitech_chat/bot/actions', { message_ids: asked }), asked)) out.set(id, card);
+    }
+    return out;
+  });
 }
 
 export function decideBotAction(id: number, agree: boolean) {

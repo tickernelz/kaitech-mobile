@@ -84,8 +84,8 @@ export const KaiBotCard = memo(function KaiBotCard({
             <Chip label={t(`kaibot.state.${card.state}`)} tone={tones[card.state]} />
           </View>
           <Text variant="headline">{card.title}</Text>
-          {card.lines.map((line) => (
-            <Text key={line} variant="footnote" tone="inkSoft">
+          {card.lines.map((line, index) => (
+            <Text key={String(index)} variant="footnote" tone="inkSoft">
               {line}
             </Text>
           ))}
