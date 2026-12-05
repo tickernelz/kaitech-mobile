@@ -11,6 +11,7 @@ const mockRegister = jest.fn(async (_name: string, _options: unknown) => undefin
 let mockAnswer: (path: string, body: any) => Promise<{ status: number; body: any }> = async () => ({ status: 500, body: null });
 type MockNetwork = { isConnected: boolean; isInternetReachable: boolean; type: string };
 const mockNetworkListeners: ((state: MockNetwork) => void)[] = [];
+const mockAppStateListeners: ((state: string) => void)[] = [];
 let mockNetwork: MockNetwork = { isConnected: true, isInternetReachable: true, type: 'WIFI' };
 
 jest.mock('../src/auth/session', () => ({
@@ -145,6 +146,11 @@ function loadWithPrefs(rows: ReturnType<typeof row>[]): { uploads: Uploads; pref
   let uploads!: Uploads;
   let prefs!: typeof import('../src/features/mom/devicePrefs');
   jest.isolateModules(() => {
+    const { AppState } = require('react-native');
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type: unknown, listener: unknown) => {
+      mockAppStateListeners.push(listener as (state: string) => void);
+      return { remove: () => undefined };
+    });
     uploads = require('../src/features/mom/uploads');
     prefs = require('../src/features/mom/devicePrefs');
   });
@@ -189,6 +195,7 @@ beforeEach(() => {
   mockCalls.length = 0;
   mockAnswer = answer;
   mockNetworkListeners.length = 0;
+  mockAppStateListeners.length = 0;
   mockNetwork = { isConnected: true, isInternetReachable: true, type: 'WIFI' };
 });
 
@@ -205,6 +212,34 @@ it('holds recordings on mobile data while Upload only over Wi-Fi is on, and send
   await uploads.drain();
   expect(begins()).toEqual(['w1']);
   expect(uploads.uploadsOf('u2_b').map((upload) => upload.state)).toEqual(['done']);
+});
+
+it('re-reads the network when the app comes back, so a phone that joined Wi-Fi in the background sends held recordings', async () => {
+  signIn('u2_b');
+  mockStore.set('mom.uploadWifiOnly', '1');
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'CELLULAR' };
+  const uploads = load([row('w4', 'u2_b', 'queued')]);
+  await jest.advanceTimersByTimeAsync(0);
+  expect(begins()).toEqual([]);
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'WIFI' };
+  mockAppStateListeners.forEach((listener) => listener('active'));
+  await jest.advanceTimersByTimeAsync(0);
+  await uploads.drain();
+  expect(begins()).toEqual(['w4']);
+});
+
+it('drops the backoff of a recording cut off by leaving Wi-Fi once Wi-Fi is found again outside the listener', async () => {
+  signIn('u2_b');
+  mockStore.set('mom.uploadWifiOnly', '1');
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'CELLULAR' };
+  const uploads = load([row('w5', 'u2_b', 'waiting')]);
+  await jest.advanceTimersByTimeAsync(0);
+  expect(begins()).toEqual([]);
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'WIFI' };
+  mockAppStateListeners.forEach((listener) => listener('active'));
+  await jest.advanceTimersByTimeAsync(0);
+  await uploads.drain();
+  expect(begins()).toEqual(['w5']);
 });
 
 it('sends held recordings over mobile data once the setting is turned off', async () => {

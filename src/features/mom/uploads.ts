@@ -199,6 +199,9 @@ function noteNetwork(type: Network.NetworkStateType | undefined) {
   const next = onUnmeteredNetwork(type);
   if (next === wifi) return;
   wifi = next;
+  if (wifi && rows.some((row) => row.state === 'waiting' && row.retryAt)) {
+    persist(rows.map((row) => (row.state === 'waiting' ? { ...row, retryAt: undefined } : row)));
+  }
   wifiListeners.forEach((listener) => listener());
 }
 
@@ -393,7 +396,7 @@ Network.addNetworkStateListener((state) => {
 });
 
 AppState.addEventListener('change', (state) => {
-  if (state === 'active') void drain();
+  if (state === 'active') void readNetwork().then(() => drain());
 });
 
 onUploadWifiOnlyChange(() => {
