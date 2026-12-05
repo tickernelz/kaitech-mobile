@@ -98,7 +98,7 @@ const instances: Instance[] = [
     write: (account) => {
       const voice = require('../src/features/chat/voice/draft') as typeof import('../src/features/chat/voice/draft');
       voice.writeVoiceDraft(account, 8, { parts: ['a.m4a'], durationMs: 900, levels: [1] });
-      voice.partFile(account, 8, 'a.m4a').write();
+      voice.partFile(account, 8, 'a.m4a').write('audio');
     },
   },
   {
