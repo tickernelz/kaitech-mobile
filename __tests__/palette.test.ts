@@ -28,14 +28,14 @@ const text: [ColorName, ColorName[]][] = [
   ['dangerInk', ['dangerBand', 'surface']],
   ['infoInk', ['infoBand', 'surface']],
   ['onStage', ['stage']],
-  ['onDanger', ['dangerInk']],
+  ['onDanger', ['dangerInk', 'danger']],
 ];
 
 const controls: [ColorName, ColorName[]][] = [
   ['primary', ['canvas', 'surface', 'surface2', 'select']],
   ['edge', ['canvas', 'surface']],
   ['focus', ['canvas', 'surface', 'surface2', 'select']],
-  ['danger', ['surface', 'onFill']],
+  ['danger', ['surface', 'onDanger']],
 ];
 
 describe.each<Scheme>(['light', 'dark'])('%s palette', (scheme) => {

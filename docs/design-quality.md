@@ -96,7 +96,7 @@ Android uses the Material 3 roles generated from the seed `#441D65` (`src/theme/
 | Rule | Value | Reference |
 |---|---|---|
 | Tokens | `colors.primary`, `onPrimary` and `primaryPressed` become per-platform pairs. Android: `#705289` / `#DDB9F8`, `onPrimary` `#FFFFFF` / `#3F2358`, pressed `#7E6395` / `#CDAAE8` (the `onPrimary` state layer at 10%). iOS: `#5F2E91` / `#C4A8EE`, `onPrimary` `#FFFFFF` / `#151418`, pressed equal to the tint (iOS press is opacity 0.8). On Android `link` equals `primary`; on iOS `link` already is the tint. `material.ts` takes `primary`, `onPrimary`, `primaryContainer`, `onPrimaryContainer`, `inversePrimary` and `surfaceTint` from `seedPalettes` | ZHA-8126 |
-| `onDanger`, `onFill` | `onDanger` `#FFFFFF` / `#100F11` is `onError`: text on a `dangerInk` fill (activity badges). `onFill` is white: icons on a `danger` fill (decline, hang up, recording) and on `ok` fills. Avatars without a photo use a band and its ink (`avatarTint`, ZHA-9243). Text and spinners over photos and video use `onStage` | ZHA-8127 |
+| `onDanger`, `onFill` | `onDanger` `#FFFFFF` / `#2A1012`: text and icons on a `danger` or `dangerInk` fill (badges, decline, hang up, recording). `onFill` is white: icons on `ok` fills. Avatars without a photo use a band and its ink (`avatarTint`, ZHA-9243). Text and spinners over photos and video use `onStage` | ZHA-8127 |
 | Text on a see-through `primary` tint (heatmap cells) | ink or `onPrimary`, whichever contrasts more with the tint blended on `surface`; tint steps 0.12, 0.25, 0.4, 0.75, 0.9, 1 keep 4.5:1 on `canvas`, `surface` and `surface2` on both platforms | `heatFill` in `kt/ui.tsx`, `palette.test.ts` |
 | `onPrimary` | only on a `primary` fill; text on a destructive fill is `onError` on `dangerInk` on both platforms, see [Contrast](#contrast) | dark `onPrimary` is no longer white |
 | Filled accents per region | a region is the screen body, or one floating layer (composer, tab bar, FAB, call controls); at rest each region holds at most one control filled with `primary`. Not counted: count badges, progress and slider fills, a filled `Button` in a sheet or dialog footer. Selected chips, segments, days and indicators are `select`, never `primary`. The composer shows send only while there is something to send | Zhafron 28 Nov: solid purple next to glass reads heavy |
@@ -115,7 +115,7 @@ Contrast of the roles, from the WCAG formula on the tokens. Glass is the `glass`
 | `inkSoft` on glass (idle icons) | 5.05 / 6.17 | same | 3 |
 | `selectInk` on `select` | 13.46 / 12.06 | same | 4.5 |
 | `onError` on `dangerInk` (destructive text on a fill) | 6.47 / 9.63 | same | 4.5 |
-| white on `danger` (icon only) | 4.23 / 3.15 | same | 3, icons only; fails 4.5, so never behind text |
+| `onDanger` on `danger` (icons and counts on a danger fill) | 7.26 / 8.03 | same | 4.5 |
 | Before: `#441D65` / `#9358C7` against glass | 8.71 / 2.69 | same | dark failed 3:1 |
 
 ### Composer and FAB
@@ -255,7 +255,7 @@ Ratios from `node scripts/design-quality.mjs --contrast` on the tokens (light / 
 | `primary` as text | allowed on both platforms with the [Colour roles](#colour-roles) tokens: 5.61 and up light, 7.19 and up dark against the surfaces; `link` equals `primary` on both | measured |
 | `inkFaint` | lowest text token: 4.89 on `surface2` dark, keep it for meta only | measured |
 
-White on `danger` is 4.23 light and 3.15 dark, so it stays behind icons only (call decline, record), which pass the 3:1 icon floor. A count on a destructive fill, such as the activity tab badge, is `onDanger` on `dangerInk` on both platforms (6.47 light, 9.63 dark).
+Anything on a `danger` fill (call decline, hang up, record, tab and tile badges) uses `onDanger`, the design's pair for it: 7.26:1 light and 8.03:1 dark. Dark `danger` is the design value `#E89A94`; white on it would be 2.21:1. A count on a destructive fill, such as the activity tab badge, is `onDanger` on `dangerInk` on both platforms (6.47 light, 9.63 dark).
 
 ## Touch targets
 
