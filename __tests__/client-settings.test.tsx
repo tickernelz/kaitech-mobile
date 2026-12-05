@@ -31,6 +31,10 @@ jest.mock('../src/features/account/odoo', () => ({
   readMe: jest.fn(async () => ({ email: 'klien@example.com', phone: '', tz: 'Asia/Jakarta', lang: 'id_ID', signature: '', notificationType: 'email', outOfOfficeFrom: '', outOfOfficeTo: '', outOfOfficeMessage: '', calendarPrivacy: 'public', totpEnabled: false })),
   choices: jest.fn(async () => ({ tz: [{ value: 'Asia/Jakarta', label: 'Asia/Jakarta' }], notificationType: [], calendarPrivacy: [{ value: 'public', label: 'Public by default' }], languages: [] })),
 }));
+jest.mock('../src/features/discovery/api', () => ({
+  ...jest.requireActual('../src/features/discovery/api'),
+  briefing: jest.fn(async () => ({ items: [], daily: { on: false, channel: 'WhatsApp', reaches: false } })),
+}));
 jest.mock('../src/features/account/security', () => ({
   devices: () => mockDevices(),
   appDevices: () => mockAppDevices(),
@@ -88,6 +92,13 @@ describe('Settings a client account can use', () => {
     mockAccount.access = internal;
     await render(<Settings />);
     expect(screen.getByTestId('settings-notifications')).toBeTruthy();
+  });
+
+  it('asks the team to link their number for the morning summary in Notifications, not on Beranda', async () => {
+    mockAccount.access = internal;
+    await render(<Notifications />);
+    await waitFor(() => expect(screen.getByTestId('activity-daily-hint')).toBeTruthy());
+    expect(screen.getByText(/WhatsApp/)).toBeTruthy();
   });
 
   it('leaves the password change out of Security for a client and keeps two-step, passkeys and devices', async () => {

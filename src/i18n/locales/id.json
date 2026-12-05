@@ -525,6 +525,7 @@
       "other": "Discovery"
     },
     "askAbout": "Bahas ini bersamaku, satu per satu: {{headline}}",
+    "dailyTitle": "Ringkasan pagi",
     "daily": "Kirim juga ke {{channel}}-ku tiap pagi hari kerja",
     "dailyNeedsLink": "Tautkan nomor {{channel}} agar ringkasan ini terkirim tiap pagi hari kerja."
   },

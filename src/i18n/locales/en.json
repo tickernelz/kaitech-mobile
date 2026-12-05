@@ -525,6 +525,7 @@
       "other": "Discovery"
     },
     "askAbout": "Go through this with me, every one of them: {{headline}}",
+    "dailyTitle": "Morning summary",
     "daily": "Also send this to my {{channel}} each working-day morning",
     "dailyNeedsLink": "Link your {{channel}} number to get this each working-day morning."
   },
