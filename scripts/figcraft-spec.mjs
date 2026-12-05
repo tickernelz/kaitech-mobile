@@ -143,8 +143,10 @@ const written = [];
 for (const sectionId of light.children ?? []) {
   const section = node(sectionId);
   if (section.type !== 'section') continue;
-  const lines = header(`${section.name} (Teduh Terang)`, `Phone frames of the section "${section.name}" on the page "${light.name}", 412 x 917 dp each. Colours name their design variable; the same variable resolves to its Teduh Gelap value in dark mode.`);
   const frames = (section.children ?? []).map(node).filter((entry) => entry.type === 'frame');
+  const sizes = [...new Set(frames.map((frame) => `${num(frame.width ?? 0)} x ${num(frame.height ?? 0)} dp`))];
+  const sizeNote = sizes.length === 1 ? `, ${sizes[0]} each` : '';
+  const lines = header(`${section.name} (Teduh Terang)`, `Phone frames of the section "${section.name}" on the page "${light.name}"${sizeNote}. Colours name their design variable; the same variable resolves to its Teduh Gelap value in dark mode.`);
   for (const frame of frames) {
     const twin = darkFrames.get(frame.name);
     lines.push(`## ${frame.name}`, '', `Node ${frame.id}${twin ? `; dark frame node ${twin} on "${dark.name}"` : ''}.`, '');
