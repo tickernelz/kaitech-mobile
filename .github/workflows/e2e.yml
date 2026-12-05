@@ -305,7 +305,7 @@ jobs:
     needs: [plan, android-apk, android-mom]
     if: always() && (needs.plan.outputs.mode == 'full' || needs.plan.outputs.mode == 'android') && needs.android-apk.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     concurrency:
       group: kaitech-e2e-account-${{ needs.plan.outputs.account_group }}chat
       cancel-in-progress: false
@@ -369,6 +369,7 @@ jobs:
           flows: .maestro/signed-in/message-actions.yaml .maestro/signed-in/thread-actions.yaml .maestro/signed-in/composer-extras.yaml .maestro/signed-in/composer-voice.yaml .maestro/signed-in/new-conversation.yaml .maestro/signed-in/chat-media.yaml .maestro/signed-in/chat-rich.yaml
           motion-flow: ${{ matrix.size == 'phone' && '.maestro/signed-in/chat-motion' || '' }}
           baseline-apk: ${{ matrix.size == 'phone' && github.event_name != 'schedule' && steps.baseline.outputs.path || '' }}
+          fling-samples: ${{ matrix.size == 'phone' && github.event_name != 'schedule' && '3' || '1' }}
           runner: maestro
           audio: 'true'
           undo-window-ms: '30000'

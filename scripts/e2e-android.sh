@@ -15,6 +15,8 @@ case "$runner" in
   auto | maestro | maestro-runner) ;;
   *) echo "E2E_RUNNER must be auto, maestro or maestro-runner, not $runner" >&2; exit 2 ;;
 esac
+fling_samples="${E2E_FLING_SAMPLES:-1}"
+[[ "$fling_samples" =~ ^[1-9][0-9]*$ ]] && [ $((fling_samples % 2)) = 1 ] || { echo "E2E_FLING_SAMPLES must be an odd count, not $fling_samples" >&2; exit 2; }
 language="${locale%%-*}"
 cell="$size-$orientation-$locale"
 mkdir -p "$out"
@@ -335,12 +337,34 @@ if [ -n "${E2E_SCROLL_FLOW:-}" ]; then
   adb shell dumpsys gfxinfo io.kaitech.mobile | tr -d '\r' | sed -n '/^Total frames rendered/,/^99th percentile/p' > "$out/scroll-gfxinfo.txt"
 fi
 
-baseline_half=""
+motion_ready() {
+  "${run[@]}" test "$E2E_MOTION_FLOW-ready.yaml" "${signed_in[@]}" --format junit --output "$out/junit-$1.xml" --test-output-dir "$out/maestro/$1" || status=$?
+}
+record_fling() {
+  local name="$1" video="$2" limit=120 started took recorder
+  adb shell screenrecord --bit-rate 8000000 --time-limit "$limit" /sdcard/fling.mp4 &
+  recorder=$!
+  sleep 1
+  started=$SECONDS
+  "${run[@]}" test "$E2E_MOTION_FLOW-fling.yaml" "${signed_in[@]}" --format junit --output "$out/junit-$name.xml" --test-output-dir "$out/maestro/$name" || status=$?
+  took=$((SECONDS - started))
+  adb shell pkill -INT screenrecord || true
+  wait "$recorder" || true
+  sleep 2
+  adb pull /sdcard/fling.mp4 "$video" > /dev/null
+  adb shell rm -f /sdcard/fling.mp4
+  if [ "$took" -ge $((limit - 1)) ]; then
+    echo "::error::the $name flow ran $took s, longer than the $limit s recording; its end was not checked"
+    status=1
+  fi
+}
+
+baseline_jsons=()
 if [ -n "${E2E_MOTION_FLOW:-}" ] && [ -n "${E2E_BASELINE_APK:-}" ]; then
   if [ -f "$E2E_BASELINE_APK" ]; then
     adb install -r -d "$E2E_BASELINE_APK" > "$out/baseline-install.txt" 2>&1 || { echo "::error::the baseline APK did not install"; status=1; }
     adb shell am force-stop io.kaitech.mobile
-    "${run[@]}" test "$E2E_MOTION_FLOW-ready.yaml" "${signed_in[@]}" --format junit --output "$out/junit-baseline-ready.xml" --test-output-dir "$out/maestro/baseline-ready" || status=$?
+    motion_ready baseline-ready
     adb shell uiautomator dump /sdcard/motion.xml > /dev/null 2>&1
     baseline_box="$(adb shell cat /sdcard/motion.xml | tr -d '\r' | grep -oE 'resource-id="thread-list"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | sed 's/\]\[/,/; s/[][]//g')"
     if [ -z "$baseline_box" ]; then
@@ -348,19 +372,14 @@ if [ -n "${E2E_MOTION_FLOW:-}" ] && [ -n "${E2E_BASELINE_APK:-}" ]; then
       status=1
     else
       baseline_rec="$(mktemp -d)"
-      adb shell screenrecord --bit-rate 8000000 --time-limit 120 /sdcard/baseline-fling.mp4 &
-      baseline_recorder=$!
-      sleep 1
-      "${run[@]}" test "$E2E_MOTION_FLOW-fling.yaml" "${signed_in[@]}" --format junit --output "$out/junit-baseline-fling.xml" --test-output-dir "$out/maestro/baseline-fling" || status=$?
-      adb shell pkill -INT screenrecord || true
-      wait "$baseline_recorder" || true
-      sleep 2
-      adb pull /sdcard/baseline-fling.mp4 "$baseline_rec/baseline-fling.mp4" > /dev/null
-      adb shell rm -f /sdcard/baseline-fling.mp4
-      node scripts/frame-flicker.mjs "$baseline_rec/baseline-fling.mp4" "$baseline_box" --out "$out/motion-fling-baseline.json" > "$out/motion-fling-baseline.txt" 2>&1 || true
+      echo "baseline box $baseline_box" > "$out/motion-fling-baseline.txt"
+      for sample in $(seq 1 "$fling_samples"); do
+        [ "$sample" = 1 ] || motion_ready "baseline-ready-$sample"
+        record_fling "baseline-fling-$sample" "$baseline_rec/baseline-fling-$sample.mp4"
+        node scripts/frame-flicker.mjs "$baseline_rec/baseline-fling-$sample.mp4" "$baseline_box" --out "$out/motion-fling-baseline-$sample.json" >> "$out/motion-fling-baseline.txt" 2>&1 || true
+        baseline_jsons+=("$out/motion-fling-baseline-$sample.json")
+      done
       cat "$out/motion-fling-baseline.txt"
-      baseline_half="$(node -e "try{process.stdout.write(String(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).halfBlank))}catch{process.stdout.write('')}" "$out/motion-fling-baseline.json" 2>/dev/null)"
-      echo "baseline half-blank = ${baseline_half:-unreadable} (box $baseline_box)" | tee -a "$out/motion-fling-baseline.txt"
       rm -rf "$baseline_rec"
       adb install -r -d "$apk" > /dev/null 2>&1 || { echo "::error::the pull-request APK did not install again after the baseline"; status=1; }
       adb shell am force-stop io.kaitech.mobile
@@ -371,7 +390,7 @@ if [ -n "${E2E_MOTION_FLOW:-}" ] && [ -n "${E2E_BASELINE_APK:-}" ]; then
   fi
 fi
 if [ -n "${E2E_MOTION_FLOW:-}" ]; then
-  "${run[@]}" test "$E2E_MOTION_FLOW-ready.yaml" "${signed_in[@]}" --format junit --output "$out/junit-motion-ready.xml" --test-output-dir "$out/maestro/motion-ready" || status=$?
+  motion_ready motion-ready
   adb shell uiautomator dump /sdcard/motion.xml > /dev/null 2>&1
   box="$(adb shell cat /sdcard/motion.xml | tr -d '\r' | grep -oE 'resource-id="thread-list"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1 | sed 's/\]\[/,/; s/[][]//g')"
   if [ -z "$box" ]; then
@@ -400,12 +419,23 @@ if [ -n "${E2E_MOTION_FLOW:-}" ]; then
       status=1
     fi
     if [ -n "$box" ]; then
-      if [ "$phase" = send ]; then gate=(--max-flicker "${E2E_MAX_FLICKER:-0}")
-      elif [ -n "$baseline_half" ]; then gate=(--max-half-blank "${E2E_MAX_HALF_BLANK:-0}" --max-half-blank-over "$baseline_half")
-      else gate=(--max-half-blank "${E2E_MAX_HALF_BLANK:-0}"); fi
+      if [ "$phase" = send ]; then gate=(--max-flicker "${E2E_MAX_FLICKER:-0}"); else gate=(); fi
       node scripts/frame-flicker.mjs "$recordings/motion-$phase.mp4" "$box" --out "$out/motion-$phase-flicker.json" --blank-frames "$out/failures" "${gate[@]}" | tee -a "$out/motion-$phase-flicker.txt" || status=1
     fi
   done
+  if [ -n "$box" ]; then
+    fling_jsons=("$out/motion-fling-flicker.json")
+    for sample in $(seq 2 "$fling_samples"); do
+      motion_ready "motion-ready-$sample"
+      record_fling "motion-fling-$sample" "$recordings/motion-fling-$sample.mp4"
+      node scripts/frame-flicker.mjs "$recordings/motion-fling-$sample.mp4" "$box" --out "$out/motion-fling-$sample-flicker.json" --blank-frames "$out/failures" > "$out/motion-fling-$sample-flicker.txt" 2>&1 || status=1
+      cat "$out/motion-fling-$sample-flicker.txt"
+      fling_jsons+=("$out/motion-fling-$sample-flicker.json")
+    done
+    fling_gate=(--max-half-blank "${E2E_MAX_HALF_BLANK:-0}" --out "$out/motion-fling-gate.json")
+    if [ "${#baseline_jsons[@]}" -gt 0 ]; then fling_gate+=(--baseline "${baseline_jsons[@]}"); fi
+    node scripts/fling-gate.mjs "${fling_gate[@]}" --pr "${fling_jsons[@]}" | tee "$out/motion-fling-gate.txt" || status=1
+  fi
   rm -rf "$recordings"
 fi
 
@@ -517,7 +547,7 @@ fi
 if [ -n "${E2E_LOGIN:-}" ]; then
   mkdir -p "$out/failures"
   find "$out/maestro" -path '*/screenshots/*.png' ! -name '*runFlow*' ! -iname '*email*' ! -iname '*password*' ! -iname '*sandi*' ! -iname '*sign*in*' ! -iname '*masuk*' ! -iname '*login*' -exec cp {} "$out/failures/" \;
-  find "$out" -mindepth 1 -maxdepth 1 ! -name 'junit*.xml' ! -name locale.txt ! -name display.txt ! -name installed.txt ! -name app-links.txt ! -name audio.txt ! -name signin.txt ! -name scroll-gfxinfo.txt ! -name 'motion-*-flicker.json' ! -name 'motion-*-flicker.txt' ! -name 'motion-*-gfxinfo.txt' ! -name 'motion-fling-baseline.json' ! -name 'motion-fling-baseline.txt' ! -name 'junit-baseline-*.xml' ! -name layout.txt ! -name call-peer.json ! -name 'call-peers-*.json' ! -name call-logcat.txt ! -name devices-pruned.txt ! -name transport.txt ! -name adb-server.log ! -name device-transport.txt ! -name maestro-transport.txt ! -name screenshots ! -name failures -exec rm -rf {} +
+  find "$out" -mindepth 1 -maxdepth 1 ! -name 'junit*.xml' ! -name locale.txt ! -name display.txt ! -name installed.txt ! -name app-links.txt ! -name audio.txt ! -name signin.txt ! -name scroll-gfxinfo.txt ! -name 'motion-*-flicker.json' ! -name 'motion-*-flicker.txt' ! -name 'motion-*-gfxinfo.txt' ! -name 'motion-fling-baseline-*.json' ! -name 'motion-fling-baseline.txt' ! -name 'motion-fling-gate.json' ! -name 'motion-fling-gate.txt' ! -name 'junit-baseline-*.xml' ! -name layout.txt ! -name call-peer.json ! -name 'call-peers-*.json' ! -name call-logcat.txt ! -name devices-pruned.txt ! -name transport.txt ! -name adb-server.log ! -name device-transport.txt ! -name maestro-transport.txt ! -name screenshots ! -name failures -exec rm -rf {} +
   for secret in "$E2E_LOGIN" "$E2E_PASSWORD" "$E2E_WEB_LOGIN" "$E2E_WEB_PASSWORD" ${E2E_SECOND_PEER_LOGIN:+"$E2E_SECOND_PEER_LOGIN"} ${E2E_SECOND_PEER_PASSWORD:+"$E2E_SECOND_PEER_PASSWORD"}; do
     if grep -rqF -- "$secret" "$out" || find "$out" | grep -F -- "$secret" > /dev/null; then
       echo "a test account value is in the E2E output; it was not uploaded" >&2
