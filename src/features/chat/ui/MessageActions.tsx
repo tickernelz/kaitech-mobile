@@ -57,7 +57,7 @@ export function MessageActions({
         onPress={act(action)}
         testID={`action-${action}`}
         style={({ pressed }) => [styles.tile, { backgroundColor: pressed ? colors.select : colors.surface2 }]}>
-        <Icon name={icon} size={24} color={colors.ink} />
+        <Icon name={icon} size={22} color={colors.ink} />
         <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
           {label}
         </Text>
@@ -83,11 +83,11 @@ export function MessageActions({
   const remove = row('delete', 'trash', t('actions.delete'), true);
   const said = plainText(message.body) || (message.attachments.length ? t('list.files', { count: message.attachments.length }) : '');
   return (
-    <Sheet onClose={close} testID="message-actions">
+    <Sheet onClose={close} gap={space.x14} testID="message-actions">
       {said ? (
         <View style={styles.said} testID="message-actions-said">
           <Avatar name={message.author} seed={message.authorId ?? 0} partnerId={message.authorId} size={32} />
-          <Text variant="callout" numberOfLines={2} style={styles.flex}>
+          <Text variant="callout" tone="inkSoft" numberOfLines={2} style={styles.flex}>
             {said}
           </Text>
         </View>
@@ -117,33 +117,35 @@ export function MessageActions({
         </View>
       ) : null}
       {tiles.length ? <View style={styles.tiles}>{tiles}</View> : null}
-      {primary}
-      {mine ? (
-        <SheetItem
-          icon="eye"
-          label={readers ? t('actions.readBy', { count: readers }) : t('actions.notRead')}
-          onPress={options.readers ? act('readers') : undefined}
-          testID="action-readers"
-        />
-      ) : null}
-      {remove}
-      {extra.length ? (
-        more ? (
-          extra
-        ) : (
-          <SheetItem icon="more" label={t('actions.more')} onPress={() => setMore(true)} testID="action-more" />
-        )
-      ) : null}
+      <View testID="message-actions-list">
+        {primary}
+        {mine ? (
+          <SheetItem
+            icon="eye"
+            label={readers ? t('actions.readBy', { count: readers }) : t('actions.notRead')}
+            onPress={options.readers ? act('readers') : undefined}
+            testID="action-readers"
+          />
+        ) : null}
+        {remove}
+        {extra.length ? (
+          more ? (
+            extra
+          ) : (
+            <SheetItem icon="more" label={t('actions.more')} onPress={() => setMore(true)} testID="action-more" />
+          )
+        ) : null}
+      </View>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  said: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingBottom: space.md },
-  tiles: { flexDirection: 'row', gap: space.sm, paddingBottom: space.sm },
-  tile: { flex: 1, minHeight: 60, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: space.sm, paddingHorizontal: space.xs },
-  reactions: { flexDirection: 'row', justifyContent: 'space-around', borderRadius: radius.pill, padding: space.xs, marginBottom: space.sm },
+  said: { flexDirection: 'row', alignItems: 'center', gap: space.x10 },
+  tiles: { flexDirection: 'row', gap: space.sm },
+  tile: { flex: 1, minHeight: 60, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingVertical: space.sm },
+  reactions: { flexDirection: 'row', justifyContent: 'space-around', borderRadius: radius.pill, padding: space.xs },
   emoji: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   emojiText: { fontSize: 26, lineHeight: 32 },
 });

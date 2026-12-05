@@ -517,6 +517,14 @@ describe('slash commands', () => {
     await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn(), ...props }), createElement(DialogLayer, { root: true })));
   }
 
+  it('draws the command list as the design: 36 dp tile with radius 10, 15/21 command, and rules inset 60 dp', async () => {
+    await show();
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    expect(StyleSheet.flatten(screen.getByTestId('slash-poll-tile').props.style)).toMatchObject({ width: 36, height: 36, borderRadius: 10 });
+    expect(StyleSheet.flatten(screen.getByTestId('slash-poll-command').props.style)).toMatchObject({ fontSize: 15, lineHeight: 21 });
+    expect(StyleSheet.flatten(screen.getByTestId('slash-location-rule').props.style)).toMatchObject({ left: 60, right: 0, height: 1 });
+  });
+
   it('tells the field that / opens commands and lists them only while a command is being typed', async () => {
     await show();
     const input = screen.getByTestId('composer-input');
