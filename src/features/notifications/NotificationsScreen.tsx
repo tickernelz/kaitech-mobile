@@ -3,7 +3,7 @@ import * as Linking from 'expo-linking';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -29,11 +29,13 @@ export const inboxPath = 'notifications.inbox';
 type Filter = 'all' | 'chat' | 'records';
 const filters: Filter[] = ['all', 'chat', 'records'];
 
-function iconOf(notice: Notice): IconName {
-  if (notice.model === 'discuss.channel') return 'chat';
-  if (notice.model === 'ck.engagement') return 'compass';
-  if (notice.model === 'mail.activity' || notice.kind === 'user_notification') return 'task';
-  return 'bell';
+type Look = { icon: IconName; band: 'select' | 'warnBand' | 'neutralBand'; ink: 'selectInk' | 'warnInk' | 'neutralInk' };
+
+function lookOf(notice: Notice): Look {
+  if (notice.model === 'discuss.channel') return { icon: 'chat', band: 'select', ink: 'selectInk' };
+  if (notice.model === 'ck.engagement') return { icon: 'chatHelp', band: 'warnBand', ink: 'warnInk' };
+  if (notice.model === 'mail.activity' || notice.kind === 'user_notification') return { icon: 'clock', band: 'neutralBand', ink: 'neutralInk' };
+  return { icon: 'bell', band: 'select', ink: 'selectInk' };
 }
 
 export function useInbox(enabled = true) {
@@ -44,6 +46,7 @@ export function NotificationsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const { top } = useSafeAreaInsets();
   const { active } = useSession();
   const errorText = useErrorText();
   const { listTime } = useChatFormat();
@@ -131,12 +134,20 @@ export function NotificationsScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="notifications">
-      <PushHeader
-        title={t('notices.title')}
-        fallback="/home"
-        actions={items.length ? <IconButton icon="checkDouble" label={t('notices.readAll')} disabled={busy} onPress={() => void readAll()} testID="notifications-read-all" /> : null}
-      />
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="notifications">
+      <View style={{ paddingTop: top, backgroundColor: colors.spine }}>
+        <PushHeader
+          title={t('notices.title')}
+          fallback="/home"
+          actions={
+            <>
+              {items.length ? <IconButton icon="checkDouble" label={t('notices.readAll')} disabled={busy} onPress={() => void readAll()} testID="notifications-read-all" /> : null}
+              <IconButton icon="settings" label={t('settings.notifications')} onPress={() => router.push('/settings/notifications')} testID="notifications-settings" />
+            </>
+          }
+          testID="notifications-bar"
+        />
+      </View>
       <FlatList
         data={shown}
         keyExtractor={(item) => String(item.id)}
@@ -160,7 +171,7 @@ export function NotificationsScreen() {
               <ChipChoices<Filter>
                 role="tab"
                 inset={space.lg}
-                options={filters.map((key) => ({ value: key, label: t(`notices.filter.${key}`, { count: counts[key] }) }))}
+                options={filters.map((key) => ({ value: key, label: key === 'all' ? t('notices.filter.all') : t(`notices.filter.${key}`, { count: counts[key] }) }))}
                 value={filter}
                 onChange={setFilter}
                 testID="notifications-filter"
@@ -170,36 +181,40 @@ export function NotificationsScreen() {
         }
         renderItem={({ item, index }) => {
           const when = item.at ? listTime(item.at) : '';
+          const look = lookOf(item);
           const first = index === 0;
           const last = index === shown.length - 1;
           return (
             <View
-              style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.top, last && styles.bottom, !first && styles.joined]}
+              style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.top, last && styles.bottom]}
               testID={`notification-${item.id}`}>
+              <View style={styles.entry}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={[item.title, item.author, item.body, when].filter(Boolean).join(', ')}
                 onPress={() => void open(item)}
                 style={({ pressed }) => [styles.main, pressed && { backgroundColor: colors.surface2 }]}
                 testID={`notification-open-${item.id}`}>
-                <View style={[styles.tile, { backgroundColor: colors.select }]}>
-                  <Icon name={iconOf(item)} size={24} color={colors.selectInk} />
+                <View style={[styles.tile, { backgroundColor: colors[look.band] }]} testID={`notification-tile-${item.id}`}>
+                  <Icon name={look.icon} size={22} color={colors[look.ink]} />
                 </View>
                 <View style={styles.fill}>
                   <View style={styles.line}>
                     <Text variant="row" numberOfLines={1} style={styles.fill}>
                       {item.title || item.author}
                     </Text>
-                    <Text variant="footnote" tone="inkSoft">
+                    <Text variant="footnote" tone="inkFaint">
                       {when}
                     </Text>
                   </View>
-                  <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
+                  <Text variant="callout" tone="inkSoft" numberOfLines={2}>
                     {item.author && item.title ? `${item.author}: ${item.body}` : item.body}
                   </Text>
                 </View>
               </Pressable>
               <IconButton icon="check" label={t('notices.markRead')} onPress={() => void readOne(item)} testID={`notification-read-${item.id}`} />
+              </View>
+              {last ? null : <View style={[styles.divider, { backgroundColor: colors.line }]} />}
             </View>
           );
         }}
@@ -227,14 +242,15 @@ export function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  list: { paddingHorizontal: space.lg, paddingTop: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
+  list: { paddingHorizontal: space.lg, paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
   head: { gap: space.md, paddingBottom: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', paddingRight: space.xs, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin },
+  row: { borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, overflow: 'hidden' },
+  entry: { flexDirection: 'row', alignItems: 'flex-start', paddingRight: space.xs },
   top: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   bottom: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
-  joined: { borderTopWidth: stroke.hairline },
-  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 },
-  tile: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: space.md, padding: space.md },
+  tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xs },
+  divider: { height: stroke.thin, marginLeft: space.md + 40 + space.md },
   footer: { textAlign: 'center', paddingVertical: space.md },
 });

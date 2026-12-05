@@ -2183,7 +2183,7 @@
     "allRead": "All notifications marked read",
     "markRead": "Mark read",
     "filter": {
-      "all": "All {{count}}",
+      "all": "All",
       "chat": "Chat {{count}}",
       "records": "Records {{count}}"
     },
