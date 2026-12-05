@@ -153,11 +153,11 @@ describe('file answers', () => {
 
   it('uploads with the key and the project as form fields', async () => {
     mockBearerFile.mockResolvedValue({ file: rawFile(8), replayed: false });
-    const file = await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-1234567890abcdef', { place: 'project', projectId: 5 });
+    const file = await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-0000000000000009', { place: 'project', projectId: 5 });
     expect(file.id).toBe(8);
-    expect(mockBearerFile).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///x.pdf', 'application/pdf', { key: 'k-1234567890abcdef', project_id: '5' });
-    await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-1234567890abcdef', { place: 'task', taskId: 8 });
-    expect(mockBearerFile).toHaveBeenLastCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///x.pdf', 'application/pdf', { key: 'k-1234567890abcdef', task_id: '8' });
+    expect(mockBearerFile).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///x.pdf', 'application/pdf', { key: 'k-0000000000000009', project_id: '5' });
+    await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-0000000000000009', { place: 'task', taskId: 8 });
+    expect(mockBearerFile).toHaveBeenLastCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///x.pdf', 'application/pdf', { key: 'k-0000000000000009', task_id: '8' });
   });
 
   it('tells places apart by kind and id', () => {
