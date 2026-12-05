@@ -189,6 +189,7 @@ function Transcript({ recording, onPlay, header }: { recording: number; onPlay: 
   const { colors } = useTheme();
   const router = useRouter();
   const segments = useResource(`mom.transcript.${recording}`, (account) => transcript(account, recording), 300_000);
+  const count = segments.data?.length ?? 0;
   if (!segments.data) {
     return (
       <View style={styles.fill}>
@@ -201,37 +202,55 @@ function Transcript({ recording, onPlay, header }: { recording: number; onPlay: 
     <FlatList
       data={segments.data}
       keyExtractor={(segment) => String(segment.id)}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={styles.transcript}
       initialNumToRender={20}
       windowSize={7}
       ListHeaderComponent={
-        <>
+        <View style={styles.transcriptHead}>
           {header}
           <SmallButton
             label={t('mom.recordingMenu.editor')}
             onPress={() => router.push({ pathname: '/mom/transcript/[recording]', params: { recording: String(recording) } })}
             testID="transcript-edit"
           />
-        </>
+        </View>
       }
       ListEmptyComponent={<StateView empty={{ title: t('mom.detail.noTranscript'), icon: 'minutes' }} testID="meeting-transcript" />}
-      renderItem={({ item }) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint={t('mom.detail.playFrom', { time: item.clock })}
-          onPress={() => onPlay(item.start)}
-          style={({ pressed }) => [styles.segment, pressed && { backgroundColor: colors.surface2 }]}>
-          <Text variant="footnote" tone="inkSoft" style={styles.mono}>
-            {item.clock}
-          </Text>
-          <View style={styles.entryText}>
-            <Text variant="label" tone="selectInk">
-              {item.speaker}
-            </Text>
-            <Text selectable>{item.text}</Text>
+      renderItem={({ item, index }) => {
+        const first = index === 0;
+        const last = index === count - 1;
+        const initial = item.speaker?.trim().charAt(0).toUpperCase();
+        const tint = initial ? avatarTint(speakerSeed(item.speaker), colors) : null;
+        return (
+          <View
+            style={[styles.utteranceCard, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.utteranceFirst, last && styles.utteranceLast]}
+            testID={`utterance-card-${item.id}`}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint={t('mom.detail.playFrom', { time: item.clock })}
+              onPress={() => onPlay(item.start)}
+              style={({ pressed }) => [styles.utterance, pressed && { backgroundColor: colors.select }]}
+              testID={`utterance-${item.id}`}>
+              <Text variant="footnote" tone="inkFaint" style={styles.mono}>
+                {item.clock}
+              </Text>
+              <View style={styles.utteranceText}>
+                <View style={styles.speaker}>
+                  {initial && tint ? (
+                    <View style={[styles.avatar, { backgroundColor: tint.fill }]} testID={`utterance-avatar-${item.id}`}>
+                      <Text variant="label" style={{ color: tint.ink }}>
+                        {initial}
+                      </Text>
+                    </View>
+                  ) : null}
+                  <Text variant="button">{item.speaker}</Text>
+                </View>
+                <Text selectable>{item.text}</Text>
+              </View>
+            </Pressable>
           </View>
-        </Pressable>
-      )}
+        );
+      }}
       testID="transcript-list"
     />
   );
@@ -371,5 +390,12 @@ const styles = StyleSheet.create({
   avatar: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   item: { padding: space.md, gap: space.sm },
   rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.x6 },
-  segment: { flexDirection: 'row', gap: space.md, paddingVertical: space.sm, borderRadius: radius.md },
+  transcript: { padding: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', paddingBottom: space.xxl },
+  transcriptHead: { gap: space.md, marginBottom: space.md },
+  utteranceCard: { borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, paddingHorizontal: space.x6, paddingTop: space.xs },
+  utteranceFirst: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, paddingTop: space.x6 },
+  utteranceLast: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card, paddingBottom: space.x6 },
+  utterance: { flexDirection: 'row', gap: space.md, padding: space.x10, borderRadius: radius.sm },
+  utteranceText: { flex: 1, gap: space.xs },
+  speaker: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

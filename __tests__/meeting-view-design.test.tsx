@@ -27,14 +27,21 @@ const mockDetail = {
   chip: 'generated',
   chipLabel: 'Draft',
   generated: true,
-  recordings: [],
+  recordings: [{ id: 5, title: 'Rekaman 1', state: 'done', transcribed: true }],
   summary: {},
   items: [
     { id: 1, type: 'decision', typeLabel: 'Decision', title: 'Approval PO di atas Rp50 juta dipisah', description: '', quote: 'Approval PO selalu lambat.', at: '14.32', speaker: 'Budi', status: 'draft', statusLabel: 'Draft' },
     { id: 2, type: 'decision', typeLabel: 'Decision', title: 'Retur dicatat di sistem', description: '', quote: '', at: '14.50', speaker: 'Sari', status: 'draft', statusLabel: 'Draft' },
   ],
 };
-jest.mock('../src/api/resource', () => ({ useResource: (key: string) => ({ data: key.startsWith('mom.detail') ? mockDetail : undefined, loading: false, error: undefined, refresh: jest.fn() }) }));
+const mockSegments = [
+  { id: 31, start: 1830, clock: '14.30', speaker: 'Budi', text: 'Masalah terbesar kami di PO.' },
+  { id: 32, start: 1920, clock: '14.32', speaker: 'Budi', text: 'Approval PO selalu lambat.' },
+  { id: 33, start: 2460, clock: '14.41', speaker: 'Sari', text: 'Di atas lima puluh juta ke direktur.' },
+];
+jest.mock('../src/api/resource', () => ({
+  useResource: (key: string) => ({ data: key.startsWith('mom.detail') ? mockDetail : key.startsWith('mom.transcript') ? mockSegments : undefined, loading: false, error: undefined, refresh: jest.fn() }),
+}));
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => null }));
 jest.mock('../src/features/mom/playback', () => ({ usePlayback: () => ({ status: { playing: false }, play: jest.fn() }), PlayerBar: () => null }));
 jest.mock('../src/features/mom/FinalPanel', () => ({ FinalPanel: () => null }));
@@ -63,5 +70,18 @@ describe('MoM meeting as the design draws it (MoM · Draf)', () => {
     expect(rules).toHaveLength(1);
     const box = measureRendered(view.toJSON(), 412);
     expect(box['item-2'].height).toBe(12 + 24 + 8 + 24 + 12);
+  });
+
+  it('lays the transcript out as the MoM · Transkrip frame: one surface card with 6 dp inset, 10 dp utterances 4 dp apart, inkFaint time and a tinted speaker avatar', async () => {
+    await render(<MeetingView meeting={9} back />);
+    await act(async () => fireEvent.press(screen.getByTestId('meeting-tab-transcript')));
+    const colors = colorsFor('light');
+    const card = (id: number) => StyleSheet.flatten(screen.getByTestId(`utterance-card-${id}`).props.style);
+    expect(card(31)).toMatchObject({ backgroundColor: colors.surface, borderTopWidth: 1, borderTopLeftRadius: 10, paddingTop: 6, paddingHorizontal: 6 });
+    expect(card(32)).toMatchObject({ paddingTop: 4, borderLeftWidth: 1, borderRightWidth: 1 });
+    expect(card(32).borderTopWidth).toBeUndefined();
+    expect(card(33)).toMatchObject({ borderBottomWidth: 1, borderBottomLeftRadius: 10, paddingBottom: 6 });
+    expect(StyleSheet.flatten(screen.getByTestId('utterance-31').props.style)).toMatchObject({ padding: 10, borderRadius: 6, gap: 12 });
+    expect(StyleSheet.flatten(screen.getByTestId('utterance-avatar-33').props.style).backgroundColor).toBe(avatarTint(speakerSeed('Sari'), colors).fill);
   });
 });
