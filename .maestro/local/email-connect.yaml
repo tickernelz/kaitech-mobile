@@ -1,0 +1,43 @@
+appId: io.kaitech.mobile
+name: Email from Kerja, the connect screen, a password the mail server refuses, and back, from the session on the phone
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- extendedWaitUntil:
+    visible:
+      id: work-email
+    timeout: 15000
+- tapOn:
+    id: work-email
+- extendedWaitUntil:
+    visible:
+      id: email-connect-address
+    timeout: 20000
+- takeScreenshot: email-connect
+- tapOn:
+    id: email-connect-address
+- inputText: ${ADDRESS}
+- tapOn:
+    id: email-connect-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: email-connect-reveal
+- tapOn:
+    id: email-connect-reveal
+- tapOn:
+    id: email-connect-submit
+- extendedWaitUntil:
+    visible:
+      id: email-connect-password-error
+    timeout: 60000
+- takeScreenshot: email-refused
+- back
+- extendedWaitUntil:
+    visible:
+      id: work-email
+    timeout: 15000
