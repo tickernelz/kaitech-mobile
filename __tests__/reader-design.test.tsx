@@ -34,7 +34,7 @@ describe('Tabel · Baca as the design draws it', () => {
     );
     expect(flat('table-head')).toMatchObject({ backgroundColor: colors.surface2, paddingVertical: 10, paddingHorizontal: 14, gap: 8, borderTopLeftRadius: 10 });
     const first = flat('table-row-31');
-    expect(first).toMatchObject({ paddingVertical: 12, paddingHorizontal: 14, gap: 8, borderLeftWidth: 1, borderRightWidth: 1 });
+    expect(first).toMatchObject({ minHeight: 48, paddingVertical: 12, paddingHorizontal: 14, gap: 8, borderLeftWidth: 1, borderRightWidth: 1 });
     expect(first.borderBottomWidth).toBeUndefined();
     expect(flat('table-row-33')).toMatchObject({ borderBottomWidth: 1, borderBottomLeftRadius: 10 });
     expect(StyleSheet.flatten(screen.getByText('KT-LP-031').props.style)).toMatchObject({ fontSize: 14, lineHeight: 20, color: colors.ink });

@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { radius, space, stroke, useTheme, type Colors } from '../../theme';
+import { radius, space, stroke, touch, useTheme, type Colors } from '../../theme';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { useOneLineUntilScaled } from '../../layout/windowClass';
@@ -116,7 +116,6 @@ export function TableReader<T>({
             disabled={!onOpen}
             onPress={onOpen ? () => onOpen(item) : undefined}
             testID={`${rowTestID}-${keyOf(item)}`}
-            hitSlop={{ top: 1, bottom: 1 }}
             style={({ pressed }) => [
               styles.row,
               { borderColor: colors.line, backgroundColor: pressed ? colors.surface2 : colors.surface },
@@ -138,7 +137,7 @@ export function TableReader<T>({
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.x14, paddingVertical: space.x10, borderTopWidth: stroke.thin, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.x14, paddingVertical: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, paddingHorizontal: space.x14, paddingVertical: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin },
   lastRow: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   cell: { flex: 1 },
   status: { flexShrink: 0 },
