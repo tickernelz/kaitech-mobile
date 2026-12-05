@@ -86,6 +86,8 @@ it('marks cached Discovery data as offline and reloads it when the connection re
   const view = await render(<DiscoveryHome />);
   await waitFor(() => expect(screen.getByTestId('programme-summary')).toBeTruthy());
   expect(screen.queryByTestId('discovery-connection-offline')).toBeNull();
+  const dock = require('react-native').StyleSheet.flatten(screen.getByTestId('discovery-ask-dock').props.style);
+  expect([dock.paddingTop, dock.paddingLeft, dock.paddingRight]).toEqual([8, 8, 8]);
   const panelCalls = mockApi.panel.mock.calls.length;
 
   mockApi.panel.mockRejectedValue(new TypeError('Network request failed'));

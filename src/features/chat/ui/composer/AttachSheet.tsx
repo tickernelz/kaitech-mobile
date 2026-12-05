@@ -100,11 +100,20 @@ export function AttachSheet({
             ...tools,
             ...attachSources.filter((source) => source === 'audio').map((source) => ({ key: source, icon: sourceIcons[source], label: t(`composer.source.${source}`), onPress: () => onPick(source) })),
           ].map((item) => (
-            <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={item.onPress} style={[styles.item, largeText && styles.itemWide]} testID={`attach-${item.key}`}>
+            <Pressable
+              key={item.key}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              accessibilityHint={item.key === 'camera' ? t('composer.cameraHint') : undefined}
+              onPress={item.onPress}
+              onLongPress={item.key === 'camera' ? () => onPick('photos') : undefined}
+              delayLongPress={420}
+              style={[styles.item, largeText && styles.itemWide]}
+              testID={`attach-${item.key}`}>
               <View style={[styles.circle, { backgroundColor: colors.surface2 }]}>
                 <Icon name={item.icon} color={colors.ink} />
               </View>
-              <Text variant="footnote" style={styles.center} numberOfLines={1}>
+              <Text variant="footnote" style={styles.center} numberOfLines={2}>
                 {item.label}
               </Text>
             </Pressable>

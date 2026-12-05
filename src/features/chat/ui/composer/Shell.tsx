@@ -8,32 +8,38 @@ import { touchTarget } from '../../../../ui/touch';
 import { controlGap, useSolidCapsule } from './Controls';
 
 const inputLine = 22;
+const endRoom = pill.composer.button - pill.composer.gap;
 
 export const composerStyles = StyleSheet.create({
-  container: { paddingTop: space.sm, paddingHorizontal: space.sm, gap: space.sm, borderTopWidth: stroke.thin },
+  container: { paddingTop: space.x6, paddingLeft: pill.composer.gap, paddingRight: pill.composer.end, gap: space.sm, borderTopWidth: stroke.thin },
+  containerEven: { paddingTop: space.sm, paddingLeft: space.sm, paddingRight: space.sm },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
   group: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
   capsule: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', minHeight: pill.composer.height, borderRadius: pill.composer.height / 2 },
   field: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', minHeight: pill.composer.inside },
   fieldAlone: { paddingLeft: pill.composer.inset },
+  fieldEnd: { paddingRight: pill.composer.end },
+  capsuleEnd: { paddingRight: endRoom },
+  rowEdge: { marginBottom: (pill.composer.height - pill.composer.button) / 2 },
+  endSlot: { flexDirection: 'row', width: pill.composer.button, height: pill.composer.button, alignItems: 'center', justifyContent: 'center', marginLeft: -pill.composer.button, marginBottom: (pill.composer.height - pill.composer.button) / 2 },
   round: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, alignItems: 'center', justifyContent: 'center' },
   rowButton: { width: pill.composer.button, height: pill.composer.button, borderRadius: pill.composer.button / 2 },
   capsuleButton: { width: pill.composer.inside, height: pill.composer.inside, borderRadius: pill.composer.inside / 2 },
-  input: { flex: 1, fontSize: 16, lineHeight: inputLine, maxHeight: 132, minHeight: pill.composer.inside, textAlignVertical: 'bottom', paddingTop: (pill.composer.inside - inputLine) / 2, paddingBottom: (pill.composer.inside - inputLine) / 2 },
+  input: { flex: 1, fontSize: 15, lineHeight: inputLine, maxHeight: 132, minHeight: pill.composer.inside, textAlignVertical: 'bottom', paddingTop: (pill.composer.inside - inputLine) / 2, paddingBottom: (pill.composer.inside - inputLine) / 2 },
 });
 
-export function ComposerSurface({ children, testID }: { children: ReactNode; testID?: string }) {
+export function ComposerSurface({ children, even, testID }: { children: ReactNode; even?: boolean; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <Animated.View pointerEvents="box-none" style={[composerStyles.container, { backgroundColor: colors.surface, borderTopColor: colors.line }]} testID={testID}>
+    <Animated.View pointerEvents="box-none" style={[composerStyles.container, even && composerStyles.containerEven, { backgroundColor: colors.surface, borderTopColor: colors.line }]} testID={testID}>
       {children}
     </Animated.View>
   );
 }
 
-export function ComposerCapsule({ children, solid, testID }: { children: ReactNode; solid: ReturnType<typeof useSolidCapsule>; testID?: string }) {
+export function ComposerCapsule({ children, solid, end, testID }: { children: ReactNode; solid: ReturnType<typeof useSolidCapsule>; end?: boolean; testID?: string }) {
   return (
-    <View style={[composerStyles.capsule, solid]} testID={testID}>
+    <View style={[composerStyles.capsule, end && composerStyles.capsuleEnd, solid]} testID={testID}>
       {children}
     </View>
   );
@@ -46,6 +52,7 @@ export function RoundButton({
   filled,
   inRow,
   inCapsule,
+  edge,
   testID,
   ref,
 }: {
@@ -55,6 +62,7 @@ export function RoundButton({
   filled?: boolean;
   inRow?: boolean;
   inCapsule?: boolean;
+  edge?: boolean;
   testID?: string;
   ref?: Ref<ComponentRef<typeof View>>;
 }) {
@@ -71,6 +79,7 @@ export function RoundButton({
         composerStyles.round,
         inRow && composerStyles.rowButton,
         inCapsule && composerStyles.capsuleButton,
+        edge && composerStyles.rowEdge,
         { backgroundColor: filled ? colors.primary : 'transparent', opacity: pressed ? 0.75 : 1 },
       ]}>
       <Icon name={icon} color={filled ? colors.onPrimary : colors.inkSoft} />

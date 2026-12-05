@@ -122,6 +122,11 @@ async function show() {
   await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
 }
 
+async function openPanel() {
+  await fireEvent.press(screen.getByTestId('composer-attach'));
+  await fireEvent.press(screen.getByTestId('attach-panel'));
+}
+
 function visible(testID: string): boolean {
   const node = screen.getByTestId(testID, hidden);
   let current: typeof node | null = node;
@@ -143,26 +148,23 @@ beforeEach(() => {
 });
 
 describe('adaptive composer', () => {
-  it('shows mic and camera on an empty field, send without camera while typing, and returns when cleared', async () => {
+  it('shows the mic on an empty field, send while typing, and the mic again when cleared', async () => {
     await show();
     const input = screen.getByTestId('composer-input');
     expect(visible('composer-mic')).toBe(true);
-    expect(visible('composer-camera')).toBe(true);
+    expect(screen.queryByTestId('composer-camera', hidden)).toBeNull();
     expect(screen.queryByTestId('composer-send', hidden)).not.toBeNull();
     expect(visible('composer-send')).toBe(false);
 
     await fireEvent.changeText(input, '   ');
     expect(visible('composer-mic')).toBe(true);
-    expect(visible('composer-camera')).toBe(true);
 
     await fireEvent.changeText(input, 'halo');
     expect(visible('composer-send')).toBe(true);
     expect(visible('composer-mic')).toBe(false);
-    expect(visible('composer-camera')).toBe(false);
 
     await fireEvent.changeText(input, '');
     expect(visible('composer-mic')).toBe(true);
-    expect(visible('composer-camera')).toBe(true);
   });
 
   it('keeps one pill-sized slot for mic and send so the row does not move', async () => {
@@ -206,7 +208,8 @@ describe('adaptive composer', () => {
 
   it('explains the camera in the Kaitech card first and stages nothing when the user declines', async () => {
     await show();
-    await fireEvent.press(screen.getByTestId('composer-camera'));
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    await fireEvent.press(screen.getByTestId('attach-camera'));
     expect(await screen.findByTestId('permission-camera-dialog-title')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('permission-camera-dialog-cancel'));
     expect(mockRequestCamera).not.toHaveBeenCalled();
@@ -277,12 +280,25 @@ describe('adaptive composer', () => {
     }
   });
 
-  it('switches the field button between the panel and the keyboard', async () => {
+  it('opens emoji, stickers and GIFs from the add sheet, and offers the keyboard back inside the field', async () => {
     await show();
-    expect(screen.getByLabelText('Emoji, stickers and GIFs')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    expect(screen.queryByTestId('composer-keyboard')).toBeNull();
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    expect(screen.getByTestId('attach-panel').props.accessibilityLabel).toBe('Emoji, stickers and GIFs');
+    await fireEvent.press(screen.getByTestId('attach-panel'));
     expect(screen.getByTestId('composer-keyboard')).toBeTruthy();
     expect(screen.getByLabelText('Show keyboard')).toBeTruthy();
+  });
+
+  it('opens the gallery when the camera in the add sheet is held, as the camera button in the field did', async () => {
+    const library = jest.requireMock('expo-image-picker').launchImageLibraryAsync as jest.Mock;
+    library.mockReset();
+    library.mockResolvedValueOnce({ canceled: true, assets: [] });
+    await show();
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    await act(async () => fireEvent(screen.getByTestId('attach-camera'), 'longPress'));
+    expect(library).toHaveBeenCalledTimes(1);
+    expect(mockRequestCamera).not.toHaveBeenCalled();
   });
 
   it('opens the panel as tall as the keyboard plus the format bar and composer gap it replaces, so the row does not drop', async () => {
@@ -294,7 +310,7 @@ describe('adaptive composer', () => {
     await fireEvent(screen.getByTestId('composer-input'), 'selectionChange', { nativeEvent: { selection: { start: 0, end: 4 } } });
     const bar = screen.getByTestId('format-bar');
     await fireEvent(bar, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 48.8 } } });
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     const box = screen.getByTestId('composer-panel-box', hidden);
     expect(StyleSheet.flatten(box.props.style).height).toBeCloseTo(320 + 48.8 + 4 + 8);
   });
@@ -309,7 +325,7 @@ describe('adaptive composer', () => {
     await fireEvent(screen.getByTestId('format-bar'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 48.8 } } });
     await fireEvent(screen.getByTestId('composer-input'), 'selectionChange', { nativeEvent: { selection: { start: 4, end: 4 } } });
     expect(screen.queryByTestId('format-bar')).toBeNull();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320 + 8);
   });
 
@@ -318,7 +334,7 @@ describe('adaptive composer', () => {
     await show();
     const padding = () => StyleSheet.flatten(screen.getByTestId('composer').props.style).paddingBottom;
     expect(padding()).toBe(24 + 8);
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(padding()).toBe(0);
     expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(300 + 24 + 8);
   });
@@ -327,64 +343,62 @@ describe('adaptive composer', () => {
     mockPanelMounts = 0;
     await show();
     expect(screen.queryByTestId('composer-panel-clip', hidden)).toBeNull();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(visible('composer-panel-clip')).toBe(true);
     mockKeyboard.isVisible = true;
     await screen.rerender(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
     await fireEvent(screen.getByTestId('composer-input'), 'focus');
-    expect(screen.getByTestId('composer-panel-toggle')).toBeTruthy();
+    expect(screen.queryByTestId('composer-keyboard')).toBeNull();
     expect(screen.queryByTestId('composer-panel-box', hidden)).toBeNull();
     expect(visible('composer-panel-clip')).toBe(false);
     mockKeyboard.isVisible = false;
     await screen.rerender(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(visible('composer-panel-clip')).toBe(true);
     expect(mockPanelMounts).toBe(1);
   });
 
   it('closes the panel when the message field is tapped while the emoji search already holds the keyboard', async () => {
     await show();
-    await fireEvent.press(screen.getByTestId('composer-panel-toggle'));
+    await openPanel();
     expect(screen.getByTestId('composer-keyboard')).toBeTruthy();
     mockKeyboard.isVisible = true;
     await screen.rerender(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true })));
     expect(screen.getByTestId('composer-keyboard')).toBeTruthy();
     await fireEvent(screen.getByTestId('composer-input'), 'focus');
     expect(screen.queryByTestId('composer-keyboard')).toBeNull();
-    expect(screen.getByTestId('composer-panel-toggle')).toBeTruthy();
+    expect(screen.getByTestId('composer-attach')).toBeTruthy();
   });
 });
 
-describe('composer capsule spacing', () => {
+describe('composer as the design draws it', () => {
   const touch = 48;
   const element = () => createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() });
   const states = {
     empty: async () => undefined,
-    typing: async () => fireEvent.changeText(screen.getByTestId('composer-input'), 'Uji kapsul kaca light'),
-    panel: async () => fireEvent.press(screen.getByTestId('composer-panel-toggle')),
+    typing: async () => fireEvent.changeText(screen.getByTestId('composer-input'), 'Uji kapsul'),
+    panel: async () => openPanel(),
   };
   const cases = ([360, 411, 800] as const).flatMap((width) => (Object.keys(states) as (keyof typeof states)[]).map((state) => [state, width] as const));
 
-  it.each(cases)('%s at %i dp: end icons sit as far from the field edge as attach, and clear of the send button', async (state, width) => {
+  it.each(cases)('%s at %i dp: add outside on the left, a 44 dp field, and the mic or send at the field end, each reaching 48 dp', async (state, width) => {
     await render(element());
     await states[state]();
     await screen.rerender(element());
     const box = measureRendered(screen.toJSON(), width);
     const capsule = box['composer-capsule'];
-    const send = box['composer-send-slot'];
-    const ids = ['composer-attach', state === 'panel' ? 'composer-keyboard' : 'composer-panel-toggle', ...(state === 'typing' ? [] : ['composer-camera'])];
-    const icons = ids.map((id) => {
-      const left = box[id].left + (box[id].width - pill.composer.icon) / 2;
-      return { id, left, right: left + pill.composer.icon };
-    });
-    const lead = icons[0].left - capsule.left;
-    const trail = capsule.left + capsule.width - icons[icons.length - 1].right;
-    expect(lead).toBeGreaterThanOrEqual(12);
-    expect(trail).toBe(lead);
-    expect(send.left - icons[icons.length - 1].right).toBeGreaterThanOrEqual(lead + pill.composer.gap);
-    for (let i = 1; i < icons.length; i++) expect([icons[i].id, icons[i].left - icons[i - 1].right >= lead]).toEqual([icons[i].id, true]);
-    for (const id of ids) expect([id, Math.min(box[id].width, box[id].height) >= touch]).toEqual([id, true]);
-    expect([send.top, send.height]).toEqual([capsule.top, capsule.height]);
+    const add = box['composer-attach'];
+    const slot = box['composer-send-slot'];
+    const centre = (b: { top: number; height: number }) => b.top + b.height / 2;
+    expect(capsule.height).toBe(44);
+    expect(add.left + add.width + pill.composer.gap).toBe(capsule.left);
+    expect(Math.min(add.width, add.height)).toBeGreaterThanOrEqual(touch);
+    expect(centre(add)).toBe(centre(capsule));
+    expect(Math.min(slot.width, slot.height)).toBeGreaterThanOrEqual(touch);
+    expect(centre(slot)).toBe(centre(capsule));
+    expect(capsule.left + capsule.width - (slot.left + slot.width / 2)).toBe(22);
+    expect(box['composer-input'].left - capsule.left).toBe(14);
+    expect(box['composer-input'].left + box['composer-input'].width).toBeLessThanOrEqual(slot.left + (slot.width - 44) / 2);
   });
 });
 
@@ -404,9 +418,8 @@ describe('floating composer', () => {
     expect(flat('composer-capsule').borderWidth).toBeUndefined();
     expect(flat('composer-capsule').boxShadow).toBeUndefined();
     expect(within('composer-input', 'composer-capsule')).toBe(true);
-    expect(within('composer-attach', 'composer-capsule')).toBe(true);
-    expect(within('composer-camera', 'composer-capsule')).toBe(true);
-    expect(within('composer-send', 'composer-capsule') || within('composer-mic', 'composer-capsule')).toBe(false);
+    expect(within('composer-attach', 'composer-capsule')).toBe(false);
+    expect(screen.queryByTestId('composer-camera', hidden)).toBeNull();
   });
 
   it('reports how far it floats over the list: gap, everything above the panel, and the bottom inset', async () => {
@@ -433,21 +446,10 @@ describe('floating composer', () => {
     expect(onOverlap).toHaveBeenCalledTimes(1);
   });
 
-  it('centres attach, emoji, camera and the text line on the send button', async () => {
+  it('draws the idle mic as a bare icon on the field and send flat, with no shadow on either', async () => {
     await show();
-    const centre = flat('composer-send-slot').height / 2;
-    expect(centre).toBe(pill.composer.button / 2);
-    for (const id of ['composer-attach', 'composer-panel-toggle', 'composer-camera', 'composer-input']) {
-      const box = flat(id);
-      expect([id, (box.height ?? box.minHeight) / 2]).toEqual([id, centre]);
-    }
-  });
-
-  it('draws the idle mic on the field colour and send flat, with no shadow on either', async () => {
-    await show();
-    expect(within('composer-mic-surface', 'composer-mic')).toBe(true);
-    expect(flat('composer-mic-surface').backgroundColor).toBe(flat('composer-capsule').backgroundColor);
-    expect(flat('composer-mic-surface').boxShadow).toBeUndefined();
+    expect(screen.queryByTestId('composer-mic-surface', hidden)).toBeNull();
+    expect(flat('composer-mic').backgroundColor).toBeUndefined();
     expect(screen.queryByTestId('composer-mic-held', hidden)).toBeNull();
     expect(flat('composer-send').boxShadow).toBeUndefined();
   });

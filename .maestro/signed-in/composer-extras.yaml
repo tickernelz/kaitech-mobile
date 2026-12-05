@@ -41,24 +41,20 @@ onFlowStart:
     timeout: 10000
 - assertVisible:
     id: composer-mic
-- assertVisible:
-    id: composer-camera
 - tapOn:
     id: composer-input
 - inputText: ${RUN + ' c0'}
 - assertVisible:
     id: composer-send
-- assertNotVisible:
-    id: composer-camera
 - eraseText: 40
 - extendedWaitUntil:
     visible:
       id: composer-mic
     timeout: 5000
-- assertVisible:
-    id: composer-camera
 - tapOn:
-    id: composer-panel-toggle
+    id: composer-attach
+- tapOn:
+    id: attach-panel
 - extendedWaitUntil:
     visible:
       id: composer-panel
@@ -94,7 +90,9 @@ onFlowStart:
 - runFlow:
     file: ../shared/dismiss-keyboard.yaml
 - tapOn:
-    id: composer-panel-toggle
+    id: composer-attach
+- tapOn:
+    id: attach-panel
 - tapOn:
     id: panel-tab-gif
 - extendedWaitUntil:

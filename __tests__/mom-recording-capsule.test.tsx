@@ -161,7 +161,7 @@ describe('RecordingCapsule', () => {
     mockPathname = '/chat/9';
     await render(<RecordingCapsule />);
     const style = wrapStyle();
-    expect(style.bottom).toBe(76);
+    expect(style.bottom).toBe(8 + 8 + 44 + 8);
     expect(style.paddingLeft).toBe(16);
   });
 
