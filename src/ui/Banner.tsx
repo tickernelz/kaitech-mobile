@@ -8,7 +8,7 @@ import { Reveal } from './Reveal';
 import { Text } from './Text';
 import { touchTarget } from './touch';
 
-const tones = { warn: { band: 'warnBand', ink: 'warnInk' }, info: { band: 'infoBand', ink: 'infoInk' } } as const;
+const tones = { warn: { band: 'warnBand', ink: 'warnInk' }, info: { band: 'infoBand', ink: 'infoInk' }, neutral: { band: 'neutralBand', ink: 'neutralInk' } } as const;
 
 export function Banner({
   tone,
@@ -26,7 +26,7 @@ export function Banner({
   const { colors } = useTheme();
   const { band, ink } = tones[tone];
   return (
-    <View style={[styles.banner, { backgroundColor: colors[band] }]} accessibilityLiveRegion="polite" testID={testID}>
+    <View style={[styles.banner, !action && styles.plain, { backgroundColor: colors[band] }]} accessibilityLiveRegion="polite" testID={testID}>
       <Icon name={icon} size={20} color={colors[ink]} />
       <Text variant="footnote" tone={ink} style={styles.text}>
         {text}
@@ -46,7 +46,7 @@ export function ConnectionBanner({ notice, onRetry, parentGap, testID }: { notic
   const { t } = useTranslation();
   return (
     <Reveal shown={notice !== null} parentGap={parentGap}>
-      {notice === 'offline' ? <Banner tone="warn" icon="cloudOff" text={t('network.offlineCached')} testID={`${testID}-offline`} /> : null}
+      {notice === 'offline' ? <Banner tone="neutral" icon="wifiOff" text={t('network.offlineCached')} testID={`${testID}-offline`} /> : null}
       {notice === 'failed' ? (
         <Banner
           tone="warn"
@@ -61,7 +61,8 @@ export function ConnectionBanner({ notice, onRetry, parentGap, testID }: { notic
 }
 
 const styles = StyleSheet.create({
-  banner: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: space.sm + 2, borderRadius: radius.field },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: space.x10, paddingHorizontal: space.md, paddingVertical: space.x10, borderRadius: radius.field },
+  plain: { alignItems: 'flex-start' },
   text: { flex: 1 },
   action: { borderRadius: radius.pill, minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: space.xs },
   strong: { fontWeight: '600' },
