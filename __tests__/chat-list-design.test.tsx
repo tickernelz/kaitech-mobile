@@ -134,7 +134,7 @@ async function show() {
   );
 }
 
-const chipLabels = () => ['all', 'unread', 'mention', 'rooms', 'agent', 'people'].filter((name) => screen.queryByTestId(`chat-filter-${name}`)).map((name) => within(screen.getByTestId(`chat-filter-${name}`)).getAllByText(/./).map((node) => node.props.children).join(' '));
+const chipLabels = () => ['all', 'unread', 'mention', 'rooms', 'agent'].filter((name) => screen.queryByTestId(`chat-filter-${name}`)).map((name) => within(screen.getByTestId(`chat-filter-${name}`)).getAllByText(/./).map((node) => node.props.children).join(' '));
 
 beforeEach(() => {
   mockTeam = true;
@@ -207,6 +207,18 @@ describe('Conversation rows as the design draws them', () => {
   });
 });
 
+describe('Starred messages', () => {
+  it('leave the Chat list for team accounts, who open them from Search, and stay in the list for accounts without Search', async () => {
+    seed([conversation(1)]);
+    mockState = { ...mockState, starred: 4 };
+    await show();
+    expect(screen.queryByTestId('chat-starred-open', hidden)).toBeNull();
+    mockTeam = false;
+    await show();
+    expect(screen.getByTestId('chat-starred-open', hidden)).toBeTruthy();
+  });
+});
+
 describe('Settings from the Chat list', () => {
   it('gives an account with only the Chat tab its way to Settings, and leaves team accounts to the Kerja gear', async () => {
     seed([conversation(1)]);
@@ -220,17 +232,17 @@ describe('Settings from the Chat list', () => {
 });
 
 describe('Chat list filters', () => {
-  it('orders the chips as the design does, keeps Direct last, and counts unread and unread mentions', async () => {
+  it('orders the chips as the design does, with no Direct chip, and counts unread and unread mentions', async () => {
     seed([conversation(1, { unread: 2, mentioned: true }), conversation(2, { unread: 1 }), conversation(3, { mentioned: true })]);
     await show();
-    expect(chipLabels()).toEqual(['All', 'Unread 2', 'Mentions 1', 'Groups', 'Bots', 'Direct']);
+    expect(chipLabels()).toEqual(['All', 'Unread 2', 'Mentions 1', 'Groups', 'Bots']);
     expect(screen.getByTestId('chat-filter-mention').props.accessibilityLabel).toBe('Mentions, 1');
   });
 
   it('hides Mentions and Bots when the server has the switches off', async () => {
     seed([], []);
     await show();
-    expect(chipLabels()).toEqual(['All', 'Unread', 'Groups', 'Direct']);
+    expect(chipLabels()).toEqual(['All', 'Unread', 'Groups']);
   });
 
   it('shows bot conversations and the Coworker under Bots, without an empty notice over the Coworker', async () => {

@@ -35,8 +35,6 @@ export type Person = { id: number; name: string };
 
 export type ActivityInput = { typeId: number | null; summary: string; note: string; deadline: string; userId: number | null };
 
-export type Filter = 'all' | ActivityState;
-
 const activityFields = [
   'summary',
   'note',
@@ -136,16 +134,6 @@ export function groupsFrom(value: unknown): { groups: ActivityGroup[]; meetings:
 
 export function lateCount(groups: ActivityGroup[]): number {
   return groups.reduce((sum, group) => sum + group.overdue, 0);
-}
-
-export function filtered(activities: Activity[], filter: Filter): Activity[] {
-  return filter === 'all' ? activities : activities.filter((activity) => activity.state === filter);
-}
-
-export function tally(activities: Activity[]): Record<Filter, number> {
-  const counts: Record<Filter, number> = { all: activities.length, overdue: 0, today: 0, planned: 0 };
-  for (const activity of activities) counts[activity.state] += 1;
-  return counts;
 }
 
 export function isoDay(day: Date): string {

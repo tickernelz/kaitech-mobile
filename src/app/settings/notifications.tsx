@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
-import { useResource } from '../../api/resource';
+import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { discussSettings, readMe, setChannelNotifications, writeMe, type ChannelNotifications } from '../../features/account/odoo';
+import { offersDaily } from '../../features/activity/rules';
 import { pictureInPictureSupported } from '../../features/call/call';
+import { briefing, setDailyBriefing, type Briefing } from '../../features/discovery/api';
 import { setPictureInPictureAllowed, usePictureInPictureAllowed } from '../../features/call/pipSetting';
 import { useErrorText } from '../../ui/Blocks';
 import { teamOnly } from '../../screens/Gate';
@@ -26,6 +28,9 @@ function NotificationSettings() {
   const pipShown = Platform.OS === 'ios' || pictureInPictureSupported();
   const me = useResource('account.me', readMe, 60_000);
   const discuss = useResource('account.discuss', discussSettings, 60_000);
+  const discovery = useResource('activity.discovery', briefing, 30_000, true);
+  const daily = discovery.data ? offersDaily(discovery.data.daily) : null;
+  const channel = discovery.data?.daily.channel;
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -77,6 +82,29 @@ function NotificationSettings() {
               testID={`notifications-channels-${value}`}
             />
           ))}
+        </Section>
+      ) : null}
+      {active && daily ? (
+        <Section title={t('activity.dailyTitle')}>
+          {daily === 'toggle' ? (
+            <ToggleRow
+              title={t('activity.daily', { channel })}
+              value={!!discovery.data?.daily.on}
+              onChange={(on) =>
+                void run(
+                  async () => {
+                    const next = await setDailyBriefing(active, on);
+                    if (discovery.key) update<Briefing | undefined>(discovery.key, (current) => (current ? { ...current, daily: next } : current));
+                  },
+                  async () => undefined,
+                )
+              }
+              disabled={busy}
+              testID="activity-daily-toggle"
+            />
+          ) : (
+            <Row leading={<RowIcon name="chat" />} title={t('activity.dailyNeedsLink', { channel })} testID="activity-daily-hint" />
+          )}
         </Section>
       ) : null}
       {failed ? (

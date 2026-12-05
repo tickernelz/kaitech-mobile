@@ -45,12 +45,6 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
     notVisible:
       id: activity-schedule
     timeout: 15000
-- swipe:
-    from:
-      id: activities-filter
-    direction: LEFT
-- tapOn:
-    id: activities-filter-planned
 - scrollUntilVisible:
     element:
       text: ${output.todo}
@@ -73,12 +67,6 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
     notVisible:
       id: activity-sheet
     timeout: 15000
-- swipe:
-    from:
-      id: activities-filter
-    direction: RIGHT
-- tapOn:
-    id: activities-filter-all
 - scrollUntilVisible:
     element:
       text: ${output.todo}
@@ -135,8 +123,6 @@ name: Activity journey from a signed-in session - add a to-do, filter, reschedul
       text: ${output.todo}
     timeout: 15000
 - evalScript: ${output.second = 'E2E cancel ' + Date.now()}
-- tapOn:
-    id: activities-filter-all
 - tapOn:
     id: activities-add-todo
 - tapOn:

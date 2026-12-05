@@ -22,7 +22,6 @@
     "filter": {
       "all": "All",
       "unread": "Unread",
-      "people": "Direct",
       "rooms": "Groups",
       "mention": "Mentions",
       "agent": "Bots"
@@ -34,7 +33,6 @@
     "empty": {
       "all": "No conversations yet.",
       "unread": "You're all caught up.",
-      "people": "No direct conversations yet.",
       "rooms": "You're not in any group or channel yet.",
       "mention": "Nobody mentioned you lately.",
       "agent": "No conversations with a bot yet."

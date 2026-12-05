@@ -525,6 +525,7 @@
       "other": "Discovery"
     },
     "askAbout": "Go through this with me, every one of them: {{headline}}",
+    "dailyTitle": "Morning summary",
     "daily": "Also send this to my {{channel}} each working-day morning",
     "dailyNeedsLink": "Link your {{channel}} number to get this each working-day morning."
   },
@@ -1482,15 +1483,8 @@
     "next": "Next month"
   },
   "activities": {
-    "filter": {
-      "all": "All {{count}}",
-      "overdue": "Late {{count}}",
-      "today": "Today {{count}}",
-      "planned": "Planned {{count}}"
-    },
     "addTodo": "Add a to-do",
     "allDay": "All day",
-    "noneFiltered": "Nothing here",
     "editTitle": "Edit activity",
     "todoTitle": "Add a to-do",
     "scheduleTitle": "Schedule an activity",

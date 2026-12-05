@@ -12,7 +12,6 @@ import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layo
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView, useErrorText } from '../../ui/Blocks';
-import { ChipChoices } from '../../ui/Chips';
 import { fabClearance } from '../../ui/fabSpace';
 import { haptic } from '../../ui/haptic';
 import { Icon } from '../../ui/icons';
@@ -24,14 +23,13 @@ import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
 import { ActivitySheet } from '../activity/ActivitySheet';
 import { useDueLabel } from '../activity/due';
-import { byDue, filtered, markDone, overviewLimit, tally, type Activity, type Filter, type Overview } from '../activity/odoo';
+import { byDue, markDone, overviewLimit, type Activity, type Overview } from '../activity/odoo';
 import { ScheduleSheet, type ScheduleMode } from '../activity/ScheduleSheet';
 import { useAssignedByMe } from '../activity/useActivityOverview';
 import { rememberProgramme } from '../discovery/store';
 
 export type Whose = 'mine' | 'assigned';
 const whose: Whose[] = ['mine', 'assigned'];
-const filters: Filter[] = ['all', 'overdue', 'today', 'planned'];
 
 export function TasksPane({ mine }: { mine: Resource<Overview> }) {
   const { t } = useTranslation();
@@ -44,14 +42,12 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
   const due = useDueLabel();
   const [side, setSide] = useState<Whose>('mine');
   const assigned = useAssignedByMe(side === 'assigned');
-  const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<Activity | null>(null);
   const [form, setForm] = useState<ScheduleMode | null>(null);
   const [finishing, setFinishing] = useState<Set<number>>(new Set());
   const source = side === 'mine' ? mine.data?.activities : assigned.data;
   const activities = useMemo(() => (source ?? []).filter((activity) => !finishing.has(activity.id)), [source, finishing]);
-  const counts = useMemo(() => tally(activities), [activities]);
-  const sections = useMemo(() => byDue(filtered(activities, filter)), [activities, filter]);
+  const sections = useMemo(() => byDue(activities), [activities]);
   const shownResource: Resource<unknown> = side === 'mine' ? mine : assigned;
   const connection = useConnection({ shown: activities.length > 0, failed: shownResource.error !== undefined && activities.length > 0, refresh: () => void shownResource.refresh() });
 
@@ -111,23 +107,10 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
             <Segmented
               options={whose.map((value) => ({ value, label: t(`tasks.whose.${value}`) }))}
               value={side}
-              onChange={(next) => {
-                setSide(next);
-                setFilter('all');
-              }}
+              onChange={setSide}
               testID="tasks-whose"
             />
             <ConnectionBanner notice={connection.notice} onRetry={() => void shownResource.refresh()} parentGap={space.md} testID="tasks-connection" />
-            {source !== undefined ? (
-              <ChipChoices<Filter>
-                role="tab"
-                inset={space.lg}
-                options={filters.map((key) => ({ value: key, label: t(`activities.filter.${key}`, { count: counts[key] }) }))}
-                value={filter}
-                onChange={setFilter}
-                testID="activities-filter"
-              />
-            ) : null}
           </View>
         }
         renderSectionHeader={({ section }) => (
@@ -165,8 +148,8 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
             loading={shownResource.loading && source === undefined}
             error={source === undefined ? shownResource.error : undefined}
             empty={{
-              title: filter === 'all' ? t(`tasks.empty.${side}`) : t('activities.noneFiltered'),
-              body: filter === 'all' && side === 'mine' ? t('tasks.emptyBody') : undefined,
+              title: t(`tasks.empty.${side}`),
+              body: side === 'mine' ? t('tasks.emptyBody') : undefined,
               icon: 'check',
             }}
             onRetry={() => void shownResource.refresh()}

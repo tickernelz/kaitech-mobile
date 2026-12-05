@@ -28,6 +28,7 @@ import { useChat } from '../chat/chat';
 import type { Conversation } from '../chat/types';
 import { Avatar } from '../chat/ui/Avatar';
 import { chatRow } from '../chat/ui/chatRow';
+import { StarredSheet } from '../chat/ui/thread/ListSheets';
 import type { Photo } from '../people/photo';
 
 type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people' | 'tasks';
@@ -52,6 +53,7 @@ const maxLength = 64;
 
 export function SearchScreen() {
   const { t } = useTranslation();
+  const { t: tc } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
   const { active } = useSession();
@@ -68,6 +70,8 @@ export function SearchScreen() {
   const mine = useActivityOverview();
   const taskHits = useMemo(() => tasksMatching(mine.data?.activities ?? [], words), [mine.data, words]);
   const conversations = useChat((state) => state.conversations);
+  const starred = useChat((state) => state.starred);
+  const [inStarred, setInStarred] = useState(false);
   const known = useMemo(() => new Map(conversations.map((conversation) => [conversation.id, conversation])), [conversations]);
   const faceFor = (id: number, name: string, icon?: IconName): Face => {
     const conversation = known.get(id);
@@ -311,10 +315,41 @@ export function SearchScreen() {
               testID="search-results"
             />
           ) : (
-            <StateView empty={{ title: t('search.hintTitle'), icon: 'search' }} testID="search-hint" />
+            <View>
+              {starred > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${tc('starredList.title')}, ${starred}`}
+                  onPress={() => setInStarred(true)}
+                  testID="search-starred-open"
+                  style={({ pressed }) => [chatRow.row, { backgroundColor: pressed ? colors.surface2 : colors.canvas }]}>
+                  <View style={styles.lead}>
+                    <RowIcon name="star" />
+                  </View>
+                  <View style={chatRow.body}>
+                    <Text variant="row" numberOfLines={1}>
+                      {tc('starredList.title')}
+                    </Text>
+                  </View>
+                  <Text variant="footnote" tone="inkFaint">
+                    {starred}
+                  </Text>
+                </Pressable>
+              ) : null}
+              <StateView empty={{ title: t('search.hintTitle'), icon: 'search' }} testID="search-hint" />
+            </View>
           )
         }
       />
+      {inStarred ? (
+        <StarredSheet
+          onClose={() => setInStarred(false)}
+          onOpen={(message) => {
+            setInStarred(false);
+            router.push({ pathname: '/chat/[id]', params: { id: String(message.channelId), message: String(message.id) } });
+          }}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

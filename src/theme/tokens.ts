@@ -9,7 +9,7 @@ function teduh(name: keyof typeof design): readonly [string, string] {
   return [design[name].teduhLight, design[name].teduhDark];
 }
 
-export const corrections = { inkFaint: { dark: '#9D95A8' }, danger: { dark: '#D2332F' } } as const;
+export const corrections = { inkFaint: { dark: '#9D95A8' } } as const;
 
 const pairs = {
   canvas: teduh('canvas'),
@@ -35,7 +35,7 @@ const pairs = {
   okBand: teduh('okBand'),
   warnInk: teduh('warnInk'),
   warnBand: teduh('warnBand'),
-  danger: [design.danger.teduhLight, corrections.danger.dark],
+  danger: teduh('danger'),
   dangerInk: teduh('dangerInk'),
   dangerBand: teduh('dangerBand'),
   neutralInk: teduh('neutralInk'),
