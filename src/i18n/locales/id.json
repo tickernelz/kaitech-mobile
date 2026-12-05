@@ -89,8 +89,7 @@
     "work": "Kerja"
   },
   "settings": {
-    "title": "Pengaturan",
-    "close": "Tutup",
+    "title": "Setelan",
     "account": "Akun",
     "server": "Server",
     "database": "Basis data",
@@ -106,9 +105,6 @@
     "languageSystem": "Bahasa perangkat",
     "languageSystemHint": "Saat ini {{language}}",
     "security": "Keamanan",
-    "appLock": "Kunci aplikasi",
-    "appLockHint": "Minta {{method}} setelah 5 menit tidak dipakai",
-    "signOut": "Keluar",
     "signOutTitle": "Keluar dari akun {{name}}?",
     "signOutBody": "Perangkat ini dihapus dari akun dan tidak lagi menerima notifikasi.",
     "signOutOffline": "Sudah keluar. Perangkat ini mungkin masih tercantum di akun sampai dihapus lewat web.",
@@ -119,7 +115,26 @@
     "notifications": "Notifikasi",
     "accountsAndServer": "Akun dan server",
     "about": "Tentang",
-    "systemNotifications": "Pengaturan notifikasi"
+    "systemNotifications": "Pengaturan notifikasi",
+    "thisDevice": "{{name}} ini",
+    "connectedOn": "Terhubung {{date}}",
+    "uploadWifiOnly": "Unggah hanya lewat Wi-Fi",
+    "uploadWifiOnlyHint": "Berkas besar menunggu Wi-Fi",
+    "recordingQuality": "Kualitas rekaman",
+    "qualityFormat": "AAC mono {{kbps}} kbps",
+    "quality": {
+      "saver": "Hemat",
+      "standard": "Standar",
+      "high": "Tinggi"
+    },
+    "qualityPerHour": "{{format}} · sekitar {{size}} per jam",
+    "qualityHint": "Berlaku mulai rekaman rapat berikutnya. Rekaman yang sedang berjalan tidak berubah.",
+    "themeSystem": "Sistem",
+    "lockWith": "Kunci dengan {{method}}",
+    "lockHint": "Diminta saat app dibuka lagi setelah 5 menit",
+    "revokePhone": "Cabut HP ini",
+    "revokePhoneHint": "Perlu masuk lagi untuk memakai akun ini",
+    "thisDeviceFallback": "HP"
   },
   "expired": {
     "title": "Sesi berakhir",
@@ -608,14 +623,16 @@
       "pickFailed": "Berkas itu tidak bisa dibaca. Coba berkas lain.",
       "larkLink": "Impor tautan Lark Minutes",
       "larkUrl": "Tautan Lark Minutes",
-      "larkSend": "Impor dari Lark"
+      "larkSend": "Impor dari Lark",
+      "wifiOnly": "Unggah hanya lewat Wi-Fi",
+      "wifiOnlyHint": "Rekaman dan berkas menunggu Wi-Fi sebelum diunggah"
     },
     "consentNote": "Peserta menyetujui rapat direkam (dikonfirmasi di aplikasi Kaitech pukul {{time}}).",
     "recorder": {
       "recording": "Merekam",
       "paused": "Dijeda",
       "saving": "Menyimpan",
-      "format": "AAC 64 kbps",
+      "format": "AAC mono {{kbps}} kbps",
       "size": "±{{size}}",
       "screenOff": "Layar boleh mati",
       "consent": "Persetujuan peserta tercatat {{time}}",
@@ -648,7 +665,8 @@
       "discardTitle": "Buang rekaman ini?",
       "discardBody": "Berkas dihapus dari ponsel ini dan unggahannya dibatalkan.",
       "cancel": "Batal",
-      "progress": "Kemajuan unggahan"
+      "progress": "Kemajuan unggahan",
+      "waitingWifi": "Menunggu Wi-Fi · {{size}}"
     },
     "errors": {
       "file_missing": "berkasnya sudah tidak ada di ponsel ini",
@@ -1546,7 +1564,20 @@
       "all": "Semua pesan",
       "mentions": "Hanya sebutan",
       "no_notif": "Tidak ada"
-    }
+    },
+    "thisPhone": "Notifikasi di HP ini",
+    "thisPhoneHint": "Izin, suara, dan tampilan di layar kunci",
+    "deliveryShort": {
+      "inbox": "Di aplikasi",
+      "email": "Email"
+    },
+    "deliveryHint": "Pesan dan tugas dari Odoo masuk ke sini.",
+    "channelShort": {
+      "all": "Semua",
+      "mentions": "Sebutan",
+      "no_notif": "Tidak ada"
+    },
+    "channelsHint": "Kapan pesan kanal memberi tahu Anda."
   },
   "account": {
     "title": "Kontak dan preferensi",
@@ -1570,7 +1601,6 @@
     "appLanguage": "Bahasa aplikasi"
   },
   "security": {
-    "thisPhone": "HP ini",
     "account": "Akun",
     "identity": {
       "title": "Pastikan ini kamu",

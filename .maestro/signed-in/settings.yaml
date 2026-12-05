@@ -62,6 +62,9 @@ onFlowStart:
       SCREEN: p3-notifications
 - tapOn:
     id: header-back
+- scrollUntilVisible:
+    element:
+      id: settings-language
 - tapOn:
     id: settings-language
 - scrollUntilVisible:
@@ -74,6 +77,9 @@ onFlowStart:
       SCREEN: p4-language
 - tapOn:
     id: header-back
+- scrollUntilVisible:
+    element:
+      id: settings-security
 - tapOn:
     id: settings-security
 - extendedWaitUntil:

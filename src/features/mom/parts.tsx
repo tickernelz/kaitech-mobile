@@ -13,8 +13,9 @@ import { Chip, useErrorText } from '../../ui/Blocks';
 import { showNotice } from '../../ui/undo';
 import type { MeetingRow } from './api';
 import { clock, useRecorderClock, type Recording } from './recorder';
-import { isPending, sentBytes, type Upload } from './upload';
-import { discard, dismiss, retry } from './uploads';
+import { heldForWifi, isPending, sentBytes, type Upload } from './upload';
+import { useUploadWifiOnly } from './devicePrefs';
+import { discard, dismiss, retry, useOnWifi } from './uploads';
 import { confirm } from '../../ui/dialog';
 
 export function useMomFormat() {
@@ -181,10 +182,10 @@ function Progress({ share, color, track }: { share: number; color: string; track
   );
 }
 
-function uploadTone(state: Upload['state'], colors: Colors): string {
+function uploadTone(state: Upload['state'], held: boolean, colors: Colors): string {
   if (state === 'failed') return colors.danger;
   if (state === 'done') return colors.ok;
-  if (state === 'waiting' || state === 'signedOut') return colors.edge;
+  if (held || state === 'waiting' || state === 'signedOut') return colors.edge;
   return colors.primary;
 }
 
@@ -193,6 +194,7 @@ export function UploadCard({ upload }: { upload: Upload }) {
   const { colors } = useTheme();
   const errorText = useErrorText();
   const format = useMomFormat();
+  const held = heldForWifi(upload, useUploadWifiOnly(), useOnWifi());
   const share = upload.state === 'done' ? 1 : upload.size ? sentBytes(upload) / upload.size : 0;
   const reason = t(`mom.errors.${upload.error ?? 'unknown'}` as never, { defaultValue: t('mom.errors.unknown') }) as string;
   const line = {
@@ -203,6 +205,8 @@ export function UploadCard({ upload }: { upload: Upload }) {
     failed: t('mom.upload.failed', { reason }),
     done: t('mom.upload.done'),
   }[upload.state];
+  const shown = held && upload.state !== 'signedOut' ? t('mom.upload.waitingWifi', { size: format.size(upload.size) }) : line;
+  const tone = uploadTone(upload.state, held, colors);
   const confirmDiscard = async () => {
     const go = await confirm({ title: t('mom.upload.discardTitle'), body: t('mom.upload.discardBody'), cancel: t('mom.upload.cancel'), confirm: t('mom.upload.discard'), danger: true, icon: 'trash', testID: 'upload-discard-dialog' });
     if (go) void discard(upload.key);
@@ -210,19 +214,19 @@ export function UploadCard({ upload }: { upload: Upload }) {
   return (
     <View style={[styles.upload, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={`upload-${upload.state}`}>
       <View style={styles.uploadTop}>
-        <Icon name={upload.state === 'done' ? 'check' : 'cloudUpload'} color={uploadTone(upload.state, colors)} />
+        <Icon name={upload.state === 'done' ? 'check' : held ? 'wifi' : 'cloudUpload'} color={tone} />
         <View style={styles.lineText}>
           <Text variant="callout" style={styles.strong} numberOfLines={2}>
             {upload.title}
           </Text>
           <Text variant="footnote" tone={upload.state === 'failed' ? 'dangerInk' : 'inkSoft'} testID="upload-line">
-            {line}
+            {shown}
           </Text>
         </View>
       </View>
-      {upload.state !== 'failed' ? <Progress share={share} color={uploadTone(upload.state, colors)} track={colors.line} /> : null}
+      {upload.state !== 'failed' ? <Progress share={share} color={tone} track={colors.line} /> : null}
       <View style={styles.actions}>
-        {upload.state === 'failed' || upload.state === 'waiting' ? (
+        {upload.state === 'failed' || (upload.state === 'waiting' && !held) ? (
           <SmallButton label={t('mom.upload.retry')} onPress={() => void retry(upload.key).catch((error: unknown) => showNotice(errorText(error)))} testID="upload-retry" />
         ) : null}
         {upload.state === 'done' ? (
