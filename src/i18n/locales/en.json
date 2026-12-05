@@ -1388,6 +1388,8 @@
     "stageAll": "All",
     "stageDraft": "Draft",
     "stageFinal": "Official",
+    "stageDraftCount": "Draft {{count}}",
+    "stageFinalCount": "Official {{count}}",
     "stageReview": "Needs review",
     "allProgrammes": "All programmes",
     "pickProgramme": "Pick a programme",

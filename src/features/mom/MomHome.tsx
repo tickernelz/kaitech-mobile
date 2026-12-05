@@ -140,8 +140,8 @@ export function MomHome() {
       <Segmented
         options={[
           { value: 'all', label: t('mom.stageAll') },
-          { value: 'draft', label: meetings.data ? `${t('mom.stageDraft')} ${review.length + drafts.length}` : t('mom.stageDraft') },
-          { value: 'final', label: meetings.data ? `${t('mom.stageFinal')} ${finals.length}` : t('mom.stageFinal') },
+          { value: 'draft', label: meetings.data ? t('mom.stageDraftCount', { count: review.length + drafts.length }) : t('mom.stageDraft') },
+          { value: 'final', label: meetings.data ? t('mom.stageFinalCount', { count: finals.length }) : t('mom.stageFinal') },
         ]}
         value={stage}
         onChange={setStage}
