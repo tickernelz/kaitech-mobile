@@ -74,6 +74,10 @@ onFlowStart:
     notVisible:
       id: segment-sheet
     timeout: 30000
+- swipe:
+    from:
+      id: editor-filter-different
+    direction: LEFT
 - tapOn:
     id: editor-filter-changed
 - extendedWaitUntil:
@@ -93,6 +97,10 @@ onFlowStart:
     notVisible:
       id: segment-sheet
     timeout: 30000
+- swipe:
+    from:
+      id: editor-filter-flagged
+    direction: RIGHT
 - tapOn:
     id: editor-filter-all
 - assertNotVisible:

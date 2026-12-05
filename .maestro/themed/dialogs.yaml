@@ -94,13 +94,7 @@ onFlowStart:
     timeout: 30000
 - tapOn:
     id: tab-button-chat
-- extendedWaitUntil:
-    visible:
-      id: conversation-.*
-    timeout: 30000
-- tapOn:
-    id: conversation-.*
-    index: 0
+- runFlow: ../shared/open-peer.yaml
 - extendedWaitUntil:
     visible:
       id: composer-mic

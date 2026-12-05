@@ -1,0 +1,20 @@
+appId: io.kaitech.mobile
+name: Swipe <row> right until its own <action> button shows, once more when another row slid under the finger
+---
+- swipe:
+    from:
+      id: ${ROW}
+    direction: RIGHT
+- runFlow:
+    when:
+      notVisible:
+        id: ${ROW + '-swipe-' + ACTION}
+    commands:
+      - swipe:
+          from:
+            id: ${ROW}
+          direction: RIGHT
+- extendedWaitUntil:
+    visible:
+      id: ${ROW + '-swipe-' + ACTION}
+    timeout: 5000

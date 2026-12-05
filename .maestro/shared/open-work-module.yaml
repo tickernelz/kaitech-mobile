@@ -1,6 +1,7 @@
 appId: io.kaitech.mobile
 name: Open a module from the Work tab (MODULE is discovery, mom or record)
 ---
+- runFlow: back-to-tabs.yaml
 - extendedWaitUntil:
     visible:
       id: tab-button-work
