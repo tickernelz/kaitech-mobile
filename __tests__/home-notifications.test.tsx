@@ -1,5 +1,8 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { measureRendered } from './fixtures/measure';
+import { colorsFor } from '../src/theme/tokens';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
@@ -205,6 +208,19 @@ describe('Notifikasi', () => {
     expect(mockMarkAll).toHaveBeenCalled();
     const change = mockUpdate.mock.calls.at(-1)?.[1] as () => { items: unknown[] };
     expect(change().items).toEqual([]);
+  });
+
+  test('draws the Notifikasi frame: spine bar under the status bar with a settings gear, an All chip without a count, and tiles tinted by kind', async () => {
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'ck.engagement'), notice(3, 'mail.activity')], more: false };
+    const view = await render(framed(<NotificationsScreen />));
+    const box = measureRendered(view.toJSON(), frame.width);
+    expect([box['notifications-bar'].top, box['notifications-bar'].height]).toEqual([insets.top, 56]);
+    expect(screen.getByTestId('notifications-filter-all')).toHaveTextContent('All', { exact: true });
+    const colors = colorsFor('light');
+    const tint = (id: number) => StyleSheet.flatten(screen.getByTestId(`notification-tile-${id}`).props.style).backgroundColor;
+    expect([tint(1), tint(2), tint(3)]).toEqual([colors.select, colors.warnBand, colors.neutralBand]);
+    await fireEvent.press(screen.getByTestId('notifications-settings'));
+    expect(mockPush).toHaveBeenCalledWith('/settings/notifications');
   });
 
   test('filter splits chat from records', async () => {

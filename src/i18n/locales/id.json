@@ -2183,7 +2183,7 @@
     "allRead": "Semua notifikasi ditandai dibaca",
     "markRead": "Tandai dibaca",
     "filter": {
-      "all": "Semua {{count}}",
+      "all": "Semua",
       "chat": "Chat {{count}}",
       "records": "Catatan {{count}}"
     },
