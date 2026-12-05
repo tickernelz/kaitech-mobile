@@ -185,9 +185,16 @@ onFlowComplete:
 - tapOn:
     id: row-action-copy
 - extendedWaitUntil:
+    visible:
+      id: clipboard_preview
+    timeout: 10000
+    optional: true
+- tapOn:
+    point: 50%,4%
+- extendedWaitUntil:
     notVisible:
       id: clipboard_preview
-    timeout: 15000
+    timeout: 10000
 - runFlow: ../shared/back-to-tabs.yaml
 - tapOn:
     id: tab-button-tasks
