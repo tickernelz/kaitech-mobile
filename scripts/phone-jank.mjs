@@ -97,6 +97,7 @@ function gestureZones() {
 function pressPoint(box, zones) {
   const inside = (x) => zones.some((zone) => x >= zone.left && x < zone.right && box.y >= zone.top && box.y < zone.bottom);
   for (let x = box.x; x > box.left; x -= 1) if (!inside(x)) return { x, y: box.y };
+  for (let x = box.x; x < box.right; x += 1) if (!inside(x)) return { x, y: box.y };
   return null;
 }
 
