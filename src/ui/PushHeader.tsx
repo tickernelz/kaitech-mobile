@@ -1,6 +1,7 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useOneLineUntilScaled } from '../layout/windowClass';
 import { space, useTheme } from '../theme';
 import { appBarHeight } from './AppBar';
 import { BackButton } from './BackButton';
@@ -24,12 +25,12 @@ export function PushHeader({
   testID?: string;
 }) {
   const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const titleLines = useOneLineUntilScaled();
   return (
     <View style={[styles.header, { backgroundColor: colors.spine }]} testID={testID}>
       {back ? <BackButton onPress={onBack} fallback={fallback} /> : null}
       <View style={[styles.titles, !back && styles.titleInset]}>
-        <Text variant="headline" accessibilityRole="header" numberOfLines={fontScale > 1 ? 2 : 1} style={{ color: colors.onSpine }}>
+        <Text variant="headline" accessibilityRole="header" numberOfLines={titleLines} style={{ color: colors.onSpine }}>
           {title}
         </Text>
         {subtitle ? (

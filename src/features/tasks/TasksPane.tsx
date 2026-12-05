@@ -8,7 +8,7 @@ import type { Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth, useWindowClass } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView, useErrorText } from '../../ui/Blocks';
@@ -132,8 +132,8 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
         }
         renderSectionHeader={({ section }) => (
           <View style={styles.section} accessibilityRole="header" testID={`activities-section-${section.key}`}>
-            <Text variant="row">{t(`tasks.section.${section.key}`)}</Text>
-            <Text variant="footnote" tone={section.key === 'overdue' ? 'dangerInk' : 'inkSoft'}>
+            <Text variant="headline">{t(`tasks.section.${section.key}`)}</Text>
+            <Text variant="button" tone={section.key === 'overdue' ? 'dangerInk' : 'inkSoft'}>
               {String(section.data.length)}
             </Text>
           </View>
@@ -221,6 +221,7 @@ function TaskLine({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const titleLines = useOneLineUntilScaled();
   const title = activity.summary || activity.typeName;
   const late = activity.state === 'overdue';
   const detail = [showOwner ? activity.userName : '', activity.resName].filter(Boolean).join(' · ');
@@ -244,9 +245,9 @@ function TaskLine({
         { backgroundColor: colors.surface, borderColor: colors.line },
         first && styles.top,
         last && styles.bottom,
-        !first && styles.joined,
       ]}
       testID={'activity-row-' + activity.id}>
+      {first ? null : <View style={[styles.divider, { backgroundColor: colors.line }]} />}
       {activity.canWrite && !showOwner ? (
         <Pressable
           accessibilityRole="checkbox"
@@ -254,14 +255,14 @@ function TaskLine({
           accessibilityState={{ checked: false, busy }}
           disabled={busy}
           onPress={onFinish}
-          hitSlop={4}
+          hitSlop={space.xs}
           style={styles.check}
           testID={`activity-done-${activity.id}`}>
           <View style={[styles.ring, { borderColor: colors.inkFaint }]} />
         </Pressable>
       ) : (
         <View style={[styles.tile, { backgroundColor: late ? colors.dangerBand : colors.surface2 }]}>
-          <Icon name={late ? 'flag' : 'task'} size={24} color={late ? colors.dangerInk : colors.inkSoft} />
+          <Icon name={late ? 'flag' : 'task'} size={22} color={late ? colors.dangerInk : colors.inkSoft} />
         </View>
       )}
       <Pressable
@@ -271,7 +272,7 @@ function TaskLine({
         onPress={onOpen}
         style={({ pressed }) => [styles.text, pressed && { opacity: 0.7 }]}
         testID={`activity-open-${activity.id}`}>
-        <Text variant="row" numberOfLines={2}>
+        <Text variant="row" numberOfLines={titleLines}>
           {title}
         </Text>
         <View style={styles.meta}>
@@ -293,17 +294,17 @@ function TaskLine({
 }
 
 const styles = StyleSheet.create({
-  list: { paddingHorizontal: space.lg, paddingTop: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
-  head: { gap: space.md, paddingBottom: space.sm },
+  list: { paddingHorizontal: space.lg, paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
+  head: { gap: space.x10 },
   footer: { paddingTop: space.md, textAlign: 'center' },
-  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.lg, paddingBottom: space.sm, paddingHorizontal: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.sm, paddingVertical: space.sm, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, minHeight: 64 },
+  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.x10, paddingHorizontal: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.xs - stroke.thin, paddingRight: space.md - stroke.thin, paddingVertical: space.sm, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, minHeight: 64 },
+  divider: { position: 'absolute', top: 0, left: space.xxxl + space.sm, right: 0, height: stroke.thin },
   top: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   bottom: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
-  joined: { borderTopWidth: stroke.hairline },
-  check: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   ring: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
-  tile: { width: 40, height: 40, margin: space.xs, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: space.xs, paddingVertical: space.xs, minHeight: 48, justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
 });

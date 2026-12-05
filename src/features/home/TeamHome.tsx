@@ -8,7 +8,7 @@ import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth, useWindowClass } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { SearchButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
@@ -156,7 +156,7 @@ export function TeamHome() {
                     tone="select"
                     title={[time(meeting), meeting.name].filter(Boolean).join(' ')}
                     trailing={
-                      <Pressable accessibilityRole="button" accessibilityLabel={t('home.recordMeeting', { name: meeting.name })} onPress={record} style={[styles.pill, { backgroundColor: colors.select }]} testID={`home-meeting-record-${meeting.id}`}>
+                      <Pressable accessibilityRole="button" accessibilityLabel={t('home.recordMeeting', { name: meeting.name })} onPress={record} hitSlop={4} style={[styles.pill, { backgroundColor: colors.select }]} testID={`home-meeting-record-${meeting.id}`}>
                         <Icon name="mic" size={20} color={colors.selectInk} />
                         <Text variant="button" style={{ color: colors.selectInk }}>
                           {t('home.record')}
@@ -237,11 +237,11 @@ export function TeamHome() {
 function SectionHead({ title, count, action, testID }: { title: string; count?: number; action?: { label: string; onPress: () => void }; testID: string }) {
   return (
     <View style={styles.head} accessibilityRole="header" testID={testID}>
-      <Text variant="row" style={styles.fill}>
+      <Text variant="headline" style={styles.fill}>
         {title}
       </Text>
       {count ? (
-        <Text variant="footnote" tone="inkSoft">
+        <Text variant="button" tone="inkSoft">
           {String(count)}
         </Text>
       ) : null}
@@ -250,9 +250,11 @@ function SectionHead({ title, count, action, testID }: { title: string; count?: 
   );
 }
 
+const linkSlop = { top: space.md, bottom: space.md, left: space.sm, right: space.sm };
+
 function Link({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={4} style={styles.link} testID={testID}>
+    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={linkSlop} style={styles.link} testID={testID}>
       <Text variant="button" tone="primary">
         {label}
       </Text>
@@ -306,18 +308,19 @@ function Line({
   const { colors } = useTheme();
   const band = { warn: colors.warnBand, danger: colors.dangerBand, select: colors.select, neutral: colors.surface2 }[tone];
   const ink = { warn: colors.warnInk, danger: colors.dangerInk, select: colors.selectInk, neutral: colors.inkSoft }[tone];
+  const lines = useOneLineUntilScaled();
   const body = (
     <>
       <View style={[styles.tile, { backgroundColor: band }]}>
-        <Icon name={icon} size={24} color={ink} />
+        <Icon name={icon} size={22} color={ink} />
       </View>
-      <View style={styles.fill}>
-        <Text variant="row" numberOfLines={2}>
+      <View style={styles.text}>
+        <Text variant="row" numberOfLines={lines}>
           {title}
         </Text>
         {chip}
         {detail ? (
-          <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
+          <Text variant="footnote" tone="inkSoft" numberOfLines={lines}>
             {detail}
           </Text>
         ) : null}
@@ -325,24 +328,30 @@ function Line({
       {trailing}
     </>
   );
-  const edge = first ? null : { borderTopColor: colors.line, borderTopWidth: stroke.hairline };
+  const divider = first ? null : <View style={[styles.divider, { backgroundColor: colors.line }]} />;
   if (!onPress) {
     return (
-      <View style={[styles.line, edge]} testID={testID}>
-        {body}
-      </View>
+      <>
+        {divider}
+        <View style={styles.line} testID={testID}>
+          {body}
+        </View>
+      </>
     );
   }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[title, detail].filter(Boolean).join(', ')}
-      onPress={onPress}
-      android_ripple={{ color: colors.select }}
-      style={({ pressed }) => [styles.line, edge, pressed && { backgroundColor: colors.surface2 }]}
-      testID={testID}>
-      {body}
-    </Pressable>
+    <>
+      {divider}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[title, detail].filter(Boolean).join(', ')}
+        onPress={onPress}
+        android_ripple={{ color: colors.select }}
+        style={({ pressed }) => [styles.line, pressed && { backgroundColor: colors.surface2 }]}
+        testID={testID}>
+        {body}
+      </Pressable>
+    </>
   );
 }
 
@@ -400,15 +409,17 @@ function HomeSkeleton() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: space.sm, paddingHorizontal: 2, minHeight: 32 },
-  link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.xs },
+  content: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: 2, minHeight: 24 },
+  link: { minHeight: 24, justifyContent: 'center' },
+  text: { flex: 1, gap: space.xs },
+  divider: { height: stroke.thin, marginLeft: space.xxl * 2 },
   group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   note: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 },
-  tile: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap', paddingVertical: 2 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48, paddingHorizontal: space.md, borderRadius: radius.pill },
+  tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, paddingHorizontal: space.x18, borderRadius: radius.card },
   dot: { position: 'absolute', top: 12, left: 29, width: 9, height: 9, borderRadius: 4.5 },
   daily: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   hint: { padding: space.md },

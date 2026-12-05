@@ -18,6 +18,10 @@ export function useWindowClass(): { windowClass: WindowClass; width: number; hei
   return { windowClass: windowClassFor(width), width, height, landscape: width > height, short: height < compactHeight };
 }
 
+export function useOneLineUntilScaled(): 1 | 2 {
+  return useWindowDimensions().fontScale > 1 ? 2 : 1;
+}
+
 export function useLargeText(): boolean {
   return useWindowDimensions().fontScale >= largeFontScale;
 }

@@ -142,8 +142,8 @@ const styles = StyleSheet.create({
   sectionTitle: { paddingHorizontal: 2 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   row: { minHeight: 52, padding: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md },
-  rowText: { flex: 1, gap: 2 },
+  rowText: { flex: 1, gap: space.xs },
   radio: { width: radio.ring, height: radio.ring, borderRadius: radio.ring / 2, borderWidth: radio.border, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: radio.dot, height: radio.dot, borderRadius: radio.dot / 2 },
-  divider: { height: stroke.hairline, marginLeft: space.md },
+  divider: { height: stroke.thin, marginLeft: space.md },
 });
