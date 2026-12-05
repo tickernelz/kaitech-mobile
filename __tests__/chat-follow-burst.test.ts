@@ -64,6 +64,27 @@ describe('following new messages at the bottom of a thread', () => {
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
   });
 
+  it('follows a new bubble whose height reaches the list only after the size change scrolled to the old end', async () => {
+    const scrollToEnd = jest.fn();
+    const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
+    const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, true, true), { initialProps: { newest: 'm1' } });
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        hook.result.current.onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await hook.rerender({ newest: 'm2' });
+    await act(async () => {
+      hook.result.current.onContentSize();
+      jest.advanceTimersByTime(20);
+    });
+    scrollToEnd.mockClear();
+    await scrolled(2200, 3250);
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.away).toBe(false);
+  });
+
   it('leaves the bottom when the user scrolls up past the leave distance', async () => {
     const { result } = await followAt(now);
     await act(async () => {
