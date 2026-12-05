@@ -69,9 +69,7 @@ onFlowComplete:
     id: row-action-mute-hours8
 - extendedWaitUntil:
     visible:
-      id: icon-bellOff
-      childOf:
-        id: ${output.row}
+      text: ${'Uji baris ' + RUN + ', (1 unread message|1 pesan belum dibaca), (Muted|Dibisukan),.*'}
     timeout: 15000
 - runFlow:
     file: ../shared/swipe-row-right.yaml
@@ -87,6 +85,12 @@ onFlowComplete:
 - extendedWaitUntil:
     notVisible:
       text: ${'Uji baris ' + RUN + ', (1 unread message|1 pesan belum dibaca),.*'}
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: icon-bellOff
+      childOf:
+        id: ${output.row}
     timeout: 15000
 - runFlow:
     file: ../shared/swipe-row-right.yaml

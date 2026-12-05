@@ -140,6 +140,7 @@ const Row = memo(function Row({
   const label = [
     conversation.name,
     unread ? t('list.unreadCount', { count: conversation.unread }) : '',
+    muted ? t('info.mutedNow') : '',
     preview.author ? `${preview.author}: ${preview.text}` : preview.text,
     listTime(conversation.last?.date ?? conversation.activityAt),
   ]
