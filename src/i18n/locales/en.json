@@ -622,7 +622,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "stop": "Finish",
-      "markers": "Markers ({{count}})",
+      "markers": "Markers",
       "markerPlaceholder": "What was said here?",
       "minimize": "Minimize the recorder",
       "discard": "Discard recording",

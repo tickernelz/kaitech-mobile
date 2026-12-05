@@ -51,7 +51,7 @@ export function useMomFormat() {
 export function Waveform({ levels, bars = 36, color, height = 40 }: { levels: number[]; bars?: number; color: string; height?: number }) {
   const shown = Array.from({ length: bars }, (_, index) => levels[levels.length - bars + index] ?? 0.06);
   return (
-    <View style={[styles.wave, { height }]} importantForAccessibility="no-hide-descendants" accessible={false}>
+    <View style={[styles.wave, { height }]} importantForAccessibility="no-hide-descendants" accessible={false} testID="waveform">
       {shown.map((level, index) => (
         <View key={index} style={[styles.bar, { height: Math.max(4, level * height), backgroundColor: color }]} />
       ))}
@@ -291,8 +291,8 @@ export function RecordingCard({ recording, onOpen }: { recording: Recording; onO
 export const styles = StyleSheet.create({
   fill: { flex: 1 },
   strong: { fontWeight: '600' },
-  wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
-  bar: { width: 4, borderRadius: 2 },
+  wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.x3 },
+  bar: { width: 3, borderRadius: 1.5 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.md },
   lineText: { flex: 1, gap: 2 },
   track: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },

@@ -622,7 +622,7 @@
       "pause": "Jeda",
       "resume": "Lanjutkan",
       "stop": "Selesai",
-      "markers": "Penanda ({{count}})",
+      "markers": "Penanda",
       "markerPlaceholder": "Apa yang dibahas di sini?",
       "minimize": "Kecilkan perekam",
       "discard": "Buang rekaman",
