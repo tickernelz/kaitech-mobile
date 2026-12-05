@@ -40,7 +40,7 @@ export function Sheet({
         </Pressable>
       ) : null}
       <View style={styles.fill}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="hero" accessibilityRole="header" testID={testID ? `${testID}-title` : undefined}>
           {title}
         </Text>
         {detail ? (
@@ -49,7 +49,7 @@ export function Sheet({
           </Text>
         ) : null}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('sheet.close')} onPress={onClose} hitSlop={8} style={styles.close} testID={testID ? `${testID}-close` : undefined}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('sheet.close')} onPress={onClose} style={styles.close} testID={testID ? `${testID}-close` : undefined}>
         <Icon name="close" color={colors.inkSoft} />
       </Pressable>
     </View>
@@ -79,6 +79,7 @@ export function Sheet({
           onPress={() => undefined}
           accessibilityViewIsModal
           testID={testID}>
+          <View style={[styles.handle, { backgroundColor: colors.line }]} testID={testID ? `${testID}-handle` : undefined} />
           {body}
           {foot}
         </Pressable>
@@ -140,10 +141,11 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   grow: { flexGrow: 0 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.x10 },
+  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: space.x14 },
   body: { paddingHorizontal: space.lg, gap: space.xs },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, paddingLeft: space.sm, paddingBottom: space.sm },
-  close: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -space.sm },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingBottom: space.x10 },
+  close: { borderRadius: radius.pill, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.sm, paddingVertical: space.sm, borderRadius: radius.md },
   dim: { opacity: 0.5 },
