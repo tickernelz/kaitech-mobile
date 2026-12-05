@@ -616,12 +616,6 @@ export function ThreadView({
       typing={typing.length > 0}
       largeText={largeText}
       status={shownStatus}
-      avatar={{
-        seed: conversation?.partnerId ?? channelId,
-        partnerId: type === 'chat' ? conversation?.partnerId : undefined,
-        photo: type === 'chat' ? undefined : (conversation?.photo ?? null),
-        mark: kaibotChat || (type === 'chat' && features.coworkerPartnerId !== null && conversation?.partnerId === features.coworkerPartnerId),
-      }}
       call={team && !bubble && (type === 'chat' || type === 'group' || type === 'channel')}
       onBack={back}
       onInfo={bubble ? undefined : () => router.push({ pathname: '/chat-info/[id]', params: { id: String(channelId) } })}
@@ -639,7 +633,7 @@ export function ThreadView({
 
   return (
     <GalleryContext.Provider value={gallery}>
-    <SafeAreaView edges={twoPane ? ['top', 'right'] : ['top', 'left', 'right']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID={`thread-${channelId}`}>
+    <SafeAreaView edges={twoPane ? ['right'] : ['left', 'right']} style={[styles.flex, { backgroundColor: colors.canvas }]} testID={`thread-${channelId}`}>
       <Behind>
       {header}
       {thread.info?.link && linkedOn ? (

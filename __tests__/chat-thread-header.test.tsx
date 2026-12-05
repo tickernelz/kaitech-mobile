@@ -1,21 +1,17 @@
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined } }));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: () => null, Path: () => null }));
-jest.mock('../src/features/chat/ui/Avatar', () => {
-  const { createElement } = require('react');
-  const { View } = require('react-native');
-  return { Avatar: ({ size }: { size: number }) => createElement(View, { style: { width: size, height: size } }) };
-});
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 24, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('../src/features/call/ui/CallButton', () => {
   const { createElement } = require('react');
   const { View } = require('react-native');
-  return { CallButton: () => createElement(View, { style: { width: 44, height: 44, marginLeft: 4 }, testID: 'call-start' }) };
+  return { CallButton: () => createElement(View, { style: { width: 48, height: 48 }, testID: 'call-start' }) };
 });
 require('../src/i18n');
 import { render, screen } from '@testing-library/react-native';
 import { measure, type Scene } from './fixtures/measure';
 import { ThreadHeader, type ThreadHeaderProps } from '../src/features/chat/ui/thread/ThreadHeader';
 
-const phone = 411;
+const phone = 412;
 const name = 'Uji Chat Web (ZHA-7238)';
 
 function header(width: number, extra: Partial<ThreadHeaderProps> = {}, testID = 'thread-title'): Scene {
@@ -29,7 +25,6 @@ function header(width: number, extra: Partial<ThreadHeaderProps> = {}, testID = 
         subtitle="12 members"
         typing={false}
         status={null}
-        avatar={{ seed: 7 }}
         call
         onBack={() => undefined}
         onMore={() => undefined}
@@ -39,21 +34,26 @@ function header(width: number, extra: Partial<ThreadHeaderProps> = {}, testID = 
   };
 }
 
-describe('thread header title room', () => {
-  it('leaves the title at least 200 dp on a 411 dp phone with back, avatar, call and more', () => {
-    const box = measure({ title: header(phone) }).title;
-    expect(box.width).toBeGreaterThanOrEqual(200);
+describe('thread header as the design draws it', () => {
+  it('lays the bar out as the Chat · Grup frame: back 48 at 2, title at 54 and 256 wide, call and more 48 ending 6 dp from the edge', () => {
+    const box = measure({
+      bar: header(phone, {}, 'thread-bar'),
+      back: header(phone, {}, 'thread-back'),
+      title: header(phone),
+      call: header(phone, {}, 'call-start'),
+      more: header(phone, {}, 'thread-more'),
+    });
+    expect(box.bar.top).toBe(24);
+    expect(box.bar.height).toBe(56);
+    expect([box.back.left, box.back.width]).toEqual([2, 48]);
+    expect([box.title.left, box.title.width]).toEqual([54, 256]);
+    expect([box.call.left, box.call.width]).toEqual([310, 48]);
+    expect([box.more.left, box.more.right]).toEqual([358, 6]);
   });
 
-  it('fits the 23-character audit title in one line on a 411 dp phone', () => {
-    const box = measure({ title: header(phone) }).title;
-    expect(box.width).toBeGreaterThanOrEqual(name.length * 8);
-  });
-
-  it('keeps the more button inside the screen edge', () => {
-    const box = measure({ more: header(phone, {}, 'thread-more') }).more;
-    expect(box.right).toBeGreaterThanOrEqual(4);
-    expect(box.width).toBe(44);
+  it('shows no avatar in the bar', async () => {
+    await render(header(phone).element);
+    for (const id of ['avatar-initials', 'avatar-photo', 'k-mark']) expect(screen.queryByTestId(id)).toBeNull();
   });
 
   it('lets the title wrap to two lines under large text and keeps one line otherwise', async () => {
@@ -63,8 +63,8 @@ describe('thread header title room', () => {
     expect(screen.getByTestId('thread-title').props.numberOfLines).toBe(1);
   });
 
-  it('indents the avatar from the edge when there is no back button, as in two-pane', () => {
-    const box = measure({ person: header(1194, { onBack: undefined }, 'thread-person') }).person;
-    expect(box.left).toBeGreaterThanOrEqual(12);
+  it('starts the title 16 dp from the edge when there is no back button, as in two-pane', () => {
+    const box = measure({ title: header(1194, { onBack: undefined }) }).title;
+    expect(box.left).toBe(16);
   });
 });

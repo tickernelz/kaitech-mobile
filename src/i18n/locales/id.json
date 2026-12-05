@@ -1430,6 +1430,7 @@
     "background": "Latar chat",
     "conversationBackground": "Latar percakapan ini",
     "followDefault": "Sama dengan semua chat",
+    "plain": "Polos",
     "devicePhoto": "Foto sendiri",
     "color": "Warna {{value}}",
     "dim": "Redup",
