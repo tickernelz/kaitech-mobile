@@ -217,22 +217,22 @@ export function SetupScreen() {
           )}
         </>
       }>
-      <View style={styles.group}>
-        <Text variant="label" tone="inkSoft">
-          {t('mom.setup.programme')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('mom.setup.programme')}: ${current.name}`}
-          onPress={() => router.push('/program/pick')}
-          testID="setup-programme"
-          style={({ pressed }) => [styles.switch, { backgroundColor: pressed ? colors.select : colors.surface, borderColor: colors.line }]}>
-          <Text variant="callout" tone="selectInk" numberOfLines={2} style={styles.shrink}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('mom.setup.programme')}: ${current.name}`}
+        onPress={() => router.push('/program/pick')}
+        testID="setup-programme"
+        style={({ pressed }) => [styles.field, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line }]}>
+        <View style={styles.fieldText}>
+          <Text variant="label" tone="inkSoft">
+            {t('mom.setup.programme')}
+          </Text>
+          <Text variant="bodyStrong" numberOfLines={2}>
             {current.name}
           </Text>
-          <Icon name="chevronDown" size={20} color={colors.selectInk} />
-        </Pressable>
-      </View>
+        </View>
+        <Icon name="chevronDown" size={20} color={colors.inkSoft} />
+      </Pressable>
       <View style={styles.group}>
         <Text variant="label" tone="inkSoft">
           {t('mom.setup.meeting')}
@@ -291,9 +291,9 @@ export function SetupScreen() {
           accessibilityHint={t('mom.setup.consentHint')}
           onPress={() => setConsent((value) => !value)}
           testID="setup-consent"
-          style={({ pressed }) => [styles.consent, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: consent ? colors.primary : colors.line }]}>
+          style={({ pressed }) => [styles.consent, pressed && { backgroundColor: colors.surface2 }]}>
           <View style={styles.consentText}>
-            <Text variant="callout">{t('mom.setup.consent')}</Text>
+            <Text variant="row">{t('mom.setup.consent')}</Text>
             <Text variant="footnote" tone="inkSoft">
               {t('mom.setup.consentHint')}
             </Text>
@@ -311,18 +311,8 @@ export function SetupScreen() {
 
 const styles = StyleSheet.create({
   group: { gap: space.sm },
-  consent: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, padding: space.lg, borderRadius: radius.card, borderWidth: stroke.thin },
+  consent: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, borderRadius: radius.card },
   consentText: { flex: 1, gap: 2 },
-  shrink: { flexShrink: 1 },
-  switch: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: space.xs,
-    minHeight: 44,
-    maxWidth: '100%',
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: stroke.thin,
-  },
+  field: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingLeft: space.x14, paddingRight: space.md, borderRadius: radius.field, borderWidth: stroke.thin },
+  fieldText: { flex: 1, gap: 2, paddingVertical: space.sm },
 });
