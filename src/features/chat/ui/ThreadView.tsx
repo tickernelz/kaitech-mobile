@@ -553,13 +553,13 @@ export function ThreadView({
           selfUrls={urls}
           startsGroup={item.showAuthor}
           endsGroup={item.endsGroup}>
-          {(startsGroup, endsGroup) => (
+          {(startsGroup) => (
         <View style={highlight === message.id ? [styles.highlight, { backgroundColor: colors.select }] : undefined}>
           <MessageBubble
             message={message}
             mine={mine}
             showAuthor={startsGroup && !twoPeople}
-            face={twoPeople ? 'none' : endsGroup ? 'show' : 'space'}
+            face={twoPeople ? 'none' : startsGroup ? 'show' : 'space'}
             startsGroup={startsGroup}
             readState={ticks}
             quote={quoteOf(message)}
