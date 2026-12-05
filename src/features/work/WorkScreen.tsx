@@ -17,18 +17,21 @@ import { useUploads } from '../mom/uploads';
 import { useResource } from '../../api/resource';
 import { readProgrammes } from '../discovery/programmes';
 import { useLastProgramme } from '../discovery/store';
+import { useWaitingApprovals } from '../approvals/useApprovals';
 
-type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number };
+type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
 
 function Tile({ module }: { module: Module }) {
   const { colors } = useTheme();
   const router = useRouter();
+  const fill = module.tone === 'warn' ? colors.warnBand : colors.select;
+  const ink = module.tone === 'warn' ? colors.warnInk : colors.selectInk;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
+    <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
       {({ pressed }) => (
         <>
-          <View style={[styles.glyph, { backgroundColor: colors.select, opacity: pressed ? 0.8 : 1 }]}>
-            <Icon name={module.icon} color={colors.selectInk} />
+          <View style={[styles.glyph, { backgroundColor: fill, opacity: pressed ? 0.8 : 1 }]}>
+            <Icon name={module.icon} color={ink} />
             {module.badge ? (
               <View style={[styles.badge, { backgroundColor: colors.danger }]}>
                 <Text variant="label" tone="onDanger">
@@ -78,6 +81,8 @@ export function WorkScreen() {
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
+  const approvals = useWaitingApprovals();
+  const attendance: Module[] = approvals.available ? [{ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : [];
   const data: Module[] = [
     { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
@@ -95,6 +100,7 @@ export function WorkScreen() {
       />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
         <Group title={t('work.meetings')} modules={meetings} />
+        {attendance.length ? <Group title={t('work.attendance')} modules={attendance} /> : null}
         <Group title={t('work.filesAndData')} modules={data} />
       </ScrollView>
     </SafeAreaView>

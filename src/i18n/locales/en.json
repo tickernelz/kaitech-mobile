@@ -169,7 +169,15 @@
       "team_only": "This is for the Kaitech team.",
       "role_required": "Your role can't do this.",
       "file_missing": "Choose a file first.",
-      "person_not_found": "This person isn't in your directory."
+      "person_not_found": "This person isn't in your directory.",
+      "approval_not_found": "This request no longer exists, or it isn't yours to open.",
+      "not_approver": "You aren't the approver at this step.",
+      "already_decided": "This request was already decided.",
+      "approval_refused": "The request couldn't be decided. Open it on the web to see why.",
+      "attendance_conflict": "Rejecting this would reopen an attendance that already has a later one. HR fixes the times on the web.",
+      "reason_missing": "Write a reason.",
+      "reason_too_long": "The reason is longer than 500 characters.",
+      "source_invalid": "This type of request isn't available any more."
     },
     "home": {
       "gates": "{{signed}} of {{total}} gates signed",
@@ -1897,7 +1905,8 @@
     "deadlines": "Due soon",
     "deadlinesNone": "Nothing due today or late.",
     "all": "All",
-    "loading": "Loading home"
+    "loading": "Loading home",
+    "allApprovals": "All approvals"
   },
   "users": {
     "title": "Users",
@@ -2164,7 +2173,11 @@
     "discovery": "Discovery",
     "recordings": "Recordings",
     "filesAndData": "Files and data",
-    "documents": "Documents"
+    "documents": "Documents",
+    "attendance": "Attendance",
+    "approvals": "Approvals",
+    "approvalsWaiting_one": "Approvals, {{count}} waiting",
+    "approvalsWaiting_other": "Approvals, {{count}} waiting"
   },
   "reader": {
     "documents": "Documents",
@@ -2248,5 +2261,71 @@
     "loadingMore": "Loading older notifications…",
     "openUnreadMore_one": "Notifications, at least {{count}} unread",
     "openUnreadMore_other": "Notifications, at least {{count}} unread"
+  },
+  "approvals": {
+    "title": "Approvals",
+    "box": {
+      "waiting": "Waiting",
+      "waitingCount": "Waiting {{count}}",
+      "mine": "My requests",
+      "done": "Done"
+    },
+    "running": "In progress",
+    "filter": "Filter by type",
+    "filterOn": "Filter by type, on",
+    "allSources": "All",
+    "state": {
+      "needsMe": "Waiting for you",
+      "at": "At {{stage}}",
+      "waiting": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "step": "Step {{step}} of {{steps}}",
+    "daysAgo_one": "{{count}} day ago · {{time}}",
+    "daysAgo_other": "{{count}} days ago · {{time}}",
+    "dateAt": "{{date}} · {{time}}",
+    "loadingMore": "Loading more…",
+    "empty": {
+      "waiting": "Nothing waiting",
+      "mine": "You have no requests yet",
+      "done": "Nothing decided yet"
+    },
+    "emptyFiltered": "Nothing of this type here",
+    "nothingTitle": "Nothing is waiting for you",
+    "nothingBody": "New requests show up here.",
+    "detailTitle": {
+      "leave": "Leave request",
+      "attendance": "Attendance correction",
+      "contract": "Contract",
+      "purchase": "Purchase",
+      "other": "Request"
+    },
+    "reasonLabel": "Reason",
+    "lines": "Items",
+    "flowTitle": "Approval flow",
+    "flow": {
+      "done": "Approved",
+      "current": "Waiting",
+      "yourTurn": "Your turn",
+      "next": "Next",
+      "rejected": "Rejected",
+      "skipped": "Skipped"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel",
+    "rejectTitle": "Reject this request?",
+    "rejectBody": "Your reason is noted on the request for {{name}}.",
+    "reason": "Reason",
+    "approvedBy": "Approved by {{name}}",
+    "rejectedBy": "Rejected by {{name}}",
+    "approvedNotice": "Approved: {{title}}",
+    "rejectedNotice": "Rejected: {{title}}",
+    "alreadyTitle": "Already decided",
+    "alreadyBy": "{{name}} decided this request first.",
+    "alreadyBody": "Someone decided this request first.",
+    "failedTitle": "Not sent"
   }
 }

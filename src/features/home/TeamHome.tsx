@@ -31,6 +31,8 @@ import { openConversation, rememberProgramme } from '../discovery/store';
 import { useRecording } from '../mom/recorder';
 import { useInbox } from '../notifications/NotificationsScreen';
 import { useTicketPage } from '../tasks/TicketsPane';
+import { approvalHref } from '../approvals/InboxScreen';
+import { useWaitingApprovals } from '../approvals/useApprovals';
 import { homeWaiting, nearDeadlines, type Waiting } from './rows';
 
 const shownPerSection = 3;
@@ -50,8 +52,14 @@ export function TeamHome() {
   const tickets = useTicketPage('waiting', agents);
   const notices = useInbox();
   const recording = useRecording();
+  const approvals = useWaitingApprovals();
+  const approvalLabel = t('approvals.title');
 
-  const waiting = useMemo(() => homeWaiting(tickets.data?.rows ?? [], discovery.data?.items ?? []), [tickets.data, discovery.data]);
+  const waiting = useMemo(
+    () => homeWaiting(approvals.items, approvalLabel, tickets.data?.rows ?? [], discovery.data?.items ?? []),
+    [approvals.items, approvalLabel, tickets.data, discovery.data],
+  );
+  const waitingCount = waiting.length + Math.max(0, approvals.count - approvals.items.length);
   const deadlines = useMemo(() => nearDeadlines(activities.data?.activities ?? [], new Date()), [activities.data]);
   const meetings = activities.data?.meetings ?? [];
   const unread = notices.data?.items.length ?? 0;
@@ -61,13 +69,17 @@ export function TeamHome() {
   const connection = useConnection({ shown: loaded, failed: loaded && (discovery.error !== undefined || activities.error !== undefined), refresh: () => void refresh() });
 
   async function refresh() {
-    await Promise.all([discovery.refresh(), activities.refresh(), agents ? tickets.refresh() : Promise.resolve(), notices.refresh()]);
+    await Promise.all([discovery.refresh(), activities.refresh(), agents ? tickets.refresh() : Promise.resolve(), notices.refresh(), approvals.refresh()]);
   }
 
   const record = () => router.push(recording && recording.account === active?.id ? '/mom/record' : '/mom/new');
 
   const openWaiting = (item: Waiting) => {
     if (!active) return;
+    if (item.kind === 'approval') {
+      router.push(approvalHref(item.item));
+      return;
+    }
     if (item.kind === 'ticket') {
       router.push(ticketHref(item.row.id));
       return;
@@ -148,14 +160,14 @@ export function TeamHome() {
                 ))}
               </Group>
             ) : null}
-            <SectionHead title={t('home.waiting')} count={waiting.length} testID="home-waiting-head" />
+            <SectionHead title={t('home.waiting')} count={waitingCount} testID="home-waiting-head" />
             {waiting.length ? (
               <Group testID="home-waiting">
                 {waiting.slice(0, shownPerSection).map((item, index) => (
                   <Line
                     key={item.key}
                     first={index === 0}
-                    icon={item.kind === 'ticket' ? 'ticket' : item.icon}
+                    icon={item.kind === 'ticket' ? 'ticket' : item.kind === 'approval' ? 'approval' : item.icon}
                     tone="warn"
                     title={item.title}
                     detail={item.detail}
@@ -167,6 +179,9 @@ export function TeamHome() {
             ) : (
               <Note text={t('home.waitingNone')} testID="home-waiting-none" />
             )}
+            {approvals.count > waiting.slice(0, shownPerSection).filter((item) => item.kind === 'approval').length ? (
+              <Link label={t('home.allApprovals')} onPress={() => router.push('/approvals')} testID="home-waiting-approvals" />
+            ) : null}
             {waiting.length > shownPerSection && agents ? (
               <Link label={t('home.allTickets')} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tickets' } })} testID="home-waiting-all" />
             ) : null}

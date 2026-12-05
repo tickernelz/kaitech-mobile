@@ -115,6 +115,7 @@ function DialogView({ dialog }: { dialog: OpenDialog }) {
                 placeholder={dialog.input.placeholder}
                 secureTextEntry={dialog.input.secure}
                 multiline={dialog.input.multiline}
+                maxLength={dialog.input.maxLength}
                 autoFocus
                 returnKeyType={dialog.input.multiline ? 'default' : 'done'}
                 onSubmitEditing={dialog.input.multiline || !primary ? undefined : () => pick(primary)}
