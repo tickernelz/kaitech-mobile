@@ -4,8 +4,9 @@ import { radius, space } from '../../../theme';
 export const rowAvatar = 40;
 
 export const chatRow = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingLeft: space.lg, minHeight: 64 },
-  body: { flex: 1, paddingVertical: space.sm, paddingRight: space.lg, gap: 2 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  badge: { minWidth: 20, height: 20, borderRadius: radius.pill, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.x10, paddingHorizontal: space.lg, minHeight: 63 },
+  body: { flex: 1, gap: 2 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  side: { alignItems: 'flex-end', gap: space.xs },
+  badge: { height: 20, borderRadius: radius.pill, paddingHorizontal: space.x6, alignItems: 'center', justifyContent: 'center' },
 });

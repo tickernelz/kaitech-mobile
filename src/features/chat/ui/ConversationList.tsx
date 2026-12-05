@@ -9,6 +9,7 @@ import { Pressable } from '../../../ui/Pressable';
 import { useCapsulePadding } from '../../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
+import { useOneLineUntilScaled } from '../../../layout/windowClass';
 import { SearchButton, SettingsButton } from '../../../ui/SearchButton';
 import { Banner } from '../../../ui/Banner';
 import { radius, space, stroke, useTheme } from '../../../theme';
@@ -133,6 +134,7 @@ const Row = memo(function Row({
   const { colors } = useTheme();
   const { listTime } = useChatFormat();
   const preview = usePreview()(conversation);
+  const lines = useOneLineUntilScaled();
   const unread = conversation.unread > 0;
   const muted = !!conversation.mutedUntil;
   const label = [
@@ -160,7 +162,7 @@ const Row = memo(function Row({
       testID={`conversation-${conversation.id}`}
       style={({ pressed }) => [
         chatRow.row,
-        { backgroundColor: selected ? colors.select : pressed ? colors.surface2 : colors.canvas },
+        { backgroundColor: selected ? colors.select : pressed ? colors.surface2 : colors.surface },
       ]}>
       {coworker ? (
         <KMark size={rowAvatar} />
@@ -174,39 +176,37 @@ const Row = memo(function Row({
         />
       )}
       <View style={chatRow.body}>
-        <View style={chatRow.top}>
-          <Text variant="headline" numberOfLines={1} style={styles.flex}>
-            {conversation.name}
-          </Text>
-          {conversation.pinned ? <Icon name="pin" size={16} color={colors.inkFaint} /> : null}
-          <Text variant="footnote" tone={unread ? 'link' : 'inkFaint'} style={unread && styles.strong}>
-            {listTime(conversation.last?.date ?? conversation.activityAt)}
-          </Text>
-        </View>
-        <View style={chatRow.top}>
+        <Text variant="row" numberOfLines={lines}>
+          {conversation.name}
+        </Text>
+        <View style={chatRow.line}>
           {conversation.last?.call ? <Icon name="phone" size={16} color={colors.inkSoft} /> : null}
-          <Text variant="callout" tone="inkSoft" numberOfLines={1} style={styles.flex}>
+          <Text variant="callout" tone="inkSoft" numberOfLines={lines} style={styles.flex}>
             {pending ? (
               <Text variant="callout" tone="warnInk">
                 {t('list.waiting', { count: pending })}{' '}
               </Text>
             ) : null}
-            {preview.author ? (
-              <Text variant="callout" tone="ink" style={styles.strong}>
-                {preview.author}:{' '}
-              </Text>
-            ) : null}
+            {preview.author ? `${preview.author}: ` : null}
             {preview.text}
           </Text>
-          {muted ? <Icon name="bellOff" size={16} color={colors.inkFaint} /> : null}
-          {unread ? (
-            <View style={[chatRow.badge, { backgroundColor: muted ? colors.inkFaint : colors.primary }]}>
-              <Text variant="label" maxFontSizeMultiplier={1.4} style={{ color: muted ? colors.surface : colors.onPrimary }}>
-                {conversation.unread > 99 ? '99+' : conversation.unread}
-              </Text>
-            </View>
-          ) : null}
         </View>
+      </View>
+      <View style={chatRow.side} testID={`row-side-${conversation.id}`}>
+        <Text variant="footnote" tone="inkFaint">
+          {listTime(conversation.last?.date ?? conversation.activityAt)}
+        </Text>
+        {unread ? (
+          <View style={[chatRow.badge, { backgroundColor: muted ? colors.inkFaint : colors.primary }]} testID={`row-unread-${conversation.id}`}>
+            <Text variant="label" maxFontSizeMultiplier={1.4} style={{ color: muted ? colors.surface : colors.onPrimary }}>
+              {conversation.unread > 99 ? '99+' : conversation.unread}
+            </Text>
+          </View>
+        ) : muted ? (
+          <Icon name="bellOff" size={16} color={colors.inkFaint} />
+        ) : conversation.pinned ? (
+          <Icon name="pin" size={16} color={colors.inkFaint} />
+        ) : null}
       </View>
     </Pressable>
       )}
@@ -345,7 +345,7 @@ export function ConversationList({
   });
 
   const header = (
-    <View key={accountId ?? ''} style={styles.header}>
+    <View key={accountId ?? ''} style={[styles.header, { backgroundColor: colors.canvas }]}>
       <ChipRow inset={space.lg} role="tablist">
         {chips}
       </ChipRow>
@@ -414,6 +414,7 @@ export function ConversationList({
         ref={list}
         data={shown}
         showsVerticalScrollIndicator={false}
+        style={{ backgroundColor: colors.surface }}
         keyExtractor={keyOf}
         renderItem={renderRow}
         extraData={`${selectedId}|${pending.length}|${archive}`}
