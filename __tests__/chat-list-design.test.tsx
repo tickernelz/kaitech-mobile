@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native';
 import type { Conversation } from '../src/features/chat/types';
+import { colorsFor } from '../src/theme/tokens';
 
 let mockState: Record<string, unknown> = {};
 const mockListeners = new Set<() => void>();
@@ -300,5 +302,16 @@ describe('Coworker in the Chat list', () => {
     await show();
     expect(screen.queryByTestId('chat-tickets-open')).toBeNull();
     expect(screen.getByTestId('chat-new')).toBeTruthy();
+  });
+});
+
+describe('Chat list offline note', () => {
+  it('draws no network as a neutralBand note with the wifi-off icon, as the design draws the offline state', async () => {
+    seed([conversation(1)]);
+    mockState = { ...mockState, online: false };
+    await show();
+    const note = screen.getByTestId('chat-offline');
+    expect(StyleSheet.flatten(note.props.style).backgroundColor).toBe(colorsFor('light').neutralBand);
+    expect(within(note).getByTestId('icon-wifiOff', hidden)).toBeTruthy();
   });
 });
