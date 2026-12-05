@@ -155,7 +155,7 @@ export function SheetItem({
       accessibilityState={{ disabled: !!disabled, selected }}
       disabled={disabled || !onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.item, detail ? styles.itemTall : null, (pressed || selected) && { backgroundColor: colors.surface2 }, disabled && styles.dim]}
+      style={({ pressed }) => [styles.item, (pressed || selected) && { backgroundColor: colors.surface2 }, disabled && styles.dim]}
       testID={testID}>
       {icon ? <Icon name={icon} size={22} color={ink} /> : null}
       <View style={styles.fill}>
@@ -184,8 +184,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingBottom: space.x10 },
   close: { borderRadius: radius.pill, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.x14, minHeight: 48, paddingHorizontal: space.sm, borderRadius: radius.md },
-  itemTall: { paddingVertical: space.sm },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.x14, minHeight: 48, paddingHorizontal: space.sm, paddingVertical: space.sm, borderRadius: radius.md },
   dim: { opacity: 0.5 },
   section: { paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.xs },
 });

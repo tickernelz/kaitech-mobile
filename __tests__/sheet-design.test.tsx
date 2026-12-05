@@ -57,8 +57,8 @@ describe('Message actions as the Chat · Aksi pesan frame draws them', () => {
     expect(StyleSheet.flatten(quote.props.style)).toMatchObject({ gap: 10 });
     expect(StyleSheet.flatten(screen.getByText('Stok gudang A masih selisih 12 unit').props.style)).toMatchObject({ color: colorsFor('light').inkSoft });
     expect(StyleSheet.flatten(screen.getByTestId('action-reply').props.style)).toMatchObject({ borderRadius: 10, backgroundColor: colorsFor('light').surface2 });
-    expect(StyleSheet.flatten(screen.getByTestId('action-task').props.style)).toMatchObject({ minHeight: 48, gap: 14 });
-    expect(StyleSheet.flatten(screen.getByText('Pin').props.style)).toMatchObject({ fontSize: 15, lineHeight: 22 });
+    expect(StyleSheet.flatten(screen.getByTestId('action-task').props.style)).toMatchObject({ minHeight: 48, gap: 14, paddingVertical: 8 });
+    expect(StyleSheet.flatten(screen.getByText('Pin').props.style)).toMatchObject({ fontSize: 15, lineHeight: 22, fontWeight: '500' });
     expect(StyleSheet.flatten(screen.getByTestId('message-actions-body').props.contentContainerStyle)).toMatchObject({ gap: 14 });
   });
 });
