@@ -5,7 +5,6 @@ import { Pressable } from './Pressable';
 import { useTranslation } from 'react-i18next';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { radius, space, useTheme } from '../theme';
-import { NativeSheet, useSheetPresentation } from './NativeSheet';
 import { Text } from './Text';
 import { Icon, type IconName } from './icons';
 import { useBottomInset } from './insets';
@@ -33,7 +32,6 @@ export function Sheet({
   const { colors } = useTheme();
   const keyboard = useKeyboardState((state) => (state.isVisible ? state.height : 0));
   const bottomInset = useBottomInset(space.lg, keyboard > 0);
-  const sheet = useSheetPresentation(onClose);
   const head = title ? (
     <View style={styles.head}>
       {onBack ? (
@@ -51,7 +49,7 @@ export function Sheet({
           </Text>
         ) : null}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('sheet.close')} onPress={() => sheet.close()} hitSlop={8} style={styles.close} testID={testID ? `${testID}-close` : undefined}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('sheet.close')} onPress={onClose} hitSlop={8} style={styles.close} testID={testID ? `${testID}-close` : undefined}>
         <Icon name="close" color={colors.inkSoft} />
       </Pressable>
     </View>
@@ -68,14 +66,6 @@ export function Sheet({
     </View>
   );
   const foot = footer ? <View style={styles.footer}>{footer}</View> : null;
-  if (sheet.native) {
-    return (
-      <NativeSheet presentation={sheet.presentation} testID={testID}>
-        {body}
-        {foot}
-      </NativeSheet>
-    );
-  }
   return (
     <Overlay visible transparent animationType="fade" onRequestClose={onBack ?? onClose} supportedOrientations={['portrait', 'landscape']} testID={testID ? `${testID}-modal` : undefined}>
       <Pressable

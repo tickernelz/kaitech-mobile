@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { radius, space, useTheme } from '../../../../theme';
+import { radius, space, stroke, useTheme } from '../../../../theme';
 import { duration, easing, spring } from '../../../../theme/motion';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { lockShackleDrop } from '../../../../ui/icons/glyphs';
@@ -12,9 +12,7 @@ import { keepEdgeGestures } from '../../voice/edgeGestures';
 import { isHeld } from '../../voice/machine';
 import { lockDistance, type SendMode } from './gesture';
 import type { VoiceRecorder } from './useVoiceRecorder';
-import { GlassCapsule, useGlassShadow } from '../../../../ui/GlassCapsule';
-import { glassMaterial } from '../../../../ui/glassMaterial';
-import { glassEdge, pill } from '../../../../ui/pill';
+import { pill } from '../../../../ui/pill';
 import { useReduceMotion } from '../../../../theme/reduceMotion';
 
 export const buttonSize = pill.composer.button;
@@ -24,8 +22,13 @@ export const controlGap = pill.composer.gap;
 const lockIcon = 20;
 
 export function useSolidCapsule(): ViewStyle {
-  const { colors, material, scheme } = useTheme();
-  return { backgroundColor: Platform.OS === 'android' ? material.surfaceContainer : colors.surface, borderColor: glassMaterial(scheme, 'thick').edge, borderWidth: glassEdge };
+  const { colors } = useTheme();
+  return { backgroundColor: colors.surface2 };
+}
+
+function useFloatingCard(): ViewStyle {
+  const { colors } = useTheme();
+  return { backgroundColor: colors.surface, borderColor: colors.line, borderWidth: stroke.thin };
 }
 
 export function useToward(target: number, ms: number = duration.base, curve = easing.standard) {
@@ -67,7 +70,6 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
     transform: reduce ? [] : [{ scale: interpolate(sending.get(), [0, 1], [0.5, 1]) }, { rotate: `${interpolate(sending.get(), [0, 1], [-45, 0])}deg` }],
   }));
   const micActive = mode === 'mic';
-  const lift = useGlassShadow('thick', true);
   const solid = useSolidCapsule();
   return (
     <View onLayout={keepEdgeGestures} collapsable={false} style={styles.slot} testID="composer-send-slot">
@@ -84,8 +86,8 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
         testID={tapMode ? 'composer-mic-tap' : 'composer-mic'}
         style={[styles.layer, micStyle]}
         {...(micActive ? voice.hold : {})}>
-        <GlassCapsule liquid thickness="thick" solid={solid} pointerEvents="none" style={styles.layer} testID="composer-mic-glass" />
-        {held ? <View pointerEvents="none" style={[styles.layer, { backgroundColor: colors.primary }, lift]} testID="composer-mic-held" /> : null}
+        <View pointerEvents="none" style={[styles.layer, solid]} testID="composer-mic-surface" />
+        {held ? <View pointerEvents="none" style={[styles.layer, { backgroundColor: colors.primary }]} testID="composer-mic-held" /> : null}
         <Icon name="mic" color={held ? colors.onPrimary : colors.inkSoft} />
       </Animated.View>
       <Animated.View style={[styles.layer, sendStyle]} pointerEvents={micActive ? 'none' : 'auto'} importantForAccessibility={micActive ? 'no-hide-descendants' : 'auto'}>
@@ -93,7 +95,7 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
           accessibilityRole="button"
           accessibilityLabel={mode === 'voice' ? t('composer.sendVoice') : t('composer.send')}
           onPress={mode === 'voice' ? voice.send : onSend}
-          style={[styles.round, { backgroundColor: colors.primary }, lift]}
+          style={[styles.round, { backgroundColor: colors.primary }]}
           testID={mode === 'voice' ? 'composer-send-voice' : 'composer-send'}>
           <Icon name="send" color={colors.onPrimary} />
         </Pressable>
@@ -134,7 +136,7 @@ export function FieldButton({ icon, label, onPress, testID }: { icon: IconName; 
 export function LockPill({ voice }: { voice: VoiceRecorder }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
-  const solid = useSolidCapsule();
+  const card = useFloatingCard();
   const reduce = useReduceMotion();
   const shown = isHeld(voice.state);
   const open = useSharedValue(0);
@@ -164,7 +166,7 @@ export function LockPill({ voice }: { voice: VoiceRecorder }) {
       importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
       style={[styles.lockPill, pill]}
       testID={shown ? 'voice-lock-pill' : undefined}>
-      <GlassCapsule liquid thickness="thick" solid={solid} style={styles.lockGlass} testID="voice-lock-glass">
+      <View style={[styles.lockSurface, card]} testID="voice-lock-surface">
         <View style={styles.lockStack}>
           <Icon name="lockOpen" size={lockIcon} color={colors.inkSoft} />
           <Animated.View style={[StyleSheet.absoluteFill, shackle]}>
@@ -175,25 +177,25 @@ export function LockPill({ voice }: { voice: VoiceRecorder }) {
           <Icon name="chevronUp" size={16} color={colors.inkFaint} />
         </Animated.View>
         <View accessible accessibilityLabel={t('composer.slideToLock')} />
-      </GlassCapsule>
+      </View>
     </Animated.View>
   );
 }
 
 export function ShortHint({ shown }: { shown: boolean }) {
   const { t } = useTranslation('chat');
-  const solid = useSolidCapsule();
+  const card = useFloatingCard();
   const open = useToward(shown ? 1 : 0, duration.base);
   const style = useAnimatedStyle(() => ({ opacity: open.get(), transform: [{ translateY: interpolate(open.get(), [0, 1], [8, 0]) }] }));
   return (
     <Animated.View pointerEvents="none" style={[styles.hint, style]} accessibilityLiveRegion="polite">
-      <GlassCapsule liquid thickness="thick" solid={solid} style={styles.hintGlass}>
+      <View style={[styles.hintSurface, card]}>
         {shown ? (
           <Text variant="footnote" testID="voice-short-hint">
             {t('composer.shortHint')}
           </Text>
         ) : null}
-      </GlassCapsule>
+      </View>
     </Animated.View>
   );
 }
@@ -207,8 +209,8 @@ const styles = StyleSheet.create({
   inside: { width: insideSize, height: insideSize, borderRadius: insideSize / 2, alignItems: 'center', justifyContent: 'center' },
   cameraSlot: { height: insideSize, overflow: 'hidden', alignItems: 'flex-start' },
   lockPill: { position: 'absolute', right: 0, bottom: buttonSize + 40, width: buttonSize, height: 100 },
-  lockGlass: { flex: 1, paddingVertical: space.md, borderRadius: radius.pill, alignItems: 'center', gap: space.xs },
+  lockSurface: { flex: 1, paddingVertical: space.md, borderRadius: radius.pill, alignItems: 'center', gap: space.xs },
   lockStack: { width: lockIcon, height: lockIcon },
   hint: { position: 'absolute', right: 0, bottom: buttonSize + space.sm, maxWidth: 280 },
-  hintGlass: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill },
+  hintSurface: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill },
 });

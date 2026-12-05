@@ -1,3 +1,3 @@
-import { AppTabs } from '../../layout/AppTabs';
+import { BarTabs } from '../../layout/BarTabs';
 
-export default AppTabs;
+export default BarTabs;

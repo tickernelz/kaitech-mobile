@@ -6,8 +6,6 @@ import { tabBarCover } from '../layout/tabBar';
 import { useWindowClass } from '../layout/windowClass';
 import { radius, space, useTheme } from '../theme';
 import { useBottomInset } from './insets';
-import { FloatingSurface } from './FloatingSurface';
-import { useSurface } from './glass';
 import { Text } from './Text';
 import { flushUndo, primeUndoWindow, setUndoBarHeight, undoBarMinHeight, undoLast, useUndo, type UndoState } from './undo';
 
@@ -29,18 +27,16 @@ function Bar({ shown, clearTabs }: { shown: NonNullable<UndoState>; clearTabs: b
   const bottomInset = useBottomInset(0);
   const clear = useBottomInset(space.lg);
   const { windowClass } = useWindowClass();
-  const glass = useSurface() === 'glass';
-  const ink = glass ? colors.ink : colors.canvas;
+  const ink = colors.canvas;
   const bottom = clearTabs && windowClass === 'compact' ? tabBarCover(bottomInset) + space.sm : clear;
   const plain = shown.failed || shown.notice;
   useEffect(() => () => setUndoBarHeight(undoBarMinHeight), []);
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
-      <FloatingSurface
+      <View
         onLayout={(event) => setUndoBarHeight(event.nativeEvent.layout.height)}
-        solid={colors.ink}
         accessibilityLiveRegion="polite"
-        style={styles.bar}
+        style={[styles.bar, { backgroundColor: colors.ink }]}
         testID={shown.notice ? 'snackbar' : shown.failed ? 'undo-failed' : 'undo-bar'}>
         <Text variant="callout" numberOfLines={shown.notice ? 4 : 2} style={[styles.flex, styles.line, { color: ink }]}>
           {shown.failed ? shown.label || t('row.failed') : shown.label}
@@ -52,7 +48,7 @@ function Bar({ shown, clearTabs }: { shown: NonNullable<UndoState>; clearTabs: b
             </Text>
           </Pressable>
         )}
-      </FloatingSurface>
+      </View>
     </View>
   );
 }

@@ -8,7 +8,6 @@ import { KeyboardController, useKeyboardState, useReanimatedKeyboardAnimation } 
 import { useWindowClass } from '../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { duration, easing, spring, useMotion } from '../../../theme/motion';
-import { GlassCapsule } from '../../../ui/GlassCapsule';
 import { haptic } from '../../../ui/haptic';
 import { Text } from '../../../ui/Text';
 import { fileBubbles } from '../captions';
@@ -478,7 +477,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
 
   return (
     <>
-    <Animated.View pointerEvents="box-none" style={[composerStyles.container, liftStyle]} testID="composer">
+    <Animated.View pointerEvents="box-none" style={[composerStyles.container, { backgroundColor: colors.surface, borderTopColor: colors.line }, liftStyle]} testID="composer">
       {queryText !== null && suggestions.length ? (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="mention-suggestions">
           {suggestions.map((person) => (
@@ -590,13 +589,13 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         <View style={composerStyles.row} testID="composer-row">
           {voicePhase ? (
             <Animated.View key="voice" style={composerStyles.group} entering={voiceIn} exiting={groupOut}>
-              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={composerStyles.capsule} testID="composer-voice-capsule">
+              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-voice-capsule">
                 <VoiceRow voice={voice} channelId={channelId} />
-              </GlassCapsule>
+              </View>
             </Animated.View>
           ) : (
             <Animated.View key="compose" style={composerStyles.group} entering={composeIn} exiting={groupOut}>
-              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={composerStyles.capsule} testID="composer-capsule">
+              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-capsule">
                 {editing ? null : <RoundButton ref={attachButton} icon="attach" label={t('composer.attach')} inCapsule onPress={() => setSheet(true)} testID="composer-attach" />}
                 <View style={[composerStyles.field, editing && composerStyles.fieldAlone]} testID="composer-field">
                   <TextInput
@@ -637,7 +636,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                   />
                 </View>
                 {editing ? null : <CameraSlot shown={mode === 'mic'} onPress={() => void pickFrom('camera')} onLongPress={() => void pickFrom('photos')} />}
-              </GlassCapsule>
+              </View>
             </Animated.View>
           )}
           {discarding ? <DiscardAnimation onDone={endDiscard} /> : null}

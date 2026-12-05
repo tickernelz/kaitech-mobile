@@ -2,9 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { space, useTheme } from '../../../../theme';
-import { glassMaterial } from '../../../../ui/glassMaterial';
-import { glassEdge } from '../../../../ui/pill';
+import { shadow, space, stroke, useTheme } from '../../../../theme';
 import { useReduceMotion } from '../../../../theme/reduceMotion';
 import { duration, easing, shift } from '../../../../theme/motion';
 import { Pressable } from '../../../../ui/Pressable';
@@ -17,8 +15,7 @@ const announceEveryMs = 1500;
 
 export function JumpToLatest({ shown, count, mentioned, bottom, onPress }: { shown: boolean; count: number; mentioned: boolean; bottom: number; onPress: () => void }) {
   const { t } = useTranslation('chat');
-  const { colors, scheme } = useTheme();
-  const glass = glassMaterial(scheme, 'thick');
+  const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
   const visible = useSharedValue(shown ? 1 : 0);
   const saidAt = useRef(0);
@@ -65,7 +62,7 @@ export function JumpToLatest({ shown, count, mentioned, bottom, onPress }: { sho
         android_ripple={{ color: colors.line, borderless: true, radius: face / 2 }}
         style={styles.target}
         testID="thread-jump-latest">
-        <View style={[styles.face, { backgroundColor: colors.surface, borderColor: glass.edge, boxShadow: glass.shadow }]}>
+        <View style={[styles.face, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <Icon name="chevronDown" size={24} color={colors.ink} />
         </View>
         {count ? (
@@ -88,7 +85,8 @@ const styles = StyleSheet.create({
     width: face,
     height: face,
     borderRadius: face / 2,
-    borderWidth: glassEdge,
+    borderWidth: stroke.thin,
+    boxShadow: shadow.fab,
     alignItems: 'center',
     justifyContent: 'center',
   },

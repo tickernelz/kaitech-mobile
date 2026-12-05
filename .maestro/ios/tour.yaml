@@ -1,7 +1,7 @@
 appId: io.kaitech.mobile
-name: iOS Liquid Glass tour, native tab bar, sheets and main screens
+name: iOS tour of the main screens and sheets
 tags:
-  - ios-glass
+  - ios-tour
 onFlowStart:
   - runFlow: ../shared/orientation.yaml
 ---

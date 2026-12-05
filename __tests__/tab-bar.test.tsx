@@ -12,7 +12,6 @@ let mockMore = false;
 let mockWindow: 'compact' | 'medium' | 'expanded' = 'compact';
 let mockKeyboard = false;
 let mockReduceMotion = false;
-let mockSeeThrough = true;
 
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
@@ -57,7 +56,6 @@ jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivi
 jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: mockWaiting, more: mockMore }) }));
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow }) }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduceMotion }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => mockSeeThrough, useSurface: () => 'solid' }));
 
 require('../src/i18n');
 const { BarTabs } = require('../src/layout/BarTabs') as typeof import('../src/layout/BarTabs');
@@ -90,7 +88,6 @@ beforeEach(() => {
   mockWindow = 'compact';
   mockKeyboard = false;
   mockReduceMotion = false;
-  mockSeeThrough = true;
 });
 
 describe('Kaitech Teduh bottom tab bar', () => {
@@ -110,11 +107,9 @@ describe('Kaitech Teduh bottom tab bar', () => {
     expect(screen.getByText('Work')).toBeTruthy();
   });
 
-  test('the bar is a flat surface with a full top edge, not glass', async () => {
+  test('the bar is a flat surface with a full top edge', async () => {
     await render(tree());
     expect(flat('tab-bar')).toMatchObject({ backgroundColor: colors.surface, borderColor: colors.line, borderTopWidth: 1 });
-    expect(screen.queryByTestId('glass-blur', hidden)).toBeNull();
-    expect(screen.queryByTestId('glass-tint', hidden)).toBeNull();
   });
 
   test('every tab is a slot of the same width and at least the 48 dp touch target tall', async () => {

@@ -46,7 +46,6 @@ jest.mock('../src/layout/windowClass', () => ({
   useWindowClass: () => ({ windowClass: mockWindowClass, width: mockWindowClass === 'compact' ? 390 : mockWindowClass === 'medium' ? 700 : 1000, height: 800, landscape: mockWindowClass !== 'compact', short: false }),
   windowClassFor: (width: number) => (width < 600 ? 'compact' : width < 840 ? 'medium' : 'expanded'),
 }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/ui/undo', () => ({ useUndo: () => mockUndo, useUndoBarHeight: () => mockUndoHeight }));
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ activeId: 'acc-1' }) }));
 jest.mock('../src/features/mom/recorder', () => ({
