@@ -13,7 +13,7 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { Panes } from '../../layout/Panes';
-import { readableWidth, useWindowClass } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -111,12 +111,18 @@ export function MomHome() {
   const programmeName = programmeId === 'all' ? t('mom.allProgrammes') : programmes?.data?.find((row) => String(row.id) === programmeId)?.name ?? t('mom.allProgrammes');
   const menu = <IconButton icon="more" label={t('mom.menu.title')} onPress={() => setMoreOpen(true)} testID="mom-menu" />;
   const picker = (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('mom.pickProgramme')} onPress={() => setPickerOpen(true)} testID="mom-programme" style={({ pressed }) => [styles.picker, pressed && { backgroundColor: colors.surface2 }]}>
-      <View style={[styles.pickerDot, { backgroundColor: colors.selectInk }]} />
-      <Text variant="label" numberOfLines={1} style={styles.pickerName}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('mom.pickProgramme')}
+      onPress={() => setPickerOpen(true)}
+      hitSlop={pickerSlop}
+      testID="mom-programme"
+      style={({ pressed }) => [styles.picker, { backgroundColor: pressed ? colors.surface2 : colors.spineChip }]}>
+      <View style={[styles.pickerDot, { backgroundColor: colors.focus }]} />
+      <Text variant="footnote" numberOfLines={1} style={[styles.pickerName, { color: colors.onSpine }]}>
         {programmeName}
       </Text>
-      <Icon name="chevronDown" size={16} color={colors.inkSoft} />
+      <Icon name="chevronDown" size={16} color={colors.spineSoft} />
     </Pressable>
   );
   const list = (
@@ -134,8 +140,8 @@ export function MomHome() {
       <Segmented
         options={[
           { value: 'all', label: t('mom.stageAll') },
-          { value: 'draft', label: t('mom.stageDraft') },
-          { value: 'final', label: t('mom.stageFinal') },
+          { value: 'draft', label: meetings.data ? t('mom.stageDraftCount', { count: review.length + drafts.length }) : t('mom.stageDraft') },
+          { value: 'final', label: meetings.data ? t('mom.stageFinalCount', { count: finals.length }) : t('mom.stageFinal') },
         ]}
         value={stage}
         onChange={setStage}
@@ -165,13 +171,16 @@ export function MomHome() {
                   <Text variant="headline" accessibilityRole="header">
                     {section.title}
                   </Text>
-                  <Text variant="footnote" tone="inkSoft">
+                  <Text variant="button" tone="inkSoft">
                     {section.total}
                   </Text>
                 </View>
-                <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-                  {section.rows.map((row) => (
-                    <MeetingLine key={row.id} row={row} hideProgramme={programmeId !== 'all'} selected={expanded ? selected === row.id : undefined} onOpen={open} onRemove={remove} />
+                <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={`mom-group-${section.key}`}>
+                  {section.rows.map((row, index) => (
+                    <View key={row.id}>
+                      {index ? <View style={[styles.divider, { backgroundColor: colors.line }]} testID="mom-divider" /> : null}
+                      <MeetingLine row={row} hideProgramme={programmeId !== 'all'} selected={expanded ? selected === row.id : undefined} onOpen={open} onRemove={remove} />
+                    </View>
                   ))}
                 </View>
               </View>
@@ -295,6 +304,7 @@ const MeetingLine = memo(function MeetingLine({
   const tone = statusTone(row);
   const band = tone === 'ok' ? colors.okBand : tone === 'warn' ? colors.warnBand : tone === 'danger' ? colors.dangerBand : tone === 'info' ? colors.infoBand : colors.surface2;
   const status = statusLabel(row);
+  const lines = useOneLineUntilScaled();
   const meta = [format.day(row.day), hideProgramme ? '' : row.programme.name].filter(Boolean).join(' · ');
   const summary = [row.name, meta, status].filter(Boolean).join('\n');
   return (
@@ -325,7 +335,7 @@ const MeetingLine = memo(function MeetingLine({
             <MeetingStatusIcon row={row} />
           </View>
           <View style={styles.rowText}>
-            <Text variant="callout" style={styles.strong} numberOfLines={2}>
+            <Text variant="row" numberOfLines={lines}>
               {row.name}
             </Text>
             <View style={styles.rowMeta}>
@@ -342,23 +352,26 @@ const MeetingLine = memo(function MeetingLine({
 });
 
 const firstRows = 10;
+const tileSize = 40;
+const pickerHeight = 32;
+const pickerSlop = { top: 8, bottom: 8, left: 0, right: 0 };
 const laterRows = 5;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', padding: space.xl },
   centerText: { textAlign: 'center', maxWidth: readableWidth },
-  content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  stack: { gap: space.xl },
-  picker: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.pill, maxWidth: 170 },
+  content: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  stack: { gap: space.md },
+  picker: { flexDirection: 'row', alignItems: 'center', gap: space.x6, height: pickerHeight, paddingHorizontal: space.x10, borderRadius: radius.pill, maxWidth: 170 },
   pickerDot: { width: 6, height: 6, borderRadius: radius.pill },
   pickerName: { flexShrink: 1 },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xs, paddingBottom: space.sm },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2, paddingBottom: space.md },
   group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 72, paddingHorizontal: space.lg, paddingVertical: space.md },
-  tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  divider: { height: stroke.thin, marginLeft: space.md + tileSize + space.md },
+  tile: { width: tileSize, height: tileSize, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: space.xs },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1 },
-  strong: { fontWeight: '600' },
 });

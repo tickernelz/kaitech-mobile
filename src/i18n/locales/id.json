@@ -1388,6 +1388,8 @@
     "stageAll": "Semua",
     "stageDraft": "Draf",
     "stageFinal": "Resmi",
+    "stageDraftCount": "Draf {{count}}",
+    "stageFinalCount": "Resmi {{count}}",
     "stageReview": "Perlu ditinjau",
     "allProgrammes": "Semua program",
     "pickProgramme": "Pilih program",
