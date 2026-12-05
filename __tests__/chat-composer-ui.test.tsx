@@ -321,6 +321,21 @@ describe('adaptive composer', () => {
     expect(StyleSheet.flatten(box.props.style).height).toBeCloseTo(320 + 48.8 + 4 + 8);
   });
 
+  it('opens the panel as tall as the keyboard the add sheet just dismissed, so the row does not drop', async () => {
+    mockInsetBottom = 24;
+    mockKeyboard.isVisible = true;
+    mockKeyboard.height = 320;
+    const tree = () => createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() }), createElement(DialogLayer, { root: true }));
+    await render(tree());
+    await fireEvent(screen.getByTestId('composer-input'), 'focus');
+    await fireEvent.press(screen.getByTestId('composer-attach'));
+    mockKeyboard.isVisible = false;
+    mockKeyboard.height = 0;
+    await screen.rerender(tree());
+    await fireEvent.press(screen.getByTestId('attach-panel'));
+    expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(320 + 8);
+  });
+
   it('does not count a format bar that is no longer on screen when the panel opens', async () => {
     mockKeyboard.isVisible = true;
     mockKeyboard.height = 320;

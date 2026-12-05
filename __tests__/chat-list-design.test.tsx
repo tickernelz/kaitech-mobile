@@ -209,6 +209,29 @@ describe('Conversation rows as the design draws them', () => {
   });
 });
 
+describe('Muted and pinned conversation rows', () => {
+  it('say Pinned to a screen reader while the unread count takes the pin\'s place', async () => {
+    seed([conversation(1, { unread: 1, mutedUntil: '2026-12-06 00:00:00' as never, pinned: '2026-12-01 00:00:00' as never, activityAt: 2 })]);
+    await show();
+    expect(within(screen.getByTestId('row-side-1', hidden)).queryByTestId('icon-pin', hidden)).toBeNull();
+    expect(screen.getByLabelText(/^Room 1, 1 unread message, Muted, Pinned, /, hidden)).toBeTruthy();
+  });
+
+  it('grey the unread count and still say Muted to a screen reader, and show the muted bell once read', async () => {
+    const { StyleSheet } = require('react-native');
+    const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
+    const light = colorsFor('light');
+    seed([conversation(1, { unread: 2, mutedUntil: '2026-12-06 00:00:00' as never, activityAt: 2 }), conversation(2, { mutedUntil: '2026-12-06 00:00:00' as never })]);
+    await show();
+    const unread = screen.getByTestId('row-unread-1', hidden);
+    expect(StyleSheet.flatten(unread.props.style).backgroundColor).toBe(light.inkFaint);
+    expect(screen.getByLabelText(/^Room 1, 2 unread messages, Muted, /, hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('row-side-1', hidden)).queryByTestId('icon-bellOff', hidden)).toBeNull();
+    expect(within(screen.getByTestId('row-side-2', hidden)).getByTestId('icon-bellOff', hidden)).toBeTruthy();
+    expect(screen.getByLabelText(/^Room 2, Muted/, hidden)).toBeTruthy();
+  });
+});
+
 describe('Starred messages', () => {
   it('leave the Chat list for team accounts, who open them from Search, and stay in the list for accounts without Search', async () => {
     seed([conversation(1)]);
