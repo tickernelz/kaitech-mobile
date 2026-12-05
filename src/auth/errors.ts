@@ -14,10 +14,29 @@ export type ErrorCode =
   | 'linkNotConfigured'
   | 'accountNotTeam'
   | 'accountInactive'
+  | 'loginMissing'
+  | 'passwordMissing'
+  | 'credentialsInvalid'
+  | 'accountLocked'
+  | 'tooManyAttempts'
+  | 'noProgramme'
+  | 'twoFactorUnsupported'
+  | 'codeFormat'
+  | 'codeInvalid'
+  | 'backupCodeUsed'
+  | 'twoFactorLocked'
+  | 'challengeExpired'
+  | 'pairCodeFormat'
+  | 'pairCodeUnknown'
+  | 'pairCodeExpired'
+  | 'pairCodeUsed'
   | 'unknown';
 
 export class AppError extends Error {
-  constructor(readonly code: ErrorCode) {
+  constructor(
+    readonly code: ErrorCode,
+    readonly retryAfter?: number,
+  ) {
     super(code);
     this.name = 'AppError';
   }

@@ -1,121 +1,31 @@
 appId: io.kaitech.mobile
-name: Sign in on the server page and finish setup when the app is signed out
+name: Sign in with work email and password and finish setup when the app is signed out
 ---
+- extendedWaitUntil:
+    visible:
+      id: password-sign-in-email
+    timeout: 30000
+- tapOn:
+    id: password-sign-in-email
+- inputText: ${LOGIN}
+- tapOn:
+    id: password-sign-in-password
+- inputText: ${PASSWORD}
 - runFlow:
     when:
       platform: Android
     commands:
-      - stopApp: com.android.chrome
-- tapOn:
-    id: welcome-sign-in
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          text: (Continue|Lanjutkan)
-          optional: true
-- extendedWaitUntil:
-    visible:
-      text: (Email|Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-    timeout: 60000
-    optional: true
-- runFlow:
-    when:
-      visible:
-        id: welcome-sign-in
-    commands:
-      - tapOn:
-          id: welcome-sign-in
-      - extendedWaitUntil:
-          visible:
-            text: (Email|Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-          timeout: 60000
-          optional: true
-- runFlow:
-    when:
-      notVisible:
-        text: (Email|Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-    commands:
-      - runFlow:
-          file: screenshot.yaml
-          env:
-            SCREEN: auth-page-missing
-      - assertVisible:
-          text: (Email|Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-- runFlow:
-    when:
-      visible:
-        text: (Password|Kata Sandi)
-    commands:
-      - tapOn:
-          text: (Email|Login)
-          index: 0
-      - inputText: ${LOGIN}
-      - runFlow:
-          when:
-            platform: Android
-          commands:
-            - hideKeyboard
-      - scrollUntilVisible:
-          element:
-            text: (Password|Kata Sandi)
-      - tapOn:
-          text: (Password|Kata Sandi)
-          index: 0
-      - inputText: ${PASSWORD}
-      - pressKey: Enter
-      - runFlow:
-          when:
-            platform: iOS
-          commands:
-            - tapOn:
-                text: (Not Now|Nanti)
-                optional: true
-- extendedWaitUntil:
-    visible:
-      text: (Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-    timeout: 60000
-- runFlow:
-    when:
-      notVisible:
-        text: .*${LOGIN}.*
-    commands:
-      - tapOn:
-          text: .*(Bukan Anda|Not you|akun lain|another account).*
-      - extendedWaitUntil:
-          visible:
-            text: (Email|Password|Kata Sandi)
-          timeout: 60000
-      - tapOn:
-          text: (Email|Login)
-          index: 0
-      - inputText: ${LOGIN}
       - hideKeyboard
-      - scrollUntilVisible:
-          element:
-            text: (Password|Kata Sandi)
+- tapOn:
+    id: password-sign-in-submit
+- runFlow:
+    when:
+      notVisible:
+        id: setup
+    commands:
       - tapOn:
-          text: (Password|Kata Sandi)
-          index: 0
-      - inputText: ${PASSWORD}
-      - pressKey: Enter
-      - tapOn:
-          text: (Lain kali|Not now|Never|Jangan pernah)
+          text: (Not now|Lain kali|Never|Jangan pernah|Not Now|Nanti)
           optional: true
-      - extendedWaitUntil:
-          visible:
-            text: (Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-          timeout: 60000
-- tapOn:
-    text: (Lain kali|Not now|Never|Jangan pernah)
-    optional: true
-- scrollUntilVisible:
-    element:
-      text: (Sign in|Masuk)
-- tapOn:
-    text: (Sign in|Masuk)
-    index: -1
 - extendedWaitUntil:
     visible:
       id: setup
@@ -129,6 +39,12 @@ name: Sign in on the server page and finish setup when the app is signed out
     commands:
       - tapOn:
           id: setup-lock-later
+- extendedWaitUntil:
+    visible:
+      id: permissions-continue
+    timeout: 30000
+- tapOn:
+    id: permissions-continue
 - extendedWaitUntil:
     visible:
       id: tab-chat

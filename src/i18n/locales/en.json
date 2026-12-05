@@ -3,10 +3,6 @@
     "name": "Kaitech",
     "back": "Back"
   },
-  "welcome": {
-    "title": "Welcome to Kaitech",
-    "signIn": "Sign in"
-  },
   "language": {
     "en": "English",
     "id": "Bahasa Indonesia",
@@ -27,6 +23,72 @@
     "finishing": "Signing in…",
     "back": "Back"
   },
+  "passwordSignIn": {
+    "title": "Sign in to Kaitech",
+    "body": "Use your Kaitech work account.",
+    "emailLabel": "Work email",
+    "passwordLabel": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgot": "Forgot password?",
+    "submit": "Sign in",
+    "or": "or",
+    "scan": "Scan a code from {{server}}",
+    "help": "No account yet? Contact the HR team."
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "body": "We'll send a link to your work email.",
+    "send": "Send link",
+    "sentBody": "If {{email}} has an account, the link is on its way. Open that email to set a new password.",
+    "done": "Done"
+  },
+  "twoFactor": {
+    "title": "Enter the verification code",
+    "totpBody": "Open your authenticator app, then type the 6-digit code for {{email}}.",
+    "emailBody": "We sent a 6-digit code to {{email}}. Type it here.",
+    "backupBody": "Type one of the backup codes you saved for {{email}}.",
+    "codeLabel": "Verification code",
+    "backupLabel": "Backup code",
+    "useBackup": "Use a backup code",
+    "useApp": "Use the app code",
+    "useEmail": "Use the email code",
+    "trust": "Trust this phone for 30 days",
+    "trustDetail": "No code asked again on this phone",
+    "verify": "Verify"
+  },
+  "connectPhone": {
+    "title": "Scan code",
+    "close": "Close",
+    "lightOn": "Turn on the light",
+    "lightOff": "Turn off the light",
+    "aim": "Point at the code on the {{server}} screen",
+    "sheetTitle": "Connect to Kaitech",
+    "step1": "Open Profile on {{server}}, then choose Connect phone.",
+    "step2": "Scan the QR code. It works for 5 minutes.",
+    "step3": "The key stays on this phone and can be revoked from {{server}}.",
+    "manual": "Enter the code manually",
+    "manualTitle": "Enter the code",
+    "manualBody": "Type the 10 characters shown under the QR code on {{server}}.",
+    "codeLabel": "Code",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "cameraNeeded": "Allow the camera to scan the code.",
+    "allowCamera": "Allow camera"
+  },
+  "permissionsIntro": {
+    "title": "Permissions Kaitech needs",
+    "body": "Kaitech asks for a permission only when you use its feature. You can change it any time in Settings.",
+    "notifications": "Notifications",
+    "notificationsDetail": "Messages, approvals and finished transcripts",
+    "microphone": "Microphone",
+    "microphoneDetail": "Recording meetings on the phone",
+    "location": "Location",
+    "locationDetail": "Only when you send a location in a chat",
+    "camera": "Camera",
+    "cameraDetail": "Photos in chats and scanning QR codes",
+    "continue": "Continue to Home"
+  },
   "errors": {
     "serverRequired": "Enter your server address.",
     "serverInvalid": "That doesn't look like a server address.",
@@ -43,7 +105,23 @@
     "linkNotConfigured": "This app version can't sign in yet. Contact your admin.",
     "unknown": "Didn't work. Try again.",
     "accountNotTeam": "The Kaitech app is for team accounts.",
-    "accountInactive": "This account is no longer active."
+    "accountInactive": "This account is no longer active.",
+    "loginMissing": "Type your work email.",
+    "passwordMissing": "Type your password.",
+    "credentialsInvalid": "Wrong email or password.",
+    "accountLocked": "Too many wrong attempts. Sign-in with this email is locked; try again in {{minutes}} min.",
+    "tooManyAttempts": "Too many attempts from this network. Try again in {{minutes}} min.",
+    "noProgramme": "This account has no open Programme yet. Contact the Kaitech team.",
+    "twoFactorUnsupported": "This account uses a verification the app doesn't support. Sign in on the web, then scan the code from there.",
+    "codeFormat": "That code doesn't look right. Check it and try again.",
+    "codeInvalid": "Wrong or already used code. Try the newest one.",
+    "backupCodeUsed": "That backup code was already used. Use another one.",
+    "twoFactorLocked": "Too many wrong codes. Try again in {{minutes}} min.",
+    "challengeExpired": "Verification timed out. Go back and sign in again.",
+    "pairCodeFormat": "The code has 10 letters and digits.",
+    "pairCodeUnknown": "Code not recognised. Make a new code on the web and scan again.",
+    "pairCodeExpired": "The code is older than 5 minutes. Make a new one on the web.",
+    "pairCodeUsed": "This code was already used, so the phone that used it was signed out. Make a new code on the web."
   },
   "network": {
     "offlineTitle": "No connection",
@@ -54,7 +132,6 @@
   "wizard": {
     "skip": "Skip",
     "next": "Next",
-    "done": "Done",
     "step": "Step {{current}} of {{total}}",
     "languageTitle": "Choose your language",
     "languageBody": "You can change this any time in Settings.",
@@ -62,7 +139,8 @@
     "lockBody": "Ask for {{method}} after 5 minutes away.",
     "lockEnable": "Turn on",
     "lockLater": "Not now",
-    "lockEnabled": "App lock is on."
+    "lockEnabled": "App lock is on.",
+    "done": "Done"
   },
   "lock": {
     "title": "Kaitech is locked",
@@ -134,7 +212,8 @@
     "lockHint": "Asked when you open the app after 5 minutes away",
     "revokePhone": "Remove this phone",
     "revokePhoneHint": "Sign in again to use this account",
-    "thisDeviceFallback": "phone"
+    "thisDeviceFallback": "phone",
+    "emailAccount": "Email account"
   },
   "expired": {
     "title": "Session ended",
@@ -2196,7 +2275,7 @@
     "linkToFlow": "Link to flow {{code}}"
   },
   "work": {
-    "meetings": "Meetings",
+    "meetings": "Meetings and email",
     "programmes": "Programmes",
     "record": "Record",
     "mom": "MoM",
@@ -2208,6 +2287,9 @@
     "approvals": "Approvals",
     "approvalsWaiting_one": "Approvals, {{count}} waiting",
     "approvalsWaiting_other": "Approvals, {{count}} waiting",
+    "email": "Email",
+    "emailUnread_one": "Email, {{count}} unread",
+    "emailUnread_other": "Email, {{count}} unread",
     "calendar": "Calendar",
     "files": "Files",
     "tables": "Tables"
@@ -2361,6 +2443,141 @@
     "alreadyBy": "{{name}} decided this request first.",
     "alreadyBody": "Someone decided this request first.",
     "failedTitle": "Not sent"
+  },
+  "email": {
+    "title": "Email",
+    "noSubject": "(no subject)",
+    "connect": {
+      "title": "Connect your email",
+      "body": "This sign-in is separate from your Kaitim account. Enter the address and password of your work email.",
+      "address": "Email address",
+      "password": "Email password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "private": "Only you read this email. Automation can read it only after you allow it.",
+      "submit": "Connect email"
+    },
+    "errors": {
+      "body_invalid": "Something in this request was not understood. Check it and try again.",
+      "email_invalid": "This email address is not valid.",
+      "email_taken": "Another mailbox in your company already uses this address.",
+      "password_missing": "Enter your email password.",
+      "email_login_failed": "The email server refused this password. Use your email password, not your Kaitim password.",
+      "email_login_cooldown": "Too many failed tries. Try again in a few minutes.",
+      "email_login_cooldown_for": "Too many failed tries. Try again in {{minutes}} min.",
+      "email_server_unreachable": "The Kaitech email server cannot be reached. Try again shortly.",
+      "mailbox_not_found": "This mailbox was not found.",
+      "thread_not_found": "This email was not found, or you can no longer open it.",
+      "message_not_found": "The email you are answering was not found.",
+      "attachment_not_found": "This attachment was not found.",
+      "forbidden": "You do not have the right to do this in this mailbox.",
+      "team_only": "Email is for team accounts only.",
+      "recipient_missing": "Add at least one recipient.",
+      "recipient_invalid": "One of the recipient addresses is not valid.",
+      "attachment_invalid": "An attachment can no longer be used. Attach it again.",
+      "attachment_too_large": "This attachment is larger than 10 MB.",
+      "attachment_too_large_named": "{{name}} is larger than {{size}} MB.",
+      "message_too_large": "This email is too large to send. Remove some attachments.",
+      "key_conflict": "This email changed while it was being sent. Send it again.",
+      "send_failed": "The email server could not send this email. Try again.",
+      "file_missing": "The file was not found."
+    },
+    "problem": {
+      "email_login_failed": "Your email password changed. Connect again so sync can continue.",
+      "email_server_unreachable": "The email server cannot be reached. Sync tries again by itself.",
+      "sync_failed": "The last sync failed.",
+      "reconnect": "Connect again",
+      "retry": "Sync again"
+    },
+    "inbox": {
+      "search": "Search email",
+      "switchHint": "Choose another mailbox",
+      "pick": "Mailbox",
+      "noMatch": "No email matches",
+      "empty": {
+        "all": "Your inbox is empty",
+        "unread": "Every email has been read",
+        "attachments": "No email with attachments",
+        "sent": "No sent email yet"
+      },
+      "unread": "Unread",
+      "hasAttachment": "has attachments"
+    },
+    "filter": {
+      "all": "All",
+      "unread": "Unread",
+      "unreadCount": "Unread {{n}}",
+      "attachments": "Attachments",
+      "sent": "Sent"
+    },
+    "sync": {
+      "counting": "Syncing {{n}} emails",
+      "starting": "Preparing sync",
+      "percent": "{{percent}}%",
+      "label": "Sync progress",
+      "closeable": "You can close this. Sync runs on {{server}}."
+    },
+    "read": {
+      "reply": "Reply",
+      "forward": "Forward",
+      "makeTask": "Create task",
+      "taskNote": "Email from {{from}} <{{email}}>",
+      "taskMade": "Task created",
+      "toMe": "to me",
+      "toOther": "to {{email}}",
+      "expand": "Opens this email",
+      "noBody": "(this email has no text)",
+      "download": "Download {{name}}",
+      "downloadFailed": "The attachment did not download. Try again.",
+      "shareUnavailable": "Files cannot be opened on this phone."
+    },
+    "compose": {
+      "write": "Write",
+      "title": {
+        "new": "Write",
+        "reply": "Reply",
+        "reply_all": "Reply all",
+        "forward": "Forward"
+      },
+      "attach": "Attach a file",
+      "send": "Send",
+      "to": "To",
+      "cc": "Cc",
+      "bcc": "Bcc",
+      "showCopies": "Show Cc and Bcc",
+      "hideCopies": "Hide Cc and Bcc",
+      "subject": "Subject",
+      "body": "Email text",
+      "uploading": "Uploading…",
+      "remove": "Remove {{name}}",
+      "badAddress": "{{address}} is not a valid email address.",
+      "sent": "Email sent",
+      "savedDraft": "Saved as a draft automatically at {{time}}."
+    },
+    "account": {
+      "title": "Email account",
+      "none": "No email connected yet",
+      "connected": "Connected",
+      "problem": "Needs attention",
+      "lastSync": "Last sync",
+      "never": "Not yet",
+      "storedAt": "Stored on",
+      "server": "Server {{host}}",
+      "automation": "Automation",
+      "allow": "Allow automation to read",
+      "allowedOn": "Coworker and automation may read this email.",
+      "allowedOff": "Only you read this email.",
+      "byCompany": "Your company's policy lets automation read every mailbox.",
+      "disconnect": "Disconnect email",
+      "disconnectHint": "Sync and automation stop",
+      "disconnectTitle": "Disconnect {{email}}?",
+      "disconnectBody": "Sync stops and the email password is removed from the server. Email already here stays and comes back if you connect the same address again.",
+      "cancel": "Cancel"
+    }
+  },
+  "welcome": {
+    "title": "Welcome to Kaitech",
+    "signIn": "Sign in"
   },
   "files": {
     "title": "Files",

@@ -16,6 +16,7 @@ import { useRecording } from '../mom/recorder';
 import { useUploads } from '../mom/uploads';
 import { useResource } from '../../api/resource';
 import { readProgrammes } from '../discovery/programmes';
+import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
 
@@ -73,11 +74,14 @@ export function WorkScreen() {
   const uploads = useUploads(active?.id ?? null);
   const running = uploads.filter((one) => one.state === 'sending' || one.state === 'queued' || one.state === 'waiting').length + (recordingHere ? 1 : 0);
   const listBottom = useCapsulePadding(space.xxl + useTabBarSpace());
+  const email = useResource(mailboxesPath, mailboxes, 60_000, true);
+  const unreadEmail = (email.data?.mailboxes ?? []).reduce((sum, one) => sum + one.unread, 0);
   const meetings: Module[] = [
     { key: 'record', icon: 'mic', label: t('work.record'), href: recordingHere ? '/mom/record' : '/mom/new' },
     { key: 'mom', icon: 'minutes', label: t('work.mom'), href: '/mom' },
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
     { key: 'calendar', icon: 'calendar', label: t('work.calendar'), href: '/calendar' },
+    { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail, spoken: unreadEmail ? t('work.emailUnread', { count: unreadEmail }) : undefined },
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);

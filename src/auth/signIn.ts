@@ -48,8 +48,12 @@ export function defaultServer(): ServerChoice | null {
   return { server, database };
 }
 
-function deviceName(): string {
-  return Device.deviceName ?? Device.modelName ?? 'Kaitech';
+export function deviceName(): string {
+  return (Device.deviceName ?? Device.modelName ?? 'Kaitech').replace(/\s+/g, ' ').trim().slice(0, 64) || 'Kaitech';
+}
+
+export function platform(): 'android' | 'ios' {
+  return Platform.OS === 'ios' ? 'ios' : 'android';
 }
 
 async function readPending(): Promise<Pending | null> {
@@ -98,7 +102,7 @@ export async function signIn(server: string, database: string, language: string)
     challenge: pkce.challenge,
     state: pkce.state,
     deviceName: deviceName(),
-    platform: Platform.OS === 'ios' ? 'ios' : 'android',
+    platform: platform(),
     language,
   });
   const result = await WebBrowser.openAuthSessionAsync(url, redirectUri);

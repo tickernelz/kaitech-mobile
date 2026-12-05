@@ -166,7 +166,7 @@ TestIDs: the `testID` given to a dialog names the card, with `<testID>-title`, `
 
 Permission cards: `askPermission` shows a card that says what the camera, microphone or notifications are used for before the system prompt, so the system prompt only appears after Continue. When the system will not ask again, the card offers Settings instead, unless the screen shows its own notice (calls, MoM recording setup, notifications).
 
-Still drawn by the system, because the app cannot restyle them: the permission prompts themselves (camera, microphone, notifications; the app asks for no location), the photo, camera and file pickers (`expo-image-picker`, `expo-document-picker`), the share sheet (`expo-sharing`, `Share`), the biometric prompt of the app lock (`expo-local-authentication`), the screen capture consent of screen sharing, and the browser tab used to sign in.
+Still drawn by the system, because the app cannot restyle them: the permission prompts themselves (camera, microphone, notifications; the app asks for no location), the photo, camera and file pickers (`expo-image-picker`, `expo-document-picker`), the share sheet (`expo-sharing`, `Share`), the biometric prompt of the app lock (`expo-local-authentication`), and the screen capture consent of screen sharing.
 
 ## Row actions (`src/ui/RowActions.tsx`)
 
@@ -183,6 +183,16 @@ In CI the job `android rows` runs those three flows on phone and tablet, id-ID a
 ## Work hub and shared readers (`src/features/work`, `src/features/reader`)
 
 The Work tab is the module hub: bordered group cards, one tile per module (recordings with a live upload count, minutes, documents, Discovery). Modules whose server side does not exist yet are not shown. The document list reads `ck.source.text` records of kind `document` for one programme; the reader shows name, who changed it, the body and a link that opens the record on the web without a token. `TableReader` draws a read-only list view (columns, status pills) and is reused by the Discovery record lists; `DocumentReader` draws one document.
+
+## Email (`src/features/email`)
+
+Email opens from the Meetings and email group of the Work hub, which shows the unread count of every mailbox the person reads, and from Settings, Email account, once a mailbox is connected. It talks only to `/kaitech_mobile/email/*` on the server (contract: lab0 task ZHA-9241, revision 1) with the device bearer token; the phone never holds the email password after the connect request and never talks to the mail server itself.
+
+- Connect: address and password of the work email, separate from the Kaitech account. The server tests IMAP and SMTP before it stores anything; a refused password marks the password field, five refusals in a row show the server's wait in minutes.
+- Inbox: the first personal mailbox, or the one chosen from the subtitle when the person reads more than one. Filters All, Unread (with the server's unread count), Attachments and Sent, search, and pages of 30 threads loaded as the list scrolls. While the server syncs, a progress band replaces the filters and the phone asks for the mailbox every 5 s while the screen is shown; pulling the list asks the server to sync now. A mailbox whose password changed on the mail server shows a band that reopens Connect with the address filled in.
+- Thread: opening a thread marks it read on the server. Earlier messages are folded to one line; the latest shows its text and attachments, which download with the bearer token and open in the system share sheet. Reply and Forward appear only when the mailbox lets this person reply; Create task opens the to-do sheet with the subject and sender.
+- Write and reply: the server fills recipients, subject and forwarded attachments; the text is plain and the server adds the signature and quote. Each send carries a key that stays the same while the content is unchanged, so sending again after a network failure never sends twice; any edit makes a new key. Drafts are saved on the phone per account and per message after 0.8 s without typing and are removed on send and when the account leaves the phone.
+- Email account: connection state, last sync, where the email is stored, the automation switch (Coworker and other automation read the mailbox only while it is on, or while the company policy allows every mailbox, which locks the switch on), and Disconnect, which keeps the email on the server and stops sync.
 
 ## Approvals (`src/features/approvals`)
 

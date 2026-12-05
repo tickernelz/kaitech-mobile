@@ -11,6 +11,7 @@ export function IconButton({
   testID,
   filled = false,
   disabled,
+  color,
   ref,
 }: {
   icon: IconName;
@@ -19,6 +20,7 @@ export function IconButton({
   testID?: string;
   filled?: boolean;
   disabled?: boolean;
+  color?: string;
   ref?: Ref<ComponentRef<typeof View>>;
 }) {
   const { colors } = useTheme();
@@ -35,7 +37,7 @@ export function IconButton({
         styles.button,
         { backgroundColor: filled ? colors.primary : pressed ? colors.surface2 : 'transparent', opacity: disabled ? 0.4 : 1 },
       ]}>
-      <Icon name={icon} color={filled ? colors.onPrimary : colors.ink} />
+      <Icon name={icon} color={filled ? colors.onPrimary : (color ?? colors.ink)} />
     </Pressable>
   );
 }

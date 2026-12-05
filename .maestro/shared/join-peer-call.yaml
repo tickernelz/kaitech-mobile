@@ -5,12 +5,12 @@ name: Join the web peer's voice call from the ring or from the chat
     stopApp: false
 - extendedWaitUntil:
     visible:
-      id: (welcome-sign-in|tab-chat|incoming-answer)
+      id: (password-sign-in-submit|tab-chat|incoming-answer)
     timeout: 30000
 - runFlow:
     when:
       visible:
-        id: welcome-sign-in
+        id: password-sign-in-submit
     commands:
       - runFlow: sign-in.yaml
 - runFlow:

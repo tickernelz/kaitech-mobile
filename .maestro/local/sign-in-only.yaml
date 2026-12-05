@@ -5,7 +5,7 @@ name: Sign in only, for multi-device checks
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - extendedWaitUntil:

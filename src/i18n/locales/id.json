@@ -3,10 +3,6 @@
     "name": "Kaitech",
     "back": "Kembali"
   },
-  "welcome": {
-    "title": "Selamat datang di Kaitech",
-    "signIn": "Masuk"
-  },
   "language": {
     "en": "English",
     "id": "Bahasa Indonesia",
@@ -27,6 +23,72 @@
     "finishing": "Sedang masuk…",
     "back": "Kembali"
   },
+  "passwordSignIn": {
+    "title": "Masuk ke Kaitech",
+    "body": "Pakai akun kerja Kaitech Anda.",
+    "emailLabel": "Email kerja",
+    "passwordLabel": "Kata sandi",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "forgot": "Lupa kata sandi?",
+    "submit": "Masuk",
+    "or": "atau",
+    "scan": "Pindai kode dari {{server}}",
+    "help": "Belum punya akun? Hubungi Tim HR."
+  },
+  "forgotPassword": {
+    "title": "Atur ulang kata sandi",
+    "body": "Kami kirim tautan ke email kerja Anda.",
+    "send": "Kirim tautan",
+    "sentBody": "Kalau {{email}} terdaftar, tautannya sedang dikirim. Buka email itu untuk mengganti kata sandi.",
+    "done": "Selesai"
+  },
+  "twoFactor": {
+    "title": "Masukkan kode verifikasi",
+    "totpBody": "Buka aplikasi autentikator Anda, lalu ketik 6 digit kode untuk akun {{email}}.",
+    "emailBody": "Kami mengirim 6 digit kode ke {{email}}. Ketik kodenya di sini.",
+    "backupBody": "Ketik salah satu kode cadangan yang Anda simpan untuk akun {{email}}.",
+    "codeLabel": "Kode verifikasi",
+    "backupLabel": "Kode cadangan",
+    "useBackup": "Pakai kode cadangan",
+    "useApp": "Pakai kode dari aplikasi",
+    "useEmail": "Pakai kode dari email",
+    "trust": "Percayai HP ini 30 hari",
+    "trustDetail": "Kode tidak diminta lagi di HP ini",
+    "verify": "Verifikasi"
+  },
+  "connectPhone": {
+    "title": "Pindai kode",
+    "close": "Tutup",
+    "lightOn": "Nyalakan lampu",
+    "lightOff": "Matikan lampu",
+    "aim": "Arahkan ke kode di layar {{server}}",
+    "sheetTitle": "Hubungkan ke Kaitech",
+    "step1": "Buka Profil di {{server}}, lalu pilih Hubungkan HP.",
+    "step2": "Pindai kode QR. Kode berlaku 5 menit.",
+    "step3": "Kunci tersimpan di HP ini dan bisa dicabut dari {{server}}.",
+    "manual": "Masukkan kode manual",
+    "manualTitle": "Masukkan kode",
+    "manualBody": "Ketik 10 karakter di bawah kode QR di {{server}}.",
+    "codeLabel": "Kode",
+    "connect": "Hubungkan",
+    "connecting": "Menghubungkan…",
+    "cameraNeeded": "Izinkan kamera untuk memindai kode.",
+    "allowCamera": "Izinkan kamera"
+  },
+  "permissionsIntro": {
+    "title": "Izin yang dibutuhkan",
+    "body": "Kaitech hanya meminta izin saat fiturnya dipakai. Anda bisa mengubahnya kapan saja di Setelan.",
+    "notifications": "Notifikasi",
+    "notificationsDetail": "Pesan, persetujuan, dan transkrip selesai",
+    "microphone": "Mikrofon",
+    "microphoneDetail": "Merekam rapat di HP",
+    "location": "Lokasi",
+    "locationDetail": "Hanya saat Anda mengirim lokasi di chat",
+    "camera": "Kamera",
+    "cameraDetail": "Foto di chat dan memindai kode QR",
+    "continue": "Lanjut ke Beranda"
+  },
   "errors": {
     "serverRequired": "Masukkan alamat server.",
     "serverInvalid": "Alamat server belum benar.",
@@ -43,7 +105,23 @@
     "linkNotConfigured": "Versi aplikasi ini belum bisa dipakai untuk masuk. Hubungi admin.",
     "unknown": "Belum berhasil. Coba lagi.",
     "accountNotTeam": "Aplikasi Kaitech hanya untuk akun tim.",
-    "accountInactive": "Akun ini sudah tidak aktif."
+    "accountInactive": "Akun ini sudah tidak aktif.",
+    "loginMissing": "Ketik email kerja Anda.",
+    "passwordMissing": "Ketik kata sandi Anda.",
+    "credentialsInvalid": "Email atau kata sandi salah.",
+    "accountLocked": "Terlalu banyak percobaan salah. Masuk dengan email ini dikunci, coba lagi dalam {{minutes}} menit.",
+    "tooManyAttempts": "Terlalu banyak percobaan dari jaringan ini. Coba lagi dalam {{minutes}} menit.",
+    "noProgramme": "Akun ini belum punya Program yang terbuka. Hubungi Tim Kaitech.",
+    "twoFactorUnsupported": "Akun ini memakai verifikasi yang belum didukung aplikasi. Masuk lewat web, lalu pindai kode dari sana.",
+    "codeFormat": "Bentuk kodenya salah. Periksa lalu coba lagi.",
+    "codeInvalid": "Kode salah atau sudah dipakai. Pakai kode terbaru.",
+    "backupCodeUsed": "Kode cadangan itu sudah terpakai. Pakai kode lain.",
+    "twoFactorLocked": "Terlalu banyak kode salah. Coba lagi dalam {{minutes}} menit.",
+    "challengeExpired": "Waktu verifikasi habis. Kembali lalu masuk lagi.",
+    "pairCodeFormat": "Kode terdiri dari 10 huruf dan angka.",
+    "pairCodeUnknown": "Kode tidak dikenali. Buat kode baru di web lalu pindai lagi.",
+    "pairCodeExpired": "Kode sudah lewat 5 menit. Buat kode baru di web.",
+    "pairCodeUsed": "Kode ini sudah pernah dipakai, jadi HP yang memakainya ikut dikeluarkan. Buat kode baru di web."
   },
   "network": {
     "offlineTitle": "Tidak ada koneksi",
@@ -54,7 +132,6 @@
   "wizard": {
     "skip": "Lewati",
     "next": "Berikutnya",
-    "done": "Selesai",
     "step": "Langkah {{current}} dari {{total}}",
     "languageTitle": "Pilih bahasa",
     "languageBody": "Bisa diubah kapan saja di Pengaturan.",
@@ -62,7 +139,8 @@
     "lockBody": "Minta {{method}} setelah Kaitech tidak dipakai 5 menit.",
     "lockEnable": "Nyalakan",
     "lockLater": "Nanti saja",
-    "lockEnabled": "Kunci aplikasi sudah aktif."
+    "lockEnabled": "Kunci aplikasi sudah aktif.",
+    "done": "Selesai"
   },
   "lock": {
     "title": "Kaitech terkunci",
@@ -134,7 +212,8 @@
     "lockHint": "Diminta saat app dibuka lagi setelah 5 menit",
     "revokePhone": "Cabut HP ini",
     "revokePhoneHint": "Perlu masuk lagi untuk memakai akun ini",
-    "thisDeviceFallback": "HP"
+    "thisDeviceFallback": "HP",
+    "emailAccount": "Akun email"
   },
   "expired": {
     "title": "Sesi berakhir",
@@ -2196,7 +2275,7 @@
     "linkToFlow": "Tautkan ke flow {{code}}"
   },
   "work": {
-    "meetings": "Rapat",
+    "meetings": "Rapat dan email",
     "programmes": "Program",
     "record": "Rekam",
     "mom": "MoM",
@@ -2208,6 +2287,9 @@
     "approvals": "Persetujuan",
     "approvalsWaiting_one": "Persetujuan, {{count}} menunggu",
     "approvalsWaiting_other": "Persetujuan, {{count}} menunggu",
+    "email": "Email",
+    "emailUnread_one": "Email, {{count}} belum dibaca",
+    "emailUnread_other": "Email, {{count}} belum dibaca",
     "calendar": "Kalender",
     "files": "Berkas",
     "tables": "Tabel"
@@ -2361,6 +2443,141 @@
     "alreadyBy": "{{name}} sudah memutuskan pengajuan ini lebih dulu.",
     "alreadyBody": "Pengajuan ini sudah diputuskan lebih dulu.",
     "failedTitle": "Belum terkirim"
+  },
+  "email": {
+    "title": "Email",
+    "noSubject": "(tanpa subjek)",
+    "connect": {
+      "title": "Hubungkan email Anda",
+      "body": "Login ini terpisah dari akun Kaitim. Masukkan alamat dan kata sandi email kerja Anda.",
+      "address": "Alamat email",
+      "password": "Kata sandi email",
+      "showPassword": "Tampilkan kata sandi",
+      "hidePassword": "Sembunyikan kata sandi",
+      "private": "Hanya Anda yang membaca email ini. Automation baru bisa membacanya setelah Anda izinkan.",
+      "submit": "Hubungkan email"
+    },
+    "errors": {
+      "body_invalid": "Ada isian yang tidak dikenali. Periksa lalu coba lagi.",
+      "email_invalid": "Alamat email ini tidak valid.",
+      "email_taken": "Alamat ini sudah dipakai kotak email lain di perusahaan Anda.",
+      "password_missing": "Isi kata sandi email Anda.",
+      "email_login_failed": "Server email menolak kata sandi ini. Pakai kata sandi email Anda, bukan kata sandi Kaitim.",
+      "email_login_cooldown": "Terlalu banyak percobaan gagal. Coba lagi beberapa menit lagi.",
+      "email_login_cooldown_for": "Terlalu banyak percobaan gagal. Coba lagi dalam {{minutes}} menit.",
+      "email_server_unreachable": "Server email Kaitech tidak bisa dihubungi. Coba lagi sebentar lagi.",
+      "mailbox_not_found": "Kotak email ini tidak ditemukan.",
+      "thread_not_found": "Email ini tidak ditemukan atau sudah tidak bisa Anda buka.",
+      "message_not_found": "Email yang Anda jawab tidak ditemukan.",
+      "attachment_not_found": "Lampiran ini tidak ditemukan.",
+      "forbidden": "Anda tidak punya hak untuk ini di kotak email ini.",
+      "team_only": "Email hanya untuk akun tim.",
+      "recipient_missing": "Isi sedikitnya satu penerima.",
+      "recipient_invalid": "Ada alamat penerima yang tidak valid.",
+      "attachment_invalid": "Ada lampiran yang tidak bisa dipakai lagi. Lampirkan ulang.",
+      "attachment_too_large": "Lampiran ini lebih besar dari 10 MB.",
+      "attachment_too_large_named": "{{name}} lebih besar dari {{size}} MB.",
+      "message_too_large": "Email ini terlalu besar untuk dikirim. Kurangi lampirannya.",
+      "key_conflict": "Email ini berubah saat sedang dikirim. Kirim lagi.",
+      "send_failed": "Server email gagal mengirim email ini. Coba lagi.",
+      "file_missing": "Berkas tidak ditemukan."
+    },
+    "problem": {
+      "email_login_failed": "Kata sandi email Anda berubah. Hubungkan ulang supaya sinkron jalan lagi.",
+      "email_server_unreachable": "Server email tidak bisa dihubungi. Sinkron dicoba lagi otomatis.",
+      "sync_failed": "Sinkron terakhir gagal.",
+      "reconnect": "Hubungkan ulang",
+      "retry": "Sinkron lagi"
+    },
+    "inbox": {
+      "search": "Cari email",
+      "switchHint": "Pilih kotak email lain",
+      "pick": "Kotak email",
+      "noMatch": "Tidak ada email yang cocok",
+      "empty": {
+        "all": "Kotak masuk kosong",
+        "unread": "Semua email sudah dibaca",
+        "attachments": "Tidak ada email berlampiran",
+        "sent": "Belum ada email terkirim"
+      },
+      "unread": "Belum dibaca",
+      "hasAttachment": "ada lampiran"
+    },
+    "filter": {
+      "all": "Semua",
+      "unread": "Belum dibaca",
+      "unreadCount": "Belum dibaca {{n}}",
+      "attachments": "Lampiran",
+      "sent": "Terkirim"
+    },
+    "sync": {
+      "counting": "Menyinkronkan {{n}} email",
+      "starting": "Menyiapkan sinkron",
+      "percent": "{{percent}}%",
+      "label": "Progres sinkron",
+      "closeable": "Boleh ditutup. Sinkron berjalan di {{server}}."
+    },
+    "read": {
+      "reply": "Balas",
+      "forward": "Teruskan",
+      "makeTask": "Buat tugas",
+      "taskNote": "Email dari {{from}} <{{email}}>",
+      "taskMade": "Tugas dibuat",
+      "toMe": "ke saya",
+      "toOther": "ke {{email}}",
+      "expand": "Membuka email ini",
+      "noBody": "(email ini tanpa isi teks)",
+      "download": "Unduh {{name}}",
+      "downloadFailed": "Lampiran gagal diunduh. Coba lagi.",
+      "shareUnavailable": "Berkas tidak bisa dibuka di HP ini."
+    },
+    "compose": {
+      "write": "Tulis",
+      "title": {
+        "new": "Tulis",
+        "reply": "Balas",
+        "reply_all": "Balas semua",
+        "forward": "Teruskan"
+      },
+      "attach": "Lampirkan berkas",
+      "send": "Kirim",
+      "to": "Kepada",
+      "cc": "Cc",
+      "bcc": "Bcc",
+      "showCopies": "Tampilkan Cc dan Bcc",
+      "hideCopies": "Sembunyikan Cc dan Bcc",
+      "subject": "Subjek",
+      "body": "Isi email",
+      "uploading": "Mengunggah…",
+      "remove": "Hapus {{name}}",
+      "badAddress": "{{address}} bukan alamat email yang valid.",
+      "sent": "Email terkirim",
+      "savedDraft": "Tersimpan sebagai draf otomatis pukul {{time}}."
+    },
+    "account": {
+      "title": "Akun email",
+      "none": "Belum ada email terhubung",
+      "connected": "Terhubung",
+      "problem": "Bermasalah",
+      "lastSync": "Sinkron terakhir",
+      "never": "Belum pernah",
+      "storedAt": "Disimpan di",
+      "server": "Server {{host}}",
+      "automation": "Automation",
+      "allow": "Izinkan automation membaca",
+      "allowedOn": "Coworker dan automation boleh membaca email ini.",
+      "allowedOff": "Hanya Anda yang membaca email ini.",
+      "byCompany": "Kebijakan perusahaan mengizinkan automation membaca semua kotak email.",
+      "disconnect": "Putuskan email",
+      "disconnectHint": "Sinkron dan automation berhenti",
+      "disconnectTitle": "Putuskan {{email}}?",
+      "disconnectBody": "Sinkron berhenti dan kata sandi email dihapus dari server. Email yang sudah ada tetap tersimpan dan kembali bila Anda menghubungkan alamat yang sama lagi.",
+      "cancel": "Batal"
+    }
+  },
+  "welcome": {
+    "title": "Selamat datang di Kaitech",
+    "signIn": "Masuk"
   },
   "files": {
     "title": "Berkas",

@@ -57,7 +57,7 @@ export function SignInForm({ onDone, onBack, custom = false }: { onDone: () => v
             onPress={submit}
             testID="sign-in-continue"
           />
-          {preset && other ? (
+          {preset && other && !custom ? (
             <Button
               kind="plain"
               label={t('signIn.useDefault', { server: preset.server })}
