@@ -22,7 +22,6 @@
     "filter": {
       "all": "Semua",
       "unread": "Belum dibaca",
-      "people": "Pribadi",
       "rooms": "Grup",
       "mention": "Mention",
       "agent": "Bot"
@@ -34,7 +33,6 @@
     "empty": {
       "all": "Belum ada percakapan.",
       "unread": "Semua pesan sudah dibaca.",
-      "people": "Belum ada percakapan pribadi.",
       "rooms": "Belum ikut grup atau channel.",
       "mention": "Belum ada yang menyebut Anda.",
       "agent": "Belum ada percakapan dengan bot."

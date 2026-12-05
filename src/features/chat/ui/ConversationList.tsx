@@ -297,7 +297,7 @@ export function ConversationList({
   const archiveBack = <IconButton icon="back" label={t('translation:row.back')} onPress={() => router.back()} testID="chat-archive-back" />;
 
   const shortcutCells =
-    filter === 'all' && starred > 0
+    filter === 'all' && starred > 0 && !team
       ? [{ key: 'starred', icon: 'star' as const, label: t('starredList.title'), count: starred, onPress: () => setInStarred(true), testID: 'chat-starred-open' }]
       : [];
   const coworkerShown = !archive && coworkerProgramme !== null && (filter === 'all' || filter === 'agent');

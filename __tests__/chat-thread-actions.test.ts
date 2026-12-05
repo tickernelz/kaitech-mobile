@@ -116,9 +116,9 @@ describe('conversation filters', () => {
   });
 
   it('offers Mentions and Coworker only when the server turns them on', () => {
-    expect(listFilters(false, true)).toEqual(['all', 'unread', 'rooms', 'people']);
-    expect(listFilters(true, false)).toEqual(['all', 'unread', 'mention', 'rooms', 'people']);
-    expect(listFilters(true, true)).toEqual(['all', 'unread', 'mention', 'rooms', 'agent', 'people']);
+    expect(listFilters(false, true)).toEqual(['all', 'unread', 'rooms']);
+    expect(listFilters(true, false)).toEqual(['all', 'unread', 'mention', 'rooms']);
+    expect(listFilters(true, true)).toEqual(['all', 'unread', 'mention', 'rooms', 'agent']);
   });
 
   it('keeps only the matching conversations', () => {
