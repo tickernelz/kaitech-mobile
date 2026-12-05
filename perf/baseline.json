@@ -7,16 +7,16 @@
       "source": "run 47574362817, SHA d71d0fd (exact bytes from the perf artifact): expo-camera 58.0.14 with its bundled ML Kit barcode model (libbarhopper_v3) for the Connect phone QR scanner (ZHA-9247), +7523688 bytes on main 2522d11 (62301386, run 47567406752); was 56207225 at e866df1, from run 44824949991; F2 Calls (ZHA-7240): @livekit/react-native-webrtc 150.2.0 native libraries, livekit-client loaded eagerly by the call screen, the local Android call module and the call screens; was 55396270 at 6cab11b"
     },
     "android.apk_universal_bytes": {
-      "value": 159582781,
+      "value": 193271140,
       "maxIncrease": 0.15,
       "unit": "bytes",
-      "source": "run 44830443810, SHA b41edfe (main, universal APK job; the CI table printed 152.19 MiB); F2 Calls (ZHA-7240): @livekit/react-native-webrtc 150.2.0 native libraries for all four ABIs, livekit-client, the local Android call module and the call screens; was 104683865 at e011ed8 (F0 app shell)"
+      "source": "estimate for the QR scanner (ZHA-9247), to be replaced by the exact bytes of the next release: v0.31.0 universal asset 171074700 (2522d11) + the expo-camera native libraries for the four ABIs, stored uncompressed (libbarhopper_v3 20222808 from barcode-scanning-17.3.0.aar, camera-core 1.6.0 JNI 164748) + 1808884 bytes of dex, ML Kit models and zip overhead measured on the arm64 build; was 159582781 from run 44830443810, SHA b41edfe (main, universal APK job; the CI table printed 152.19 MiB); F2 Calls (ZHA-7240): @livekit/react-native-webrtc 150.2.0 native libraries for all four ABIs, livekit-client, the local Android call module and the call screens; was 104683865 at e011ed8 (F0 app shell)"
     },
     "android.apk_arm64-v8a_bytes": {
-      "value": 51833123,
+      "value": 63234682,
       "maxIncrease": 0.15,
       "unit": "bytes",
-      "source": "run 44858309277, SHA 57e5846 (exact bytes from the perf artifact): first arm64-v8a-only release APK (ZHA-7362); the universal APK at the same SHA is 159780738"
+      "source": "local assembleRelease arm64-v8a at 2dc16d5 with the release keystore (ZHA-9247 QR scanner): +6793028 bytes on the v0.31.0 arm64 asset 56441654 (2522d11), of which libbarhopper_v3 4946720; every library the change does not touch has the release asset's size; was 51833123 from run 44858309277, SHA 57e5846 (exact bytes from the perf artifact): first arm64-v8a-only release APK (ZHA-7362); the universal APK at the same SHA is 159780738"
     },
     "android.js_bundle_bytes": {
       "value": 7629344,
