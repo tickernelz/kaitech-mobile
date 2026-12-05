@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { randomUUID } from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -29,9 +29,10 @@ import { Refresh } from '../../ui/Refresh';
 import { SearchField } from '../../ui/SearchField';
 import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
+import { safeName } from '../chat/cleanup';
 import { useUploadLimit } from '../chat/limits';
-import { AccessSheet } from './AccessSheet';
-import { filesPath, readFiles, readFolders, spaces, uploadFile, type FileItem, type Folder, type Space } from './api';
+import { PlaceSheet } from './AccessSheet';
+import { filesPath, readFiles, readFolders, spaces, uploadFile, type FileItem, type Folder, type Place, type Space } from './api';
 import { folderTile, sizeText, tileOf } from './format';
 import { useFileMeta, useOpenFile, useSendOut } from './hooks';
 import { ShareSheet } from './ShareSheet';
@@ -40,14 +41,14 @@ const settleMs = 300;
 
 type Entry = { kind: 'folder'; folder: Folder } | { kind: 'file'; file: FileItem };
 
-export function FilesScreen({ initialQuery = '', initialSpace = 'mine' }: { initialQuery?: string; initialSpace?: Space }) {
+export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialFolder = null }: { initialQuery?: string; initialSpace?: Space; initialFolder?: Folder | null }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
   const { language } = useLanguage();
   const errorText = useErrorText();
   const [area, setArea] = useState<Space>(initialSpace);
-  const [folder, setFolder] = useState<Folder | null>(null);
+  const [folder, setFolder] = useState<Folder | null>(initialSpace === 'project' ? initialFolder : null);
   const [searching, setSearching] = useState(!!initialQuery);
   const [typed, setTyped] = useState(initialQuery);
   const [q, setQ] = useState(initialQuery.trim());
@@ -57,6 +58,7 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine' }: { init
   const [moving, setMoving] = useState<FileItem | null>(null);
   const [sharing, setSharing] = useState<FileItem | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
+  const [placing, setPlacing] = useState(false);
   const limit = useUploadLimit(active, 'files');
   const meta = useFileMeta();
   const open = useOpenFile();
@@ -111,17 +113,21 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine' }: { init
     setMore(null);
   };
 
-  const upload = async () => {
+  const upload = async (place: Place) => {
+    setPlacing(false);
     if (!active || uploading) return;
     const picked = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, multiple: false });
     if (picked.canceled || !picked.assets[0]) return;
     const asset = picked.assets[0];
+    const key = randomUUID();
+    const folder = new Directory(Paths.cache, 'files-upload', key);
     const drop = () => {
-      try {
-        const copy = new File(asset.uri);
-        if (copy.exists) copy.delete();
-      } catch {
-        return;
+      for (const entry of [new File(asset.uri), folder]) {
+        try {
+          if (entry.exists) entry.delete();
+        } catch {
+          continue;
+        }
       }
     };
     if (limit !== null && (asset.size ?? 0) > limit) {
@@ -131,7 +137,10 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine' }: { init
     }
     setUploading(asset.name);
     try {
-      await uploadFile(active, { uri: asset.uri, mimeType: asset.mimeType || 'application/octet-stream' }, randomUUID(), project);
+      folder.create({ intermediates: true, idempotent: true });
+      const named = new File(folder, safeName(asset.name));
+      new File(asset.uri).copy(named);
+      await uploadFile(active, { uri: named.uri, mimeType: asset.mimeType || 'application/octet-stream' }, key, place);
       setMore(null);
       invalidate(`${active.id}:files.`);
       showNotice(t('files.uploaded', { name: asset.name }));
@@ -149,6 +158,11 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine' }: { init
     setMore(null);
     invalidate(`${active.id}:files.`);
     showNotice(file.place.kind === 'mine' ? t('files.movedMine', { name: file.name }) : t('files.movedProject', { name: file.name, place: file.place.name ?? '' }));
+  };
+
+  const startUpload = () => {
+    if (folder) setPlacing(true);
+    else void upload({ place: 'mine' });
   };
 
   const actions = (file: FileItem): SheetAction[] => [
@@ -254,9 +268,10 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine' }: { init
           />
         }
       />
-      {canUpload ? <Fab icon="upload" label={t('files.upload')} onPress={() => void upload()} testID="files-upload" /> : null}
+      {canUpload ? <Fab icon="upload" label={t('files.upload')} onPress={startUpload} testID="files-upload" /> : null}
       {menu ? <ActionSheet title={menu.name} subtitle={meta(menu)} actions={actions(menu)} onClose={() => setMenu(null)} /> : null}
-      {moving ? <AccessSheet file={moving} onClose={() => setMoving(null)} onMoved={moved} /> : null}
+      {moving ? <PlaceSheet file={moving} onClose={() => setMoving(null)} onMoved={moved} /> : null}
+      {placing && folder ? <PlaceSheet project={folder} onClose={() => setPlacing(false)} onUploadTo={(place) => void upload(place)} /> : null}
       {sharing ? (
         <ShareSheet
           file={sharing}

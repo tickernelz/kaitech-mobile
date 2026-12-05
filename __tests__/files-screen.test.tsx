@@ -33,10 +33,12 @@ const mockAccount = { id: 'u9_a', name: 'Dewi Lestari', partnerId: 3, userId: 9,
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
 const mockBearer = jest.fn();
 const mockBearerFile = jest.fn();
+const mockRpc = jest.fn();
 jest.mock('../src/api/odoo', () => ({
   ...jest.requireActual('../src/api/odoo'),
   bearer: (...args: unknown[]) => mockBearer(...args),
   bearerFile: (...args: unknown[]) => mockBearerFile(...args),
+  rpc: (...args: unknown[]) => mockRpc(...args),
   bearerHeaders: async () => ({ Authorization: 'Bearer t' }),
 }));
 const mockData: Record<string, unknown> = {};
@@ -60,6 +62,27 @@ const framed = (element: React.ReactNode) => <SafeAreaProvider initialMetrics={m
 const mockPick = jest.fn();
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: (...args: unknown[]) => mockPick(...args) }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'k-0000000000000001' }));
+const mockFiles: { copied: [string, string][]; deleted: string[] } = { copied: [], deleted: [] };
+jest.mock('expo-file-system', () => {
+  const join = (parts: unknown[]) => parts.map((part) => (typeof part === 'string' ? part : (part as { uri: string }).uri)).join('/');
+  class Entry {
+    uri: string;
+    constructor(...parts: unknown[]) {
+      this.uri = join(parts);
+    }
+    get exists() {
+      return true;
+    }
+    delete() {
+      mockFiles.deleted.push(this.uri);
+    }
+    create() {}
+    copy(target: { uri: string }) {
+      mockFiles.copied.push([this.uri, target.uri]);
+    }
+  }
+  return { File: Entry, Directory: Entry, Paths: { cache: 'file:///cache', document: 'file:///doc' } };
+});
 const mockLimit = { value: null as number | null };
 jest.mock('../src/features/chat/limits', () => ({ useUploadLimit: () => mockLimit.value }));
 jest.mock('../src/features/chat/chat', () => ({
@@ -90,10 +113,12 @@ const rawFile = (id: number, over: Record<string, unknown> = {}) => ({
 const files = (rows: unknown[], next: string | null = null) => api.pageFrom({ files: rows, next_cursor: next });
 
 beforeEach(() => {
-  for (const mock of [mockPush, mockBack, mockBearer, mockBearerFile, mockInvalidate, mockUpdate, mockNotice, mockPick]) mock.mockReset();
+  for (const mock of [mockPush, mockBack, mockBearer, mockBearerFile, mockRpc, mockInvalidate, mockUpdate, mockNotice, mockPick]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPaths.length = 0;
   mockLimit.value = null;
+  mockFiles.copied = [];
+  mockFiles.deleted = [];
 });
 
 describe('file answers', () => {
@@ -128,9 +153,19 @@ describe('file answers', () => {
 
   it('uploads with the key and the project as form fields', async () => {
     mockBearerFile.mockResolvedValue({ file: rawFile(8), replayed: false });
-    const file = await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-1234567890abcdef', 5);
+    const file = await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-1234567890abcdef', { place: 'project', projectId: 5 });
     expect(file.id).toBe(8);
     expect(mockBearerFile).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///x.pdf', 'application/pdf', { key: 'k-1234567890abcdef', project_id: '5' });
+    await api.uploadFile(mockAccount as never, { uri: 'file:///x.pdf', mimeType: 'application/pdf' }, 'k-1234567890abcdef', { place: 'task', taskId: 8 });
+    expect(mockBearerFile).toHaveBeenLastCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///x.pdf', 'application/pdf', { key: 'k-1234567890abcdef', task_id: '8' });
+  });
+
+  it('tells places apart by kind and id', () => {
+    expect(api.samePlace({ place: 'task', taskId: 3 }, { place: 'task', taskId: 3 })).toBe(true);
+    expect(api.samePlace({ place: 'project', projectId: 3 }, { place: 'task', taskId: 3 })).toBe(false);
+    expect(api.samePlace({ place: 'mine' }, { place: 'mine' })).toBe(true);
+    expect(api.placeOf(api.fileFrom(rawFile(1, { place: { kind: 'task', id: 4, name: 'T' } }))!)).toEqual({ place: 'task', taskId: 4 });
+    expect(api.placeOf(api.fileFrom(rawFile(1, { space: 'shared', place: { kind: 'chat', id: 4, name: 'C' } }))!)).toBeNull();
   });
 });
 
@@ -160,6 +195,13 @@ describe('Files screen', () => {
     expect(screen.getByTestId('files-folder-5')).toBeTruthy();
   });
 
+  it('opens straight into the project a search result named, with its search', async () => {
+    mockData[api.filesPath('project', 5, 'Opname')] = files([rawFile(7, { name: 'Opname.pdf', space: 'project', place: { kind: 'task', id: 81, name: 'Opname' } })]);
+    await render(framed(<FilesScreen initialQuery="Opname" initialSpace="project" initialFolder={{ id: 5, name: 'Gudang Contoh', fileCount: 0 }} />));
+    expect(screen.getByTestId('files-file-7')).toBeTruthy();
+    expect(screen.getByTestId('files-search')).toBeTruthy();
+  });
+
   it('says so when nothing was shared and offers no upload there', async () => {
     mockData[api.filesPath('shared', null, '')] = files([]);
     await render(framed(<FilesScreen />));
@@ -181,27 +223,69 @@ describe('Files screen', () => {
 
   it('uploads a picked file to my files and refreshes the lists', async () => {
     mockData[api.filesPath('mine', null, '')] = files([]);
-    mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/a.pdf', name: 'a.pdf', size: 10, mimeType: 'application/pdf' }] });
+    mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/DocumentPicker/x1.pdf', name: 'a.pdf', size: 10, mimeType: 'application/pdf' }] });
     mockBearerFile.mockResolvedValue({ file: rawFile(9, { name: 'a.pdf' }), replayed: false });
     await render(framed(<FilesScreen />));
     await fireEvent.press(screen.getByTestId('files-upload'));
-    expect(mockBearerFile).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///cache/a.pdf', 'application/pdf', { key: 'k-0000000000000001' });
+    expect(mockFiles.copied).toEqual([['file:///cache/DocumentPicker/x1.pdf', 'file:///cache/files-upload/k-0000000000000001/a.pdf']]);
+    expect(mockBearerFile).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files', 'file:///cache/files-upload/k-0000000000000001/a.pdf', 'application/pdf', { key: 'k-0000000000000001' });
+    expect(mockFiles.deleted).toEqual(['file:///cache/DocumentPicker/x1.pdf', 'file:///cache/files-upload/k-0000000000000001']);
     expect(mockInvalidate).toHaveBeenCalledWith('u9_a:files.');
     expect(mockNotice).toHaveBeenCalledWith('a.pdf uploaded');
   });
 
   it('tells the reason when the server refuses the upload', async () => {
     mockData[api.filesPath('mine', null, '')] = files([]);
-    mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/a.pdf', name: 'a.pdf', size: 10, mimeType: 'application/pdf' }] });
+    mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/DocumentPicker/x1.pdf', name: 'a.pdf', size: 10, mimeType: 'application/pdf' }] });
     mockBearerFile.mockRejectedValue(new ApiError('file_too_large', 413));
     await render(framed(<FilesScreen />));
     await fireEvent.press(screen.getByTestId('files-upload'));
     expect(mockNotice).toHaveBeenCalledWith('This file is too large.');
     expect(mockInvalidate).not.toHaveBeenCalled();
+    expect(mockFiles.deleted).toContain('file:///cache/files-upload/k-0000000000000001');
+  });
+
+  it('asks where in the project before picking a file to upload there', async () => {
+    mockData['files.folders.'] = [{ id: 5, name: 'Gudang Contoh', fileCount: 3 }];
+    mockData[api.filesPath('project', 5, '')] = files([]);
+    mockRpc.mockResolvedValue({ records: [{ id: 81, display_name: 'Opname gudang' }] });
+    mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: 'file:///cache/DocumentPicker/x1.pdf', name: 'a.pdf', size: 10, mimeType: 'application/pdf' }] });
+    mockBearerFile.mockResolvedValue({ file: rawFile(9, { name: 'a.pdf' }), replayed: false });
+    await render(framed(<FilesScreen />));
+    await fireEvent.press(screen.getByTestId('files-space-project'));
+    await fireEvent.press(screen.getByTestId('files-folder-5'));
+    await fireEvent.press(screen.getByTestId('files-upload'));
+    expect(mockPick).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByTestId('files-place-task-81')).toBeTruthy());
+    expect(mockRpc.mock.calls[0][1]).toBe('project.task');
+    await fireEvent.press(screen.getByTestId('files-place-task-81'));
+    await fireEvent.press(screen.getByTestId('files-access-save'));
+    expect(mockBearerFile).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files', expect.any(String), 'application/pdf', { key: 'k-0000000000000001', task_id: '81' });
+  });
+
+  it('moves a file onto a task of a project from the access sheet', async () => {
+    mockData[api.filesPath('mine', null, '')] = files([rawFile(1)]);
+    mockRpc.mockResolvedValue({ records: [{ id: 81, display_name: 'Opname gudang' }] });
+    mockBearer.mockImplementation(async (_account: unknown, path: string) => {
+      if (path === '/kaitech_mobile/files/projects') return { projects: [{ id: 5, name: 'Gudang Contoh', file_count: 3 }] };
+      if (path === '/kaitech_mobile/files/1/access') return { file: rawFile(1, { space: 'project', place: { kind: 'task', id: 81, name: 'Opname gudang' } }) };
+      throw new Error(path);
+    });
+    await render(framed(<FilesScreen />));
+    await fireEvent.press(screen.getByTestId('files-file-1-more'));
+    await fireEvent.press(screen.getByText('Change access'));
+    await waitFor(() => expect(screen.getByTestId('files-place-project-5')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('files-place-project-5'));
+    await waitFor(() => expect(screen.getByTestId('files-place-task-81')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('files-place-task-81'));
+    await fireEvent.press(screen.getByTestId('files-access-save'));
+    expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files/1/access', { method: 'POST', body: { place: 'task', task_id: 81 } });
+    expect(mockNotice).toHaveBeenCalledWith('Opname-1.pdf moved to Opname gudang');
   });
 
   it('moves a file into a project from the access sheet', async () => {
     mockData[api.filesPath('mine', null, '')] = files([rawFile(1)]);
+    mockRpc.mockResolvedValue({ records: [] });
     mockBearer.mockImplementation(async (_account: unknown, path: string) => {
       if (path === '/kaitech_mobile/files/projects') return { projects: [{ id: 5, name: 'Gudang Contoh', file_count: 3 }] };
       if (path === '/kaitech_mobile/files/1/access') return { file: rawFile(1, { space: 'project', place: { kind: 'project', id: 5, name: 'Gudang Contoh' } }) };
@@ -210,8 +294,8 @@ describe('Files screen', () => {
     await render(framed(<FilesScreen />));
     await fireEvent.press(screen.getByTestId('files-file-1-more'));
     await fireEvent.press(screen.getByText('Change access'));
-    await waitFor(() => expect(screen.getByTestId('files-access-project-5')).toBeTruthy());
-    await fireEvent.press(screen.getByTestId('files-access-project-5'));
+    await waitFor(() => expect(screen.getByTestId('files-place-project-5')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('files-place-project-5'));
     await fireEvent.press(screen.getByTestId('files-access-save'));
     expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/files/1/access', { method: 'POST', body: { place: 'project', project_id: 5 } });
     expect(mockNotice).toHaveBeenCalledWith('Opname-1.pdf moved to Gudang Contoh');
@@ -223,11 +307,12 @@ describe('Files screen', () => {
       if (path === '/kaitech_mobile/files/projects') return { projects: [{ id: 5, name: 'Gudang Contoh', file_count: 3 }] };
       throw new ApiError('not_allowed', 403);
     });
+    mockRpc.mockResolvedValue({ records: [] });
     await render(framed(<FilesScreen />));
     await fireEvent.press(screen.getByTestId('files-file-1-more'));
     await fireEvent.press(screen.getByText('Change access'));
-    await waitFor(() => expect(screen.getByTestId('files-access-project-5')).toBeTruthy());
-    await fireEvent.press(screen.getByTestId('files-access-project-5'));
+    await waitFor(() => expect(screen.getByTestId('files-place-project-5')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('files-place-project-5'));
     await fireEvent.press(screen.getByTestId('files-access-save'));
     expect(screen.getByTestId('files-access-problem')).toHaveTextContent("You don't have the right to do this.");
   });

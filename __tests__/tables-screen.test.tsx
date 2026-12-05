@@ -137,9 +137,9 @@ describe('table answers', () => {
     expect(format.listShape(info({ kanban: null, columns: columns.slice(0, 2) })).status).toBeNull();
   });
 
-  it('checks required fields and numbers before sending', () => {
+  it('checks numbers before sending and leaves empty required fields to the server defaults', () => {
     const table = info();
-    expect(form.checkDraft(table.form, {}, { price: '12,5x' }).problems).toEqual({ name: 'required', price: 'number' });
+    expect(form.checkDraft(table.form, {}, { price: '12,5x' })).toEqual({ values: { active: false }, problems: { price: 'number' } });
     expect(form.checkDraft(table.form, { holder_id: 4, tag_ids: [1, 2], state: 'free' }, { name: ' KT-LP-050 ', price: '1.250,5' }).problems).toEqual({ price: 'number' });
     const ok = form.checkDraft(table.form, { holder_id: 4, tag_ids: [], state: 'free' }, { name: ' KT-LP-050 ', price: '1250,5' });
     expect(ok).toEqual({ values: { name: 'KT-LP-050', holder_id: 4, state: 'free', price: 1250.5, active: false }, problems: {} });
@@ -228,12 +228,17 @@ describe('Table screen', () => {
 });
 
 describe('New row', () => {
-  it('marks a missing required field without sending', async () => {
+  it('marks a number it cannot read without sending, and a required field the server could not fill under that field', async () => {
     mockData[api.infoPath(12)] = info();
+    mockBearer.mockRejectedValue(new ApiError('required_missing', 400, null, null, { error: 'invalid_request', error_code: 'required_missing', field: 'name' }));
     await render(framed(<NewRowScreen id={12} />));
+    await fireEvent.changeText(screen.getByTestId('row-field-price'), 'dua');
     await fireEvent.press(screen.getByTestId('table-new-row-save'));
-    expect(screen.getByTestId('row-field-name-problem')).toHaveTextContent('Fill this in.');
+    expect(screen.getByTestId('row-field-price-problem')).toHaveTextContent('Write a number.');
     expect(mockBearer).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId('row-field-price'), '2');
+    await fireEvent.press(screen.getByTestId('table-new-row-save'));
+    expect(screen.getByTestId('row-field-name-problem')).toHaveTextContent('Fill in every required field.');
   });
 
   it('sends typed values with picked relations and shows a field refusal under the field', async () => {

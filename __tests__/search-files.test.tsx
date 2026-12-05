@@ -65,6 +65,7 @@ const { SearchScreen } = require('../src/features/search/SearchScreen') as typeo
 
 const metrics = { frame: { x: 0, y: 0, width: 412, height: 917 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
 const shared = fileFrom({ id: 8, name: 'Opname-Oktober.pdf', mimetype: 'application/pdf', size: 10, space: 'shared', place: { kind: 'chat' } });
+const team = fileFrom({ id: 9, name: 'Opname-November.pdf', mimetype: 'application/pdf', size: 10, space: 'project', place: { kind: 'task', id: 81, name: 'Opname' }, project: { id: 5, name: 'Gudang Contoh' } });
 
 beforeEach(() => {
   mockPush.mockReset();
@@ -84,13 +85,15 @@ async function typed(words: string) {
 
 describe('Files in search', () => {
   it('lists matching files under their own filter and opens the Files screen on that file', async () => {
-    mockSearchFiles.mockResolvedValue([shared]);
+    mockSearchFiles.mockResolvedValue([shared, team]);
     await typed('opname');
     expect(mockSearchFiles).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 'opname');
     await fireEvent.press(screen.getByTestId('search-filter-files'));
     expect(screen.getByText('File · shared with me')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('search-hit-file-8'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/files', params: { q: 'Opname-Oktober.pdf', space: 'shared' } });
+    await fireEvent.press(screen.getByTestId('search-hit-file-9'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/files', params: { q: 'Opname-November.pdf', space: 'project', project: '5', projectName: 'Gudang Contoh' } });
   });
 
   it('has no Files filter for a client account and never asks for files', async () => {

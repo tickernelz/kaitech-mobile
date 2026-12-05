@@ -1,7 +1,7 @@
 import type { Column, Input } from './api';
 
 export type Draft = Record<string, Input | undefined>;
-export type Problems = Record<string, 'required' | 'number'>;
+export type Problems = Record<string, 'number'>;
 
 const numeric = /^-?\d+([.,]\d+)?$/;
 
@@ -23,25 +23,18 @@ export function checkDraft(form: Column[], draft: Draft, texts: Record<string, s
   for (const column of form) {
     if (column.type === 'integer' || column.type === 'float' || column.type === 'monetary') {
       const said = texts[column.name] ?? '';
-      if (!said.trim()) {
-        if (column.required) problems[column.name] = 'required';
-        continue;
-      }
+      if (!said.trim()) continue;
       const value = numberOf(said, column.type === 'integer');
       if (value === null) problems[column.name] = 'number';
       else values[column.name] = value;
       continue;
     }
-    const value = column.type === 'char' || column.type === 'text' || column.type === 'html' ? (texts[column.name] ?? '').trim() : draft[column.name];
     if (column.type === 'boolean') {
-      values[column.name] = value === true;
+      values[column.name] = draft[column.name] === true;
       continue;
     }
-    if (isEmpty(value)) {
-      if (column.required) problems[column.name] = 'required';
-      continue;
-    }
-    values[column.name] = value as Input;
+    const value = column.type === 'char' || column.type === 'text' || column.type === 'html' ? (texts[column.name] ?? '').trim() : draft[column.name];
+    if (!isEmpty(value)) values[column.name] = value as Input;
   }
   return { values, problems };
 }

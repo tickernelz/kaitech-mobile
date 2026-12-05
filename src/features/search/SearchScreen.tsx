@@ -181,7 +181,7 @@ export function SearchScreen() {
             icon: tileOf(file).icon,
             title: file.name,
             detail: t(`search.kind.file.${file.space}`),
-            open: () => router.push({ pathname: '/files', params: { q: file.name.slice(0, 64), space: file.space } }),
+            open: () => router.push({ pathname: '/files', params: { q: file.name.slice(0, 64), space: file.space, ...(file.project ? { project: String(file.project.id), projectName: file.project.name } : {}) } }),
           })),
         },
         {

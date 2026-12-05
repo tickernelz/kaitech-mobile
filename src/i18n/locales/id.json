@@ -2400,7 +2400,7 @@
     "sendOut": "Kirim ke aplikasi lain",
     "cannotOpen": "HP ini tidak bisa membuka jenis berkas ini.",
     "yesterday": "Kemarin",
-    "accessNote": "Pilih tempat berkas ini. Semua yang bisa membuka tempat itu bisa membuka berkasnya.",
+    "accessNote": "Pilih tempat berkas ini. Semua yang bisa membuka tempat itu bisa membuka berkasnya. Hanya manajer project yang bisa menaruh berkas di project itu sendiri; anggota tugas bisa menaruhnya di tugas.",
     "onlyMe": "Hanya Anda",
     "projects": "Project",
     "findProject": "Cari project",
@@ -2411,7 +2411,13 @@
     "findChat": "Cari chat",
     "noChat": "Chat tidak ditemukan",
     "shareSend": "Bagikan",
-    "shared": "Terkirim ke {{name}}"
+    "shared": "Terkirim ke {{name}}",
+    "noTasks": "Tidak ada tugas terbuka di project ini",
+    "projectWhole_one": "Seluruh project · {{count}} berkas",
+    "projectWhole_other": "Seluruh project · {{count}} berkas",
+    "uploadTo": "Unggah ke",
+    "uploadNote": "Taruh berkas di project atau di salah satu tugasnya. Hanya manajer project yang bisa menaruh berkas di project itu sendiri.",
+    "chooseFile": "Pilih berkas"
   },
   "calendar": {
     "previousWeek": "Minggu sebelumnya",
@@ -2498,7 +2504,6 @@
     "choose": "Pilih",
     "fixFields": "Periksa isian yang ditandai di bawah.",
     "problem": {
-      "required": "Isi bagian ini.",
       "number": "Tulis angka."
     },
     "saveRow": "Simpan baris",

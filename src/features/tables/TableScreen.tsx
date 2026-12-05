@@ -220,7 +220,11 @@ function Card({ table, row, onOpen, wide }: { table: TableInfo; row: Row; onOpen
           {value}
         </Text>
       ))}
-      {status ? <StatusPill label={status} tone={statusTone(status)} /> : null}
+      {status ? (
+        <View style={styles.pill}>
+          <StatusPill label={status} tone={statusTone(status)} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -438,6 +442,7 @@ const styles = StyleSheet.create({
   laneCards: { gap: space.sm },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.xs, minHeight: 48 },
   wide: { width: '100%' },
+  pill: { alignSelf: 'flex-start' },
   weekBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs },
   listPad: { paddingHorizontal: space.lg, paddingTop: space.md },
   gap: { height: space.sm },

@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../../api/odoo';
 import { invalidate, useResource } from '../../api/resource';
@@ -44,7 +44,7 @@ export function NewRowScreen({ id }: { id: number }) {
   const errorText = useErrorText();
   const info = useResource(infoPath(id), (account) => readTable(account, id), 60_000);
   const table = info.data;
-  const bottom = useBottomInset(space.xxl);
+  const bottom = useBottomInset(space.md);
   const key = useRef(randomUUID());
   const [draft, setDraft] = useState<Draft>({});
   const [texts, setTexts] = useState<Record<string, string>>({});
@@ -178,15 +178,19 @@ export function NewRowScreen({ id }: { id: number }) {
       ) : !table.canCreate ? (
         <StateView empty={{ title: t('tables.cannotCreate'), body: t('tables.webNote'), icon: 'lock' }} testID="table-new-row-refused" />
       ) : (
-        <KeyboardAwareScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom }]} keyboardShouldPersistTaps="handled" bottomOffset={space.xl}>
-          {table.form.map(field)}
-          {problem ? (
-            <Text variant="footnote" tone="dangerInk" accessibilityRole="alert" testID="table-new-row-problem">
-              {problem}
-            </Text>
-          ) : null}
-          <Button label={t('tables.saveRow')} busy={busy} onPress={() => void save()} testID="table-new-row-save" />
-        </KeyboardAwareScrollView>
+        <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+          <KeyboardAwareScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bottomOffset={space.xl}>
+            {table.form.map(field)}
+          </KeyboardAwareScrollView>
+          <View style={[styles.footer, { paddingBottom: bottom, backgroundColor: colors.surface, borderTopColor: colors.line }]}>
+            {problem ? (
+              <Text variant="footnote" tone="dangerInk" accessibilityRole="alert" testID="table-new-row-problem">
+                {problem}
+              </Text>
+            ) : null}
+            <Button label={t('tables.saveRow')} busy={busy} onPress={() => void save()} testID="table-new-row-save" />
+          </View>
+        </KeyboardAvoidingView>
       )}
       {picking?.part === 'day' && pickedColumn ? (
         <Sheet title={pickedColumn.label} onClose={() => setPicking(null)} testID="row-day-sheet">
@@ -334,6 +338,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   field: { gap: space.xs },
+  footer: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.md, borderTopWidth: stroke.thin },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   choice: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.field, borderWidth: stroke.thin },
   loading: { paddingVertical: space.lg },

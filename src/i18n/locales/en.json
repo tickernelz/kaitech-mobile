@@ -2400,7 +2400,7 @@
     "sendOut": "Send to another app",
     "cannotOpen": "This phone can't open this file type.",
     "yesterday": "Yesterday",
-    "accessNote": "Choose where this file lives. Everyone who can open that place can open the file.",
+    "accessNote": "Choose where this file lives. Everyone who can open that place can open the file. Only project managers can put files on a project itself; anyone on a task can put them there.",
     "onlyMe": "Only you",
     "projects": "Projects",
     "findProject": "Find a project",
@@ -2411,7 +2411,13 @@
     "findChat": "Find a chat",
     "noChat": "No chat found",
     "shareSend": "Share",
-    "shared": "Sent to {{name}}"
+    "shared": "Sent to {{name}}",
+    "noTasks": "No open task in this project",
+    "projectWhole_one": "Whole project · {{count}} file",
+    "projectWhole_other": "Whole project · {{count}} files",
+    "uploadTo": "Upload to",
+    "uploadNote": "Put the file on the project or on one of its tasks. Only project managers can add files to the project itself.",
+    "chooseFile": "Choose a file"
   },
   "calendar": {
     "previousWeek": "Previous week",
@@ -2498,7 +2504,6 @@
     "choose": "Choose",
     "fixFields": "Check the fields marked below.",
     "problem": {
-      "required": "Fill this in.",
       "number": "Write a number."
     },
     "saveRow": "Save row",

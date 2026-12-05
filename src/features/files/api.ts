@@ -1,4 +1,4 @@
-import { ApiError, bearer, bearerFile } from '../../api/odoo';
+import { ApiError, bearer, bearerFile, rpc } from '../../api/odoo';
 import type { Account } from '../../auth/oauth';
 import { isRecord, list, namedFrom, present, str, text, whole, type Named } from '../../api/shape';
 
@@ -92,17 +92,45 @@ export async function readFolders(account: Account, q = ''): Promise<Folder[]> {
   return foldersFrom(await bearer<unknown>(account, '/kaitech_mobile/files/projects', { query: q ? { q, limit: 200 } : { limit: 200 } }));
 }
 
-export async function uploadFile(account: Account, picked: { uri: string; mimeType: string }, key: string, project: number | null): Promise<FileItem> {
+export type Place = { place: 'mine' } | { place: 'project'; projectId: number } | { place: 'task'; taskId: number };
+
+export function samePlace(a: Place | null, b: Place | null): boolean {
+  if (!a || !b) return a === b;
+  if (a.place === 'mine' || b.place === 'mine') return a.place === b.place;
+  if (a.place === 'project') return b.place === 'project' && a.projectId === b.projectId;
+  return b.place === 'task' && a.taskId === b.taskId;
+}
+
+export function placeOf(file: FileItem): Place | null {
+  if (file.place.kind === 'mine') return { place: 'mine' };
+  if (file.place.kind === 'project' && file.place.id) return { place: 'project', projectId: file.place.id };
+  if (file.place.kind === 'task' && file.place.id) return { place: 'task', taskId: file.place.id };
+  return null;
+}
+
+export async function uploadFile(account: Account, picked: { uri: string; mimeType: string }, key: string, place: Place): Promise<FileItem> {
   const parameters: Record<string, string> = { key };
-  if (project) parameters.project_id = String(project);
+  if (place.place === 'project') parameters.project_id = String(place.projectId);
+  if (place.place === 'task') parameters.task_id = String(place.taskId);
   return single(await bearerFile<unknown>(account, '/kaitech_mobile/files', picked.uri, picked.mimeType, parameters));
 }
 
-export type Move = { place: 'mine' } | { place: 'project'; projectId: number };
-
-export async function moveFile(account: Account, id: number, move: Move): Promise<FileItem> {
-  const body = move.place === 'mine' ? { place: 'mine' } : { place: 'project', project_id: move.projectId };
+export async function moveFile(account: Account, id: number, place: Place): Promise<FileItem> {
+  const body = place.place === 'mine' ? { place: 'mine' } : place.place === 'project' ? { place: 'project', project_id: place.projectId } : { place: 'task', task_id: place.taskId };
   return single(await bearer<unknown>(account, `/kaitech_mobile/files/${id}/access`, { method: 'POST', body }));
+}
+
+export type TaskPlace = { id: number; name: string };
+
+export async function readTasks(account: Account, project: number, q = '', limit = 30): Promise<TaskPlace[]> {
+  const said = q.trim();
+  const page = await rpc<{ records: { id: number; display_name: string }[] }>(account, 'project.task', 'web_search_read', [], {
+    domain: [['project_id', '=', project], ['is_closed', '=', false], ...(said ? [['name', 'ilike', said]] : [])],
+    specification: { display_name: {} },
+    order: 'priority desc, date_deadline asc, id desc',
+    limit,
+  });
+  return page.records.map((row) => ({ id: row.id, name: row.display_name }));
 }
 
 export async function shareFile(account: Account, id: number, channelId: number, key: string): Promise<{ channelId: number }> {
