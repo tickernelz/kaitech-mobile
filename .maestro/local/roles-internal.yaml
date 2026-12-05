@@ -19,4 +19,4 @@ name: Internal account - no Users entry in Settings
     id: settings-users
 - takeScreenshot: i1-settings
 - tapOn:
-    id: settings-close
+    id: header-back

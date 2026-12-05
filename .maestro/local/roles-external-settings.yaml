@@ -47,6 +47,9 @@ name: External account - every Settings screen a client sees opens without a ref
 - takeScreenshot: es3-appearance
 - tapOn:
     id: header-back
+- scrollUntilVisible:
+    element:
+      id: settings-language
 - tapOn:
     id: settings-language
 - extendedWaitUntil:
