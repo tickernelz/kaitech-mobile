@@ -98,7 +98,7 @@ export default function BackgroundSettings() {
 
   return (
     <SettingsPage title={channelId ? t('appearance.conversationBackground') : t('appearance.background')} testID="settings-background-screen">
-      <View style={[styles.preview, { borderColor: colors.line }]} testID="background-preview">
+      <View style={[styles.preview, { borderColor: colors.line, backgroundColor: colors.canvas }]} testID="background-preview">
         <BackgroundPaint background={shown.background} scope={shown.scope} accountId={accountId} />
         <View style={[styles.bubble, styles.theirs, { backgroundColor: colors.surface, borderColor: colors.line }]}>
           <Text variant="callout">{t('appearance.sampleTheirs')}</Text>
@@ -123,9 +123,12 @@ export default function BackgroundSettings() {
                 <IconFace name="retry" />
               </Tile>
             ) : null}
+            <Tile label={t('appearance.plain')} selected={chosen?.kind === 'default'} width={width} onPress={() => choose({ kind: 'default' })} testID="background-plain">
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas }]} />
+            </Tile>
             {wallpapers.map((wallpaper) => {
               const background = presetBackground(wallpaper.id);
-              const selected = same(chosen, background) || (!channelId && wallpaper.id === 'doodle' && chosen?.kind === 'default');
+              const selected = same(chosen, background);
               return (
                 <Tile key={wallpaper.id} label={t(wallpaper.nameKey)} selected={selected} width={width} onPress={() => choose(background)} testID={`background-preset-${wallpaper.id}`}>
                   <Wallpaper id={wallpaper.id} />
