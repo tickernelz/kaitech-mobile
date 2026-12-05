@@ -144,6 +144,7 @@ describe('KaiBot card', () => {
     expect(StyleSheet.flatten(screen.getByTestId('kaibot-title-9').props.style)).toMatchObject({ fontSize: 15, lineHeight: 21 });
     expect(StyleSheet.flatten(screen.getByTestId('kaibot-confirm-9').props.style)).toMatchObject({ minHeight: 42 });
     expect(StyleSheet.flatten(screen.getByTestId('kaibot-cancel-9').props.style)).toMatchObject({ minHeight: 42 });
+    expect(screen.getByTestId('kaibot-confirm-9').props.hitSlop).toEqual({ top: 2, bottom: 2 });
     expect(StyleSheet.flatten(screen.getByTestId('kaibot-note-9').props.style)).toMatchObject({ alignItems: 'flex-start', gap: 10, paddingVertical: 10, paddingHorizontal: 12 });
     expect(StyleSheet.flatten(screen.getByTestId('kaibot-card-9').parent?.props.style)).toMatchObject({ gap: 10 });
   });

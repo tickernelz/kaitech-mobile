@@ -85,6 +85,7 @@ describe('Coworker thread as the Coworker frame draws it', () => {
     expect(screen.getAllByTestId('coworker-speaker')).toHaveLength(1);
     expect(StyleSheet.flatten(screen.getByTestId('k-mark', { includeHiddenElements: true }).props.style)).toMatchObject({ width: 22, height: 22, borderRadius: 4 });
     expect(StyleSheet.flatten(screen.getByTestId('coworker-steps').props.style)).toMatchObject({ borderRadius: 999, borderColor: colors.line, paddingVertical: 3, paddingHorizontal: 8, gap: 6 });
+    expect(screen.getByTestId('coworker-steps').props.hitSlop).toEqual({ top: 11, bottom: 11 });
     expect(screen.getByText('Membaca 8 Evidence · 1 step')).toBeTruthy();
     expect(StyleSheet.flatten(screen.getByTestId('coworker-reply').props.style)).toMatchObject({ alignSelf: 'stretch', borderRadius: 10, padding: 12, backgroundColor: colors.surface, borderColor: colors.line });
     expect(StyleSheet.flatten(screen.getByTestId('coworker-request').props.style)).toMatchObject({ alignSelf: 'flex-end', maxWidth: 280, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: colors.select });
@@ -97,6 +98,9 @@ describe('Decision card as the waiting row', () => {
     await render(<DecisionCard card={card} />);
     expect(StyleSheet.flatten(screen.getByTestId('card-3').props.style)).toMatchObject({ backgroundColor: colors.warnBand, borderRadius: 10, padding: 12, gap: 10 });
     expect(screen.getByText('Confirm what the Coworker understood. Approval PO: Fit atau perlu Config?')).toBeTruthy();
-    for (const id of ['card-3-agree', 'card-3-contradict']) expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({ minHeight: 38 });
+    for (const id of ['card-3-agree', 'card-3-contradict']) {
+      expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({ minHeight: 38 });
+      expect(screen.getByTestId(id).props.hitSlop).toEqual({ top: 4, bottom: 4 });
+    }
   });
 });

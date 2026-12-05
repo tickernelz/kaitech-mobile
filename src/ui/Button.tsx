@@ -49,6 +49,7 @@ export function Button({
           onPressOut?.(event);
         }}
         style={[styles.base, { minHeight: height - 2 }]}
+        hitSlop={height < 48 ? { top: (48 - height) / 2, bottom: (48 - height) / 2 } : undefined}
         {...props}>
         {busy ? (
           <ActivityIndicator color={ink} />
