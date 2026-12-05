@@ -82,6 +82,9 @@ describe('MoM meeting as the design draws it (MoM · Draf)', () => {
     expect(card(32).borderTopWidth).toBeUndefined();
     expect(card(33)).toMatchObject({ borderBottomWidth: 1, borderBottomLeftRadius: 10, paddingBottom: 6 });
     expect(StyleSheet.flatten(screen.getByTestId('utterance-31').props.style)).toMatchObject({ padding: 10, borderRadius: 6, gap: 12 });
-    expect(StyleSheet.flatten(screen.getByTestId('utterance-avatar-33').props.style).backgroundColor).toBe(avatarTint(speakerSeed('Sari'), colors).fill);
+    const fill = (id: number) => StyleSheet.flatten(screen.getByTestId(`utterance-avatar-${id}`).props.style).backgroundColor;
+    expect([fill(31), fill(33)]).toEqual([avatarTint(speakerSeed('Budi'), colors).fill, avatarTint(speakerSeed('Sari'), colors).fill]);
+    expect(fill(31)).not.toBe(colors.select);
+    expect(fill(31)).not.toBe(fill(33));
   });
 });
