@@ -8,7 +8,7 @@ import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth, useWindowClass } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { SearchButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
@@ -308,18 +308,19 @@ function Line({
   const { colors } = useTheme();
   const band = { warn: colors.warnBand, danger: colors.dangerBand, select: colors.select, neutral: colors.surface2 }[tone];
   const ink = { warn: colors.warnInk, danger: colors.dangerInk, select: colors.selectInk, neutral: colors.inkSoft }[tone];
+  const lines = useOneLineUntilScaled();
   const body = (
     <>
       <View style={[styles.tile, { backgroundColor: band }]}>
         <Icon name={icon} size={22} color={ink} />
       </View>
       <View style={styles.text}>
-        <Text variant="row" numberOfLines={1}>
+        <Text variant="row" numberOfLines={lines}>
           {title}
         </Text>
         {chip}
         {detail ? (
-          <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
+          <Text variant="footnote" tone="inkSoft" numberOfLines={lines}>
             {detail}
           </Text>
         ) : null}

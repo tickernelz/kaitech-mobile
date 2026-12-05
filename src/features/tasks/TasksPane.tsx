@@ -8,7 +8,7 @@ import type { Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth, useWindowClass } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView, useErrorText } from '../../ui/Blocks';
@@ -221,6 +221,7 @@ function TaskLine({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const titleLines = useOneLineUntilScaled();
   const title = activity.summary || activity.typeName;
   const late = activity.state === 'overdue';
   const detail = [showOwner ? activity.userName : '', activity.resName].filter(Boolean).join(' · ');
@@ -271,7 +272,7 @@ function TaskLine({
         onPress={onOpen}
         style={({ pressed }) => [styles.text, pressed && { opacity: 0.7 }]}
         testID={`activity-open-${activity.id}`}>
-        <Text variant="row" numberOfLines={1}>
+        <Text variant="row" numberOfLines={titleLines}>
           {title}
         </Text>
         <View style={styles.meta}>
