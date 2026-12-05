@@ -97,8 +97,7 @@ onFlowStart:
       SCREEN: g6-search-${APPEARANCE}
 - tapOn:
     id: header-back
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - extendedWaitUntil:
     visible:
       id: settings

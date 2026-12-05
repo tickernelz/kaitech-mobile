@@ -29,7 +29,6 @@ jest.mock('../src/auth/session', () => ({
   accountKnown: () => true,
   onAccountForgotten: () => () => undefined,
 }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 let mockRecording: { account: string } | null = null;
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecording }));
 jest.mock('../src/features/chat/chat', () => ({ useChat: (pick: (state: object) => unknown) => pick({ features: { on: ['agents'] }, accountId: 'u1_a', online: true }), chatClient: () => null }));

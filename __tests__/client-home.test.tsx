@@ -33,7 +33,6 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
   return { __esModule: true, default: Control };
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true, tokenFor: async () => 't' }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), prompt: () => mockPrompt() }));
 jest.mock('../src/features/chat/media/viewer', () => ({ openPdf: jest.fn() }));
 jest.mock('../src/features/client/api', () => ({

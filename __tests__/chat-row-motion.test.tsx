@@ -81,7 +81,6 @@ jest.mock('../src/features/chat/chat', () => ({
 }));
 jest.mock('../src/features/chat/starred', () => ({ refreshStarred: async () => undefined }));
 jest.mock('../src/features/chat/push', () => ({ pushSupported: true }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/features/chat/ui/thread/ListSheets', () => ({ StarredSheet: () => null }));
 jest.mock('../src/ui/Refresh', () => ({ Refresh: () => null }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: () => null }));

@@ -9,7 +9,7 @@ import { Pressable } from '../../../ui/Pressable';
 import { useCapsulePadding } from '../../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
-import { HeaderActions } from '../../../screens/HeaderActions';
+import { SearchButton, SettingsButton } from '../../../ui/SearchButton';
 import { Banner } from '../../../ui/Banner';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { TopAppBar } from '../../../ui/AppBar';
@@ -247,6 +247,7 @@ export function ConversationList({
   const starred = useChat((state) => state.starred);
   const accountId = useChat((state) => state.accountId);
   const team = useCan('team');
+  const clientHome = useCan('client.home');
   const programmes = useResource(team && !archive ? 'discovery.programmes' : null, readProgrammes, 60_000, true).data;
   const lastProgramme = useLastProgramme(accountId ?? null);
   const coworkerProgramme = programmes?.find((row) => row.id === lastProgramme) ?? programmes?.[0] ?? null;
@@ -373,6 +374,7 @@ export function ConversationList({
     </View>
   );
 
+  const settingsElsewhere = team || clientHome;
   const failed = !archive && !!error && !conversations.length;
   const waitingForList = (archive && archived === null) || (!archive && !failed && !loaded && loading);
   const coveredByCoworker = filter === 'agent' && (coworkerShown || kaibotShown) && !waitingForList && !failed;
@@ -400,8 +402,9 @@ export function ConversationList({
         actions={
           archive ? null : (
             <>
+              <SearchButton />
               <IconButton icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />
-              <HeaderActions />
+              {settingsElsewhere ? null : <SettingsButton />}
             </>
           )
         }

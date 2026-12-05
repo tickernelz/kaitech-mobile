@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { space } from '../theme';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { space, useTheme } from '../theme';
 import { appBarHeight } from './AppBar';
 import { BackButton } from './BackButton';
 import { Text } from './Text';
@@ -23,15 +23,17 @@ export function PushHeader({
   actions?: ReactNode;
   testID?: string;
 }) {
+  const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   return (
-    <View style={styles.header} testID={testID}>
+    <View style={[styles.header, { backgroundColor: colors.spine }]} testID={testID}>
       {back ? <BackButton onPress={onBack} fallback={fallback} /> : null}
       <View style={[styles.titles, !back && styles.titleInset]}>
-        <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+        <Text variant="headline" accessibilityRole="header" numberOfLines={fontScale > 1 ? 2 : 1} style={{ color: colors.onSpine }}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
+          <Text variant="footnote" numberOfLines={1} style={{ color: colors.spineSoft }}>
             {subtitle}
           </Text>
         ) : null}
@@ -42,7 +44,7 @@ export function PushHeader({
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, paddingVertical: space.xs, minHeight: appBarHeight },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: 2, paddingRight: space.x6, minHeight: appBarHeight },
   titles: { flex: 1 },
-  titleInset: { paddingLeft: space.md },
+  titleInset: { paddingLeft: space.lg - 2 },
 });

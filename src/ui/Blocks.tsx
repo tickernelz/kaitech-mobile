@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { ApiError } from '../api/odoo';
 import { AppError } from '../auth/errors';
-import { radius, space, stroke, useTheme, type Colors } from '../theme';
+import { radius, shadow, space, stroke, useTheme, type Colors } from '../theme';
 import { Appear } from './Appear';
 import { Pressable } from './Pressable';
 import { Button } from './Button';
@@ -60,7 +60,7 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
             hitSlop={{ top: space.xs, bottom: space.xs }}
-            style={[scrolling ? styles.segmentFitted : styles.segment, selected && { backgroundColor: colors.surface }]}
+            style={[scrolling ? styles.segmentFitted : styles.segment, selected && { backgroundColor: colors.surface, boxShadow: shadow.segment }]}
             testID={testID ? `${testID}-${option.value}` : undefined}>
             <Text variant="button" numberOfLines={1} maxFontSizeMultiplier={1.3} tone={selected ? 'ink' : 'inkSoft'}>
               {option.label}
@@ -168,7 +168,7 @@ export function StateView({
 }
 
 export const styles = StyleSheet.create({
-  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
+  chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.x5, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.x3 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   track: { flexDirection: 'row', flexGrow: 1, gap: 2, padding: space.xs, borderRadius: radius.field },
   segment: { flexGrow: 1, flexBasis: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },

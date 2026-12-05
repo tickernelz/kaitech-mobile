@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { useWindowClass } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
+import { SearchButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { Fab } from '../../ui/Fab';
@@ -71,7 +71,7 @@ export function TasksScreen() {
         actions={
           <>
             {short && mode === 'tasks' ? <IconButton icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
-            <HeaderActions />
+            <SearchButton />
           </>
         }
       />

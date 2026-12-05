@@ -12,7 +12,6 @@ import { Panes } from '../../layout/Panes';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { useWindowClass } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -239,7 +238,7 @@ export function DiscoveryHome() {
 
   const home = (
     <View style={styles.fill}>
-      <TopAppBar title={t('work.discovery')} navigation={<BackButton fallback="/work" />} actions={<HeaderActions />} />
+      <TopAppBar title={t('work.discovery')} navigation={<BackButton fallback="/work" />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={refresh} />}

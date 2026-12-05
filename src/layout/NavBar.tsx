@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { radius, space, stroke, useTheme } from '../theme';
 import { duration, easing } from '../theme/motion';
 import { Icon } from '../ui/icons';
 import { Pressable } from '../ui/Pressable';
 import { Text } from '../ui/Text';
-import { tabBarHeight } from './tabBar';
+import { tabBarRowHeight } from './tabBar';
 import { TabBadge } from './TabBadge';
 import { badgeText, tabIcons } from './tabs';
 import { useTabBar, type BarTab } from './useTabBar';
@@ -31,7 +31,7 @@ function Slot({ tab, reduceMotion }: { tab: BarTab; reduceMotion: boolean }) {
       <View collapsable={false} style={styles.icon}>
         <Animated.View collapsable={false} style={[styles.indicator, { backgroundColor: colors.select }, indicator]} testID={`tab-highlight-${tab.name}`} />
         <Icon name={tabIcons[tab.name]} color={tab.focused ? colors.selectInk : colors.inkSoft} variant={tab.focused ? 'fill' : 'line'} />
-        <TabBadge name={tab.name} text={badgeText(tab.count)} edge={colors.surface} reduceMotion={reduceMotion} style={styles.badge} />
+        <TabBadge name={tab.name} text={badgeText(tab.count)} reduceMotion={reduceMotion} style={styles.badge} />
       </View>
       <Text
         variant="label"
@@ -47,6 +47,7 @@ function Slot({ tab, reduceMotion }: { tab: BarTab; reduceMotion: boolean }) {
 
 export function NavBar() {
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const bar = useTabBar();
   const { hidden, cover } = bar;
   const lift = useAnimatedStyle(() => ({ opacity: 1 - hidden.get(), transform: [{ translateY: hidden.get() * cover }] }));
@@ -59,7 +60,7 @@ export function NavBar() {
         { paddingBottom: bar.bottomInset, paddingLeft: bar.sideInsets.left, paddingRight: bar.sideInsets.right, backgroundColor: colors.surface, borderColor: colors.line },
         lift,
       ]}>
-      <View accessibilityRole="tablist" style={styles.row} testID="navigation-bar">
+      <View accessibilityRole="tablist" style={[styles.row, { height: tabBarRowHeight(fontScale) }]} testID="navigation-bar">
         {bar.items.map((tab) => (
           <Slot key={tab.name} tab={tab} reduceMotion={bar.reduceMotion} />
         ))}
@@ -70,10 +71,10 @@ export function NavBar() {
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: stroke.thin },
-  row: { flexDirection: 'row', height: tabBarHeight },
-  slot: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  row: { flexDirection: 'row', paddingTop: space.x10, paddingHorizontal: space.sm },
+  slot: { flex: 1, alignItems: 'center', justifyContent: 'flex-start', gap: space.xs },
   icon: { width: 64, height: 32, alignItems: 'center', justifyContent: 'center' },
   indicator: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.pill },
-  badge: { top: -4, left: 38 },
+  badge: { top: 0, left: 38 },
   label: { maxWidth: '100%', paddingHorizontal: space.xs },
 });

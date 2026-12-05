@@ -70,7 +70,6 @@ jest.mock('../src/features/chat/chat', () => ({
 }));
 jest.mock('../src/features/chat/starred', () => ({ refreshStarred: async () => undefined }));
 jest.mock('../src/features/chat/push', () => ({ pushSupported: true }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/features/chat/ui/thread/ListSheets', () => ({ StarredSheet: () => null }));
 jest.mock('../src/ui/Refresh', () => ({ Refresh: () => null }));
 jest.mock('../src/ui/RowActions', () => {
@@ -187,6 +186,18 @@ describe('KaiBot in the Chat list', () => {
     await fireEvent.press(screen.getByTestId('chat-kaibot-open'));
     expect(mockOpened).not.toHaveBeenCalled();
     expect(screen.getByTestId('chat-kaibot-open')).toBeTruthy();
+  });
+});
+
+describe('Settings from the Chat list', () => {
+  it('gives an account with only the Chat tab its way to Settings, and leaves team accounts to the Kerja gear', async () => {
+    seed([conversation(1)]);
+    await show();
+    expect(screen.queryByTestId('open-settings')).toBeNull();
+    mockTeam = false;
+    await show();
+    await fireEvent.press(screen.getByTestId('open-settings'));
+    expect(mockPush).toHaveBeenCalledWith('/settings');
   });
 });
 
