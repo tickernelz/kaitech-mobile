@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { measureRendered } from './fixtures/measure';
-import { colorsFor } from '../src/theme/tokens';
+import { avatarTint, colorsFor } from '../src/theme/tokens';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
@@ -42,7 +42,7 @@ jest.mock('../src/features/mom/MeetingMenu', () => ({ MeetingMenu: () => null })
 jest.mock('../src/features/mom/MinutesExtras', () => ({ ItemExtra: () => null, ItemFilters: () => null, MinutesBar: () => null, MinutesLinks: () => null }));
 
 require('../src/i18n');
-const { MeetingView } = require('../src/features/mom/MeetingView') as typeof import('../src/features/mom/MeetingView');
+const { MeetingView, speakerSeed } = require('../src/features/mom/MeetingView') as typeof import('../src/features/mom/MeetingView');
 
 describe('MoM meeting as the design draws it (MoM · Draf)', () => {
   it('heads with a 22/28 title, a warnBand note with its icon, and numbered items with quote, speaker and a full-width rule', async () => {
@@ -53,6 +53,10 @@ describe('MoM meeting as the design draws it (MoM · Draf)', () => {
     const banner = StyleSheet.flatten(screen.getByTestId('meeting-banner').props.style);
     expect(banner).toMatchObject({ backgroundColor: colors.warnBand, borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, gap: 10 });
     expect(StyleSheet.flatten(screen.getByTestId('item-number-1').props.style)).toMatchObject({ backgroundColor: colors.neutralBand, height: 24, borderRadius: 6 });
+    expect(within(screen.getByTestId('meeting-banner')).getByTestId('icon-warning', { includeHiddenElements: true })).toBeTruthy();
+    const fill = (id: number) => StyleSheet.flatten(screen.getByTestId(`item-avatar-${id}`).props.style).backgroundColor;
+    expect([fill(1), fill(2)]).toEqual([avatarTint(speakerSeed('Budi'), colors).fill, avatarTint(speakerSeed('Sari'), colors).fill]);
+    expect(fill(1)).not.toBe(fill(2));
     expect(screen.getByTestId('item-quote-1')).toBeTruthy();
     expect(screen.queryByTestId('item-quote-2')).toBeNull();
     const rules = screen.getAllByTestId('item-rule');

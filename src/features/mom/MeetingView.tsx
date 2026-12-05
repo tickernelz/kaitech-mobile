@@ -39,7 +39,7 @@ function Banner({ text }: { text: string }) {
   );
 }
 
-function seedOf(name: string): number {
+export function speakerSeed(name: string): number {
   let seed = 0;
   for (const char of name) seed = (seed * 31 + char.charCodeAt(0)) % 997;
   return seed;
@@ -129,7 +129,7 @@ function Items({ items: all, team, onPlay }: { items: Item[]; team: boolean; onP
           const seconds = secondsOf(item.at ?? '');
           const playable = onPlay && seconds !== null;
           const initial = item.speaker?.trim().charAt(0).toUpperCase();
-          const tint = initial ? avatarTint(seedOf(item.speaker ?? ''), colors) : null;
+          const tint = initial ? avatarTint(speakerSeed(item.speaker ?? ''), colors) : null;
           return (
             <View key={item.id}>
               {index ? <View style={[styles.rule, { backgroundColor: colors.line }]} testID="item-rule" /> : null}
@@ -162,7 +162,7 @@ function Items({ items: all, team, onPlay }: { items: Item[]; team: boolean; onP
                 ) : null}
                 <View style={styles.rowWrap}>
                   {initial && tint ? (
-                    <View style={[styles.avatar, { backgroundColor: tint.fill }]}>
+                    <View style={[styles.avatar, { backgroundColor: tint.fill }]} testID={`item-avatar-${item.id}`}>
                       <Text variant="label" style={{ color: tint.ink }}>
                         {initial}
                       </Text>
