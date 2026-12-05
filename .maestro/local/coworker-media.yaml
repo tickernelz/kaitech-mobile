@@ -5,7 +5,7 @@ name: Coworker media - voice note, video and a document to the Coworker, then op
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow:

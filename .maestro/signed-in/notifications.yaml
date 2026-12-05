@@ -8,12 +8,12 @@ onFlowStart:
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: (welcome-sign-in|tab-button-chat)
+      id: (password-sign-in-submit|tab-button-chat)
     timeout: 30000
 - runFlow:
     when:
       visible:
-        id: welcome-sign-in
+        id: password-sign-in-submit
     commands:
       - runFlow: ../shared/sign-in.yaml
 - runFlow: ../shared/open-settings.yaml

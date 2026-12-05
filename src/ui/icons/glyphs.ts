@@ -214,6 +214,7 @@ export const glyphs = {
   eyeOff: { parts: [...eyeParts, fullSlash] },
   shield: { parts: [body('M12 2.5 19.5 5.5V11c0 4.8-3.1 8.6-7.5 10.5C7.6 19.6 4.5 15.8 4.5 11V5.5Z'), cut('M8.75 11.75 11 14l4.25-4.5')] },
   key: { parts: [body(circle(7.5, 16.5, 4.5)), line('M10.7 13.3 20 4M17 7l2.5 2.5M14.5 9.5l2 2'), cutDot(circle(7.5, 16.5, 1.25))] },
+  flash: { parts: [body('M13.5 2.5 5.5 13.5H11l-1 8 8-11h-5.5Z')] },
   qrScan: { parts: [viewfinder, dot(`${square(7, 7, 4)}${square(13, 7, 4)}${square(7, 13, 4)}${square(13, 13, 2)}${square(15, 15, 2)}`)] },
   faceScan: { parts: [viewfinder, dot(`${square(8, 8.5, 2)}${square(14, 8.5, 2)}`), line('M8.5 14.5a5 5 0 0 0 7 0')] },
   fingerprint: { parts: [line('M4 15v-3a8 8 0 0 1 16 0v1'), line('M8 20v-8a4 4 0 0 1 8 0v3.5c0 1.5.4 3 1 4.5'), line('M12 11v4c0 2.3.8 4.4 2 6')] },
