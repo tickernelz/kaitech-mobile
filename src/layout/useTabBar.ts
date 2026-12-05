@@ -10,11 +10,11 @@ import { duration, easing } from '../theme/motion';
 import { useReduceMotion } from '../theme/reduceMotion';
 import { tabBarCover } from './tabBar';
 import { useAccess } from '../auth/useAccess';
-import { tabSpoken, tabsFor, type TabName } from './tabs';
+import { tabSpoken, tabsFor, type TabCount, type TabName } from './tabs';
 import { useTab } from './useTab';
 import { useTabCounts } from './useTabCounts';
 
-export type BarTab = { name: TabName; focused: boolean; label: string; spoken: string; count: number; press: () => void };
+export type BarTab = { name: TabName; focused: boolean; label: string; spoken: string; count: TabCount; press: () => void };
 
 export type TabBarState = {
   items: BarTab[];

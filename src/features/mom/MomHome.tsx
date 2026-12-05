@@ -14,7 +14,6 @@ import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { Panes } from '../../layout/Panes';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -129,7 +128,6 @@ export function MomHome() {
           <>
             {picker}
             {menu}
-            <HeaderActions />
           </>
         }
       />

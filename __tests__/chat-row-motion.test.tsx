@@ -59,7 +59,6 @@ async function blur() {
   });
 }
 jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: 'compact', short: false, width: 411 }), useLargeText: () => false }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/features/chat/chat', () => ({
   useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
     const { useSyncExternalStore } = require('react');
@@ -82,9 +81,7 @@ jest.mock('../src/features/chat/chat', () => ({
 }));
 jest.mock('../src/features/chat/starred', () => ({ refreshStarred: async () => undefined }));
 jest.mock('../src/features/chat/push', () => ({ pushSupported: true }));
-jest.mock('../src/screens/HeaderActions', () => ({ HeaderActions: () => null }));
 jest.mock('../src/features/chat/ui/thread/ListSheets', () => ({ StarredSheet: () => null }));
-jest.mock('../src/features/chat/ui/coworker/Tickets', () => ({ TicketsSheet: () => null }));
 jest.mock('../src/ui/Refresh', () => ({ Refresh: () => null }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: () => null }));
 jest.mock('../src/features/chat/ui/VoiceNote', () => ({ VoiceMiniBar: () => null }));

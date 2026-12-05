@@ -1,5 +1,6 @@
 import type { Account } from '../src/auth/oauth';
 import { directoryFrom, joinChannel, preview, searchDirectory } from '../src/features/search/people';
+import { tasksMatching } from '../src/features/search/tasks';
 
 const mockCalls: { kind: string; target: string; args: unknown }[] = [];
 const mockAnswers: unknown[] = [];
@@ -69,5 +70,17 @@ describe('people and channel search', () => {
     expect(preview(items, false)).toEqual({ shown: [1, 2, 3, 4, 5], more: 2 });
     expect(preview(items, true)).toEqual({ shown: items, more: 0 });
     expect(preview([1, 2], false)).toEqual({ shown: [1, 2], more: 0 });
+  });
+});
+
+describe('task search', () => {
+  const task = (id: number, summary: string, resName = '') =>
+    ({ id, summary, note: '', typeId: 1, typeName: 'To-Do', category: 'default', deadline: '', state: 'planned', resModel: 'crm.lead', resId: 1, resName, modelName: 'Lead', userId: 9, userName: 'Budi', canWrite: true }) as const;
+
+  it('finds my tasks by every word, ignoring case and accents, and nothing for an empty query', () => {
+    const tasks = [task(1, 'Konfirmasi stok selisih', 'Gudang A'), task(2, 'Kirim notulen'), task(3, 'Révision PO')];
+    expect(tasksMatching(tasks, 'stok gudang').map((row) => row.id)).toEqual([1]);
+    expect(tasksMatching(tasks, 'revision').map((row) => row.id)).toEqual([3]);
+    expect(tasksMatching(tasks, '   ')).toEqual([]);
   });
 });

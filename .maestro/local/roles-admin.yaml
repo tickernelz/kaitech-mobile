@@ -6,8 +6,7 @@ name: Admin account - Users list, a role change in every direction, invite, deac
     visible:
       id: tab-chat
     timeout: 30000
-- tapOn:
-    id: open-settings
+- runFlow: ../shared/open-settings.yaml
 - tapOn:
     id: settings-users
 - extendedWaitUntil:

@@ -6,7 +6,6 @@ import { useReduceMotion } from '../theme/reduceMotion';
 import { Icon, type IconName } from './icons';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
-import { touchTarget } from './touch';
 
 export type ButtonKind = 'primary' | 'secondary' | 'outline' | 'plain' | 'danger';
 
@@ -67,6 +66,6 @@ export function Button({
 
 const styles = StyleSheet.create({
   shape: { borderRadius: radius.field, borderWidth: 1, overflow: 'hidden' },
-  base: { minHeight: touchTarget - 2, flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' },
+  base: { minHeight: 46, flexDirection: 'row', gap: space.sm, paddingHorizontal: space.x18 - 1, alignItems: 'center', justifyContent: 'center' },
   label: { textAlign: 'center' },
 });

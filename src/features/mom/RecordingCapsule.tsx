@@ -1,7 +1,7 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
@@ -11,12 +11,10 @@ import { tabBarCover } from '../../layout/tabBar';
 import { routes } from '../../layout/tabs';
 import { useWindowClass } from '../../layout/windowClass';
 import { useSelectedChannel } from '../chat/selection';
-import { radius, space, useTheme } from '../../theme';
-import { GlassCapsule } from '../../ui/GlassCapsule';
+import { radius, shadow, space, stroke, useTheme } from '../../theme';
 import { fabClearance, fabSize } from '../../ui/fabSpace';
-import { glassMaterial } from '../../ui/glassMaterial';
 import { useBottomInset } from '../../ui/insets';
-import { callPillThickness, glassEdge, pill } from '../../ui/pill';
+import { callPillThickness, pill } from '../../ui/pill';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { useUndo, useUndoBarHeight } from '../../ui/undo';
@@ -26,7 +24,7 @@ const tabHrefs: ReadonlySet<string> = new Set(Object.values(routes).map((route) 
 
 export function RecordingCapsule() {
   const { t } = useTranslation();
-  const { colors, material, scheme } = useTheme();
+  const { colors } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -68,12 +66,7 @@ export function RecordingCapsule() {
       onLayout={(event) => setCapsuleRoom({ height: event.nativeEvent.layout.height })}
       style={[styles.wrap, { bottom, paddingLeft, paddingRight: insets.right + fabClearance }]}
       testID="recording-capsule-wrap">
-      <GlassCapsule
-        liquid
-        thickness="thick"
-        solid={[styles.edge, { backgroundColor: Platform.OS === 'android' ? material.surfaceContainer : colors.surface, borderColor: glassMaterial(scheme, 'thick').edge }]}
-        style={styles.capsule}
-        testID="recording-capsule-glass">
+      <View style={[styles.capsule, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="recording-capsule-surface">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('mom.capsuleLabel', { title: recording.title, status })}
@@ -90,15 +83,14 @@ export function RecordingCapsule() {
             </Text>
           </View>
         </Pressable>
-      </GlassCapsule>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'flex-start' },
-  capsule: { maxWidth: '100%', borderRadius: radius.pill },
-  edge: { borderWidth: glassEdge },
+  capsule: { maxWidth: '100%', borderRadius: radius.pill, borderWidth: stroke.thin, boxShadow: shadow.fab },
   press: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.pill },
   dot: { width: 12, height: 12, borderRadius: 6 },
   lineText: { flexShrink: 1, gap: 2 },

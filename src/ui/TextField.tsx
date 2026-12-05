@@ -7,7 +7,7 @@ export type TextFieldRef = ComponentRef<typeof TextInput>;
 
 export const fieldHeight = 60;
 
-const labelInset = space.md + 2;
+const labelInset = space.x14 - 1;
 
 export function TextField({
   label,
@@ -43,7 +43,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[typography.body, styles.input, { color: colors.ink }, style]}
+          style={[typography.bodyStrong, styles.input, { color: colors.ink }, style]}
           {...props}
         />
       </View>
@@ -68,6 +68,6 @@ export function TextField({
 const styles = StyleSheet.create({
   wrap: { gap: space.xs },
   field: { minHeight: fieldHeight, borderRadius: radius.field, borderWidth: 1 },
-  input: { minHeight: fieldHeight - 2, paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.sm },
-  label: { position: 'absolute', top: space.sm, left: labelInset, right: space.lg },
+  input: { minHeight: fieldHeight - 2, paddingLeft: labelInset, paddingRight: space.md - 1, paddingTop: space.xl + space.x3, paddingBottom: space.sm + 1 },
+  label: { position: 'absolute', top: space.sm + 1, left: labelInset, right: space.md - 1 },
 });

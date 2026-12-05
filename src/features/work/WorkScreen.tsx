@@ -6,7 +6,7 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
+import { SearchButton, SettingsButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { Icon, type IconName } from '../../ui/icons';
@@ -85,7 +85,15 @@ export function WorkScreen() {
   ];
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">
-      <TopAppBar title={t('tabs.work')} actions={<HeaderActions />} />
+      <TopAppBar
+        title={t('tabs.work')}
+        actions={
+          <>
+            <SearchButton />
+            <SettingsButton />
+          </>
+        }
+      />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
         <Group title={t('work.meetings')} modules={meetings} />
         <Group title={t('work.filesAndData')} modules={data} />

@@ -18,10 +18,10 @@ export function dueOf(iso: string, today: Date): Due | null {
 export function useDueLabel() {
   const { t, i18n } = useTranslation();
   return useCallback(
-    (iso: string) => {
+    (iso: string, dateWhenLate = false) => {
       const due = dueOf(iso, new Date());
       if (!due) return '';
-      if (due.key === 'on') {
+      if (due.key === 'on' || (dateWhenLate && due.key === 'overdue')) {
         const day = dayOf(iso) as Date;
         return new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: day.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(day);
       }

@@ -8,13 +8,13 @@ import { KeyboardController, useKeyboardState, useReanimatedKeyboardAnimation } 
 import { useWindowClass } from '../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { duration, easing, spring, useMotion } from '../../../theme/motion';
-import { GlassCapsule } from '../../../ui/GlassCapsule';
 import { haptic } from '../../../ui/haptic';
 import { Text } from '../../../ui/Text';
 import { fileBubbles } from '../captions';
 import { chatClient, notifyTyping, send, useChat, type Outgoing } from '../chat';
 import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, type Canned } from '../composerExtras';
 import { hasFeature } from '../features';
+import { slashCommands, slashKeys, slashMatches, slashQuery, type SlashCommand } from '../slash';
 import { composerStyles, RoundButton } from './composer/Shell';
 import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
 import { sendModeOf } from './composer/gesture';
@@ -69,11 +69,19 @@ export function mentionQuery(text: string, cursor: number): { start: number; que
 }
 
 
-export const Composer = forwardRef<
-  ComposerHandle,
-  { accountId: string; channelId: number; messages: Message[]; onSent: () => void; onNotice?: (text: string) => void; onOverlap?: (height: number) => void }
->(function Composer(
-  { accountId, channelId, messages, onSent, onNotice, onOverlap },
+type ComposerProps = {
+  accountId: string;
+  channelId: number;
+  messages: Message[];
+  onSent: () => void;
+  onNotice?: (text: string) => void;
+  onOverlap?: (height: number) => void;
+  taskMessage?: Message | null;
+  onTask?: (message: Message) => void;
+};
+
+export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
+  { accountId, channelId, messages, onSent, onNotice, onOverlap, taskMessage = null, onTask },
   ref,
 ) {
   const { t } = useTranslation('chat');
@@ -214,6 +222,25 @@ export const Composer = forwardRef<
     setCursor(from + piece.length);
   };
 
+  const commands = slashCommands(slashKeys({ features, team, editing: !!editing, urgent, canTask: !!taskMessage && !!onTask }), (key) => t(`slash.${key}`));
+  const slashText = commands.length ? slashQuery(text) : null;
+  const slashShown = slashText === null ? [] : slashMatches(commands, slashText);
+
+  const pickSlash = (item: SlashCommand) => {
+    setText('');
+    setCursor(0);
+    haptic.tick();
+    if (item.key === 'task' && taskMessage) onTask?.(taskMessage);
+    else if (item.key === 'poll') setExtra('poll');
+    else if (item.key === 'location') setExtra('location');
+    else if (item.key === 'urgent') setUrgent(true);
+    else if (item.key === 'quick') {
+      setText('::');
+      setCursor(2);
+      input.current?.focus();
+    }
+  };
+
   const pickCanned = (item: Canned) => {
     if (!cannedAt) return;
     insertAtCursor(item.substitution, cannedAt.start);
@@ -289,7 +316,14 @@ export const Composer = forwardRef<
     setFiles(rest);
   };
 
-  const inputLabel = files.length < 2 ? t('composer.placeholder') : !urgent && fileBubbles(files).length > 1 ? t('composer.messageAfterFiles') : t('composer.captionAll');
+  const inputLabel =
+    files.length >= 2
+      ? !urgent && fileBubbles(files).length > 1
+        ? t('composer.messageAfterFiles')
+        : t('composer.captionAll')
+      : commands.length && !files.length
+        ? t('composer.placeholderCommands')
+        : t('composer.placeholder');
 
   const setCaption = (uri: string, caption: string) => setFiles((current) => current.map((file) => (file.uri === uri ? { ...file, caption } : file)));
 
@@ -443,7 +477,7 @@ export const Composer = forwardRef<
 
   return (
     <>
-    <Animated.View pointerEvents="box-none" style={[composerStyles.container, liftStyle]} testID="composer">
+    <Animated.View pointerEvents="box-none" style={[composerStyles.container, { backgroundColor: colors.surface, borderTopColor: colors.line }, liftStyle]} testID="composer">
       {queryText !== null && suggestions.length ? (
         <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="mention-suggestions">
           {suggestions.map((person) => (
@@ -457,6 +491,31 @@ export const Composer = forwardRef<
               <Text variant="callout" numberOfLines={1} style={styles.flex}>
                 {person.name}
               </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      {slashShown.length ? (
+        <View style={[styles.suggestions, { backgroundColor: colors.surface, borderColor: colors.line }]} importantForAccessibility={hideWhen(sheet)} testID="slash-suggestions">
+          {slashShown.map((item, index) => (
+            <Pressable
+              key={item.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.command}, ${item.label}`}
+              onPress={() => pickSlash(item)}
+              style={({ pressed }) => [styles.command, index > 0 && { borderTopWidth: stroke.thin, borderTopColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}
+              testID={`slash-${item.key}`}>
+              <View style={[styles.commandTile, { backgroundColor: colors.select }]}>
+                <Icon name={item.icon} size={20} color={colors.selectInk} />
+              </View>
+              <View style={styles.flex}>
+                <Text variant="headline" numberOfLines={1}>
+                  {item.command}
+                </Text>
+                <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
+                  {item.label}
+                </Text>
+              </View>
             </Pressable>
           ))}
         </View>
@@ -530,13 +589,13 @@ export const Composer = forwardRef<
         <View style={composerStyles.row} testID="composer-row">
           {voicePhase ? (
             <Animated.View key="voice" style={composerStyles.group} entering={voiceIn} exiting={groupOut}>
-              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={composerStyles.capsule} testID="composer-voice-capsule">
+              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-voice-capsule">
                 <VoiceRow voice={voice} channelId={channelId} />
-              </GlassCapsule>
+              </View>
             </Animated.View>
           ) : (
             <Animated.View key="compose" style={composerStyles.group} entering={composeIn} exiting={groupOut}>
-              <GlassCapsule liquid thickness="thick" solid={solidCapsule} style={composerStyles.capsule} testID="composer-capsule">
+              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-capsule">
                 {editing ? null : <RoundButton ref={attachButton} icon="attach" label={t('composer.attach')} inCapsule onPress={() => setSheet(true)} testID="composer-attach" />}
                 <View style={[composerStyles.field, editing && composerStyles.fieldAlone]} testID="composer-field">
                   <TextInput
@@ -577,7 +636,7 @@ export const Composer = forwardRef<
                   />
                 </View>
                 {editing ? null : <CameraSlot shown={mode === 'mic'} onPress={() => void pickFrom('camera')} onLongPress={() => void pickFrom('photos')} />}
-              </GlassCapsule>
+              </View>
             </Animated.View>
           )}
           {discarding ? <DiscardAnimation onDone={endDiscard} /> : null}
@@ -651,6 +710,8 @@ const styles = StyleSheet.create({
   panelClip: { overflow: 'hidden', marginHorizontal: -space.sm, marginTop: -space.sm },
   suggestions: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md },
+  command: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm },
+  commandTile: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   replyBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.sm, paddingLeft: space.md },
   staged: { gap: space.sm },
 });

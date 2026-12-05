@@ -36,6 +36,7 @@ import { MessageActions, type MessageAction } from './MessageActions';
 import { FoldScrollContext, type FoldScroll } from './foldProbe';
 import { holdEnd, setFoldOpen, type EndScroller } from '../fold';
 import { messageOptions } from '../messageOptions';
+import { taskTarget } from '../slash';
 import { hasFeature } from '../features';
 import { markUnreadFrom, messageLink, removeMessage, setPinned, toggleStar, toggleTranslation, type Result } from '../messageActions';
 import { failureText } from './actions/failure';
@@ -52,6 +53,7 @@ import { ThreadHeader } from './thread/ThreadHeader';
 import { useAutoTranslate } from './useAutoTranslate';
 import { useReaction } from './useReaction';
 import { MessageCards, MessageGroup, useAgentCards, useRecordCards } from './coworker/Cards';
+import { KaiBotCard, useBotActions } from './KaiBotCard';
 import { WorkBar, WorkSheet } from './coworker/Work';
 import { linksOfMessage, type RecordCard } from '../coworker';
 import { MessageBubble, PendingBubble, type Quote } from './MessageBubble';
@@ -181,6 +183,9 @@ export function ThreadView({
   const seeTranslations = useAutoTranslate(features.translateAuto && !!features.translateLanguage);
   const agentStore = useAgentCards(channelId);
   const recordStore = useRecordCards();
+  const kaibotPartner = hasFeature(features, 'kaibot') ? features.kaibotPartnerId : null;
+  const kaibotChat = kaibotPartner !== null && (conversation?.bot === 'kaibot' || (conversation?.type === 'chat' && conversation.partnerId === kaibotPartner));
+  const botStore = useBotActions(kaibotChat);
   const agentsOn = hasFeature(features, 'agents');
   const cardsOn = hasFeature(features, 'cards');
   const lookOn = hasFeature(features, 'look');
@@ -191,7 +196,8 @@ export function ThreadView({
     seeTranslations(messages);
     if (agentsOn) agentStore.want(messages.filter((message) => message.authorId !== null && agentIds.has(message.authorId)).map((message) => message.id));
     if (cardsOn) recordStore.want(messages.flatMap((message) => linksOfMessage(message, origin)));
-  }, [seeTranslations, agentsOn, agentStore, agentIds, cardsOn, recordStore, origin]);
+    if (botStore) botStore.want(messages.filter((message) => message.authorId === kaibotPartner).map((message) => message.id));
+  }, [seeTranslations, agentsOn, agentStore, agentIds, cardsOn, recordStore, origin, botStore, kaibotPartner]);
   const applyShown = useCallback(
     (messages: Message[]) => {
       watchVisible(messages);
@@ -273,6 +279,9 @@ export function ThreadView({
   const type = conversation?.type ?? (thread.info?.type as 'chat' | 'group' | 'channel' | undefined) ?? 'channel';
   const name = (type === 'chat' && coworkerAlias && conversation?.partnerId === features.coworkerPartnerId ? coworkerAlias : null) || conversation?.name || thread.info?.name || '';
   const twoPeople = type === 'chat';
+  const newest = taskTarget(thread.messages);
+  const taskMessage =
+    newest && messageOptions(newest, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: newest.date, client: !team }).task ? newest : null;
   const status = usePartnerStatus(accountId, twoPeople ? conversation?.partnerId : null);
 
   const scrollTo = useCallback(
@@ -508,9 +517,11 @@ export function ThreadView({
       if (item.kind === 'day') {
         return (
           <View style={styles.day} accessibilityRole="header">
-            <Text variant="label" tone="inkSoft" style={[styles.dayPill, { backgroundColor: colors.surface2 }]}>
+            <View style={[styles.dayRule, { backgroundColor: colors.line }]} />
+            <Text variant="footnote" tone="inkFaint" testID="thread-day">
               {dayLabel(item.date)}
             </Text>
+            <View style={[styles.dayRule, { backgroundColor: colors.line }]} />
           </View>
         );
       }
@@ -549,7 +560,6 @@ export function ThreadView({
             mine={mine}
             showAuthor={startsGroup && !twoPeople}
             face={twoPeople ? 'none' : endsGroup ? 'show' : 'space'}
-            tail={endsGroup}
             startsGroup={startsGroup}
             readState={ticks}
             quote={quoteOf(message)}
@@ -574,24 +584,27 @@ export function ThreadView({
               onOpen={openRecord}
             />
           ) : null}
+          {botStore && message.authorId === kaibotPartner ? <KaiBotCard store={botStore} messageId={message.id} onOpen={openRecord} /> : null}
         </View>
           )}
         </MessageGroup>
         </>
       );
     },
-    [accountId, agentIds, agentStore, agentsOn, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
+    [accountId, agentIds, agentStore, agentsOn, botStore, kaibotPartner, cardsOn, coworkerAlias, features.coworkerPartnerId, lookOn, colors, dayLabel, discard, highlight, jumpTo, line, online, openRecord, openSubOf, origin, partnerId, quoteOf, reactTo, recordStore, replyTo, retry, startActing, t, thread.members, thread.subChannels, twoPeople, type],
   );
 
   const typing = thread.typing;
   const subtitle = typing.length
     ? t('thread.typing', { name: typing.map((typist) => typist.name.split(' ')[0]).join(', '), count: typing.length })
-    : type === 'chat'
+    : kaibotChat
+      ? t('kaibot.subtitle')
+      : type === 'chat'
       ? (status ?? t('thread.kind.chat'))
       : thread.info?.memberCount
         ? t(`thread.members.${type === 'group' ? 'group' : 'channel'}`, { count: thread.info.memberCount })
         : t(`thread.kind.${type === 'group' ? 'group' : 'channel'}`);
-  const shownStatus = !typing.length && twoPeople && status ? status : null;
+  const shownStatus = !typing.length && twoPeople && !kaibotChat && status ? status : null;
 
   const parentId = thread.info?.parentId ?? null;
   const back = twoPane ? (parentId ? () => onOpenChannel(parentId) : undefined) : onBack;
@@ -607,7 +620,7 @@ export function ThreadView({
         seed: conversation?.partnerId ?? channelId,
         partnerId: type === 'chat' ? conversation?.partnerId : undefined,
         photo: type === 'chat' ? undefined : (conversation?.photo ?? null),
-        icon: type === 'channel' ? 'hash' : type === 'group' ? 'people' : undefined,
+        mark: kaibotChat || (type === 'chat' && features.coworkerPartnerId !== null && conversation?.partnerId === features.coworkerPartnerId),
       }}
       call={team && !bubble && (type === 'chat' || type === 'group' || type === 'channel')}
       onBack={back}
@@ -733,7 +746,18 @@ export function ThreadView({
         </Behind>
         {accountId ? (
           <View pointerEvents="box-none" style={[styles.composerWrap, { marginTop: -overlap }]}>
-            <Composer key={channelId} ref={composer} accountId={accountId} channelId={channelId} messages={thread.messages} onSent={onSent} onNotice={setNotice} onOverlap={setOverlap} />
+            <Composer
+              key={channelId}
+              ref={composer}
+              accountId={accountId}
+              channelId={channelId}
+              messages={thread.messages}
+              onSent={onSent}
+              onNotice={setNotice}
+              onOverlap={setOverlap}
+              taskMessage={taskMessage}
+              onTask={(message) => setSheet({ kind: 'task', message })}
+            />
           </View>
         ) : null}
       </KeyboardAvoidingView>
@@ -816,7 +840,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   content: { paddingVertical: space.md },
-  day: { alignItems: 'center', paddingVertical: space.sm },
+  day: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm, paddingHorizontal: space.lg },
+  dayRule: { flex: 1, height: stroke.thin },
   dayPill: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, overflow: 'hidden' },
   highlight: { borderRadius: radius.md },
   older: { padding: space.md },

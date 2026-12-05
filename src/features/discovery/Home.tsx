@@ -12,7 +12,6 @@ import { Panes } from '../../layout/Panes';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { useWindowClass } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -35,6 +34,9 @@ import { Behind } from '../../ui/cover';
 import { Card, Chip, StateView } from '../../ui/Blocks';
 import { useLatestConversation } from './useLatestConversation';
 import { Refresh } from '../../ui/Refresh';
+import { pill } from '../../ui/pill';
+import { ComposerCapsule, ComposerSurface, composerStyles } from '../chat/ui/composer/Shell';
+import { useSolidCapsule } from '../chat/ui/composer/Controls';
 
 export function useCurrentProgramme(): { list: ReturnType<typeof useResource<Programme[]>>; current: Programme | null } {
   const { active } = useSession();
@@ -144,25 +146,33 @@ function Line({
 function AskBar({ name, onPress }: { name: string; onPress: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const solid = useSolidCapsule();
+  const bottom = useBottomInset(space.sm);
+  const label = t('discovery.home.ask', { name });
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('discovery.home.ask', { name })}
-      onPress={onPress}
-      testID="discovery-ask"
-      style={({ pressed }) => [styles.ask, { backgroundColor: pressed ? colors.select : colors.surface2, borderColor: colors.line }]}>
-      <Icon name="sparkle" color={colors.selectInk} />
-      <Text tone="selectInk" style={styles.fill} numberOfLines={1}>
-        {t('discovery.home.askShort')}
-      </Text>
-    </Pressable>
+    <View pointerEvents="box-none" style={[styles.askDock, { paddingBottom: bottom }]}>
+      <ComposerSurface testID="discovery-ask-dock">
+        <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} testID="discovery-ask" style={({ pressed }) => [styles.askPress, pressed && styles.askPressed]}>
+          <ComposerCapsule solid={solid}>
+            <View style={[composerStyles.capsuleButton, styles.askIcon]}>
+              <Icon name="sparkle" color={colors.selectInk} />
+            </View>
+            <View style={[composerStyles.field, styles.askField]}>
+              <Text tone="inkSoft" numberOfLines={1} style={styles.askText}>
+                {label}
+              </Text>
+            </View>
+          </ComposerCapsule>
+        </Pressable>
+      </ComposerSurface>
+    </View>
   );
 }
 
 export function DiscoveryHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const listBottom = useCapsulePadding(space.xxl + useBottomInset(0));
+  const listBottom = useCapsulePadding(space.xxl + pill.composer.height + space.sm + useBottomInset(0));
   const router = useRouter();
   const { active } = useSession();
   const { windowClass } = useWindowClass();
@@ -228,7 +238,7 @@ export function DiscoveryHome() {
 
   const home = (
     <View style={styles.fill}>
-      <TopAppBar title={t('work.discovery')} navigation={<BackButton fallback="/work" />} actions={<HeaderActions />} />
+      <TopAppBar title={t('work.discovery')} navigation={<BackButton fallback="/work" />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={refresh} />}
@@ -260,7 +270,6 @@ export function DiscoveryHome() {
         ) : programmePanel.data ? (
           <Appear animate={arrive} style={styles.stack}>
             <Summary data={programmePanel.data} programme={programme} />
-            <AskBar name={current.name} onPress={() => openCoworker(true)} />
             {programmePanel.data.packets.length || programmePanel.data.needs_you.length ? (
               <Section title={t('discovery.home.waiting')}>
                 {programmePanel.data.packets.map((packet) => (
@@ -335,6 +344,7 @@ export function DiscoveryHome() {
           />
         )}
       </ScrollView>
+      {current && programmePanel.data && !expanded ? <AskBar name={current.name} onPress={() => openCoworker(true)} /> : null}
     </View>
   );
 
@@ -388,15 +398,12 @@ const styles = StyleSheet.create({
   metric: { flexDirection: 'row', alignItems: 'center', gap: space.xs, maxWidth: '100%' },
   track: { height: 6, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: 6 },
-  ask: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: 56,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: stroke.thin,
-  },
+  askDock: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  askPress: { flex: 1 },
+  askPressed: { opacity: 0.8 },
+  askIcon: { alignItems: 'center', justifyContent: 'center' },
+  askField: { alignItems: 'center' },
+  askText: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.md },
   lineText: { flex: 1, gap: 2 },
 });
