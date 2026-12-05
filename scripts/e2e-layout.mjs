@@ -374,9 +374,7 @@ function aboveKeyboard(state) {
 }
 
 function composerParts(tree) {
-  const parts = Object.fromEntries(['composer-row', 'composer-attach', 'composer-field', 'composer-panel-toggle', 'composer-camera', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
-  parts['composer-camera'] = shown(parts['composer-camera']) ? parts['composer-camera'] : undefined;
-  return parts;
+  return Object.fromEntries(['composer-row', 'composer-attach', 'composer-capsule', 'composer-send-slot'].map((id) => [id, find(tree, id)]));
 }
 
 function checkComposer(state, parts) {
@@ -386,21 +384,20 @@ function checkComposer(state, parts) {
     failures.push(`composer ${state}: ${row ? 'no composer-send-slot' : 'no composer-row'}`);
     return null;
   }
-  const order = ['composer-attach', 'composer-field', 'composer-camera', 'composer-send-slot'].map((id) => [id, parts[id]]).filter(([, node]) => node);
-  lines.push(`composer ${state}: row ${box(row)} ${dp(row.bottom - row.top)}dp, ${order.map(([id, node]) => `${id.replace('composer-', '')} ${box(node)}`).join(', ')}`);
-  for (let index = 1; index < order.length; index++) {
-    const [leftId, left] = order[index - 1];
-    const [rightId, right] = order[index];
-    if (left.right > right.left + 1) failures.push(`composer ${state}: ${leftId} ${box(left)} overlaps ${rightId} ${box(right)}`);
+  const attach = parts['composer-attach'];
+  const capsule = parts['composer-capsule'];
+  lines.push(`composer ${state}: row ${box(row)} ${dp(row.bottom - row.top)}dp, ${[attach && `attach ${box(attach)}`, capsule && `field ${box(capsule)}`, `slot ${box(slot)}`].filter(Boolean).join(', ')}`);
+  if (attach && capsule && attach.right > capsule.left + 1) failures.push(`composer ${state}: add ${box(attach)} overlaps the field ${box(capsule)}`);
+  for (const [id, node] of [['composer-attach', attach], ['composer-send-slot', slot]]) {
+    if (node && (dp(node.right - node.left) < 47.5 || dp(node.bottom - node.top) < 47.5)) failures.push(`composer ${state}: ${id} ${box(node)} is under 48dp`);
   }
-  for (const [id, node] of order.filter(([id]) => id !== 'composer-field')) {
-    if (dp(node.right - node.left) < 43.5 || dp(node.bottom - node.top) < 43.5) failures.push(`composer ${state}: ${id} ${box(node)} is under 44dp`);
+  if (capsule) {
+    const centre = (node) => (node.left + node.right) / 2;
+    if (Math.abs(dp(capsule.bottom - capsule.top) - 44) > 1 && state === 'empty') failures.push(`composer ${state}: the field ${box(capsule)} is not 44dp`);
+    if (centre(slot) < capsule.left || centre(slot) > capsule.right) failures.push(`composer ${state}: the mic/send slot ${box(slot)} is not at the end of the field ${box(capsule)}`);
   }
-  const toggle = parts['composer-panel-toggle'];
-  const field = parts['composer-field'];
-  if (toggle && field && (toggle.left < field.left || toggle.right > field.right + 1)) failures.push(`composer ${state}: the panel button ${box(toggle)} is outside the field ${box(field)}`);
   if (row.right > screenWidthAll + 1) failures.push(`composer ${state}: row ${box(row)} runs off the screen`);
-  return { row, slot, camera: parts['composer-camera'] };
+  return { row, slot };
 }
 
 const peer = process.env.E2E_PEER;
@@ -421,7 +418,6 @@ if (peer) {
     tapNode(conversation);
     const empty = waitFor('composer-row');
     const before = empty && checkComposer('empty', composerParts(empty));
-    if (before && !before.camera) failures.push('composer empty: no camera button');
     screenshot('composer-empty');
     const input = empty && find(empty, 'composer-input');
     if (input) {
@@ -433,8 +429,6 @@ if (peer) {
       for (let key = 0; key < 3; key++) adb('shell', 'input', 'keyevent', 'KEYCODE_DEL');
       sleep(1200);
       const cleared = checkComposer('cleared', composerParts(aboveKeyboard('cleared')));
-      if (typed?.camera) failures.push(`composer typing: the camera ${box(typed.camera)} still shows`);
-      if (cleared && !cleared.camera) failures.push('composer cleared: the camera did not come back');
       for (const [state, now] of [['typing', typed], ['cleared', cleared]]) {
         if (!before || !now) continue;
         if (Math.abs(now.row.bottom - now.row.top - (before.row.bottom - before.row.top)) > 1) failures.push(`composer ${state}: row height ${dp(now.row.bottom - now.row.top)}dp, empty was ${dp(before.row.bottom - before.row.top)}dp`);
@@ -442,13 +436,17 @@ if (peer) {
       }
       const keyboardTree = aboveKeyboard('panel');
       const withKeyboard = find(keyboardTree, 'composer-row');
-      const toggle = withKeyboard && find(keyboardTree, 'composer-panel-toggle');
+      const toggle = withKeyboard && find(keyboardTree, 'composer-attach');
       const ime = imeTop();
       const keyboardDp = ime ? dp(ime.bottom - ime.top) : null;
       const panelDrop = keyboardDp === null ? 0 : Math.round((keyboardDp - Math.min(panelDp.max, Math.max(panelDp.min, keyboardDp))) * 10) / 10;
       if (withKeyboard && keyboardDp === null) failures.push('composer panel: no visible ime frame in dumpsys window displays while typing');
       if (withKeyboard && toggle) {
         tapNode(toggle);
+        const sheet = waitFor('attach-panel');
+        const item = sheet && find(sheet, 'attach-panel');
+        if (!item) failures.push('composer panel: the add sheet has no Emoji, stickers and GIFs item');
+        else tapNode(item);
         sleep(1500);
         const panelTree = dump();
         const withPanel = find(panelTree, 'composer-row');
