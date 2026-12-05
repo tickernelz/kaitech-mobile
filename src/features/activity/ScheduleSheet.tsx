@@ -31,7 +31,7 @@ import { ChipRow, FilterChip } from '../../ui/Chips';
 export type ScheduleMode =
   | { kind: 'edit'; activity: Activity }
   | { kind: 'record'; resModel: string; resId: number; resName: string; previousTypeId: number | null }
-  | { kind: 'todo' };
+  | { kind: 'todo'; summary?: string; note?: string };
 
 function shifted(days: number): string {
   const day = new Date();
@@ -50,8 +50,8 @@ export function ScheduleSheet({ mode, onClose, onSaved }: { mode: ScheduleMode; 
   const ordered = useMemo(() => orderedTypes(types.data ?? [], mode.kind === 'record' ? mode.previousTypeId : null), [types.data, mode]);
   const initial = mode.kind === 'edit' ? mode.activity : null;
   const [typeId, setTypeId] = useState<number | null>(initial?.typeId ?? null);
-  const [summary, setSummary] = useState(initial?.summary ?? '');
-  const [note, setNote] = useState(initial?.note ?? '');
+  const [summary, setSummary] = useState(initial?.summary ?? (mode.kind === 'todo' ? (mode.summary ?? '') : ''));
+  const [note, setNote] = useState(initial?.note ?? (mode.kind === 'todo' ? (mode.note ?? '') : ''));
   const [chosenDeadline, setDeadline] = useState<string | null>(initial?.deadline || null);
   const [assignee, setAssignee] = useState<Person | null>(
     initial ? (initial.userId ? { id: initial.userId, name: initial.userName } : null) : active ? { id: active.userId, name: active.name } : null,

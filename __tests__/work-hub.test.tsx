@@ -20,8 +20,14 @@ jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecor
 let mockUploads: { state: string }[] = [];
 let mockProgrammes: { id: number }[] | undefined = undefined;
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads }));
+let mockMail: { mailboxes: { unread: number }[] } | undefined = undefined;
 let mockApprovals: unknown = undefined;
-jest.mock('../src/api/resource', () => ({ useResource: (path: string | null) => ({ data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : undefined, refresh: async () => undefined }) }));
+jest.mock('../src/api/resource', () => ({
+  useResource: (path: string | null) => ({
+    data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : undefined,
+    refresh: async () => undefined,
+  }),
+}));
 jest.mock('../src/features/discovery/store', () => ({ useLastProgramme: () => 5 }));
 jest.mock('../src/features/client/ClientHome', () => ({ ClientHome: () => {
   const { Text } = require('react-native');
@@ -46,6 +52,7 @@ beforeEach(() => {
   mockCaps = ['team'];
   mockUploads = [];
   mockProgrammes = undefined;
+  mockMail = undefined;
   mockApprovals = undefined;
 });
 
@@ -90,6 +97,17 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/[id]/documents', params: { id: '5' } });
   });
 
+  test('Email counts unread mail across the mailboxes this person reads, and opens Email', async () => {
+    const view = await render(framed(<WorkScreen />));
+    expect(screen.getByTestId('work-email')).not.toHaveTextContent('0', { exact: false });
+    mockMail = { mailboxes: [{ unread: 2 }, { unread: 1 }] };
+    await view.rerender(framed(<WorkScreen />));
+    expect(screen.getByTestId('work-email')).toHaveTextContent('3', { exact: false });
+    expect(screen.getByTestId('work-email').props.accessibilityLabel).toBe('Email, 3 unread');
+    await act(async () => fireEvent.press(screen.getByTestId('work-email')));
+    expect(mockPush).toHaveBeenLastCalledWith('/email');
+  });
+
   test('Approvals sits under Attendance with its waiting count, and is absent when the server has no approval source', async () => {
     const view = await render(framed(<WorkScreen />));
     expect(screen.queryByTestId('work-approvals')).toBeNull();
@@ -109,7 +127,7 @@ describe('Kerja hub', () => {
   test('every module is a labelled button at least 48 dp tall', async () => {
     mockProgrammes = [{ id: 5 }];
     await render(framed(<WorkScreen />));
-    for (const key of ['record', 'mom', 'recordings', 'discovery', 'documents']) {
+    for (const key of ['record', 'mom', 'recordings', 'email', 'discovery', 'documents']) {
       const tile = screen.getByTestId(`work-${key}`);
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();

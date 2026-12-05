@@ -46,7 +46,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[typography.bodyStrong, styles.input, wrong && styles.inputWrong, trailing ? styles.inputTrailing : null, { color: colors.ink }, style]}
+          style={[typography.bodyStrong, styles.input, wrong && styles.inputWrong, trailing ? styles.inputBeforeTrailing : null, { color: colors.ink }, style]}
           {...props}
         />
         {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   fieldWrong: { borderWidth: 2 },
   input: { minHeight: fieldHeight - 2, paddingLeft: labelInset, paddingRight: space.md - 1, paddingTop: space.xl + space.x3, paddingBottom: space.sm + 1 },
   inputWrong: { minHeight: fieldHeight - 4, paddingLeft: labelInset - 1, paddingTop: space.xl + space.x3 - 1, paddingBottom: space.sm },
-  inputTrailing: { paddingRight: touch.min },
+  inputBeforeTrailing: { paddingRight: touch.min },
   trailing: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
   label: { position: 'absolute', top: space.sm + 1, left: labelInset, right: space.md - 1 },
   labelWrong: { top: space.sm, left: labelInset - 1 },

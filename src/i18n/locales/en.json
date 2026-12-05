@@ -210,7 +210,8 @@
     "lockHint": "Asked when you open the app after 5 minutes away",
     "revokePhone": "Remove this phone",
     "revokePhoneHint": "Sign in again to use this account",
-    "thisDeviceFallback": "phone"
+    "thisDeviceFallback": "phone",
+    "emailAccount": "Email account"
   },
   "expired": {
     "title": "Session ended",
@@ -2242,7 +2243,7 @@
     "linkToFlow": "Link to flow {{code}}"
   },
   "work": {
-    "meetings": "Meetings",
+    "meetings": "Meetings and email",
     "programmes": "Programmes",
     "record": "Record",
     "mom": "MoM",
@@ -2253,7 +2254,10 @@
     "attendance": "Attendance",
     "approvals": "Approvals",
     "approvalsWaiting_one": "Approvals, {{count}} waiting",
-    "approvalsWaiting_other": "Approvals, {{count}} waiting"
+    "approvalsWaiting_other": "Approvals, {{count}} waiting",
+    "email": "Email",
+    "emailUnread_one": "Email, {{count}} unread",
+    "emailUnread_other": "Email, {{count}} unread"
   },
   "reader": {
     "documents": "Documents",
@@ -2404,5 +2408,136 @@
     "alreadyBy": "{{name}} decided this request first.",
     "alreadyBody": "Someone decided this request first.",
     "failedTitle": "Not sent"
+  },
+  "email": {
+    "title": "Email",
+    "noSubject": "(no subject)",
+    "connect": {
+      "title": "Connect your email",
+      "body": "This sign-in is separate from your Kaitim account. Enter the address and password of your work email.",
+      "address": "Email address",
+      "password": "Email password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "private": "Only you read this email. Automation can read it only after you allow it.",
+      "submit": "Connect email"
+    },
+    "errors": {
+      "body_invalid": "Something in this request was not understood. Check it and try again.",
+      "email_invalid": "This email address is not valid.",
+      "email_taken": "Another mailbox in your company already uses this address.",
+      "password_missing": "Enter your email password.",
+      "email_login_failed": "The email server refused this password. Use your email password, not your Kaitim password.",
+      "email_login_cooldown": "Too many failed tries. Try again in a few minutes.",
+      "email_login_cooldown_for": "Too many failed tries. Try again in {{minutes}} min.",
+      "email_server_unreachable": "The Kaitech email server cannot be reached. Try again shortly.",
+      "mailbox_not_found": "This mailbox was not found.",
+      "thread_not_found": "This email was not found, or you can no longer open it.",
+      "message_not_found": "The email you are answering was not found.",
+      "attachment_not_found": "This attachment was not found.",
+      "forbidden": "You do not have the right to do this in this mailbox.",
+      "team_only": "Email is for team accounts only.",
+      "recipient_missing": "Add at least one recipient.",
+      "recipient_invalid": "One of the recipient addresses is not valid.",
+      "attachment_invalid": "An attachment can no longer be used. Attach it again.",
+      "attachment_too_large": "This attachment is larger than 10 MB.",
+      "attachment_too_large_named": "{{name}} is larger than {{size}} MB.",
+      "message_too_large": "This email is too large to send. Remove some attachments.",
+      "key_conflict": "This email changed while it was being sent. Send it again.",
+      "send_failed": "The email server could not send this email. Try again.",
+      "file_missing": "The file was not found."
+    },
+    "problem": {
+      "email_login_failed": "Your email password changed. Connect again so sync can continue.",
+      "email_server_unreachable": "The email server cannot be reached. Sync tries again by itself.",
+      "sync_failed": "The last sync failed.",
+      "reconnect": "Connect again",
+      "retry": "Sync again"
+    },
+    "inbox": {
+      "search": "Search email",
+      "switchHint": "Choose another mailbox",
+      "pick": "Mailbox",
+      "noMatch": "No email matches",
+      "empty": {
+        "all": "Your inbox is empty",
+        "unread": "Every email has been read",
+        "attachments": "No email with attachments",
+        "sent": "No sent email yet"
+      },
+      "unread": "Unread",
+      "hasAttachment": "has attachments"
+    },
+    "filter": {
+      "all": "All",
+      "unread": "Unread",
+      "unreadCount": "Unread {{n}}",
+      "attachments": "Attachments",
+      "sent": "Sent"
+    },
+    "sync": {
+      "counting": "Syncing {{n}} emails",
+      "starting": "Preparing sync",
+      "percent": "{{percent}}%",
+      "label": "Sync progress",
+      "closeable": "You can close this. Sync runs on {{server}}."
+    },
+    "read": {
+      "reply": "Reply",
+      "forward": "Forward",
+      "makeTask": "Create task",
+      "taskNote": "Email from {{from}} <{{email}}>",
+      "taskMade": "Task created",
+      "toMe": "to me",
+      "toOther": "to {{email}}",
+      "expand": "Opens this email",
+      "noBody": "(this email has no text)",
+      "download": "Download {{name}}",
+      "downloadFailed": "The attachment did not download. Try again.",
+      "shareUnavailable": "Files cannot be opened on this phone."
+    },
+    "compose": {
+      "write": "Write",
+      "title": {
+        "new": "Write",
+        "reply": "Reply",
+        "reply_all": "Reply all",
+        "forward": "Forward"
+      },
+      "attach": "Attach a file",
+      "send": "Send",
+      "to": "To",
+      "cc": "Cc",
+      "bcc": "Bcc",
+      "showCopies": "Show Cc and Bcc",
+      "hideCopies": "Hide Cc and Bcc",
+      "subject": "Subject",
+      "body": "Email text",
+      "uploading": "Uploading…",
+      "remove": "Remove {{name}}",
+      "badAddress": "{{address}} is not a valid email address.",
+      "sent": "Email sent",
+      "savedDraft": "Saved as a draft automatically at {{time}}."
+    },
+    "account": {
+      "title": "Email account",
+      "none": "No email connected yet",
+      "connected": "Connected",
+      "problem": "Needs attention",
+      "lastSync": "Last sync",
+      "never": "Not yet",
+      "storedAt": "Stored on",
+      "server": "Server {{host}}",
+      "automation": "Automation",
+      "allow": "Allow automation to read",
+      "allowedOn": "Coworker and automation may read this email.",
+      "allowedOff": "Only you read this email.",
+      "byCompany": "Your company's policy lets automation read every mailbox.",
+      "disconnect": "Disconnect email",
+      "disconnectHint": "Sync and automation stop",
+      "disconnectTitle": "Disconnect {{email}}?",
+      "disconnectBody": "Sync stops and the email password is removed from the server. Email already here stays and comes back if you connect the same address again.",
+      "cancel": "Cancel"
+    }
   }
 }

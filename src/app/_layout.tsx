@@ -87,6 +87,7 @@ export default function RootLayout() {
             <Stack.Screen name="place" />
             <Stack.Screen name="program" />
             <Stack.Screen name="mom" />
+            <Stack.Screen name="email" />
             <Stack.Screen name="approvals" />
             <Stack.Screen name="search" options={{ animation: fade }} />
             <Stack.Screen name="ticket/[id]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
