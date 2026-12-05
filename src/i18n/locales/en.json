@@ -90,7 +90,6 @@
   },
   "settings": {
     "title": "Settings",
-    "close": "Close",
     "account": "Account",
     "server": "Server",
     "database": "Database",
@@ -106,9 +105,6 @@
     "languageSystem": "Device language",
     "languageSystemHint": "Currently {{language}}",
     "security": "Security",
-    "appLock": "App lock",
-    "appLockHint": "Ask for {{method}} after 5 minutes away",
-    "signOut": "Sign out",
     "signOutTitle": "Sign out of {{name}}?",
     "signOutBody": "This device is removed from the account and stops getting notifications.",
     "signOutOffline": "Signed out. This device may stay listed on the account until you remove it on the web.",
@@ -119,7 +115,26 @@
     "notifications": "Notifications",
     "accountsAndServer": "Accounts and server",
     "about": "About",
-    "systemNotifications": "Notification settings"
+    "systemNotifications": "Notification settings",
+    "thisDevice": "This {{name}}",
+    "connectedOn": "Connected {{date}}",
+    "uploadWifiOnly": "Upload only over Wi-Fi",
+    "uploadWifiOnlyHint": "Large files wait for Wi-Fi",
+    "recordingQuality": "Recording quality",
+    "qualityFormat": "AAC mono {{kbps}} kbps",
+    "quality": {
+      "saver": "Data saver",
+      "standard": "Standard",
+      "high": "High"
+    },
+    "qualityPerHour": "{{format}} · about {{size}} per hour",
+    "qualityHint": "Applies from the next meeting recording. A recording in progress keeps its quality.",
+    "themeSystem": "System",
+    "lockWith": "Lock with {{method}}",
+    "lockHint": "Asked when you open the app after 5 minutes away",
+    "revokePhone": "Remove this phone",
+    "revokePhoneHint": "Sign in again to use this account",
+    "thisDeviceFallback": "phone"
   },
   "expired": {
     "title": "Session ended",
@@ -608,14 +623,16 @@
       "pickFailed": "That file couldn't be read. Try another one.",
       "larkLink": "Import a Lark Minutes link",
       "larkUrl": "Lark Minutes link",
-      "larkSend": "Import from Lark"
+      "larkSend": "Import from Lark",
+      "wifiOnly": "Upload only over Wi-Fi",
+      "wifiOnlyHint": "Recordings and files wait for Wi-Fi before uploading"
     },
     "consentNote": "Participants agreed to the recording (confirmed in the Kaitech app at {{time}}).",
     "recorder": {
       "recording": "Recording",
       "paused": "Paused",
       "saving": "Saving",
-      "format": "AAC 64 kbps",
+      "format": "AAC mono {{kbps}} kbps",
       "size": "±{{size}}",
       "screenOff": "Screen can turn off",
       "consent": "Participants' consent noted at {{time}}",
@@ -648,7 +665,8 @@
       "discardTitle": "Discard this recording?",
       "discardBody": "The file is deleted from this phone and its upload is cancelled.",
       "cancel": "Cancel",
-      "progress": "Upload progress"
+      "progress": "Upload progress",
+      "waitingWifi": "Waiting for Wi-Fi · {{size}}"
     },
     "errors": {
       "file_missing": "the file is no longer on this phone",
@@ -1546,7 +1564,20 @@
       "all": "All messages",
       "mentions": "Mentions only",
       "no_notif": "Nothing"
-    }
+    },
+    "thisPhone": "Notifications on this phone",
+    "thisPhoneHint": "Permission, sound and lock screen display",
+    "deliveryShort": {
+      "inbox": "In the app",
+      "email": "Email"
+    },
+    "deliveryHint": "Where messages and tasks from Odoo reach you.",
+    "channelShort": {
+      "all": "All",
+      "mentions": "Mentions",
+      "no_notif": "None"
+    },
+    "channelsHint": "When channel messages notify you."
   },
   "account": {
     "title": "Contact and preferences",
@@ -1570,7 +1601,6 @@
     "appLanguage": "App language"
   },
   "security": {
-    "thisPhone": "This phone",
     "account": "Account",
     "identity": {
       "title": "Confirm it is you",
@@ -1741,12 +1771,15 @@
       "offline": "Offline"
     },
     "missing": "This person is not available",
-    "message": "Send message",
     "jobTitle": "Job position",
     "company": "Company",
     "email": "Email",
     "phone": "Phone",
-    "viewProfile": "View profile on the web"
+    "viewProfile": "View profile on the web",
+    "title": "Profile",
+    "more": "More",
+    "chat": "Chat",
+    "call": "Call"
   },
   "dialog": {
     "cancel": "Cancel",
@@ -2154,6 +2187,7 @@
     },
     "whose": {
       "mine": "Mine",
+      "followed": "I follow",
       "assigned": "I assigned"
     },
     "section": {
@@ -2168,7 +2202,25 @@
     },
     "empty": {
       "mine": "No tasks for you",
+      "followed": "Nothing open on what you follow",
       "assigned": "Nothing you assigned is open"
+    },
+    "suggestion": {
+      "title": "Coworker suggestions",
+      "from": "From {{meeting}}",
+      "state": "Suggested",
+      "accept": "Accept",
+      "drop": "Reject",
+      "dropTitle": "Reject this suggestion?",
+      "accepted": "{{name}} is now a follow-up",
+      "dropped": "{{name}} rejected",
+      "needsOwner": "Opens the meeting tasks to give it an owner and a due date first"
+    },
+    "urgency": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
     },
     "emptyBody": "Add a to-do, or the activities others schedule for you show up here.",
     "new": "New task",
@@ -2187,8 +2239,8 @@
     "markRead": "Mark read",
     "filter": {
       "all": "All",
-      "chat": "Chat {{count}}",
-      "records": "Records {{count}}"
+      "action": "Needs action {{count}}",
+      "info": "Info"
     },
     "noneTitle": "You are all caught up",
     "noneBody": "Mentions, direct messages and records you follow show up here.",

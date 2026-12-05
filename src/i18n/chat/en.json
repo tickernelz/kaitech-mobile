@@ -232,7 +232,8 @@
     "reactions": "Who reacted",
     "translate": "Translate",
     "original": "Show original",
-    "favoriteSticker": "Add to favorite stickers"
+    "favoriteSticker": "Add to favorite stickers",
+    "document": "Save to Documents"
   },
   "push": {
     "channel": "Messages"
@@ -363,6 +364,11 @@
     "due": "Due date",
     "create": "Schedule",
     "done": "Activity scheduled"
+  },
+  "document": {
+    "title": "Save to which programme?",
+    "none": "No programme to save to",
+    "done": "Saved to the documents of {{programme}}"
   },
   "meeting": {
     "title": "Schedule a meeting",
@@ -1007,6 +1013,10 @@
   },
   "slash": {
     "task": "Make a task from here",
+    "doc": "Paste a document",
+    "docTitle": "Paste a document",
+    "docSearch": "Search documents",
+    "docNone": "No document found",
     "poll": "Start a poll",
     "location": "Share a location",
     "urgent": "Send as urgent",

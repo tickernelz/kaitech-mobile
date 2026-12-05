@@ -203,11 +203,11 @@ function stateLabels(account: Account, model: string, field: string): Promise<Ma
   return loading;
 }
 
-export async function recordPage(account: Account, kind: RecordKind, search: string, limit: number, state = ''): Promise<RecordPage> {
+export async function recordPage(account: Account, kind: RecordKind, search: string, limit: number, state = '', programme = 0): Promise<RecordPage> {
   const shape = listed[kind];
   const said = search.trim();
   const field = kind === 'removals' ? 'outcome' : 'state';
-  const domain = [...(said ? searchDomain(shape.search, said) : []), ...(state ? [[field, '=', state]] : [])];
+  const domain = [...(said ? searchDomain(shape.search, said) : []), ...(state ? [[field, '=', state]] : []), ...(programme ? [['engagement_id', '=', programme]] : [])];
   const [page, labels] = await Promise.all([
     rpc<{ length: number; records: Raw[] }>(account, shape.model, 'web_search_read', [], {
       domain,
@@ -221,10 +221,7 @@ export async function recordPage(account: Account, kind: RecordKind, search: str
   ]);
   return {
     states: [...labels].map(([key, label]) => ({ key, label })),
-    lines: page.records.map((row) => {
-      const line = lineOf(kind, row);
-      return { ...line, state: labels.get(line.state) ?? line.state };
-    }),
+    lines: page.records.map((row) => lineOf(kind, row)),
     total: page.length,
   };
 }

@@ -60,7 +60,13 @@ jest.mock('expo-image-picker', () => ({
 const mockDocuments = jest.fn(async (_options: unknown) => ({ canceled: true, assets: [] }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: (options: unknown) => mockDocuments(options) }));
 jest.mock('../src/api/odoo', () => ({ route: jest.fn(), rpc: jest.fn(), ApiError: class extends Error {}, onSessionOpened: jest.fn() }));
-jest.mock('../src/auth/session', () => ({ onAccountForgotten: jest.fn(), useSession: () => ({ active: null }) }));
+let mockActive: unknown = null;
+jest.mock('../src/auth/session', () => ({ onAccountForgotten: jest.fn(), useSession: () => ({ active: mockActive }) }));
+const mockFindDocuments = jest.fn(async () => [{ id: 9, name: 'Stock policy', programme: 'Gudang Contoh' }]);
+jest.mock('../src/features/reader/documents', () => ({
+  ...jest.requireActual('../src/features/reader/documents'),
+  findDocuments: (...args: unknown[]) => mockFindDocuments(...(args as [])),
+}));
 jest.mock('../src/features/chat/chat', () => ({
   chatClient: () => null,
   notifyTyping: jest.fn(),
@@ -573,6 +579,23 @@ describe('slash commands', () => {
     await fireEvent.press(screen.getByTestId('slash-task'));
     expect(onTask).toHaveBeenCalledWith(said);
     expect(screen.getByTestId('composer-input').props.value).toBe('');
+  });
+
+  it('pastes the name and link of the document picked from /doc, ready to send', async () => {
+    mockActive = { id: 'u1_a', origin: 'https://lab0.test' };
+    try {
+      await show();
+      await fireEvent.changeText(screen.getByTestId('composer-input'), '/do');
+      await fireEvent.press(screen.getByTestId('slash-doc'));
+      expect(screen.getByTestId('composer-input').props.value).toBe('');
+      await act(async () => undefined);
+      await fireEvent.press(await screen.findByTestId('doc-picker-9'));
+      expect(screen.queryByTestId('doc-picker')).toBeNull();
+      expect(screen.getByTestId('composer-input').props.value).toBe('Stock policy\nhttps://lab0.test/odoo/ck.source.text/9');
+      expect(mockSend).not.toHaveBeenCalled();
+    } finally {
+      mockActive = null;
+    }
   });
 
   it('offers no /task when the thread offers no task for any message', async () => {

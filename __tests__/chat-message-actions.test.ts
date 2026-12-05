@@ -143,6 +143,13 @@ describe('which message actions the sheet offers', () => {
     expect(messageOptions(base, context)).toMatchObject({ edit: true, delete: true, forward: true, pin: true, star: true, task: true, activity: true, meeting: true, readers: true, thread: true });
   });
 
+  it('offers Save to Documents on a text message to a team account with documents, never to a client', () => {
+    expect(messageOptions(base, { ...context, documents: true }).document).toBe(true);
+    expect(messageOptions(base, context).document).toBe(false);
+    expect(messageOptions({ ...base, body: '' }, { ...context, documents: true }).document).toBe(false);
+    expect(messageOptions(base, { ...context, documents: true, client: true }).document).toBeUndefined();
+  });
+
   it('does not let someone else edit or delete, unless they are an administrator', () => {
     expect(messageOptions({ ...base, authorId: 9 }, context)).toMatchObject({ edit: false, delete: false, readers: false });
     const admin = { ...context, features: { ...all, isAdmin: true } };

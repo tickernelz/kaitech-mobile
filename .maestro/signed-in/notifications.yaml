@@ -49,6 +49,9 @@ onFlowStart:
       SCREEN: n2-restored
 - tapOn:
     id: header-back
+- scrollUntilVisible:
+    element:
+      id: settings-language
 - tapOn:
     id: settings-language
 - scrollUntilVisible:

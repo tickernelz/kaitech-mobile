@@ -87,6 +87,14 @@ export function markAllRead(account: Account) {
   return rpc<unknown>(account, 'mail.message', 'mark_all_as_read', []);
 }
 
+export function heldRecords(activities: { resModel: string; resId: number }[]): Set<string> {
+  return new Set(activities.map((activity) => `${activity.resModel}:${activity.resId}`));
+}
+
+export function waitsOnMe(notice: Notice, held: Set<string>): boolean {
+  return !!notice.model && notice.resId > 0 && held.has(`${notice.model}:${notice.resId}`);
+}
+
 export type Target = { kind: 'chat'; channelId: number; messageId: number } | { kind: 'programme'; id: number } | { kind: 'web'; model: string; id: number } | null;
 
 export function targetOf(notice: Notice): Target {

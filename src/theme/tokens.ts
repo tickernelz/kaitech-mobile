@@ -53,7 +53,7 @@ const pairs = {
   camera: teduh('camera'),
   stage: ['#000000', '#000000'],
   onStage: ['#FFFFFF', '#FFFFFF'],
-  stageScrim: ['#0000008C', '#0000008C'],
+  stageRaised: ['#2A2433', '#2A2433'],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type ColorName = keyof typeof pairs;

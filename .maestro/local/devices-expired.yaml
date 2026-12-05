@@ -9,6 +9,9 @@ name: The app shows sign in again once its device was signed out elsewhere
         id: tab-button-chat
     commands:
       - runFlow: ../shared/open-settings.yaml
+      - scrollUntilVisible:
+          element:
+            id: settings-security
       - tapOn:
           id: settings-security
       - tapOn:

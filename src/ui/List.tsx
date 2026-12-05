@@ -100,11 +100,13 @@ export function Check({ visible }: { visible: boolean }) {
 export function ToggleRow({
   title,
   detail,
+  leading,
   value,
   onChange,
   disabled,
   testID,
 }: {
+  leading?: ReactNode;
   title: string;
   detail?: string;
   value: boolean;
@@ -124,15 +126,16 @@ export function ToggleRow({
       onPress={() => onChange(!value)}
       testID={testID}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}>
+      {leading}
       <Lines title={title} detail={detail} />
       <Switch value={value} disabled={disabled} testID={testID ? `${testID}-switch` : undefined} />
     </Pressable>
   );
 }
 
-export function Divider() {
+export function Divider({ inset = space.md }: { inset?: number }) {
   const { colors } = useTheme();
-  return <View style={[styles.divider, { backgroundColor: colors.line }]} />;
+  return <View style={[styles.divider, { backgroundColor: colors.line, marginLeft: inset }]} />;
 }
 
 const radio = radioGeometry(PixelRatio.get());
@@ -145,5 +148,5 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: space.xs },
   radio: { width: radio.ring, height: radio.ring, borderRadius: radio.ring / 2, borderWidth: radio.border, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: radio.dot, height: radio.dot, borderRadius: radio.dot / 2 },
-  divider: { height: stroke.thin, marginLeft: space.md },
+  divider: { height: stroke.thin },
 });

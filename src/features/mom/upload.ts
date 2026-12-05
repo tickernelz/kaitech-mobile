@@ -74,6 +74,10 @@ export function isPending(upload: Upload): boolean {
   return upload.state === 'queued' || upload.state === 'sending' || upload.state === 'waiting' || upload.state === 'signedOut';
 }
 
+export function heldForWifi(upload: Upload, wifiOnly: boolean, onWifi: boolean): boolean {
+  return wifiOnly && !onWifi && isPending(upload);
+}
+
 function transient(error: unknown): boolean {
   if (error instanceof AppError) return error.code === 'network';
   if (error instanceof ApiError) return error.status >= 500 || error.status === 429;

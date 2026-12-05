@@ -52,7 +52,8 @@ describe('record search', () => {
     const first = await recordPage(account, 'recordings', '', 40);
     await recordPage(account, 'recordings', 'kick', 80);
     await recordPage({ id: 'a2' } as Parameters<typeof recordPage>[0], 'recordings', '', 40);
-    expect(first.lines[0].state).toBe('Transcribed');
+    expect(first.lines[0].state).toBe('transcribed');
+    expect(first.states).toEqual([{ key: 'transcribed', label: 'Transcribed' }]);
     const methods = mocked.mock.calls.map((call) => call[2]);
     expect(methods.filter((one) => one === 'fields_get')).toHaveLength(2);
     expect(methods.filter((one) => one === 'web_search_read')).toHaveLength(3);
@@ -63,10 +64,10 @@ describe('record search', () => {
     mocked.mockReset();
     mocked.mockImplementation(recordsAnswer(() => (mockI18n.language === 'id' ? 'Ditranskripsi' : 'Transcribed')) as never);
     const account = { id: 'a3' } as Parameters<typeof recordPage>[0];
-    expect((await recordPage(account, 'recordings', '', 40)).lines[0].state).toBe('Transcribed');
+    expect((await recordPage(account, 'recordings', '', 40)).states[0].label).toBe('Transcribed');
     mockI18n.language = 'id';
     try {
-      expect((await recordPage(account, 'recordings', '', 40)).lines[0].state).toBe('Ditranskripsi');
+      expect((await recordPage(account, 'recordings', '', 40)).states[0].label).toBe('Ditranskripsi');
     } finally {
       mockI18n.language = 'en';
     }

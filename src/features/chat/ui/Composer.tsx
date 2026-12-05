@@ -44,6 +44,8 @@ import { CaptionStrip } from './composer/CaptionStrip';
 import { AttachSheet, type Extra } from './composer/AttachSheet';
 import { LocationPicker } from './composer/LocationPicker';
 import { PollSheet } from './composer/PollSheet';
+import { DocumentPicker } from './composer/DocumentPicker';
+import { documentUrl } from '../../reader/documents';
 import { richLabel } from './RichMedia';
 import { FormatBar, useMarkup } from './FormatBar';
 import { useBottomInset } from '../../../ui/insets';
@@ -102,7 +104,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const attachButton = useRef<ComponentRef<typeof View>>(null);
   const [editing, setEditing] = useState<Message | null>(null);
   const [urgent, setUrgent] = useState(false);
-  const [extra, setExtra] = useState<'later' | 'poll' | 'location' | null>(null);
+  const [extra, setExtra] = useState<'later' | 'poll' | 'location' | 'doc' | null>(null);
   const [panel, setPanel] = useState(false);
   const [panelKept, setPanelKept] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -235,6 +237,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setCursor(0);
     haptic.tick();
     if (item.key === 'task' && taskMessage) onTask?.(taskMessage);
+    else if (item.key === 'doc') setExtra('doc');
     else if (item.key === 'poll') setExtra('poll');
     else if (item.key === 'location') setExtra('location');
     else if (item.key === 'urgent') setUrgent(true);
@@ -700,6 +703,18 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       />
       {extra === 'poll' ? <PollSheet onClose={() => setExtra(null)} onSend={(poll) => { setExtra(null); sendRich({ poll }); }} /> : null}
       {extra === 'location' ? <LocationPicker onClose={() => setExtra(null)} onSend={(location) => { setExtra(null); sendRich({ location }); }} /> : null}
+      {extra === 'doc' ? (
+        <DocumentPicker
+          onClose={() => setExtra(null)}
+          onPick={(document) => {
+            setExtra(null);
+            const pasted = `${document.name}\n${documentUrl(origin, document.id)}`;
+            setText(pasted);
+            setCursor(pasted.length);
+            input.current?.focus();
+          }}
+        />
+      ) : null}
       {extra === 'later' ? <SendLaterSheet busy={laterBusy} onClose={() => setExtra(null)} onPick={(when) => void scheduleAt(when)} /> : null}
     </>
   );

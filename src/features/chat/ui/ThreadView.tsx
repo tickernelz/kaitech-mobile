@@ -43,6 +43,7 @@ import { failureText } from './actions/failure';
 import { setStickerFavorite } from '../composerExtras';
 import { EmojiPicker } from './EmojiPicker';
 import { ActivitySheet } from './actions/ActivitySheet';
+import { DocumentSheet } from './actions/DocumentSheet';
 import { ForwardSheet } from './actions/ForwardSheet';
 import { MeetingSheet } from './actions/MeetingSheet';
 import { ReactionsSheet } from './actions/ReactionsSheet';
@@ -81,7 +82,7 @@ let lastOverlap = 0;
 const drawDistance = 1000;
 const noLinks: string[] = [];
 
-type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers';
+type SheetKind = 'emoji' | 'forward' | 'task' | 'activity' | 'meeting' | 'reactions' | 'readers' | 'document';
 
 export function ThreadView({
   channelId,
@@ -766,7 +767,7 @@ export function ThreadView({
         message={acting}
         mine={acting?.authorId === partnerId}
         readers={acting ? readersOf(acting, thread.members, partnerId) : 0}
-        options={acting ? messageOptions(acting, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: actingAt, client: !team }) : {}}
+        options={acting ? messageOptions(acting, { partnerId, features, channelType: type, inSubThread: !!thread.info?.parentId, now: actingAt, client: !team, documents: team }) : {}}
         onClose={() => setActing(null)}
         onReact={(message, content) => void react(message, content)}
         onAction={onAction}
@@ -786,6 +787,7 @@ export function ThreadView({
       {sheet?.kind === 'readers' ? <ReadersSheet message={sheet.message} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === 'forward' ? <ForwardSheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {sheet?.kind === 'task' ? <TaskSheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
+      {sheet?.kind === 'document' ? <DocumentSheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {sheet?.kind === 'activity' ? <ActivitySheet message={sheet.message} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {sheet?.kind === 'meeting' ? <MeetingSheet channelId={channelId} messageId={sheet.message.id} onClose={() => setSheet(null)} onDone={(text) => { setSheet(null); setNotice(text); }} /> : null}
       {threadMenu ? (

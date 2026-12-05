@@ -85,6 +85,9 @@ onFlowStart:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: 06-settings
+- scrollUntilVisible:
+    element:
+      id: settings-language
 - tapOn:
     id: settings-language
 - tapOn:

@@ -46,6 +46,15 @@ jest.mock('../src/auth/session', () => ({
 jest.mock('../src/ui/RowActions', () => ({ RowActions: ({ children }: { children: (bind: object) => unknown }) => children({}) }));
 jest.mock('../src/features/activity/ScheduleSheet', () => ({ ScheduleSheet: () => null }));
 jest.mock('../src/features/activity/ActivitySheet', () => ({ ActivitySheet: () => null }));
+const mockAccept = jest.fn(async () => true);
+const mockDrop = jest.fn(async () => true);
+jest.mock('../src/features/tasks/suggestions', () => ({
+  ...jest.requireActual('../src/features/tasks/suggestions'),
+  acceptSuggestion: (...args: unknown[]) => mockAccept(...(args as [])),
+  dropSuggestion: (...args: unknown[]) => mockDrop(...(args as [])),
+}));
+let mockConfirmed = true;
+jest.mock('../src/ui/dialog', () => ({ ...jest.requireActual('../src/ui/dialog'), confirm: async () => mockConfirmed }));
 const mockMarkDone = jest.fn();
 jest.mock('../src/features/activity/odoo', () => ({ ...jest.requireActual('../src/features/activity/odoo'), markDone: (...args: unknown[]) => mockMarkDone(...args) }));
 
@@ -75,11 +84,15 @@ const activity = (id: number, state: string, over: Record<string, unknown> = {})
 });
 let mockMine: unknown = { activities: [], groups: [], meetings: [], truncated: false };
 let mockAssigned: unknown = undefined;
+let mockFollowed: unknown = undefined;
+let mockSuggestions: unknown = undefined;
 jest.mock('../src/api/resource', () => ({
   useResource: (path: string | null) => {
     if (path === null) return { data: undefined, loading: false, error: undefined, refresh: mockRefresh, key: null };
     if (path === 'activity.odoo') return { data: mockMine, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
     if (path === 'activity.assigned') return { data: mockAssigned, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
+    if (path === 'activity.followed') return { data: mockFollowed, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
+    if (path === 'tasks.suggestions') return { data: mockSuggestions, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
     const scope = path.replace('tickets.list.', '');
     return { data: mockPages[scope], loading: mockPages[scope] === undefined && !mockErrors[scope], error: mockErrors[scope], refresh: mockRefresh, key: 'u1_a:' + path };
   },
@@ -159,6 +172,11 @@ beforeEach(() => {
   mockWindow.short = false;
   mockMine = { activities: [], groups: [], meetings: [], truncated: false };
   mockAssigned = undefined;
+  mockFollowed = undefined;
+  mockSuggestions = undefined;
+  mockConfirmed = true;
+  mockAccept.mockClear();
+  mockDrop.mockClear();
   for (const key of Object.keys(mockPages)) delete mockPages[key];
   for (const key of Object.keys(mockErrors)) delete mockErrors[key];
 });
@@ -210,6 +228,38 @@ describe('Tugas mode', () => {
     await fireEvent.press(screen.getByTestId('tasks-whose-assigned'));
     expect(screen.queryByTestId('activity-done-7')).toBeNull();
     expect(screen.getByTestId('activity-open-7')).toHaveTextContent('Sari', { exact: false });
+  });
+
+  test('I follow lists open tasks others hold on records I follow, with their owner and no done check', async () => {
+    mockFollowed = [activity(8, 'today', { userName: 'Rian', userId: 14 })];
+    await show();
+    expect(screen.getByTestId('tasks-whose-followed')).toHaveTextContent('I follow');
+    await fireEvent.press(screen.getByTestId('tasks-whose-followed'));
+    expect(screen.queryByTestId('activity-done-8')).toBeNull();
+    expect(screen.getByTestId('activity-open-8')).toHaveTextContent('Rian', { exact: false });
+  });
+
+  test('Coworker suggestions sit above my tasks: Accept agrees a ready one, one without owner or date opens the meeting tasks, Reject asks first', async () => {
+    const suggestion = { id: 31, name: 'Recount warehouse A', meetingId: 12, meeting: 'Interview Budi', proposedAt: '', urgency: 'high', ready: true };
+    mockSuggestions = [suggestion, { ...suggestion, id: 32, name: 'Close the books', ready: false, urgency: '' }];
+    await show();
+    const first = screen.getByTestId('suggestion-31');
+    expect(within(first).getByText('Suggested')).toBeTruthy();
+    expect(within(first).getByText('High')).toBeTruthy();
+    expect(within(first).getByText('From Interview Budi')).toBeTruthy();
+    expect(within(screen.getByTestId('suggestion-32')).queryByText('High')).toBeNull();
+    await act(async () => fireEvent.press(screen.getByTestId('suggestion-accept-31')));
+    expect(mockAccept).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 31);
+    expect(mockRefresh).toHaveBeenCalled();
+    await act(async () => fireEvent.press(screen.getByTestId('suggestion-accept-32')));
+    expect(mockAccept).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/mom/assist/[part]', params: { part: 'tasks', meeting: '12' } });
+    mockConfirmed = false;
+    await act(async () => fireEvent.press(screen.getByTestId('suggestion-drop-31')));
+    expect(mockDrop).not.toHaveBeenCalled();
+    mockConfirmed = true;
+    await act(async () => fireEvent.press(screen.getByTestId('suggestion-drop-31')));
+    expect(mockDrop).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 31);
   });
 
   test('an empty list says so instead of drawing nothing', async () => {

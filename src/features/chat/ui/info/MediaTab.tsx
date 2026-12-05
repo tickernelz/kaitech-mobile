@@ -1,14 +1,18 @@
 import { Image as ExpoImage } from 'expo-image';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { readableWidth } from '../../../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../../../theme';
+import { StateView } from '../../../../ui/Blocks';
 import { Button } from '../../../../ui/Button';
+import { ChipRow, FilterChip } from '../../../../ui/Chips';
 import { Icon, type IconName } from '../../../../ui/icons';
 import { Pressable } from '../../../../ui/Pressable';
+import { Divider } from '../../../../ui/List';
+import { RowIcon } from '../../../../ui/RowIcon';
 import { Text } from '../../../../ui/Text';
-import { chipHeight, chipSlop, touchTarget } from '../../../../ui/touch';
+import { touchTarget } from '../../../../ui/touch';
 import { getChat } from '../../chat';
 import { byMonth, drawable, fetchMedia, mediaKinds, mediaPage, type LinkItem, type MediaItem, type MediaKindTab, type MediaPage } from '../../chatInfo';
 import { mediaKind } from '../../media/kind';
@@ -70,30 +74,27 @@ export function MediaTab({ channelId, counts }: { channelId: number; counts: Rec
 
   return (
     <View testID="chat-info-media">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityRole="radiogroup">
-        {mediaKinds.map((item) => {
-          const on = item === kind;
-          return (
-            <Pressable
-              key={item}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={t('info.mediaTab.chipLabel', { kind: t(`info.mediaTab.kind.${item}`), count: counts[item] })}
-              hitSlop={chipSlop}
-              onPress={() => choose(item)}
-              style={[styles.chip, on ? { backgroundColor: colors.select } : { borderColor: colors.lineStrong, borderWidth: stroke.thin }]}
-              testID={'chat-info-media-chip-' + item}>
-              {on ? <Icon name="check" size={16} color={colors.selectInk} /> : null}
-              <Text variant="callout" tone={on ? 'selectInk' : 'ink'}>
-                {t(`info.mediaTab.kind.${item}`)}
-              </Text>
-              <Text variant="callout" tone={on ? 'selectInk' : 'inkSoft'}>
-                {counts[item]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <View style={styles.chips}>
+        <ChipRow inset={space.lg} role="radiogroup" testID="chat-info-media-chips">
+          {mediaKinds.map((item) => {
+            const on = item === kind;
+            return (
+              <FilterChip
+                key={item}
+                role="radio"
+                selected={on}
+                label={t(`info.mediaTab.kind.${item}`)}
+                accessibilityLabel={t('info.mediaTab.chipLabel', { kind: t(`info.mediaTab.kind.${item}`), count: counts[item] })}
+                onPress={() => choose(item)}
+                testID={'chat-info-media-chip-' + item}>
+                <Text variant="button" tone={on ? 'selectInk' : 'inkFaint'}>
+                  {counts[item]}
+                </Text>
+              </FilterChip>
+            );
+          })}
+        </ChipRow>
+      </View>
       {current?.failure ? (
         <View style={[styles.problem, { backgroundColor: colors.dangerBand }]} accessibilityRole="alert">
           <Text variant="callout" tone="dangerInk">
@@ -102,17 +103,7 @@ export function MediaTab({ channelId, counts }: { channelId: number; counts: Rec
           <Button label={t('info.retry')} kind="secondary" onPress={() => { setLoaded((before) => ({ ...before, [kind]: { ...current, busy: true, failure: null } })); void load(kind, 0); }} testID="chat-info-media-retry" />
         </View>
       ) : current && !current.busy && !shown ? (
-        <View style={styles.empty} testID="chat-info-media-empty">
-          <View style={[styles.emptyIcon, { backgroundColor: colors.surface2 }]}>
-            <Icon name={emptyIcons[kind]} size={32} color={colors.inkSoft} />
-          </View>
-          <Text variant="headline" style={styles.center}>
-            {t(`info.mediaTab.emptyTitle.${kind}`)}
-          </Text>
-          <Text variant="callout" tone="inkSoft" style={styles.center}>
-            {t(`info.mediaTab.emptyBody.${kind}`)}
-          </Text>
-        </View>
+        <StateView empty={{ title: t(`info.mediaTab.emptyTitle.${kind}`), body: t(`info.mediaTab.emptyBody.${kind}`), icon: emptyIcons[kind] }} testID="chat-info-media" />
       ) : current ? (
         kind === 'links' ? (
           byMonth(current.page.links).map((group) => (
@@ -120,7 +111,9 @@ export function MediaTab({ channelId, counts }: { channelId: number; counts: Rec
               <Text variant="callout" tone="inkSoft" accessibilityRole="header" style={styles.month}>
                 {month(group.key)}
               </Text>
-              {group.rows.map((item) => <LinkRows key={item.messageId} item={item} />)}
+              <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                {group.rows.map((item, index) => <LinkRows key={item.messageId} item={item} first={!index} />)}
+              </View>
             </View>
           ))
         ) : (
@@ -129,7 +122,18 @@ export function MediaTab({ channelId, counts }: { channelId: number; counts: Rec
               <Text variant="callout" tone="inkSoft" accessibilityRole="header" style={styles.month}>
                 {month(group.key)}
               </Text>
-              {kind === 'media' ? <Grid items={group.rows} all={current.page.items} /> : group.rows.map((item) => <FileRow key={item.attachmentId} item={item} all={current.page.items} />)}
+              {kind === 'media' ? (
+                <Grid items={group.rows} all={current.page.items} />
+              ) : (
+                <View style={[styles.list, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                  {group.rows.map((item, index) => (
+                    <View key={item.attachmentId}>
+                      {index ? <Divider inset={tileInset} /> : null}
+                      <FileRow item={item} all={current.page.items} />
+                    </View>
+                  ))}
+                </View>
+              )}
             </View>
           ))
         )
@@ -148,6 +152,7 @@ export function MediaTab({ channelId, counts }: { channelId: number; counts: Rec
 }
 
 const gridGap = space.xs / 4;
+const tileInset = space.md + 40 + space.md;
 
 function tileSide(width: number): number {
   return Math.floor((width - gridGap * 4) / 3);
@@ -192,7 +197,7 @@ function Tile({ item, side }: { item: MediaItem; side: number }) {
         <ExpoImage source={{ uri, headers: cookie }} contentFit="cover" style={StyleSheet.absoluteFill} recyclingKey={String(item.attachmentId)} onError={() => setFailed(true)} accessible={false} />
       )}
       {video ? (
-        <View style={[styles.play, { backgroundColor: colors.stageScrim }]}>
+        <View style={[styles.play, { backgroundColor: colors.stageRaised }]}>
           <Icon name="play" variant="fill" size={16} color={colors.onStage} />
         </View>
       ) : null}
@@ -221,7 +226,7 @@ function FileRow({ item, all }: { item: MediaItem; all: MediaItem[] }) {
         <FormatMark name={item.name} mimetype={item.mimetype} size="row" />
       </View>
       <View style={styles.flex}>
-        <Text variant="body" numberOfLines={1}>
+        <Text variant="row" numberOfLines={1}>
           {item.name}
         </Text>
         <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
@@ -237,29 +242,30 @@ function host(url: string): string {
   return found ? found[1].replace(/^www\./, '') : url;
 }
 
-function LinkRows({ item }: { item: LinkItem }) {
+function LinkRows({ item, first }: { item: LinkItem; first: boolean }) {
   const { i18n } = useTranslation('chat');
   const { colors } = useTheme();
   const day = item.date ? new Date(item.date).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }) : '';
   return (
     <>
-      {item.urls.map((url) => (
-        <Pressable key={url} accessibilityRole="link" accessibilityLabel={url} onPress={() => void Linking.openURL(url)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]} testID={'chat-info-media-link-' + item.messageId}>
-          <View style={[styles.linkIcon, { backgroundColor: colors.surface2 }]}>
-            <Icon name="link" color={colors.inkSoft} />
-          </View>
-          <View style={styles.flex}>
-            <Text variant="body" numberOfLines={1}>
-              {host(url)}
-            </Text>
-            <Text variant="footnote" tone="link" numberOfLines={1}>
-              {url}
-            </Text>
-            <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
-              {[item.author, day].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
-        </Pressable>
+      {item.urls.map((url, index) => (
+        <View key={url}>
+          {first && !index ? null : <Divider inset={tileInset} />}
+          <Pressable accessibilityRole="link" accessibilityLabel={url} onPress={() => void Linking.openURL(url)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]} testID={'chat-info-media-link-' + item.messageId}>
+            <RowIcon name="link" tone="neutral" />
+            <View style={styles.flex}>
+              <Text variant="row" numberOfLines={1}>
+                {host(url)}
+              </Text>
+              <Text variant="footnote" tone="link" numberOfLines={1}>
+                {url}
+              </Text>
+              <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
+                {[item.author, day].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
       ))}
     </>
   );
@@ -267,17 +273,13 @@ function LinkRows({ item }: { item: LinkItem }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
-  chips: { gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, height: chipHeight, paddingHorizontal: space.md, borderRadius: radius.md },
-  month: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm },
+  chips: { paddingHorizontal: space.lg, paddingVertical: space.sm },
+  month: { paddingHorizontal: space.lg + 2, paddingTop: space.md, paddingBottom: space.sm },
+  list: { marginHorizontal: space.lg, borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: gridGap, paddingHorizontal: gridGap },
   play: { position: 'absolute', left: space.xs, bottom: space.xs, width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, padding: space.md },
   mark: { width: 40, height: 40, borderRadius: radius.md, overflow: 'hidden' },
-  linkIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  empty: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.xxl, paddingVertical: space.xxxl },
-  emptyIcon: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
   problem: { margin: space.lg, padding: space.lg, borderRadius: radius.card, gap: space.md },
   pad: { padding: space.lg },
   more: { minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
