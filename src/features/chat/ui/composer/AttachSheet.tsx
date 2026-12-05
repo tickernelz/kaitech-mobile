@@ -113,7 +113,7 @@ export function AttachSheet({
               <View style={[styles.circle, { backgroundColor: colors.surface2 }]}>
                 <Icon name={item.icon} color={colors.ink} />
               </View>
-              <Text variant="footnote" style={styles.center} numberOfLines={1}>
+              <Text variant="footnote" style={styles.center} numberOfLines={2}>
                 {item.label}
               </Text>
             </Pressable>
