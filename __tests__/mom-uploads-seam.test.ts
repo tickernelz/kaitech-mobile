@@ -321,7 +321,8 @@ it('Try again on an upload the server marked failed reopens that recording and s
 
 it('Try again on an upload that failed only on the phone queues it without reopening, and a missing file is not retryable', async () => {
   signIn('u2_b');
-  const uploads = load([{ ...row('f2', 'u2_b', 'failed'), recordingId: 5 }]);
+  const failed = { ...row('f2', 'u2_b', 'failed'), recordingId: 5 };
+  const uploads = load([failed]);
   mockAnswer = (path) => (path.endsWith('/reopen') ? Promise.resolve({ status: 409, body: { error_code: 'upload_not_failed' } }) : answer(path));
   await uploads.retry('f2');
   expect(uploads.uploadsOf('u2_b')[0].state).not.toBe('failed');

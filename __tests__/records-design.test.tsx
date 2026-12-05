@@ -40,7 +40,7 @@ jest.mock('../src/api/resource', () => ({
     return { data: path === 'discovery.programmes' ? [{ id: 5, name: 'Gudang Contoh' }] : mockShown, loading: false, error: undefined, refresh: jest.fn() };
   },
 }));
-const mockRetry = jest.fn(async () => undefined);
+const mockRetry = jest.fn(async (_key: string) => undefined);
 jest.mock('../src/features/mom/uploads', () => ({
   useUploads: () => [{ key: 'k1', state: 'sending' }, { key: 'k3', state: 'failed', recordingId: 3 }, { key: 'k9', state: 'failed', recordingId: 2 }],
   retryable: (upload: { state: string; recordingId?: number }) => upload.state === 'failed' && !!upload.recordingId,

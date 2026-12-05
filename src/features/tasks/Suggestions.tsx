@@ -15,7 +15,12 @@ import { utc } from '../chat/odoo';
 import { useChatFormat } from '../chat/ui/format';
 import { acceptSuggestion, dropSuggestion, type Suggestion } from './suggestions';
 
-const urgencies = ['critical', 'high', 'medium', 'low'];
+const urgencies = ['critical', 'high', 'medium', 'low'] as const;
+type Urgency = (typeof urgencies)[number];
+
+function isUrgency(value: string): value is Urgency {
+  return (urgencies as readonly string[]).includes(value);
+}
 
 export function Suggestions({ items, onChanged }: { items: Suggestion[]; onChanged: () => void }) {
   const { t } = useTranslation();
@@ -97,7 +102,7 @@ function SuggestionRow({ item, first, onChanged }: { item: Suggestion; first: bo
           ) : null}
           <View style={styles.chips}>
             <Chip label={t('tasks.suggestion.state')} tone="warn" />
-            {urgencies.includes(item.urgency) ? <Chip label={t(`tasks.urgency.${item.urgency}`)} tone={item.urgency === 'critical' ? 'danger' : 'neutral'} /> : null}
+            {isUrgency(item.urgency) ? <Chip label={t(`tasks.urgency.${item.urgency}`)} tone={item.urgency === 'critical' ? 'danger' : 'neutral'} /> : null}
           </View>
         </View>
       </View>
