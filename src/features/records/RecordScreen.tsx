@@ -284,7 +284,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
 
   if (!loaded || !record) {
     return (
-      <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]}>
+      <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]}>
         <PushHeader title={holder.title ?? ''} />
         <StateView loading={!error} error={error} onRetry={() => (setError(null), void reload())} testID="record" />
       </SafeAreaView>
@@ -350,7 +350,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
   };
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="record-screen">
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="record-screen">
       <PushHeader
         title={titleText || t('records.new')}
         subtitle={status || undefined}

@@ -198,7 +198,7 @@ export function RecordListScreen({ programme, actionId, stashKey }: { programme:
   );
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="list-screen">
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="list-screen">
       <PushHeader
         title={title}
         subtitle={loaded ? t('records.total', { count: total }) : undefined}

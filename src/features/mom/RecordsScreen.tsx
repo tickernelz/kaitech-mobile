@@ -6,11 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResource } from '../../api/resource';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
-import { readableWidth } from '../../layout/windowClass';
+import { readableWidth, useOneLineUntilScaled } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Segmented, StateView } from '../../ui/Blocks';
-import { Icon } from '../../ui/icons';
+import { Icon, type IconName } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { SearchField } from '../../ui/SearchField';
 import { PushHeader } from '../../ui/PushHeader';
@@ -37,13 +37,24 @@ const stateTones: Record<string, Tone> = {
   failed: 'danger',
 };
 
+const recordingTiles: Record<string, [IconName, Tone]> = {
+  uploading: ['upload', 'select'],
+  awaiting_import: ['clock', 'neutral'],
+  uploaded: ['cloudUpload', 'info'],
+  transcribing: ['wave', 'select'],
+  transcribed: ['checkCircle', 'ok'],
+  failed: ['alert', 'danger'],
+};
+
+const tileSize = 40;
+
 function toneColors(colors: ReturnType<typeof useTheme>['colors'], tone: Tone): [string, string] {
   if (tone === 'ok') return [colors.okBand, colors.okInk];
   if (tone === 'warn') return [colors.warnBand, colors.warnInk];
   if (tone === 'danger') return [colors.dangerBand, colors.dangerInk];
   if (tone === 'info') return [colors.infoBand, colors.infoInk];
   if (tone === 'select') return [colors.select, colors.selectInk];
-  return [colors.surface2, colors.inkSoft];
+  return [colors.neutralBand, colors.neutralInk];
 }
 
 export function RecordsScreen({ kind }: { kind: RecordKind }) {
@@ -69,27 +80,30 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
   const states = page.data?.states ?? [];
   const lines = page.data?.lines ?? [];
   const pending = uploads.filter((one) => one.state !== 'done');
+  const titleLines = useOneLineUntilScaled();
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`mom-records-${kind}`}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`mom-records-${kind}`}>
       <PushHeader title={t(`mom.records.${kind}`)} subtitle={page.data ? t('mom.records.count', { count: page.data.total }) : undefined} />
       <FlatList
         data={lines}
         keyExtractor={(line) => String(line.id)}
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
+        testID="mom-records-list"
         keyboardShouldPersistTaps="handled"
         refreshControl={<Refresh onRefresh={page.refresh} />}
         ListHeaderComponent={
           <View style={styles.head}>
             {kind === 'recordings' ? (
               <View style={styles.actions}>
-                <Button label={t('mom.record')} onPress={() => router.push('/mom/new')} testID="records-record" style={styles.flex} />
-                <Button kind="secondary" label={t('mom.setup.uploadFile')} onPress={() => router.push({ pathname: '/mom/new', params: { start: 'file' } })} testID="records-upload" style={styles.flex} />
+                <Button icon="mic" label={t('mom.record')} onPress={() => router.push('/mom/new')} testID="records-record" style={styles.flex} />
+                <Button kind="outline" icon="upload" label={t('mom.setup.uploadFile')} onPress={() => router.push({ pathname: '/mom/new', params: { start: 'file' } })} testID="records-upload" style={styles.flex} />
               </View>
             ) : null}
             {pending.length ? (
-              <View style={[styles.note, { backgroundColor: colors.okBand }]}>
-                <Text variant="callout" tone="okInk">
+              <View style={[styles.note, { backgroundColor: colors.okBand }]} testID="mom-records-safe">
+                <Icon name="checkCircle" size={20} color={colors.okInk} />
+                <Text variant="footnote" tone="okInk" style={styles.flex}>
                   {t('mom.records.safeClose')}
                 </Text>
               </View>
@@ -113,23 +127,31 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
           </View>
         }
         ListHeaderComponentStyle={styles.search}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const label = page.data?.states.find((one) => one.key === item.state)?.label ?? item.state;
           const tone = stateTones[item.state] ?? 'neutral';
           const [band, ink] = toneColors(colors, tone);
+          const [tileIcon, tileTone] = kind === 'recordings' ? (recordingTiles[item.state] ?? [icons[kind], tone]) : [icons[kind], tone];
+          const [tileBand, tileInk] = toneColors(colors, tileTone);
+          const first = index === 0;
+          const last = index === lines.length - 1;
           return (
+            <View
+              style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.segmentFirst, last && styles.segmentLast]}
+              testID={`mom-record-segment-${item.id}`}>
+            {first ? null : <View style={[styles.divider, { backgroundColor: colors.line }]} testID="mom-record-rule" />}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={[item.title, label, item.detail].filter(Boolean).join(', ')}
               disabled={!item.meetingId || kind === 'removals'}
               onPress={item.meetingId && kind !== 'removals' ? () => router.push({ pathname: '/mom/[meeting]', params: { meeting: String(item.meetingId) } }) : undefined}
               testID={`mom-record-${item.id}`}
-              style={({ pressed }) => [styles.row, { borderColor: colors.line, backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
-              <View style={[styles.tile, { backgroundColor: band }]}>
-                <Icon name={icons[kind]} size={20} color={ink} />
+              style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
+              <View style={[styles.tile, { backgroundColor: tileBand }]} testID={`mom-record-tile-${item.id}`}>
+                <Icon name={tileIcon} size={22} color={tileInk} />
               </View>
               <View style={styles.rowText}>
-                <Text variant="callout" style={styles.strong} numberOfLines={2}>
+                <Text variant="row" numberOfLines={titleLines}>
                   {item.title || t('mom.records.untitled')}
                 </Text>
                 <View style={styles.rowMeta}>
@@ -145,6 +167,7 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
                 </View>
               </View>
             </Pressable>
+            </View>
           );
         }}
         ListEmptyComponent={
@@ -170,18 +193,21 @@ export function RecordsScreen({ kind }: { kind: RecordKind }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  search: { paddingBottom: space.sm },
+  content: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  search: { paddingBottom: space.md },
   head: { gap: space.md },
-  actions: { flexDirection: 'row', gap: space.md },
+  actions: { flexDirection: 'row', gap: space.sm },
   flex: { flex: 1 },
-  note: { borderRadius: radius.card, paddingHorizontal: space.lg, paddingVertical: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 72, paddingHorizontal: space.md, borderRadius: radius.card, borderWidth: stroke.thin },
-  tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: space.x10, borderRadius: radius.card, paddingHorizontal: space.md, paddingVertical: space.x10 },
+  segment: { borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, overflow: 'hidden' },
+  segmentFirst: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
+  segmentLast: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
+  divider: { height: stroke.thin, marginLeft: space.md + tileSize + space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  tile: { width: tileSize, height: tileSize, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: space.xs },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.xs, borderRadius: radius.pill, paddingHorizontal: space.sm, height: 22 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space.x5, borderRadius: radius.pill, paddingHorizontal: space.sm, height: 22 },
   dot: { width: 6, height: 6, borderRadius: radius.pill },
-  strong: { fontWeight: '600' },
   more: { paddingTop: space.md },
 });

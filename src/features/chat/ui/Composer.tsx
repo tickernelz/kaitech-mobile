@@ -16,7 +16,7 @@ import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, 
 import { hasFeature } from '../features';
 import { slashCommands, slashKeys, slashMatches, slashQuery, type SlashCommand } from '../slash';
 import { composerStyles, RoundButton } from './composer/Shell';
-import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
+import { FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
 import { sendModeOf } from './composer/gesture';
 import { useVoiceRecorder, type Voice } from './composer/useVoiceRecorder';
 import { DiscardAnimation, InterruptionBanner, VoiceRow, voiceRowPhase } from './composer/VoiceBar';
@@ -503,13 +503,14 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
               accessibilityRole="button"
               accessibilityLabel={`${item.command}, ${item.label}`}
               onPress={() => pickSlash(item)}
-              style={({ pressed }) => [styles.command, index > 0 && { borderTopWidth: stroke.thin, borderTopColor: colors.line }, pressed && { backgroundColor: colors.surface2 }]}
+              style={({ pressed }) => [styles.command, pressed && { backgroundColor: colors.surface2 }]}
               testID={`slash-${item.key}`}>
-              <View style={[styles.commandTile, { backgroundColor: colors.select }]}>
+              {index > 0 ? <View style={[styles.commandRule, { backgroundColor: colors.line }]} testID={`slash-${item.key}-rule`} /> : null}
+              <View style={[styles.commandTile, { backgroundColor: colors.select }]} testID={`slash-${item.key}-tile`}>
                 <Icon name={item.icon} size={20} color={colors.selectInk} />
               </View>
-              <View style={styles.flex}>
-                <Text variant="headline" numberOfLines={1}>
+              <View style={styles.commandText}>
+                <Text variant="row" numberOfLines={1} testID={`slash-${item.key}-command`}>
                   {item.command}
                 </Text>
                 <Text variant="footnote" tone="inkSoft" numberOfLines={2}>
@@ -587,17 +588,17 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         ) : null}
         {voice.state.phase === 'paused' ? <InterruptionBanner reason={voice.state.reason} /> : null}
         <View style={composerStyles.row} testID="composer-row">
+          {editing || voicePhase ? null : <RoundButton ref={attachButton} icon="add" label={t('composer.attach')} inRow edge onPress={() => setSheet(true)} testID="composer-attach" />}
           {voicePhase ? (
             <Animated.View key="voice" style={composerStyles.group} entering={voiceIn} exiting={groupOut}>
-              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-voice-capsule">
+              <View style={[composerStyles.capsule, composerStyles.capsuleEnd, solidCapsule]} testID="composer-voice-capsule">
                 <VoiceRow voice={voice} channelId={channelId} />
               </View>
             </Animated.View>
           ) : (
             <Animated.View key="compose" style={composerStyles.group} entering={composeIn} exiting={groupOut}>
-              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-capsule">
-                {editing ? null : <RoundButton ref={attachButton} icon="attach" label={t('composer.attach')} inCapsule onPress={() => setSheet(true)} testID="composer-attach" />}
-                <View style={[composerStyles.field, editing && composerStyles.fieldAlone]} testID="composer-field">
+              <View style={[composerStyles.capsule, !editing && composerStyles.capsuleEnd, solidCapsule]} testID="composer-capsule">
+                <View style={[composerStyles.field, composerStyles.fieldAlone, editing && composerStyles.fieldEnd]} testID="composer-field">
                   <TextInput
                     ref={input}
                     value={text}
@@ -618,7 +619,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                     }}
                     onBlur={markup.inputProps.onBlur}
                     placeholder={inputLabel}
-                    placeholderTextColor={colors.inkSoft}
+                    placeholderTextColor={colors.inkFaint}
                     multiline
                     disableFullscreenUI
                     submitBehavior={hardwareSubmit ? 'submit' : 'newline'}
@@ -628,22 +629,18 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                     testID="composer-input"
                     style={[composerStyles.input, { color: colors.ink }]}
                   />
-                  <FieldButton
-                    icon={panel ? 'keyboard' : 'emoji'}
-                    label={panel ? t('composer.showKeyboard') : t('composer.openPanel')}
-                    onPress={panel ? showKeyboard : openPanel}
-                    testID={panel ? 'composer-keyboard' : 'composer-panel-toggle'}
-                  />
+                  {panel ? <FieldButton icon="keyboard" label={t('composer.showKeyboard')} onPress={showKeyboard} testID="composer-keyboard" /> : null}
                 </View>
-                {editing ? null : <CameraSlot shown={mode === 'mic'} onPress={() => void pickFrom('camera')} onLongPress={() => void pickFrom('photos')} />}
               </View>
             </Animated.View>
           )}
           {discarding ? <DiscardAnimation onDone={endDiscard} /> : null}
           {editing ? (
-            <RoundButton icon="check" label={t('composer.saveEdit')} filled inRow onPress={submit} testID="composer-save-edit" />
+            <RoundButton icon="check" label={t('composer.saveEdit')} filled inRow edge onPress={submit} testID="composer-save-edit" />
           ) : (
-            <SendMicButton mode={mode} voice={voice} tapMode={tapMode} onSend={submit} />
+            <View style={composerStyles.endSlot}>
+              <SendMicButton mode={mode} voice={voice} tapMode={tapMode} onSend={submit} />
+            </View>
           )}
           {editing ? null : <LockPill voice={voice} />}
           {editing ? null : <ShortHint shown={voice.hint} />}
@@ -691,6 +688,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           editing
             ? []
             : [
+                { key: 'panel', icon: 'emoji', label: t('composer.openPanel'), onPress: () => { setSheet(false); openPanel(); } },
                 { key: 'location', icon: 'location', label: t('composer.source.location'), onPress: () => { setSheet(false); setExtra('location'); } },
                 { key: 'poll', icon: 'poll', label: t('composer.source.poll'), onPress: () => { setSheet(false); setExtra('poll'); } },
               ]
@@ -711,7 +709,9 @@ const styles = StyleSheet.create({
   suggestions: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md },
   command: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm },
-  commandTile: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  commandTile: { width: 36, height: 36, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  commandText: { flex: 1, gap: space.xs },
+  commandRule: { position: 'absolute', top: 0, left: 60, right: 0, height: stroke.thin },
   replyBar: { flexDirection: 'row', alignItems: 'center', gap: space.sm, borderRadius: radius.sm, paddingLeft: space.md },
   staged: { gap: space.sm },
 });

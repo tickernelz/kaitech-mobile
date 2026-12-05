@@ -18,7 +18,7 @@ import { useChatFormat } from '../chat/ui/format';
 import { Icon } from '../../ui/icons';
 import { MicButton, RecordingStrip, StagedFile, UploadProgress } from '../chat/ui/MediaControls';
 import { AttachSheet } from '../chat/ui/composer/AttachSheet';
-import { useSolidCapsule } from '../chat/ui/composer/Controls';
+import { SendButton, useSolidCapsule } from '../chat/ui/composer/Controls';
 import { ComposerCapsule, ComposerSurface, RoundButton, composerStyles } from '../chat/ui/composer/Shell';
 import { Attachments } from '../chat/ui/MessageBubble';
 import { GalleryContext } from '../chat/ui/media/gallery';
@@ -471,10 +471,10 @@ export function CoworkerThread({
           <RecordingStrip recording={voice.recording} />
         ) : (
           <>
+            <RoundButton ref={attachButton} icon="add" label={t('discovery.thread.attach')} inRow edge onPress={() => setSheet(true)} testID={`${testID}-attach`} />
             <View style={composerStyles.group}>
-            <ComposerCapsule solid={solid}>
-            <RoundButton ref={attachButton} icon="attach" label={t('discovery.thread.attach')} inCapsule onPress={() => setSheet(true)} testID={`${testID}-attach`} />
-            <View style={composerStyles.field}>
+            <ComposerCapsule solid={solid} end testID={`${testID}-capsule`}>
+            <View style={[composerStyles.field, composerStyles.fieldAlone]}>
             <TextInput
               ref={input}
               value={draft}
@@ -497,8 +497,10 @@ export function CoworkerThread({
             </View>
           </>
         )}
-        {canSend ? <RoundButton icon="send" label={t('discovery.thread.send')} filled inRow onPress={submit} testID={`${testID}-send`} /> : null}
-        <MicButton voice={voice} hidden={canSend} testID={`${testID}-mic`} />
+        <View style={voice.recording ? undefined : composerStyles.endSlot} testID={`${testID}-end`}>
+          {canSend ? <SendButton label={t('discovery.thread.send')} onPress={submit} testID={`${testID}-send`} /> : null}
+          <MicButton voice={voice} hidden={canSend} testID={`${testID}-mic`} />
+        </View>
         </View>
       </ComposerSurface>
       {markup.showBar && !voice.recording ? (

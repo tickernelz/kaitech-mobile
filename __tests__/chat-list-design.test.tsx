@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native';
 import type { Conversation } from '../src/features/chat/types';
+import { colorsFor } from '../src/theme/tokens';
 
 let mockState: Record<string, unknown> = {};
 const mockListeners = new Set<() => void>();
@@ -45,7 +47,7 @@ jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: 
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => 0 }));
 jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: 0, more: false }) }));
-jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false }));
+jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false, useOneLineUntilScaled: () => 1 }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('../src/features/chat/chat', () => ({
   useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
@@ -134,7 +136,7 @@ async function show() {
   );
 }
 
-const chipLabels = () => ['all', 'unread', 'mention', 'rooms', 'agent', 'people'].filter((name) => screen.queryByTestId(`chat-filter-${name}`)).map((name) => within(screen.getByTestId(`chat-filter-${name}`)).getAllByText(/./).map((node) => node.props.children).join(' '));
+const chipLabels = () => ['all', 'unread', 'mention', 'rooms', 'agent'].filter((name) => screen.queryByTestId(`chat-filter-${name}`)).map((name) => within(screen.getByTestId(`chat-filter-${name}`)).getAllByText(/./).map((node) => node.props.children).join(' '));
 
 beforeEach(() => {
   mockTeam = true;
@@ -189,6 +191,36 @@ describe('KaiBot in the Chat list', () => {
   });
 });
 
+describe('Conversation rows as the design draws them', () => {
+  it('keeps the time faint even when unread, puts the count under it, and sets rows on the surface', async () => {
+    const { StyleSheet } = require('react-native');
+    const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
+    const light = colorsFor('light');
+    seed([conversation(1, { unread: 3, activityAt: 2 }), conversation(2, { pinned: '2026-12-01 00:00:00' as never })]);
+    await show();
+    const style = (node: { props: Record<string, unknown> }) => StyleSheet.flatten(node.props.style) ?? {};
+    const first = screen.getAllByTestId('conversation-1', hidden).find((node) => style(node).backgroundColor);
+    expect(style(first!).backgroundColor).toBe(light.surface);
+    const side = screen.getByTestId('row-side-1', hidden);
+    const time = within(side).getAllByText(/./, hidden)[0];
+    expect(style(time).color).toBe(light.inkFaint);
+    expect(within(side).getByTestId('row-unread-1', hidden)).toHaveTextContent('3');
+    expect(within(screen.getByTestId('row-side-2', hidden)).queryByTestId('row-unread-2', hidden)).toBeNull();
+  });
+});
+
+describe('Starred messages', () => {
+  it('leave the Chat list for team accounts, who open them from Search, and stay in the list for accounts without Search', async () => {
+    seed([conversation(1)]);
+    mockState = { ...mockState, starred: 4 };
+    await show();
+    expect(screen.queryByTestId('chat-starred-open', hidden)).toBeNull();
+    mockTeam = false;
+    await show();
+    expect(screen.getByTestId('chat-starred-open', hidden)).toBeTruthy();
+  });
+});
+
 describe('Settings from the Chat list', () => {
   it('gives an account with only the Chat tab its way to Settings, and leaves team accounts to the Kerja gear', async () => {
     seed([conversation(1)]);
@@ -202,17 +234,17 @@ describe('Settings from the Chat list', () => {
 });
 
 describe('Chat list filters', () => {
-  it('orders the chips as the design does, keeps Direct last, and counts unread and unread mentions', async () => {
+  it('orders the chips as the design does, with no Direct chip, and counts unread and unread mentions', async () => {
     seed([conversation(1, { unread: 2, mentioned: true }), conversation(2, { unread: 1 }), conversation(3, { mentioned: true })]);
     await show();
-    expect(chipLabels()).toEqual(['All', 'Unread 2', 'Mentions 1', 'Groups', 'Bots', 'Direct']);
+    expect(chipLabels()).toEqual(['All', 'Unread 2', 'Mentions 1', 'Groups', 'Bots']);
     expect(screen.getByTestId('chat-filter-mention').props.accessibilityLabel).toBe('Mentions, 1');
   });
 
   it('hides Mentions and Bots when the server has the switches off', async () => {
     seed([], []);
     await show();
-    expect(chipLabels()).toEqual(['All', 'Unread', 'Groups', 'Direct']);
+    expect(chipLabels()).toEqual(['All', 'Unread', 'Groups']);
   });
 
   it('shows bot conversations and the Coworker under Bots, without an empty notice over the Coworker', async () => {
@@ -270,5 +302,16 @@ describe('Coworker in the Chat list', () => {
     await show();
     expect(screen.queryByTestId('chat-tickets-open')).toBeNull();
     expect(screen.getByTestId('chat-new')).toBeTruthy();
+  });
+});
+
+describe('Chat list offline note', () => {
+  it('draws no network as a neutralBand note with the wifi-off icon, as the design draws the offline state', async () => {
+    seed([conversation(1)]);
+    mockState = { ...mockState, online: false };
+    await show();
+    const note = screen.getByTestId('chat-offline');
+    expect(StyleSheet.flatten(note.props.style).backgroundColor).toBe(colorsFor('light').neutralBand);
+    expect(within(note).getByTestId('icon-wifiOff', hidden)).toBeTruthy();
   });
 });

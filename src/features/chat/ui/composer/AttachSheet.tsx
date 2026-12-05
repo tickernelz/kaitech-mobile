@@ -12,7 +12,7 @@ import { useLargeText } from '../../../../layout/windowClass';
 import { useCoverWhile } from '../../../../ui/cover';
 import { Overlay } from '../../../../ui/Overlay';
 import { Pressable } from '../../../../ui/Pressable';
-import { SheetItem } from '../../../../ui/Sheet';
+import { SheetHandle, SheetItem, sheetTop } from '../../../../ui/Sheet';
 import { Text } from '../../../../ui/Text';
 import { attachSources, type AttachSource } from '../attach';
 import { useReduceMotion } from '../../../../theme/reduceMotion';
@@ -92,7 +92,7 @@ export function AttachSheet({
         <Pressable style={styles.fill} onPress={onClose} accessibilityLabel={t('composer.closeSheet')} accessibilityRole="button" />
       </Animated.View>
       <Animated.View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset, maxHeight: height - top - space.xl }, sheet]} accessibilityViewIsModal testID="attach-sheet">
-        <View style={[styles.handle, { backgroundColor: colors.lineStrong }]} />
+        <SheetHandle gap={space.sm} testID="attach-sheet-handle" />
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} bounces={false} testID="attach-scroll">
         <View style={styles.grid}>
           {[
@@ -100,11 +100,20 @@ export function AttachSheet({
             ...tools,
             ...attachSources.filter((source) => source === 'audio').map((source) => ({ key: source, icon: sourceIcons[source], label: t(`composer.source.${source}`), onPress: () => onPick(source) })),
           ].map((item) => (
-            <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={item.label} onPress={item.onPress} style={[styles.item, largeText && styles.itemWide]} testID={`attach-${item.key}`}>
+            <Pressable
+              key={item.key}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              accessibilityHint={item.key === 'camera' ? t('composer.cameraHint') : undefined}
+              onPress={item.onPress}
+              onLongPress={item.key === 'camera' ? () => onPick('photos') : undefined}
+              delayLongPress={420}
+              style={[styles.item, largeText && styles.itemWide]}
+              testID={`attach-${item.key}`}>
               <View style={[styles.circle, { backgroundColor: colors.surface2 }]}>
                 <Icon name={item.icon} color={colors.ink} />
               </View>
-              <Text variant="footnote" style={styles.center} numberOfLines={1}>
+              <Text variant="footnote" style={styles.center} numberOfLines={2}>
                 {item.label}
               </Text>
             </Pressable>
@@ -146,8 +155,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   inWindow: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10 },
   fill: { flex: 1 },
-  sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.sm },
-  handle: { alignSelf: 'center', width: 32, height: 4, borderRadius: radius.pill, marginBottom: space.sm },
+  sheet: { width: '100%', maxWidth: 560, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: space.lg, paddingTop: sheetTop, gap: space.sm },
   body: { flexGrow: 0 },
   bodyContent: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg },

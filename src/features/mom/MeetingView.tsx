@@ -5,9 +5,10 @@ import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
 import { useResource } from '../../api/resource';
 import { readableWidth, useWindowClass } from '../../layout/windowClass';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { avatarTint, radius, space, stroke, useTheme } from '../../theme';
 import { Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
+import { Icon } from '../../ui/icons';
 import { TopAppBar } from '../../ui/AppBar';
 import { PushHeader } from '../../ui/PushHeader';
 import { BackButton } from '../../ui/BackButton';
@@ -29,12 +30,19 @@ const shortWindow = 520;
 function Banner({ text }: { text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.banner, { backgroundColor: colors.warnBand }]}>
-      <Text variant="callout" tone="warnInk">
+    <View style={[styles.banner, { backgroundColor: colors.warnBand }]} testID="meeting-banner">
+      <Icon name="warning" size={20} color={colors.warnInk} />
+      <Text variant="footnote" tone="warnInk" style={styles.flex}>
         {text}
       </Text>
     </View>
   );
+}
+
+export function speakerSeed(name: string): number {
+  let seed = 0;
+  for (const char of name) seed = (seed * 31 + char.charCodeAt(0)) % 997;
+  return seed;
 }
 
 function Bullets({ title, lines }: { title: string; lines?: string[] }) {
@@ -121,50 +129,54 @@ function Items({ items: all, team, onPlay }: { items: Item[]; team: boolean; onP
           const seconds = secondsOf(item.at ?? '');
           const playable = onPlay && seconds !== null;
           const initial = item.speaker?.trim().charAt(0).toUpperCase();
+          const tint = initial ? avatarTint(speakerSeed(item.speaker ?? ''), colors) : null;
           return (
-            <Pressable
-              key={item.id}
-              accessibilityRole={playable ? 'button' : undefined}
-              accessibilityHint={playable ? t('mom.detail.playFrom', { time: item.at }) : undefined}
-              disabled={!playable}
-              onPress={() => playable && onPlay(seconds)}
-              testID={`item-${item.id}`}
-              android_ripple={{ color: colors.select }}
-              style={({ pressed }) => [styles.entry, pressed && { backgroundColor: colors.surface2 }]}>
-              <View style={[styles.number, { backgroundColor: colors.surface2 }]}>
-                <Text variant="label" tone="inkSoft">
-                  {index + 1}
-                </Text>
-              </View>
-              <View style={styles.entryText}>
-                <Text variant="callout" style={styles.strong}>
-                  {item.title}
-                </Text>
+            <View key={item.id}>
+              {index ? <View style={[styles.rule, { backgroundColor: colors.line }]} testID="item-rule" /> : null}
+              <Pressable
+                accessibilityRole={playable ? 'button' : undefined}
+                accessibilityHint={playable ? t('mom.detail.playFrom', { time: item.at }) : undefined}
+                disabled={!playable}
+                onPress={() => playable && onPlay(seconds)}
+                testID={`item-${item.id}`}
+                android_ripple={{ color: colors.select }}
+                style={({ pressed }) => [styles.item, pressed && { backgroundColor: colors.surface2 }]}>
+                <View style={styles.itemHead}>
+                  <View style={[styles.number, { backgroundColor: colors.neutralBand }]} testID={`item-number-${item.id}`}>
+                    <Text variant="label" tone="neutralInk">
+                      {index + 1}
+                    </Text>
+                  </View>
+                  <Text variant="row" style={styles.flex}>
+                    {item.title}
+                  </Text>
+                </View>
                 {item.description ? <Text variant="callout">{item.description}</Text> : null}
                 {item.quote ? (
-                  <View style={[styles.quote, { backgroundColor: colors.surface2 }]}>
-                    <Text variant="footnote" tone="inkSoft" selectable>
+                  <View style={[styles.quote, { backgroundColor: colors.surface2 }]} testID={`item-quote-${item.id}`}>
+                    <Icon name="quote" size={16} color={colors.inkFaint} />
+                    <Text variant="callout" tone="inkSoft" selectable style={styles.flex}>
                       {item.quote}
                     </Text>
                   </View>
                 ) : null}
                 <View style={styles.rowWrap}>
-                  {initial ? (
-                    <View style={[styles.avatar, { backgroundColor: colors.select }]}>
-                      <Text variant="label" tone="selectInk">
+                  {initial && tint ? (
+                    <View style={[styles.avatar, { backgroundColor: tint.fill }]} testID={`item-avatar-${item.id}`}>
+                      <Text variant="label" style={{ color: tint.ink }}>
                         {initial}
                       </Text>
                     </View>
                   ) : null}
-                  <Text variant="footnote" tone="inkSoft">
+                  <Text variant="footnote" tone="inkSoft" style={styles.flex}>
                     {[item.speaker, item.at].filter(Boolean).join(' · ')}
                   </Text>
                   {item.statusLabel ? <Chip label={item.statusLabel} /> : null}
                   <Chip tone="select" label={item.typeLabel || item.type} />
                 </View>
                 <ItemExtra item={item} team={team} />
-              </View>
-            </Pressable>
+              </Pressable>
+            </View>
           );
         })}
       </View>
@@ -177,6 +189,7 @@ function Transcript({ recording, onPlay, header }: { recording: number; onPlay: 
   const { colors } = useTheme();
   const router = useRouter();
   const segments = useResource(`mom.transcript.${recording}`, (account) => transcript(account, recording), 300_000);
+  const count = segments.data?.length ?? 0;
   if (!segments.data) {
     return (
       <View style={styles.fill}>
@@ -189,37 +202,55 @@ function Transcript({ recording, onPlay, header }: { recording: number; onPlay: 
     <FlatList
       data={segments.data}
       keyExtractor={(segment) => String(segment.id)}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={styles.transcript}
       initialNumToRender={20}
       windowSize={7}
       ListHeaderComponent={
-        <>
+        <View style={styles.transcriptHead}>
           {header}
           <SmallButton
             label={t('mom.recordingMenu.editor')}
             onPress={() => router.push({ pathname: '/mom/transcript/[recording]', params: { recording: String(recording) } })}
             testID="transcript-edit"
           />
-        </>
+        </View>
       }
       ListEmptyComponent={<StateView empty={{ title: t('mom.detail.noTranscript'), icon: 'minutes' }} testID="meeting-transcript" />}
-      renderItem={({ item }) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint={t('mom.detail.playFrom', { time: item.clock })}
-          onPress={() => onPlay(item.start)}
-          style={({ pressed }) => [styles.segment, pressed && { backgroundColor: colors.surface2 }]}>
-          <Text variant="footnote" tone="inkSoft" style={styles.mono}>
-            {item.clock}
-          </Text>
-          <View style={styles.entryText}>
-            <Text variant="label" tone="selectInk">
-              {item.speaker}
-            </Text>
-            <Text selectable>{item.text}</Text>
+      renderItem={({ item, index }) => {
+        const first = index === 0;
+        const last = index === count - 1;
+        const initial = item.speaker?.trim().charAt(0).toUpperCase();
+        const tint = initial ? avatarTint(speakerSeed(item.speaker), colors) : null;
+        return (
+          <View
+            style={[styles.utteranceCard, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.utteranceFirst, last && styles.utteranceLast]}
+            testID={`utterance-card-${item.id}`}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint={t('mom.detail.playFrom', { time: item.clock })}
+              onPress={() => onPlay(item.start)}
+              style={({ pressed }) => [styles.utterance, pressed && { backgroundColor: colors.select }]}
+              testID={`utterance-${item.id}`}>
+              <Text variant="footnote" tone="inkFaint" style={styles.mono}>
+                {item.clock}
+              </Text>
+              <View style={styles.utteranceText}>
+                <View style={styles.speaker}>
+                  {initial && tint ? (
+                    <View style={[styles.avatar, { backgroundColor: tint.fill }]} testID={`utterance-avatar-${item.id}`}>
+                      <Text variant="label" style={{ color: tint.ink }}>
+                        {initial}
+                      </Text>
+                    </View>
+                  ) : null}
+                  <Text variant="button">{item.speaker}</Text>
+                </View>
+                <Text selectable>{item.text}</Text>
+              </View>
+            </Pressable>
           </View>
-        </Pressable>
-      )}
+        );
+      }}
       testID="transcript-list"
     />
   );
@@ -269,7 +300,7 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
       />
       <View style={styles.head}>
         <View style={styles.headRow}>
-          <Text variant="title" style={styles.flex} numberOfLines={2} accessibilityRole="header">
+          <Text variant="hero" style={styles.flex} numberOfLines={2} accessibilityRole="header" testID="meeting-title">
             {data.meeting}
           </Text>
           <MeetingChip row={data} />
@@ -338,25 +369,33 @@ export function MeetingView({ meeting, back }: { meeting: number; back: boolean 
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  strong: { fontWeight: '600' },
   mono: { fontVariant: ['tabular-nums'] },
   shortContent: { paddingBottom: space.xxl },
   tabs: { paddingHorizontal: space.lg, gap: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  content: { padding: space.lg, gap: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', paddingBottom: space.xxl },
-  banner: { padding: space.md, borderRadius: radius.md },
+  content: { padding: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center', paddingBottom: space.xxl },
+  banner: { flexDirection: 'row', alignItems: 'flex-start', gap: space.x10, paddingVertical: space.x10, paddingHorizontal: space.md, borderRadius: radius.card },
   block: { gap: space.sm },
   bullet: { paddingHorizontal: space.lg, paddingVertical: space.md },
   entry: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, alignItems: 'flex-start' },
   entryText: { flex: 1, gap: space.xs },
   badge: { minWidth: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
-  head: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.xs, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  head: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: 2, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   flex: { flex: 1 },
   group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
-  number: { minWidth: 24, height: 24, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs, marginTop: space.xs },
-  quote: { borderRadius: radius.md, padding: space.md },
+  number: { minWidth: 24, height: 24, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  quote: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, borderRadius: radius.sm, paddingVertical: space.sm, paddingHorizontal: space.x10 },
+  rule: { height: stroke.thin },
+  itemHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.x10 },
   avatar: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  item: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.lg, gap: space.xs },
-  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
-  segment: { flexDirection: 'row', gap: space.md, paddingVertical: space.sm, borderRadius: radius.md },
+  item: { padding: space.md, gap: space.sm },
+  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.x6 },
+  transcript: { padding: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', paddingBottom: space.xxl },
+  transcriptHead: { gap: space.md, marginBottom: space.md },
+  utteranceCard: { borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, paddingHorizontal: space.x6, paddingTop: space.xs },
+  utteranceFirst: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, paddingTop: space.x6 },
+  utteranceLast: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card, paddingBottom: space.x6 },
+  utterance: { flexDirection: 'row', gap: space.md, padding: space.x10, borderRadius: radius.sm },
+  utteranceText: { flex: 1, gap: space.xs },
+  speaker: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

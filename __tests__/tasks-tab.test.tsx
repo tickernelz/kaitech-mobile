@@ -164,15 +164,14 @@ beforeEach(() => {
 });
 
 describe('Tugas mode', () => {
-  test('groups my tasks under Late, Today and Upcoming, and the filter row narrows them', async () => {
+  test('groups my tasks under Late, Today and Upcoming, with no filter row, as the design draws them', async () => {
     mockMine = { activities: [activity(1, 'planned'), activity(2, 'overdue'), activity(3, 'today')], groups: [], meetings: [], truncated: false };
     await show();
     expect(screen.getByTestId('activities-section-overdue')).toBeTruthy();
     expect(screen.getByTestId('activities-section-today')).toBeTruthy();
     expect(screen.getByTestId('activities-section-planned')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('activities-filter-overdue'));
-    expect(selected('activities-filter-overdue')).toBe(true);
-    expect(screen.queryByTestId('activity-open-1')).toBeNull();
+    expect(screen.queryByTestId('activities-filter')).toBeNull();
+    expect(screen.getByTestId('activity-open-1')).toBeTruthy();
     expect(screen.getByTestId('activity-open-2')).toBeTruthy();
   });
 

@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
-import { update, useResource } from '../../api/resource';
+import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
@@ -13,22 +13,20 @@ import { SearchButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
-import { Chip, StateView, useErrorText } from '../../ui/Blocks';
+import { Chip, StateView } from '../../ui/Blocks';
 import { Fab } from '../../ui/Fab';
 import { fabClearance } from '../../ui/fabSpace';
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
-import { ToggleRow } from '../../ui/List';
 import { Pressable } from '../../ui/Pressable';
 import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { useDueLabel } from '../activity/due';
 import type { Activity, Meeting } from '../activity/odoo';
-import { offersDaily } from '../activity/rules';
 import { useActivityOverview } from '../activity/useActivityOverview';
 import { useChat } from '../chat/chat';
 import { ticketHref } from '../chat/ui/coworker/Tickets';
-import { briefing, setDailyBriefing, type Briefing } from '../discovery/api';
+import { briefing } from '../discovery/api';
 import { openConversation, rememberProgramme } from '../discovery/store';
 import { useRecording } from '../mom/recorder';
 import { useInbox } from '../notifications/NotificationsScreen';
@@ -43,7 +41,6 @@ export function TeamHome() {
   const router = useRouter();
   const { active } = useSession();
   const { short } = useWindowClass();
-  const errorText = useErrorText();
   const tabSpace = useTabBarSpace();
   const listBottom = useCapsulePadding(tabSpace + (short ? space.lg : fabClearance));
   const due = useDueLabel();
@@ -53,13 +50,10 @@ export function TeamHome() {
   const tickets = useTicketPage('waiting', agents);
   const notices = useInbox();
   const recording = useRecording();
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
 
   const waiting = useMemo(() => homeWaiting(tickets.data?.rows ?? [], discovery.data?.items ?? []), [tickets.data, discovery.data]);
   const deadlines = useMemo(() => nearDeadlines(activities.data?.activities ?? [], new Date()), [activities.data]);
   const meetings = activities.data?.meetings ?? [];
-  const daily = discovery.data ? offersDaily(discovery.data.daily) : null;
   const unread = notices.data?.items.length ?? 0;
   const unreadMore = !!notices.data?.more;
   const loaded = discovery.data !== undefined || activities.data !== undefined;
@@ -90,20 +84,6 @@ export function TeamHome() {
       router.push({ pathname: '/program/[id]/coworker', params: { id: String(brief.engagement_id), conversation: String(brief.conversation_id) } });
     } else {
       router.push({ pathname: '/program/[id]/coworker', params: { id: String(brief.engagement_id), prefill: t('activity.askAbout', { headline: brief.headline }) } });
-    }
-  };
-
-  const toggleDaily = async (on: boolean) => {
-    if (!active || !discovery.key || saving) return;
-    setSaving(true);
-    setFailed(null);
-    try {
-      const next = await setDailyBriefing(active, on);
-      update<Briefing | undefined>(discovery.key, (current) => (current ? { ...current, daily: next } : current));
-    } catch (error) {
-      setFailed(errorText(error));
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -204,28 +184,6 @@ export function TeamHome() {
             ) : (
               <Note text={t('home.deadlinesNone')} testID="home-deadlines-none" />
             )}
-            {daily ? (
-              <View style={[styles.daily, { borderColor: colors.line, backgroundColor: colors.surface }]} testID="activity-daily">
-                {daily === 'toggle' ? (
-                  <ToggleRow
-                    title={t('activity.daily', { channel: discovery.data?.daily.channel })}
-                    value={!!discovery.data?.daily.on}
-                    onChange={(on) => void toggleDaily(on)}
-                    disabled={saving}
-                    testID="activity-daily-toggle"
-                  />
-                ) : (
-                  <Text variant="footnote" tone="inkSoft" style={styles.hint} testID="activity-daily-hint">
-                    {t('activity.dailyNeedsLink', { channel: discovery.data?.daily.channel })}
-                  </Text>
-                )}
-                {failed ? (
-                  <Text variant="footnote" tone="dangerInk" style={styles.hint} accessibilityLiveRegion="polite">
-                    {failed}
-                  </Text>
-                ) : null}
-              </View>
-            ) : null}
           </>
         )}
       </ScrollView>
@@ -421,8 +379,6 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 40, paddingHorizontal: space.x18, borderRadius: radius.card },
   dot: { position: 'absolute', top: 12, left: 29, width: 9, height: 9, borderRadius: 4.5 },
-  daily: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
-  hint: { padding: space.md },
   skeleton: { gap: space.md },
   bars: { gap: space.sm },
 });

@@ -43,7 +43,7 @@ export function AssistScreen({ part, meeting }: { part: AssistPart; meeting: num
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`assist-${part}`}>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`assist-${part}`}>
       <PushHeader title={t(`mom.assist.${part}.title`)} />
       {part === 'notes' ? <Notes meeting={meeting} /> : part === 'tasks' ? <Tasks meeting={meeting} /> : <SolusiPanel meeting={meeting} />}
     </SafeAreaView>

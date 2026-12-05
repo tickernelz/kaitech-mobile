@@ -525,6 +525,7 @@
       "other": "Discovery"
     },
     "askAbout": "Go through this with me, every one of them: {{headline}}",
+    "dailyTitle": "Morning summary",
     "daily": "Also send this to my {{channel}} each working-day morning",
     "dailyNeedsLink": "Link your {{channel}} number to get this each working-day morning."
   },
@@ -554,7 +555,7 @@
     "noneTitle": "No results",
     "noneBody": "Try other words or ask the Coworker.",
     "hintTitle": "Search everything",
-    "seeAll": "See all {{count}}",
+    "seeAll": "All {{count}}",
     "clear": "Clear search"
   },
   "mom": {
@@ -621,7 +622,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "stop": "Finish",
-      "markers": "Markers ({{count}})",
+      "markers": "Markers",
       "markerPlaceholder": "What was said here?",
       "minimize": "Minimize the recorder",
       "discard": "Discard recording",
@@ -1387,6 +1388,8 @@
     "stageAll": "All",
     "stageDraft": "Draft",
     "stageFinal": "Official",
+    "stageDraftCount": "Draft {{count}}",
+    "stageFinalCount": "Official {{count}}",
     "stageReview": "Needs review",
     "allProgrammes": "All programmes",
     "pickProgramme": "Pick a programme",
@@ -1429,6 +1432,7 @@
     "background": "Chat background",
     "conversationBackground": "Background of this chat",
     "followDefault": "Same as all chats",
+    "plain": "Plain",
     "devicePhoto": "Your photo",
     "color": "Color {{value}}",
     "dim": "Dim",
@@ -1482,15 +1486,8 @@
     "next": "Next month"
   },
   "activities": {
-    "filter": {
-      "all": "All {{count}}",
-      "overdue": "Late {{count}}",
-      "today": "Today {{count}}",
-      "planned": "Planned {{count}}"
-    },
     "addTodo": "Add a to-do",
     "allDay": "All day",
-    "noneFiltered": "Nothing here",
     "editTitle": "Edit activity",
     "todoTitle": "Add a to-do",
     "scheduleTitle": "Schedule an activity",
@@ -2188,7 +2185,7 @@
     "allRead": "All notifications marked read",
     "markRead": "Mark read",
     "filter": {
-      "all": "All {{count}}",
+      "all": "All",
       "chat": "Chat {{count}}",
       "records": "Records {{count}}"
     },

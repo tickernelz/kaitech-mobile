@@ -525,6 +525,7 @@
       "other": "Discovery"
     },
     "askAbout": "Bahas ini bersamaku, satu per satu: {{headline}}",
+    "dailyTitle": "Ringkasan pagi",
     "daily": "Kirim juga ke {{channel}}-ku tiap pagi hari kerja",
     "dailyNeedsLink": "Tautkan nomor {{channel}} agar ringkasan ini terkirim tiap pagi hari kerja."
   },
@@ -554,7 +555,7 @@
     "noneTitle": "Tidak ada hasil",
     "noneBody": "Coba kata lain atau tanya Coworker.",
     "hintTitle": "Cari semuanya",
-    "seeAll": "Lihat semua {{count}}",
+    "seeAll": "Semua {{count}}",
     "clear": "Hapus pencarian"
   },
   "mom": {
@@ -621,7 +622,7 @@
       "pause": "Jeda",
       "resume": "Lanjutkan",
       "stop": "Selesai",
-      "markers": "Penanda ({{count}})",
+      "markers": "Penanda",
       "markerPlaceholder": "Apa yang dibahas di sini?",
       "minimize": "Kecilkan perekam",
       "discard": "Buang rekaman",
@@ -1387,6 +1388,8 @@
     "stageAll": "Semua",
     "stageDraft": "Draf",
     "stageFinal": "Resmi",
+    "stageDraftCount": "Draf {{count}}",
+    "stageFinalCount": "Resmi {{count}}",
     "stageReview": "Perlu ditinjau",
     "allProgrammes": "Semua program",
     "pickProgramme": "Pilih program",
@@ -1429,6 +1432,7 @@
     "background": "Latar chat",
     "conversationBackground": "Latar percakapan ini",
     "followDefault": "Sama dengan semua chat",
+    "plain": "Polos",
     "devicePhoto": "Foto sendiri",
     "color": "Warna {{value}}",
     "dim": "Redup",
@@ -1482,15 +1486,8 @@
     "next": "Bulan berikutnya"
   },
   "activities": {
-    "filter": {
-      "all": "Semua {{count}}",
-      "overdue": "Terlambat {{count}}",
-      "today": "Hari ini {{count}}",
-      "planned": "Terencana {{count}}"
-    },
     "addTodo": "Tambah to-do",
     "allDay": "Seharian",
-    "noneFiltered": "Tidak ada di sini",
     "editTitle": "Ubah aktivitas",
     "todoTitle": "Tambah to-do",
     "scheduleTitle": "Jadwalkan aktivitas",
@@ -2188,7 +2185,7 @@
     "allRead": "Semua notifikasi ditandai dibaca",
     "markRead": "Tandai dibaca",
     "filter": {
-      "all": "Semua {{count}}",
+      "all": "Semua",
       "chat": "Chat {{count}}",
       "records": "Catatan {{count}}"
     },

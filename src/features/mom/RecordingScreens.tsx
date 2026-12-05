@@ -18,7 +18,7 @@ export function RecordingHistoryScreen({ recording }: { recording: number }) {
   const { colors } = useTheme();
   const history = useResource(`mom.history.${recording}`, (account) => recordingHistory(account, recording));
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="recording-history">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="recording-history">
       <PushHeader title={t('mom.recordingMenu.history')} />
       {history.data ? (
         <Scroll onRefresh={history.refresh}>
@@ -43,7 +43,7 @@ export function RecordingDepartmentsScreen({ recording, meeting }: { recording: 
   const board = useResource(`mom.recordings.${meeting}`, (account) => meetingRecordings(account, meeting));
   const card = board.data?.recordings.find((one) => one.id === recording);
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="recording-departments">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="recording-departments">
       <PushHeader title={t('mom.recordingMenu.departments')} subtitle={card?.name} />
       {board.data && card ? (
         <Departments key={card.id} board={board.data} card={card} meeting={meeting} />

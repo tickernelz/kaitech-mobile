@@ -12,6 +12,7 @@ import { readableWidth } from '../../layout/windowClass';
 import { radius, space, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Check, Row, Section, ToggleRow } from '../../ui/List';
+import { SheetHandle, SheetHead, sheetTop } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { SearchField } from '../../ui/SearchField';
 import { TextField } from '../../ui/TextField';
@@ -91,7 +92,7 @@ export function ClientOrgScreen() {
     ...(data?.seesFollowups ? [{ value: 'aliases' as const, label: t('mom.clientOrg.tabs.aliases', { count: data.unlinked.length }) }] : []),
   ];
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-client-org">
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="mom-client-org">
       <PushHeader title={t('mom.clientOrg.title')} subtitle={client ? client.name : undefined} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" refreshControl={<Refresh onRefresh={board.refresh} />}>
         {data && data.clients.length > 1 ? (
@@ -286,8 +287,9 @@ function EditSheet({ editing, data, client, onClose }: { editing: NonNullable<Ed
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('mom.menu.close')}>
           <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="client-org-edit">
+            <SheetHandle testID="client-org-edit-handle" />
             <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
-              <Text variant="headline">{t(`mom.clientOrg.${editing.kind}${editing.item ? 'Edit' : 'New'}`)}</Text>
+              <SheetHead title={t(`mom.clientOrg.${editing.kind}${editing.item ? 'Edit' : 'New'}`)} onClose={onClose} closeTestID="client-org-edit-close" titleTestID="client-org-edit-title" />
               <TextField label={t('mom.clientOrg.name')} value={name} onChangeText={setName} testID="client-org-name" />
               {editing.kind === 'department' ? (
                 <>
@@ -334,6 +336,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg },
   sheetBody: { gap: space.md, paddingBottom: space.sm },
 });

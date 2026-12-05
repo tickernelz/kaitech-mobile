@@ -17,11 +17,11 @@ export function choiceLook(on: boolean, colors: Colors, rest: { fill: string; pa
     ...(rest.paddingVertical === undefined ? null : { paddingVertical: rest.paddingVertical + inset }),
   };
 }
-const composerHeight = 52;
-const composerIcon = 24;
+const composerHeight = 44;
+const composerIcon = 22;
 
 export const pill = {
-  composer: { height: composerHeight, button: composerHeight, gap: space.sm, inside: composerHeight, icon: composerIcon, inset: (composerHeight - composerIcon) / 2 },
+  composer: { height: composerHeight, button: touchTarget, gap: 2, inside: composerHeight, icon: composerIcon, inset: space.x14, end: space.md },
   call: { button: 56, gap: space.sm, padding: space.sm, endGap: space.sm },
 } as const;
 

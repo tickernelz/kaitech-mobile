@@ -6,6 +6,7 @@ import { Pressable } from './Pressable';
 import { KeyboardAvoidingView, useKeyboardState } from 'react-native-keyboard-controller';
 import { radius, space, useTheme } from '../theme';
 import { Button } from './Button';
+import { SheetHandle, SheetHead, sheetTop } from './Sheet';
 import { Text } from './Text';
 import { TextField } from './TextField';
 import { useBottomInset } from './insets';
@@ -49,9 +50,7 @@ export function FormSheet({
   };
   const form = (
     <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-      <Text variant="title" accessibilityRole="header">
-        {title}
-      </Text>
+      <SheetHead title={title} onClose={onClose} closeTestID={`${testID}-close`} titleTestID={`${testID}-title`} />
       {lines.map((line, index) => (
         <Text key={index} variant="callout" tone="inkSoft">
           {line}
@@ -97,6 +96,7 @@ export function FormSheet({
             onPress={() => undefined}
             accessibilityViewIsModal
             testID={testID}>
+            <SheetHandle testID={`${testID}-handle`} />
             {form}
           </Pressable>
         </Pressable>
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg },
   body: { gap: space.md, paddingBottom: space.sm },
   buttons: { flexDirection: 'row', gap: space.md, marginTop: space.sm },
 });

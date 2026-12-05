@@ -1,23 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SectionList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, TextInput, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
-import { readableWidth } from '../../layout/windowClass';
-import { radius, space, useTheme } from '../../theme';
+import { readableWidth, useOneLineUntilScaled } from '../../layout/windowClass';
+import { radius, space, stroke, type as typography, useTheme } from '../../theme';
 import { RowActions } from '../../ui/RowActions';
-import { SearchField } from '../../ui/SearchField';
 import { Text } from '../../ui/Text';
 import { textActions } from '../../ui/textActions';
 import { search, type SearchHits } from '../discovery/api';
 import { openConversation, rememberProgramme, useLastProgramme } from '../discovery/store';
 import { Icon, type IconName } from '../../ui/icons';
-import { IconButton } from '../../ui/IconButton';
-import { BackButton } from '../../ui/BackButton';
 import { useActivityOverview } from '../activity/useActivityOverview';
 import { tasksMatching } from './tasks';
 import { StateView } from '../../ui/Blocks';
@@ -27,12 +24,12 @@ import { RowIcon } from '../../ui/RowIcon';
 import { useChat } from '../chat/chat';
 import type { Conversation } from '../chat/types';
 import { Avatar } from '../chat/ui/Avatar';
-import { chatRow } from '../chat/ui/chatRow';
+import { StarredSheet } from '../chat/ui/thread/ListSheets';
 import type { Photo } from '../people/photo';
 
 type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people' | 'tasks';
 type Face = { name: string; seed: number; icon?: IconName; partnerId?: number; photo?: Photo | null };
-type Hit = { key: string; icon: IconName; face?: Face; title: string; detail: string; open: () => void; more?: boolean };
+type Hit = { key: string; icon: IconName; tone?: 'danger'; face?: Face; title: string; detail: string; open: () => void };
 
 function faceOf(conversation: Conversation): Face {
   const chat = conversation.type === 'chat';
@@ -48,12 +45,18 @@ function faceOf(conversation: Conversation): Face {
 const filters: Filter[] = ['all', 'chat', 'people', 'tasks', 'discovery', 'mom'];
 
 const debounceMs = 300;
+const leadSize = 40;
+const capsuleHeight = 52;
+const linkSlop = { top: 14, bottom: 14, left: space.md, right: space.md };
 const maxLength = 64;
 
 export function SearchScreen() {
   const { t } = useTranslation();
+  const { t: tc } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
+  const { top } = useSafeAreaInsets();
+  const lines = useOneLineUntilScaled();
   const { active } = useSession();
   const inset = useBottomInset(0);
   const listBottom = useCapsulePadding(space.lg, inset);
@@ -68,6 +71,8 @@ export function SearchScreen() {
   const mine = useActivityOverview();
   const taskHits = useMemo(() => tasksMatching(mine.data?.activities ?? [], words), [mine.data, words]);
   const conversations = useChat((state) => state.conversations);
+  const starred = useChat((state) => state.starred);
+  const [inStarred, setInStarred] = useState(false);
   const known = useMemo(() => new Map(conversations.map((conversation) => [conversation.id, conversation])), [conversations]);
   const faceFor = (id: number, name: string, icon?: IconName): Face => {
     const conversation = known.get(id);
@@ -117,6 +122,7 @@ export function SearchScreen() {
           data: taskHits.map<Hit>((activity) => ({
             key: 'task-' + activity.id,
             icon: activity.state === 'overdue' ? 'flag' : 'task',
+            tone: activity.state === 'overdue' ? ('danger' as const) : undefined,
             title: activity.summary || activity.typeName,
             detail: [t(`tasks.state.${activity.state}`), activity.resName].filter(Boolean).join(' · '),
             open: () => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } }),
@@ -192,9 +198,7 @@ export function SearchScreen() {
         .filter((section) => section.data.length && (filter === 'all' || filter === section.key))
         .map((section) => {
           const { shown, more } = preview(section.data, filter !== 'all');
-          return more
-            ? { ...section, data: [...shown, { key: `more-${section.key}`, icon: 'forward' as IconName, title: t('search.seeAll', { count: section.data.length }), detail: '', more: true, open: () => setFilter(section.key) }] }
-            : section;
+          return { ...section, data: shown, total: section.data.length, more: more ? () => setFilter(section.key) : undefined };
         })
     : [];
 
@@ -206,21 +210,43 @@ export function SearchScreen() {
     tasks: shownHits ? taskHits.length : 0,
   };
 
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  const lead = (item: Hit) =>
+    item.face ? (
+      <Avatar name={item.face.name} seed={item.face.seed} icon={item.face.icon} partnerId={item.face.partnerId} photo={item.face.photo} size={leadSize} />
+    ) : (
+      <RowIcon name={item.icon} tone={item.tone} />
+    );
+
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="search">
-      <View style={styles.head}>
-        <BackButton fallback="/home" />
-        <SearchField
-          label={t('search.placeholder')}
-          autoFocus
-          value={q}
-          onChangeText={(text) => setQ(text.slice(0, maxLength))}
-          returnKeyType="search"
-          maxLength={maxLength}
-          testID="search-input"
-          style={styles.fill}
-        />
-        {q ? <IconButton icon="close" label={t('search.clear')} onPress={() => setQ('')} testID="search-clear" /> : null}
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="search">
+      <View style={{ paddingTop: top, backgroundColor: colors.spine }}>
+        <View style={styles.bar} testID="search-bar">
+          <View style={[styles.capsule, { backgroundColor: colors.surface2 }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('app.back')} onPress={goBack} style={styles.capsuleButton} testID="header-back">
+              <Icon name="back" color={colors.inkSoft} />
+            </Pressable>
+            <TextInput
+              autoFocus
+              value={q}
+              onChangeText={(text) => setQ(text.slice(0, maxLength))}
+              returnKeyType="search"
+              maxLength={maxLength}
+              placeholder={t('search.placeholder')}
+              placeholderTextColor={colors.inkFaint}
+              accessibilityLabel={t('search.placeholder')}
+              disableFullscreenUI
+              selectionColor={colors.focus}
+              style={[typography.bodyStrong, styles.input, !q && styles.inputEnd, { color: colors.ink }]}
+              testID="search-input"
+            />
+            {q ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={t('search.clear')} onPress={() => setQ('')} style={styles.capsuleButton} testID="search-clear">
+                <Icon name="close" size={20} color={colors.inkSoft} />
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
       </View>
       <View style={styles.filters}>
         <ChipRow inset={space.lg} role="tablist" testID="search-filter">
@@ -256,52 +282,55 @@ export function SearchScreen() {
           ) : undefined
         }
         renderSectionHeader={({ section }) => (
-          <Text variant="label" tone="inkSoft" accessibilityRole="header" style={styles.section}>
-            {section.title}
-          </Text>
+          <View style={styles.sectionHead}>
+            <Text variant="headline" accessibilityRole="header" style={styles.fill} numberOfLines={lines}>
+              {section.title}
+            </Text>
+            {section.more ? (
+              <Pressable accessibilityRole="button" onPress={section.more} hitSlop={linkSlop} testID={`search-more-${section.key}`}>
+                <Text variant="button" tone="link">
+                  {t('search.seeAll', { count: section.total })}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
         )}
-        renderItem={({ item }) =>
-          item.more ? (
-            <Pressable accessibilityRole="button" onPress={item.open} testID={`search-${item.key}`} style={({ pressed }) => [styles.more, pressed && { backgroundColor: colors.surface2 }]}>
-              <Text variant="callout" tone="link">
-                {item.title}
-              </Text>
-            </Pressable>
-          ) : (
-          <RowActions
-            title={item.title}
-            subtitle={item.detail}
-            actions={[{ key: 'open', icon: 'forward', label: t('row.open'), onPress: item.open }, ...textActions(t, `${item.title}\n${item.detail}`)]}
-            start={['copy']}
-            end={['share', 'more']}
-            testID={`search-hit-${item.key}`}>
-            {(bind) => (
-          <Pressable
-            {...bind}
-            accessibilityRole="button"
-            onPress={item.open}
-            testID={`search-hit-${item.key}`}
-            style={({ pressed }) => [chatRow.row, { backgroundColor: pressed ? colors.surface2 : colors.canvas }]}>
-            {item.face ? (
-              <Avatar name={item.face.name} seed={item.face.seed} icon={item.face.icon} partnerId={item.face.partnerId} photo={item.face.photo} />
-            ) : (
-              <View style={styles.lead}>
-                <RowIcon name={item.icon} />
-              </View>
-            )}
-            <View style={[chatRow.body, { borderBottomColor: colors.line }]}>
-              <Text variant="headline" numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text variant="callout" tone="inkSoft" numberOfLines={2}>
-                {item.detail}
-              </Text>
+        renderItem={({ item, index, section }) => {
+          const end = index === section.data.length - 1;
+          return (
+            <View
+              style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.line }, index === 0 && styles.segmentFirst, end && styles.segmentLast]}
+              testID={`search-segment-${item.key}`}>
+              <RowActions
+                title={item.title}
+                subtitle={item.detail}
+                actions={[{ key: 'open', icon: 'forward', label: t('row.open'), onPress: item.open }, ...textActions(t, `${item.title}\n${item.detail}`)]}
+                start={['copy']}
+                end={['share', 'more']}
+                testID={`search-hit-${item.key}`}>
+                {(bind) => (
+                  <Pressable
+                    {...bind}
+                    accessibilityRole="button"
+                    onPress={item.open}
+                    testID={`search-hit-${item.key}`}
+                    style={({ pressed }) => [styles.hit, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
+                    {lead(item)}
+                    <View style={styles.hitText}>
+                      <Text variant="row" numberOfLines={lines}>
+                        {item.title}
+                      </Text>
+                      <Text variant="footnote" tone="inkSoft" numberOfLines={lines}>
+                        {item.detail}
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
+              </RowActions>
+              {end ? null : <View style={[styles.divider, { backgroundColor: colors.line }]} />}
             </View>
-          </Pressable>
-            )}
-          </RowActions>
-          )
-        }
+          );
+        }}
         ListEmptyComponent={
           words ? (
             <StateView
@@ -311,21 +340,60 @@ export function SearchScreen() {
               testID="search-results"
             />
           ) : (
-            <StateView empty={{ title: t('search.hintTitle'), icon: 'search' }} testID="search-hint" />
+            <View style={styles.idle}>
+              {starred > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${tc('starredList.title')}, ${starred}`}
+                  onPress={() => setInStarred(true)}
+                  testID="search-starred-open"
+                  style={({ pressed }) => [styles.hit, styles.card, { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line }]}>
+                  <RowIcon name="star" />
+                  <View style={styles.hitText}>
+                    <Text variant="row" numberOfLines={lines}>
+                      {tc('starredList.title')}
+                    </Text>
+                  </View>
+                  <Text variant="footnote" tone="inkFaint">
+                    {starred}
+                  </Text>
+                </Pressable>
+              ) : null}
+              <StateView empty={{ title: t('search.hintTitle'), icon: 'search' }} testID="search-hint" />
+            </View>
           )
         }
       />
+      {inStarred ? (
+        <StarredSheet
+          onClose={() => setInStarred(false)}
+          onOpen={(message) => {
+            setInStarred(false);
+            router.push({ pathname: '/chat/[id]', params: { id: String(message.channelId), message: String(message.id) } });
+          }}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  filters: { paddingTop: space.sm, paddingHorizontal: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  list: { paddingTop: space.md, paddingBottom: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
-  ask: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, marginHorizontal: space.lg, paddingHorizontal: space.lg, borderRadius: radius.pill, marginBottom: space.md, overflow: 'hidden' },
-  section: { paddingTop: space.md, paddingBottom: space.xs, paddingHorizontal: space.lg },
-  more: { minHeight: 48, justifyContent: 'center', paddingHorizontal: space.lg },
-  lead: { width: 48, alignItems: 'center' },
+  bar: { paddingTop: 2, paddingRight: space.md, paddingBottom: space.x6, paddingLeft: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  capsule: { flexDirection: 'row', alignItems: 'center', height: capsuleHeight, borderRadius: radius.pill, overflow: 'hidden' },
+  capsuleButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minHeight: 48, paddingVertical: 0 },
+  inputEnd: { paddingRight: space.lg },
+  filters: { paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  list: { width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
+  ask: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, marginTop: space.x10, marginHorizontal: space.lg, paddingHorizontal: space.lg, borderRadius: radius.pill, overflow: 'hidden' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg + 2, paddingTop: space.x10, paddingBottom: space.x10 },
+  segment: { marginHorizontal: space.lg, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, overflow: 'hidden' },
+  segmentFirst: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
+  segmentLast: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
+  hit: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  hitText: { flex: 1, gap: space.xs },
+  divider: { height: stroke.thin, marginLeft: space.md + leadSize + space.md },
+  idle: { paddingTop: space.x10, paddingHorizontal: space.lg, gap: space.x10 },
+  card: { borderWidth: stroke.thin, borderRadius: radius.card, overflow: 'hidden' },
 });
