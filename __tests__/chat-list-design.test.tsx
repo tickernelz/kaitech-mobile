@@ -45,7 +45,7 @@ jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: 
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => 0 }));
 jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: 0, more: false }) }));
-jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false }));
+jest.mock('../src/layout/windowClass', () => ({ useWindowClass: () => ({ windowClass: mockWindow, short: false }), useLargeText: () => false, useOneLineUntilScaled: () => 1 }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('../src/features/chat/chat', () => ({
   useChat: <T,>(select: (state: Record<string, unknown>) => T): T => {
@@ -186,6 +186,24 @@ describe('KaiBot in the Chat list', () => {
     await fireEvent.press(screen.getByTestId('chat-kaibot-open'));
     expect(mockOpened).not.toHaveBeenCalled();
     expect(screen.getByTestId('chat-kaibot-open')).toBeTruthy();
+  });
+});
+
+describe('Conversation rows as the design draws them', () => {
+  it('keeps the time faint even when unread, puts the count under it, and sets rows on the surface', async () => {
+    const { StyleSheet } = require('react-native');
+    const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
+    const light = colorsFor('light');
+    seed([conversation(1, { unread: 3, activityAt: 2 }), conversation(2, { pinned: '2026-12-01 00:00:00' as never })]);
+    await show();
+    const style = (node: { props: Record<string, unknown> }) => StyleSheet.flatten(node.props.style) ?? {};
+    const first = screen.getAllByTestId('conversation-1', hidden).find((node) => style(node).backgroundColor);
+    expect(style(first!).backgroundColor).toBe(light.surface);
+    const side = screen.getByTestId('row-side-1', hidden);
+    const time = within(side).getAllByText(/./, hidden)[0];
+    expect(style(time).color).toBe(light.inkFaint);
+    expect(within(side).getByTestId('row-unread-1', hidden)).toHaveTextContent('3');
+    expect(within(screen.getByTestId('row-side-2', hidden)).queryByTestId('row-unread-2', hidden)).toBeNull();
   });
 });
 
