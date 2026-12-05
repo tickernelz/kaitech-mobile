@@ -36,7 +36,7 @@ describe('slash commands on offer', () => {
 
   it('offers urgent to the team while a quota remains and not twice', () => {
     const urgent = (urgentLeft: number | null) => features({ on: ['urgent'], urgentLeft });
-    expect(slashKeys({ ...base, team: true, features: urgent(2) })).toEqual(['doc', 'poll', 'location', 'urgent', 'quick']);
+    expect(slashKeys({ ...base, team: true, features: urgent(2) })).toEqual(['doc', 'base', 'poll', 'location', 'urgent', 'quick']);
     expect(slashKeys({ ...base, team: true, canTask: true, features: urgent(2) }).slice(0, 2)).toEqual(['task', 'doc']);
     expect(slashKeys({ ...base, team: true, features: urgent(null) })).toContain('urgent');
     expect(slashKeys({ ...base, team: true, features: urgent(0) })).not.toContain('urgent');
