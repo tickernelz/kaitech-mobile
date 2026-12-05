@@ -12,8 +12,9 @@ import { ApiError } from '../../api/odoo';
 import { invalidate } from '../../api/resource';
 import { call, headers } from '../../auth/oauth';
 import { getSession, onAccountForgotten, tokenFor } from '../../auth/session';
+import { onUploadWifiOnlyChange, uploadWifiOnly } from './devicePrefs';
 import { Sha256 } from './sha256';
-import { advance, isPending, PartRefused, type Upload, type UploadDeps } from './upload';
+import { advance, heldForWifi, isPending, PartRefused, type Upload, type UploadDeps } from './upload';
 
 const storageKey = 'mom.uploads.v1';
 const taskName = 'kaitech-mom-uploads';
@@ -187,6 +188,45 @@ function signedIn(account: string): boolean {
   return getSession().accounts.some((candidate) => candidate.id === account);
 }
 
+export function onUnmeteredNetwork(type: Network.NetworkStateType | undefined): boolean {
+  return type === Network.NetworkStateType.WIFI || type === Network.NetworkStateType.ETHERNET;
+}
+
+let wifi = false;
+const wifiListeners = new Set<() => void>();
+
+function noteNetwork(type: Network.NetworkStateType | undefined) {
+  const next = onUnmeteredNetwork(type);
+  if (next === wifi) return;
+  wifi = next;
+  wifiListeners.forEach((listener) => listener());
+}
+
+async function readNetwork() {
+  try {
+    noteNetwork((await Network.getNetworkStateAsync()).type);
+  } catch {
+    noteNetwork(undefined);
+  }
+}
+
+function subscribeWifi(listener: () => void) {
+  wifiListeners.add(listener);
+  return () => {
+    wifiListeners.delete(listener);
+  };
+}
+
+const readWifi = () => wifi;
+
+export function useOnWifi(): boolean {
+  return useSyncExternalStore(subscribeWifi, readWifi, readWifi);
+}
+
+function abortAll() {
+  for (const controller of inFlight.keys()) controller.abort();
+}
+
 const tried = new Set<string>();
 
 function next(now: number): Upload | undefined {
@@ -194,6 +234,7 @@ function next(now: number): Upload | undefined {
     (row) =>
       !tried.has(row.key) &&
       signedIn(row.account) &&
+      !heldForWifi(row, uploadWifiOnly(), wifi) &&
       (row.state === 'queued' || (row.state === 'waiting' && (row.retryAt ?? 0) <= now) || row.state === 'signedOut'),
   );
 }
@@ -319,6 +360,7 @@ export async function runInBudget(budgetMs: number): Promise<void> {
 
 TaskManager.defineTask(taskName, async () => {
   try {
+    await readNetwork();
     await runInBudget(backgroundBudgetMs);
     return BackgroundTask.BackgroundTaskResult.Success;
   } catch {
@@ -341,8 +383,9 @@ async function syncBackgroundTask() {
 }
 
 Network.addNetworkStateListener((state) => {
-  if (!isOnline(state)) {
-    for (const controller of inFlight.keys()) controller.abort();
+  noteNetwork(state.type);
+  if (!isOnline(state) || (uploadWifiOnly() && !wifi)) {
+    abortAll();
     return;
   }
   persist(rows.map((row) => (row.state === 'waiting' ? { ...row, retryAt: undefined } : row)));
@@ -353,5 +396,10 @@ AppState.addEventListener('change', (state) => {
   if (state === 'active') void drain();
 });
 
+onUploadWifiOnlyChange(() => {
+  if (uploadWifiOnly() && !wifi) abortAll();
+  else void drain();
+});
+
 sweepRecordings();
-void drain();
+void readNetwork().then(() => drain());

@@ -19,6 +19,7 @@ const mockRecording = {
   startedAt: 0,
   phase: 'recording',
   durationMs: 2537000,
+  bitRate: 128000,
   consentAt: Date.UTC(2026, 11, 5, 2, 2),
   markers: [
     { id: 'm1', atMs: 760000, text: 'Stok selisih disebut Budi' },
@@ -26,7 +27,6 @@ const mockRecording = {
   ],
 };
 jest.mock('../src/features/mom/recorder', () => ({
-  bitRate: 64000,
   clock: (ms: number) => String(Math.round(ms / 1000)),
   describeMarker: jest.fn(),
   discardRecording: jest.fn(),
@@ -51,6 +51,7 @@ describe('Live recording as the design draws it (Rekam langsung)', () => {
     expect(wave.children).toHaveLength(60);
     const facts = within(screen.getByTestId('recorder-facts')).getAllByText(/./);
     expect(facts).toHaveLength(3);
+    expect(facts.map((fact) => fact.props.children)).toEqual(['AAC mono 128 kbps', '±38.7 MB', 'Screen can turn off']);
     expect(StyleSheet.flatten(facts[0].parent?.props.style).backgroundColor).toBe(colors.neutralBand);
     const consent = screen.getByTestId('recorder-consent');
     expect(StyleSheet.flatten(consent.props.style)).toMatchObject({ backgroundColor: colors.okBand, paddingVertical: 10, paddingHorizontal: 12, gap: 10, borderRadius: 10 });

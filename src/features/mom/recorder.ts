@@ -18,24 +18,25 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { setMeetingRecording } from '../../audio/meeting';
 import { onAccountForgotten } from '../../auth/session';
+import { qualityBitRate, recordingQuality } from './devicePrefs';
 import type { MeetingChoice } from './upload';
 import { documentPath, enqueue, localFile, recordingPrefix } from './uploads';
 import { useRecordingClock } from './clock';
 import { askPermission } from '../../ui/permission';
 
-export const bitRate = 64_000;
-
-const options: RecordingOptions = {
-  extension: '.m4a',
-  sampleRate: 44_100,
-  numberOfChannels: 1,
-  bitRate,
-  isMeteringEnabled: true,
-  directory: 'document',
-  android: { outputFormat: 'mpeg4', audioEncoder: 'aac' },
-  ios: { outputFormat: IOSOutputFormat.MPEG4AAC, audioQuality: AudioQuality.HIGH },
-  web: { mimeType: 'audio/webm', bitsPerSecond: bitRate },
-};
+export function recordingOptions(bitRate: number): RecordingOptions {
+  return {
+    extension: '.m4a',
+    sampleRate: 44_100,
+    numberOfChannels: 1,
+    bitRate,
+    isMeteringEnabled: true,
+    directory: 'document',
+    android: { outputFormat: 'mpeg4', audioEncoder: 'aac' },
+    ios: { outputFormat: IOSOutputFormat.MPEG4AAC, audioQuality: AudioQuality.HIGH },
+    web: { mimeType: 'audio/webm', bitsPerSecond: bitRate },
+  };
+}
 
 export type Marker = { id: string; atMs: number; text: string };
 
@@ -50,7 +51,7 @@ export type Setup = {
 
 export type Phase = 'recording' | 'paused' | 'saving';
 
-export type Recording = Setup & { key: string; startedAt: number; phase: Phase; markers: Marker[]; durationMs: number };
+export type Recording = Setup & { key: string; startedAt: number; phase: Phase; markers: Marker[]; durationMs: number; bitRate: number };
 
 export type StartResult = 'started' | 'denied' | 'busy' | 'failed';
 
@@ -177,12 +178,13 @@ export async function start(setup: Setup): Promise<StartResult> {
       interruptionMode: 'doNotMix',
     });
     const key = Crypto.randomUUID();
-    const made = new AudioModule.AudioRecorder(createRecordingOptions({ ...options, fileName: `${recordingPrefix}${key}` }));
+    const bitRate = qualityBitRate[recordingQuality()];
+    const made = new AudioModule.AudioRecorder(createRecordingOptions({ ...recordingOptions(bitRate), fileName: `${recordingPrefix}${key}` }));
     recorder = made;
     subscription = made.addListener('recordingStatusUpdate', onStatus);
     await made.prepareToRecordAsync();
     made.record();
-    set({ ...setup, key, startedAt: Date.now(), phase: 'recording', markers: [], durationMs: 0 });
+    set({ ...setup, key, startedAt: Date.now(), phase: 'recording', markers: [], durationMs: 0, bitRate });
     return 'started';
   } catch (error) {
     console.error('Meeting recording could not start', error);

@@ -22,6 +22,7 @@ import { uploadOptions } from './api';
 import { useMomFormat } from './parts';
 import { start, type StartResult } from './recorder';
 import { importLark } from './records';
+import { setUploadWifiOnly, useUploadWifiOnly } from './devicePrefs';
 import { adoptPicked, enqueue } from './uploads';
 
 type Mode = 'new' | 'held';
@@ -69,6 +70,7 @@ export function SetupScreen() {
   const [openedAt] = useState(() => new Date());
   const [title, setTitle] = useState('');
   const [consent, setConsent] = useState(false);
+  const wifiOnly = useUploadWifiOnly();
   const [problem, setProblem] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<StartResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -305,6 +307,22 @@ export function SetupScreen() {
           {t('mom.setup.consentKnown')}
         </Text>
       )}
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: wifiOnly }}
+        accessibilityLabel={t('mom.setup.wifiOnly')}
+        accessibilityHint={t('mom.setup.wifiOnlyHint')}
+        onPress={() => setUploadWifiOnly(!wifiOnly)}
+        testID="setup-wifi-only"
+        style={({ pressed }) => [styles.consent, pressed && { backgroundColor: colors.surface2 }]}>
+        <View style={styles.consentText}>
+          <Text variant="row">{t('mom.setup.wifiOnly')}</Text>
+          <Text variant="footnote" tone="inkSoft">
+            {t('mom.setup.wifiOnlyHint')}
+          </Text>
+        </View>
+        <Switch value={wifiOnly} />
+      </Pressable>
     </Screen>
   );
 }

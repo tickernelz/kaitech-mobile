@@ -13,7 +13,6 @@ import { IconButton } from '../../ui/IconButton';
 import { Chip } from '../../ui/Blocks';
 import { useMomFormat, Waveform } from './parts';
 import {
-  bitRate,
   clock,
   describeMarker,
   discardRecording,
@@ -214,7 +213,7 @@ export function RecorderScreen() {
   if (!recording) return null;
   const durationMs = recording.phase === 'recording' ? live.durationMs : recording.durationMs;
   const side = landscape && height < 520;
-  const facts = [t('mom.recorder.format'), t('mom.recorder.size', { size: format.size(((durationMs / 1000) * bitRate) / 8) }), t('mom.recorder.screenOff')];
+  const facts = [t('mom.recorder.format', { kbps: recording.bitRate / 1000 }), t('mom.recorder.size', { size: format.size(((durationMs / 1000) * recording.bitRate) / 8) }), t('mom.recorder.screenOff')];
   const meter = (
     <View style={styles.meter}>
       <View style={styles.clockGroup}>

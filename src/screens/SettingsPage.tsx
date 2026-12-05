@@ -1,23 +1,15 @@
-import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
 import { space } from '../theme';
-import { IconButton } from '../ui/IconButton';
 import { PushHeader } from '../ui/PushHeader';
 import { Screen } from '../ui/Screen';
 
-export function SettingsPage({ title, children, testID, root = false }: { title: string; children: ReactNode; testID: string; root?: boolean }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const close = root ? <IconButton icon="close" label={t('settings.close')} onPress={() => router.back()} testID="settings-close" /> : undefined;
+const roomy = { paddingBottom: space.xxxl, gap: space.xl };
+const dense = { paddingBottom: space.xxxl, gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md };
+
+export function SettingsPage({ title, children, testID, compact = false }: { title: string; children: ReactNode; testID: string; compact?: boolean }) {
   return (
-    <Screen scroll testID={testID} contentStyle={styles.content} header={<PushHeader title={title} back={!root} actions={close} />}>
+    <Screen scroll testID={testID} contentStyle={compact ? dense : roomy} header={<PushHeader title={title} />}>
       {children}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { paddingBottom: space.xxxl, gap: space.xl },
-});

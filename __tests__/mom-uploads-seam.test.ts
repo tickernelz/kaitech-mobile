@@ -9,6 +9,9 @@ const mockTokens = new Map<string, string>();
 const mockCalls: { path: string; body: any }[] = [];
 const mockRegister = jest.fn(async (_name: string, _options: unknown) => undefined);
 let mockAnswer: (path: string, body: any) => Promise<{ status: number; body: any }> = async () => ({ status: 500, body: null });
+type MockNetwork = { isConnected: boolean; isInternetReachable: boolean; type: string };
+const mockNetworkListeners: ((state: MockNetwork) => void)[] = [];
+let mockNetwork: MockNetwork = { isConnected: true, isInternetReachable: true, type: 'WIFI' };
 
 jest.mock('../src/auth/session', () => ({
   onAccountForgotten: (listener: (id: string) => void) => mockForgotten.push(listener),
@@ -92,7 +95,11 @@ jest.mock('expo-file-system', () => {
 });
 jest.mock('../src/api/resource', () => ({ invalidate: jest.fn() }));
 jest.mock('expo/fetch', () => ({ fetch: async () => ({ ok: true, headers: { get: () => '"e1"' } }) }));
-jest.mock('expo-network', () => ({ addNetworkStateListener: jest.fn() }));
+jest.mock('expo-network', () => ({
+  addNetworkStateListener: (listener: (state: MockNetwork) => void) => mockNetworkListeners.push(listener),
+  getNetworkStateAsync: async () => mockNetwork,
+  NetworkStateType: { WIFI: 'WIFI', ETHERNET: 'ETHERNET', CELLULAR: 'CELLULAR' },
+}));
 jest.mock('expo-task-manager', () => ({ defineTask: jest.fn(), isTaskRegisteredAsync: async () => false }));
 jest.mock('expo-background-task', () => ({
   registerTaskAsync: (name: string, options: unknown) => mockRegister(name, options),
@@ -132,14 +139,29 @@ function signIn(...ids: string[]) {
   }
 }
 
-function load(rows: ReturnType<typeof row>[]): Uploads {
+function loadWithPrefs(rows: ReturnType<typeof row>[]): { uploads: Uploads; prefs: typeof import('../src/features/mom/devicePrefs') } {
   mockStore.set('mom.uploads.v1', JSON.stringify(rows));
   for (const one of rows) mockFiles.add(one.file);
   let uploads!: Uploads;
+  let prefs!: typeof import('../src/features/mom/devicePrefs');
   jest.isolateModules(() => {
     uploads = require('../src/features/mom/uploads');
+    prefs = require('../src/features/mom/devicePrefs');
   });
-  return uploads;
+  return { uploads, prefs };
+}
+
+function load(rows: ReturnType<typeof row>[]): Uploads {
+  return loadWithPrefs(rows).uploads;
+}
+
+function network(next: MockNetwork) {
+  mockNetwork = next;
+  mockNetworkListeners.forEach((listener) => listener(next));
+}
+
+function begins(): string[] {
+  return mockCalls.filter((call) => call.path.endsWith('/mom/upload')).map((call) => call.body.key);
 }
 
 function stored(): string[] {
@@ -166,6 +188,46 @@ beforeEach(() => {
   mockTokens.clear();
   mockCalls.length = 0;
   mockAnswer = answer;
+  mockNetworkListeners.length = 0;
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'WIFI' };
+});
+
+it('holds recordings on mobile data while Upload only over Wi-Fi is on, and sends them when Wi-Fi joins', async () => {
+  signIn('u2_b');
+  mockStore.set('mom.uploadWifiOnly', '1');
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'CELLULAR' };
+  const uploads = load([row('w1', 'u2_b', 'queued')]);
+  await jest.advanceTimersByTimeAsync(0);
+  await uploads.drain();
+  expect(begins()).toEqual([]);
+  expect(uploads.uploadsOf('u2_b').map((upload) => upload.state)).toEqual(['queued']);
+  network({ isConnected: true, isInternetReachable: true, type: 'WIFI' });
+  await uploads.drain();
+  expect(begins()).toEqual(['w1']);
+  expect(uploads.uploadsOf('u2_b').map((upload) => upload.state)).toEqual(['done']);
+});
+
+it('sends held recordings over mobile data once the setting is turned off', async () => {
+  signIn('u2_b');
+  mockStore.set('mom.uploadWifiOnly', '1');
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'CELLULAR' };
+  const { uploads, prefs } = loadWithPrefs([row('w2', 'u2_b', 'queued')]);
+  await jest.advanceTimersByTimeAsync(0);
+  await uploads.drain();
+  expect(begins()).toEqual([]);
+  prefs.setUploadWifiOnly(false);
+  expect(mockStore.get('mom.uploadWifiOnly')).toBe('0');
+  await uploads.drain();
+  expect(begins()).toEqual(['w2']);
+});
+
+it('sends over mobile data when the setting is off', async () => {
+  signIn('u2_b');
+  mockNetwork = { isConnected: true, isInternetReachable: true, type: 'CELLULAR' };
+  const uploads = load([row('w3', 'u2_b', 'queued')]);
+  await jest.advanceTimersByTimeAsync(0);
+  await uploads.drain();
+  expect(begins()).toEqual(['w3']);
 });
 
 it('signing out deletes that account recordings and their queue rows, and keeps other accounts', () => {
