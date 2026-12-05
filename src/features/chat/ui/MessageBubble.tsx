@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { memo, useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { Pressable } from '../../../ui/Pressable';
 import { readableWidth } from '../../../layout/windowClass';
 import { radius, space, stroke, type as typography, useTheme } from '../../../theme';
@@ -44,9 +43,6 @@ const reactionGap = space.xs;
 const reactionSlop = reachBelow(reactionHeight, reactionGap);
 const faceTarget = 48;
 const faceSlop = { top: faceTarget - faceSize - 2, bottom: 2, left: faceTarget - faceSize - space.xs, right: space.xs };
-export const tailReach = 8;
-const tailWidth = tailReach + radius.card;
-const tailHeight = radius.card;
 
 const mediaWidth = tileMax.width;
 
@@ -113,7 +109,6 @@ function Frame({
   testID,
   failed,
   bare,
-  tail = false,
   interactive = false,
   fold,
 }: {
@@ -124,7 +119,6 @@ function Frame({
   testID?: string;
   failed?: boolean;
   bare?: boolean;
-  tail?: boolean;
   interactive?: boolean;
   fold?: { key: string; state: FoldState; label: string };
 }) {
@@ -151,31 +145,8 @@ function Frame({
       }
       testID={testID}
       style={[styles.bubble, bare ? [styles.bare, failed && { borderColor: colors.danger }] : [edge ? { borderColor: edge } : styles.plain, { backgroundColor: fill }]]}>
-      {bare || !tail ? null : <Tail mine={mine} fill={fill} edge={edge} line={edge ? stroke.thin : 0} />}
       {children}
     </Pressable>
-  );
-}
-
-function tailOutline(line: number): string {
-  const half = line / 2;
-  return `M${tailReach + half} 0Q${tailReach + half} ${tailHeight - half} ${half} ${tailHeight - half}L${tailWidth} ${tailHeight - half}`;
-}
-
-function Tail({ mine, fill, edge, line }: { mine: boolean; fill: string; edge: string | null; line: number }) {
-  const outline = tailOutline(line);
-  const reach = -(tailReach + line);
-  return (
-    <Svg
-      pointerEvents="none"
-      importantForAccessibility="no-hide-descendants"
-      width={tailWidth}
-      height={tailHeight}
-      style={[styles.tail, { bottom: -line }, mine ? { right: reach, transform: [{ scaleX: -1 }] } : { left: reach }]}
-      testID="bubble-tail">
-      <Path d={`${outline}L${tailWidth} 0Z`} fill={fill} />
-      {edge ? <Path d={outline} stroke={edge} strokeWidth={line} fill="none" testID="bubble-tail-edge" /> : null}
-    </Svg>
   );
 }
 
@@ -238,7 +209,6 @@ export const MessageBubble = memo(function MessageBubble({
   mine,
   showAuthor,
   face = 'none',
-  tail = false,
   startsGroup = false,
   readState,
   quote,
@@ -256,7 +226,6 @@ export const MessageBubble = memo(function MessageBubble({
   mine: boolean;
   showAuthor: boolean;
   face?: AuthorFace;
-  tail?: boolean;
   startsGroup?: boolean;
   readState: ReadState | null;
   quote: Quote;
@@ -347,7 +316,7 @@ export const MessageBubble = memo(function MessageBubble({
           readState === 'read' ? t('thread.read') : readState === 'sent' ? t('thread.sent') : '',
         ]);
   const frame = (
-      <Frame mine={mine} onLongPress={hold} label={label} testID={`bubble-${message.id}`} tail={tail} fold={{ key: foldKey, state: foldState, label: foldState === 'open' ? t('thread.showLess') : t('thread.readMore') }} bare={rich !== undefined && 'sticker' in rich && !quote} interactive={rich !== undefined && ('poll' in rich || 'location' in rich)}>
+      <Frame mine={mine} onLongPress={hold} label={label} testID={`bubble-${message.id}`} fold={{ key: foldKey, state: foldState, label: foldState === 'open' ? t('thread.showLess') : t('thread.readMore') }} bare={rich !== undefined && 'sticker' in rich && !quote} interactive={rich !== undefined && ('poll' in rich || 'location' in rich)}>
         {(showAuthor || (agent && agentTag)) && !mine ? (
           <View style={styles.authorRow}>
             {showAuthor ? (
@@ -534,7 +503,7 @@ export const PendingBubble = memo(function PendingBubble({
   const label = [pending.rich ? richLabel(t, pending.rich) : pending.text, ...pending.files.map((file) => file.caption), status].filter(Boolean).join(', ');
   return (
     <View style={[styles.wrap, styles.wrapMine]} testID={`pending-${pending.state}`}>
-      <Frame mine label={label} failed={failed} testID="bubble-pending" tail bare={pending.rich !== undefined && 'sticker' in pending.rich}>
+      <Frame mine label={label} failed={failed} testID="bubble-pending" bare={pending.rich !== undefined && 'sticker' in pending.rich}>
         {pending.rich ? <PendingRich rich={pending.rich} channelId={pending.channelId} origin={origin} /> : null}
         {pending.files.map((file) => (
           <PendingFileRow key={file.key} file={file} />
@@ -586,7 +555,6 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '80%', minWidth: 88, borderRadius: radius.card, borderWidth: stroke.thin, paddingHorizontal: space.md, paddingVertical: space.sm, gap: space.xs },
   bare: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0, minWidth: 0 },
   plain: { borderWidth: 0 },
-  tail: { position: 'absolute' },
   quoteBox: { minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
   attachments: { gap: space.xs },
   captioned: { gap: space.xs, paddingBottom: space.xs },

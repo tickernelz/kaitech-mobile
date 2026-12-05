@@ -22,7 +22,7 @@ jest.mock('../src/features/chat/messageActions', () => ({
 jest.mock('../src/api/odoo', () => ({ rpc: jest.fn() }));
 
 import { rpc } from '../src/api/odoo';
-import { lastSteps, noticeTicket, offlineTicket, onTicketNotice, questionFrom, readTicket, ticketDetail, ticketFrom } from '../src/features/chat/tickets';
+import { lastSteps, noticeTicket, offlineTicket, onTicketNotice, questionFrom, readTicket, rowOf, ticketDetail, ticketFrom, ticketPage } from '../src/features/chat/tickets';
 
 const raw = {
   id: 7,
@@ -111,5 +111,29 @@ describe('live notices', () => {
     stop();
     noticeTicket({ channel_id: 4, ticket: { ticket_id: 8 } });
     expect(seen).toEqual([7]);
+  });
+});
+
+describe('the ticket list across chats', () => {
+  const account = { id: 'a' } as Parameters<typeof ticketPage>[0];
+
+  it('asks for one scope after the last id, keeps the agent, and stops paging when next is false', async () => {
+    (rpc as jest.Mock).mockResolvedValueOnce({
+      rows: [{ id: 9, number: 'TK-9', name: 'Cek stok', state: 'blocked', requester: 'Ani', agent: 'Coworker', thread: 'Gudang', channel_id: 4, card_message_id: 90, last_checkpoint: { body: 'Menunggu Ani' }, updated_at: '2026-12-04 05:00:00' }, { number: 'no id' }],
+      next: false,
+    });
+    const page = await ticketPage(account, 'waiting', 12);
+    expect(rpc).toHaveBeenCalledWith(account, 'kaitech.chat.ticket', 'ticket_list', ['waiting', 12]);
+    expect(page.rows).toEqual([expect.objectContaining({ id: 9, agent: 'Coworker', thread: 'Gudang', last: 'Menunggu Ani' })]);
+    expect(page.next).toBeNull();
+    (rpc as jest.Mock).mockResolvedValueOnce({ rows: [], next: 9 });
+    expect((await ticketPage(account, 'mine')).next).toBe(9);
+    (rpc as jest.Mock).mockResolvedValueOnce(null);
+    expect(await ticketPage(account, 'threads')).toEqual({ rows: [], next: null });
+  });
+
+  it('turns a fresh ticket into its list row with the last agent step, not a status line', () => {
+    const ticket = ticketFrom({ ...raw, agent: 'Coworker', thread: 'Gudang', checkpoints: [...raw.checkpoints, { id: 4, seq: 4, kind: 'state', body: 'Waiting for Ani.', actor: 'Coworker', at: '2026-11-28 05:00:01' }] });
+    expect(ticket && rowOf(ticket)).toMatchObject({ id: 7, number: 'TK-7', state: 'blocked', agent: 'Coworker', thread: 'Gudang', last: 'Proses mana dulu?', updatedAt: '2026-11-28 05:00:01' });
   });
 });

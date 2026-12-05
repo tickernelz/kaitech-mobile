@@ -1,4 +1,4 @@
-import { callButtonSize, callPillThickness, glassEdge, pill } from '../src/ui/pill';
+import { callButtonSize, callPillThickness, pill } from '../src/ui/pill';
 import { touchTarget } from '../src/ui/touch';
 
 const length = (count: number, button: number) => count * button + (count - 1) * pill.call.gap + pill.call.endGap + 2 * pill.call.padding;
@@ -10,8 +10,8 @@ describe('shared pill sizes', () => {
     expect(pill.call.button).toBeGreaterThan(touchTarget);
   });
 
-  test('controls inside the composer capsule fill it between its glass edges, so they centre on the send button beside it', () => {
-    expect(pill.composer.inside + 2 * glassEdge).toBe(pill.composer.height);
+  test('controls inside the composer field fill its height, so they centre on the send button beside it', () => {
+    expect(pill.composer.inside).toBe(pill.composer.height);
     expect(pill.composer.height).toBe(pill.composer.button);
     expect(pill.composer.inside).toBeGreaterThan(touchTarget);
   });

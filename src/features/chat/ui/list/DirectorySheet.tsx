@@ -11,6 +11,7 @@ import { loadDirectory, openChatWith } from '../../newConversation';
 import { failureText } from '../actions/failure';
 import { Avatar } from '../Avatar';
 import { StateView } from '../../../../ui/Blocks';
+import { KMark } from '../../../../ui/KMark';
 
 export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpen: (id: number) => void }) {
   const { t } = useTranslation('chat');
@@ -64,13 +65,13 @@ export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpe
           android_ripple={{ color: `${colors.ink}1A`, foreground: true }}
           style={styles.row}
           testID={`directory-${person.partnerId}`}>
-          <Avatar name={person.name} seed={person.partnerId} partnerId={person.partnerId} size={40} />
+          {person.role === 'KaiBot' ? <KMark size={40} /> : <Avatar name={person.name} seed={person.partnerId} partnerId={person.partnerId} size={40} />}
           <View style={styles.text}>
             <Text variant="headline" numberOfLines={1}>
               {person.name}
             </Text>
             <Text variant="callout" tone="inkSoft" numberOfLines={1}>
-              {person.role === 'Coworker' ? t('directory.coworker') : [t(`directory.role.${person.role}`), person.programme].filter(Boolean).join(' · ')}
+              {person.role === 'Coworker' ? t('directory.coworker') : person.role === 'KaiBot' ? t('kaibot.subtitle') : [t(`directory.role.${person.role}`), person.programme].filter(Boolean).join(' · ')}
             </Text>
           </View>
           {opening === person.partnerId ? <ActivityIndicator color={colors.primary} /> : null}

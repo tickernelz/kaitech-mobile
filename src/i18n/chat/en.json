@@ -25,7 +25,7 @@
       "people": "Direct",
       "rooms": "Groups",
       "mention": "Mentions",
-      "agent": "Coworker"
+      "agent": "Bots"
     },
     "offline": "You're offline. Messages go out when you're back online.",
     "offlineQueued_one": "You're offline. {{count}} message will go out when you're back online.",
@@ -37,9 +37,13 @@
       "people": "No direct conversations yet.",
       "rooms": "You're not in any group or channel yet.",
       "mention": "Nobody mentioned you lately.",
-      "agent": "No conversation with the Coworker yet."
+      "agent": "No conversations with a bot yet."
     },
-    "loading": "Loading conversations…"
+    "loading": "Loading conversations…",
+    "coworkerRow": "Coworker · {{name}}",
+    "coworkerAsk": "Ask the Coworker about this programme",
+    "coworkerWaiting_one": "Waiting for you: {{count}} decision",
+    "coworkerWaiting_other": "Waiting for you: {{count}} decisions"
   },
   "errors": {
     "network": "Can't reach the server. Showing what's saved on this device.",
@@ -129,7 +133,7 @@
     "releaseToCancel": "Release to cancel",
     "slideToCancel": "Slide to cancel",
     "attach": "Attach",
-    "placeholder": "Message",
+    "placeholder": "Write a message",
     "send": "Send",
     "recordVoice": "Record voice message",
     "closeSheet": "Close",
@@ -191,7 +195,8 @@
       "restored": "Your unsent voice message is still here."
     },
     "cameraHint": "Hold to open the gallery",
-    "pickerNote": "Photos and videos are picked with the system photo picker. Kaitech does not ask for access to your whole gallery."
+    "pickerNote": "Photos and videos are picked with the system photo picker. Kaitech does not ask for access to your whole gallery.",
+    "placeholderCommands": "Type / for commands"
   },
   "voice": {
     "play": "Play voice message",
@@ -745,21 +750,60 @@
     "only": "Only {{people}} can decide this.",
     "you": "You",
     "offline": "Deciding needs a connection; a message still goes out when you are back.",
-    "programme": "Program: {{name}}",
     "timeline": "Timeline",
-    "linked": "Linked: {{list}}",
     "follow": "Follow",
     "unfollow": "Stop following",
     "stop": "Stop the ticket",
     "keep": "Keep working",
     "stopConfirm": "Every agent still working on this ticket stops, and the ticket is cancelled. You can ask again within 14 days by replying to its card.",
     "scope": {
-      "waiting": "Waiting on me",
-      "mine": "I asked",
-      "threads": "My conversations"
+      "waiting": "Waiting on you",
+      "mine": "Mine",
+      "threads": "All chats"
     },
-    "loading": "Loading tickets…",
-    "none": "No tickets here."
+    "one": "Ticket",
+    "goneTitle": "This ticket is no longer yours to read",
+    "goneBody": "It was removed, or you left the conversation it belongs to.",
+    "loadFailed": "The ticket could not be loaded.",
+    "goneRow": "{{number}} is no longer visible to you",
+    "stopTitle": "Stop {{number}}?",
+    "openInChat": "Open in chat",
+    "correction": "Write a correction",
+    "sendCorrection": "Send correction",
+    "correctionSent": "Sent to the ticket thread",
+    "correctionFailed": "The correction could not be queued. Try again.",
+    "result": "Result",
+    "related": "Related tickets",
+    "facts": {
+      "requester": "Requester",
+      "agent": "Agent",
+      "thread": "Conversation",
+      "programme": "Program",
+      "opened": "Opened",
+      "waitingFor": "Waiting for"
+    },
+    "section": {
+      "blocked": "Waiting for a decision",
+      "progress": "In progress",
+      "draft": "Not started",
+      "closed": "Closed"
+    },
+    "search": "Search number or title",
+    "filter": "Filter tickets",
+    "filterOn": "Filter tickets, on",
+    "filterState": "Status",
+    "filterThread": "Conversation",
+    "filterAgent": "Agent",
+    "all": "All",
+    "clearFilter": "Clear filters",
+    "noMatch": "No ticket matches",
+    "loadingMore": "Loading more tickets…",
+    "empty": {
+      "waiting": "No ticket waits on you",
+      "mine": "You have no tickets",
+      "threads": "No tickets in your conversations"
+    },
+    "emptyBody": "The Coworker opens a ticket for long work such as an implementation, an issue or a check, and an approval card waits in one. Small chats do not open a ticket."
   },
   "directory": {
     "title": "New conversation",
@@ -961,6 +1005,30 @@
         "links": "Messages with a web link gather in this tab.",
         "audio": "Voice notes and audio files sent here gather in this tab."
       }
+    }
+  },
+  "slash": {
+    "task": "Make a task from here",
+    "poll": "Start a poll",
+    "location": "Share a location",
+    "urgent": "Send as urgent",
+    "quick": "Quick replies"
+  },
+  "kaibot": {
+    "name": "KaiBot",
+    "subtitle": "Kaitim work assistant",
+    "start": "Ask KaiBot to prepare a task",
+    "newTask": "New task",
+    "confirm": "Create task",
+    "cancel": "Cancel",
+    "openTask": "Open task",
+    "note": "KaiBot uses your access rights. It cannot read HR or contract data.",
+    "state": {
+      "prepared": "Not created",
+      "done": "Created",
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "expired": "Expired"
     }
   }
 }

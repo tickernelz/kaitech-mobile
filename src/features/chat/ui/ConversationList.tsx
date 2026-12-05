@@ -3,16 +3,14 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, StyleSheet, View } from 'react-native';
+import { notify } from '../../../ui/dialog';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Pressable } from '../../../ui/Pressable';
 import { useCapsulePadding } from '../../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../../layout/tabBar';
 import { badgeText } from '../../../layout/tabs';
 import { HeaderActions } from '../../../screens/HeaderActions';
-import { useWindowClass } from '../../../layout/windowClass';
 import { Banner } from '../../../ui/Banner';
-import { Fab } from '../../../ui/Fab';
-import { fabClearance } from '../../../ui/fabSpace';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { TopAppBar } from '../../../ui/AppBar';
 import { Reveal } from '../../../ui/Reveal';
@@ -23,7 +21,7 @@ import { getChat, loadArchived, loadMoreConversations, refreshConversations, sub
 import { useBottomInset } from '../../../ui/insets';
 import { IconButton } from '../../../ui/IconButton';
 import { hasFeature } from '../features';
-import { listFilters, matches, type Filter } from '../listFilters';
+import { listFilters, matches, mentionCount, type Filter } from '../listFilters';
 import { useUnreadConversations } from '../unread';
 import { pushSupported } from '../push';
 import type { Conversation } from '../types';
@@ -36,18 +34,19 @@ import { RowActions } from '../../../ui/RowActions';
 import { conversationActions } from './conversationActions';
 import { refreshStarred } from '../starred';
 import { StarredSheet } from './thread/ListSheets';
-import { TicketsSheet } from './coworker/Tickets';
 import { ChatShortcuts } from './ChatShortcuts';
 import { useLastProgramme } from '../../discovery/store';
-import type { Programme } from '../../discovery/api';
-import { peek } from '../../../api/resource';
+import { readProgrammes } from '../../discovery/programmes';
+import { useResource } from '../../../api/resource';
 import { useCan } from '../../../auth/useAccess';
-import { useSession } from '../../../auth/session';
-import { chatRow } from './chatRow';
+import { KMark } from '../../../ui/KMark';
+import { chatRow, rowAvatar } from './chatRow';
+import { CoworkerRow, KaiBotRow } from './CoworkerRow';
+import { openChatWith } from '../newConversation';
+import { failureText } from './actions/failure';
 import { ChipRow, FilterChip } from '../../../ui/Chips';
 import { StateView } from '../../../ui/Blocks';
 
-const badgeEnter = FadeIn.duration(duration.quick);
 const listEnter = FadeIn.duration(duration.base);
 const rowLayout = LayoutAnimation.create(duration.base, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity);
 
@@ -121,12 +120,14 @@ const Row = memo(function Row({
   pending,
   onOpen,
   inArchive,
+  coworker,
 }: {
   conversation: Conversation;
   selected: boolean;
   pending: number;
   onOpen: (id: number) => void;
   inArchive: boolean;
+  coworker: boolean;
 }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
@@ -134,7 +135,6 @@ const Row = memo(function Row({
   const preview = usePreview()(conversation);
   const unread = conversation.unread > 0;
   const muted = !!conversation.mutedUntil;
-  const icon = conversation.type === 'channel' ? 'hash' : conversation.type === 'group' ? 'people' : undefined;
   const label = [
     conversation.name,
     unread ? t('list.unreadCount', { count: conversation.unread }) : '',
@@ -162,14 +162,18 @@ const Row = memo(function Row({
         chatRow.row,
         { backgroundColor: selected ? colors.select : pressed ? colors.surface2 : colors.canvas },
       ]}>
-      <Avatar
-        name={conversation.name}
-        seed={conversation.partnerId ?? conversation.id}
-        icon={icon}
-        partnerId={conversation.type === 'chat' ? conversation.partnerId : undefined}
-        photo={conversation.type === 'chat' ? undefined : (conversation.photo ?? null)}
-      />
-      <View style={[chatRow.body, { borderBottomColor: colors.line }]}>
+      {coworker ? (
+        <KMark size={rowAvatar} />
+      ) : (
+        <Avatar
+          name={conversation.name}
+          seed={conversation.partnerId ?? conversation.id}
+          size={rowAvatar}
+          partnerId={conversation.type === 'chat' ? conversation.partnerId : undefined}
+          photo={conversation.type === 'chat' ? undefined : (conversation.photo ?? null)}
+        />
+      )}
+      <View style={chatRow.body}>
         <View style={chatRow.top}>
           <Text variant="headline" numberOfLines={1} style={styles.flex}>
             {conversation.name}
@@ -181,7 +185,7 @@ const Row = memo(function Row({
         </View>
         <View style={chatRow.top}>
           {conversation.last?.call ? <Icon name="phone" size={16} color={colors.inkSoft} /> : null}
-          <Text variant="callout" tone="inkSoft" numberOfLines={2} style={styles.flex}>
+          <Text variant="callout" tone="inkSoft" numberOfLines={1} style={styles.flex}>
             {pending ? (
               <Text variant="callout" tone="warnInk">
                 {t('list.waiting', { count: pending })}{' '}
@@ -196,7 +200,7 @@ const Row = memo(function Row({
           </Text>
           {muted ? <Icon name="bellOff" size={16} color={colors.inkFaint} /> : null}
           {unread ? (
-            <View style={[styles.badge, { backgroundColor: muted ? colors.inkFaint : colors.primary }]}>
+            <View style={[chatRow.badge, { backgroundColor: muted ? colors.inkFaint : colors.primary }]}>
               <Text variant="label" maxFontSizeMultiplier={1.4} style={{ color: muted ? colors.surface : colors.onPrimary }}>
                 {conversation.unread > 99 ? '99+' : conversation.unread}
               </Text>
@@ -226,8 +230,7 @@ export function ConversationList({
   const router = useRouter();
   const tabSpace = useTabBarSpace();
   const bottom = useBottomInset(0);
-  const { short } = useWindowClass();
-  const listBottom = useCapsulePadding((archive ? bottom : tabSpace) + (archive || short ? space.sm : fabClearance));
+  const listBottom = useCapsulePadding((archive ? bottom : tabSpace) + space.sm);
   const conversations = useChat((state) => state.conversations);
   const loading = useChat((state) => state.listLoading);
   const loaded = useChat((state) => state.listLoaded);
@@ -241,14 +244,24 @@ export function ConversationList({
   const filters = useMemo(() => listFilters(hasFeature(features, 'chat_filters'), hasFeature(features, 'agents')), [features]);
   const filter = filters.includes(chosen) ? chosen : 'all';
   const [inStarred, setInStarred] = useState(false);
-  const [inTickets, setInTickets] = useState(false);
   const starred = useChat((state) => state.starred);
   const accountId = useChat((state) => state.accountId);
   const team = useCan('team');
-  const active = useSession().active;
-  const cachedProgrammes = team && active ? peek<Programme[]>(active, 'discovery.programmes') : undefined;
+  const programmes = useResource(team && !archive ? 'discovery.programmes' : null, readProgrammes, 60_000, true).data;
   const lastProgramme = useLastProgramme(accountId ?? null);
-  const coworkerProgramme = cachedProgrammes?.find((row) => row.id === lastProgramme)?.id ?? cachedProgrammes?.[0]?.id ?? null;
+  const coworkerProgramme = programmes?.find((row) => row.id === lastProgramme) ?? programmes?.[0] ?? null;
+  const coworkerPartner = features.coworkerPartnerId;
+  const kaibotPartner = hasFeature(features, 'kaibot') ? features.kaibotPartnerId : null;
+  const kaibotListed = kaibotPartner !== null && conversations.some((row) => row.bot === 'kaibot' || (row.type === 'chat' && row.partnerId === kaibotPartner));
+  const [openingKaibot, setOpeningKaibot] = useState(false);
+  const openKaibot = async () => {
+    if (kaibotPartner === null || openingKaibot) return;
+    setOpeningKaibot(true);
+    const result = await openChatWith(kaibotPartner);
+    setOpeningKaibot(false);
+    if (result.ok) onOpen(result.value);
+    else notify(failureText(t, result));
+  };
   useEffect(() => {
     if (accountId) void refreshStarred();
   }, [accountId]);
@@ -260,36 +273,34 @@ export function ConversationList({
   const shown = useMemo(() => shownOf(conversations, archived, filter, archive), [archived, conversations, filter, archive]);
   const { list, animate } = useRowMotion(filter, archive, selectedId !== null);
   const renderRow = useCallback(
-    ({ item }: { item: Conversation }) => <Row conversation={item} selected={item.id === selectedId} pending={waiting.get(item.id) ?? 0} onOpen={onOpen} inArchive={archive} />,
-    [selectedId, waiting, onOpen, archive],
+    ({ item }: { item: Conversation }) => (
+      <Row
+        conversation={item}
+        selected={item.id === selectedId}
+        pending={waiting.get(item.id) ?? 0}
+        onOpen={onOpen}
+        inArchive={archive}
+        coworker={item.bot === 'kaibot' || (item.type === 'chat' && item.partnerId !== null && (item.partnerId === coworkerPartner || item.partnerId === kaibotPartner))}
+      />
+    ),
+    [selectedId, waiting, onOpen, archive, coworkerPartner, kaibotPartner],
   );
   const openArchive = () => {
     router.push('/archive');
     void loadArchived();
   };
   const unreadTotal = useUnreadConversations();
-  const chipBadgeIn = useMotion(badgeEnter);
+  const mentionTotal = useMemo(() => mentionCount(conversations), [conversations]);
   const emptyIn = useMotion(listEnter);
 
   const archiveBack = <IconButton icon="back" label={t('translation:row.back')} onPress={() => router.back()} testID="chat-archive-back" />;
 
-  const shortcutCells = [
+  const shortcutCells =
     filter === 'all' && starred > 0
-      ? { key: 'starred', icon: 'star' as const, label: t('starredList.title'), count: starred, onPress: () => setInStarred(true), testID: 'chat-starred-open' }
-      : null,
-    filter === 'all' && hasFeature(features, 'agents')
-      ? { key: 'tickets', icon: 'ticket' as const, label: t('tickets.title'), onPress: () => setInTickets(true), testID: 'chat-tickets-open' }
-      : null,
-    filter === 'all' && !archive && coworkerProgramme
-      ? {
-          key: 'coworker',
-          icon: 'sparkle' as const,
-          label: t('translation:discovery.home.askShort'),
-          onPress: () => router.push({ pathname: '/program/[id]/coworker', params: { id: String(coworkerProgramme) } }),
-          testID: 'chat-coworker-open',
-        }
-      : null,
-  ].filter((cell) => cell !== null);
+      ? [{ key: 'starred', icon: 'star' as const, label: t('starredList.title'), count: starred, onPress: () => setInStarred(true), testID: 'chat-starred-open' }]
+      : [];
+  const coworkerShown = !archive && coworkerProgramme !== null && (filter === 'all' || filter === 'agent');
+  const kaibotShown = !archive && team && kaibotPartner !== null && !kaibotListed && (filter === 'all' || filter === 'agent');
 
   const archiveShown = filter === 'all' && !!archivedSummary && archivedSummary.count > 0;
   const archiveEntry = archivedSummary ? (
@@ -311,23 +322,22 @@ export function ConversationList({
 
   const chips = filters.map((name) => {
     const on = filter === name;
+    const total = name === 'unread' ? unreadTotal : name === 'mention' ? mentionTotal : 0;
     return (
       <FilterChip
         key={name}
         label={t(`list.filter.${name}`)}
         selected={on}
-        accessibilityLabel={name === 'unread' && unreadTotal ? `${t('list.filter.unread')}, ${unreadTotal}` : undefined}
+        accessibilityLabel={total ? `${t(`list.filter.${name}`)}, ${total}` : undefined}
         onPress={() => {
           if (name !== filter) animate();
           setFilter(name);
         }}
         testID={`chat-filter-${name}`}>
-        {name === 'unread' && unreadTotal ? (
-          <Animated.View entering={chipBadgeIn} style={[styles.count, { backgroundColor: colors.primary }]}>
-            <Text variant="label" style={{ color: colors.onPrimary }}>
-              {badgeText(unreadTotal)}
-            </Text>
-          </Animated.View>
+        {total ? (
+          <Text variant="button" style={{ color: on ? colors.selectInk : colors.inkSoft }}>
+            {badgeText({ count: total, more: false })}
+          </Text>
         ) : null}
       </FilterChip>
     );
@@ -352,12 +362,21 @@ export function ConversationList({
       <Reveal shown={shortcutCells.length > 0} gap={space.md}>
         <ChatShortcuts cells={shortcutCells} />
       </Reveal>
+      {(coworkerShown && coworkerProgramme) || kaibotShown ? (
+        <View style={styles.bleed}>
+          {coworkerShown && coworkerProgramme ? (
+            <CoworkerRow programme={coworkerProgramme} onPress={() => router.push({ pathname: '/program/[id]/coworker', params: { id: String(coworkerProgramme.id) } })} />
+          ) : null}
+          {kaibotShown ? <KaiBotRow busy={openingKaibot} onPress={() => void openKaibot()} /> : null}
+        </View>
+      ) : null}
     </View>
   );
 
   const failed = !archive && !!error && !conversations.length;
   const waitingForList = (archive && archived === null) || (!archive && !failed && !loaded && loading);
-  const empty = (
+  const coveredByCoworker = filter === 'agent' && (coworkerShown || kaibotShown) && !waitingForList && !failed;
+  const empty = coveredByCoworker ? null : (
     <Animated.View key={waitingForList ? 'loading' : `empty-${filter}`} entering={emptyIn}>
       {waitingForList ? (
         <StateView loading testID="chat-list" />
@@ -381,7 +400,7 @@ export function ConversationList({
         actions={
           archive ? null : (
             <>
-              {short ? <IconButton icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" /> : null}
+              <IconButton icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />
               <HeaderActions />
             </>
           )
@@ -409,8 +428,6 @@ export function ConversationList({
           />
         }
       />
-      {archive || short ? null : <Fab icon="edit" label={t('newChat.title')} onPress={onNew} testID="chat-new" />}
-      {inTickets ? <TicketsSheet onClose={() => setInTickets(false)} onOpenThread={(channelId, messageId) => onOpen(channelId, messageId)} /> : null}
       {inStarred ? (
         <StarredSheet
           onClose={() => setInStarred(false)}
@@ -430,6 +447,5 @@ const styles = StyleSheet.create({
   strong: { fontWeight: '600' },
   header: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm },
   gap: { paddingTop: space.md },
-  count: { minWidth: 18, minHeight: 18, borderRadius: radius.pill, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
+  bleed: { marginHorizontal: -space.lg, marginBottom: -space.sm, paddingTop: space.sm },
 });

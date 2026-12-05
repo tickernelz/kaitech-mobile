@@ -1,0 +1,54 @@
+appId: io.kaitech.mobile
+name: Ask KaiBot for a task from the session on the phone (or answer the card already waiting), create it from the card, and see it created (creates one project.task on lab0; delete it afterwards)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-chat
+    timeout: 30000
+- tapOn:
+    id: tab-button-chat
+- runFlow:
+    when:
+      visible:
+        id: chat-kaibot-open
+    commands:
+      - tapOn:
+          id: chat-kaibot-open
+- runFlow:
+    when:
+      notVisible:
+        id: composer-input
+    commands:
+      - tapOn:
+          text: KaiBot
+          index: 0
+- extendedWaitUntil:
+    visible:
+      id: composer-input
+    timeout: 15000
+- assertVisible:
+    id: k-mark
+- runFlow:
+    when:
+      notVisible:
+        id: kaibot-confirm-[0-9]+
+    commands:
+      - tapOn:
+          id: composer-input
+      - inputText: ${QUESTION}
+      - runFlow: ../shared/dismiss-keyboard.yaml
+      - tapOn:
+          id: composer-send
+- extendedWaitUntil:
+    visible:
+      id: kaibot-confirm-[0-9]+
+    timeout: 240000
+- assertVisible:
+    id: kaibot-note-[0-9]+
+- tapOn:
+    id: kaibot-confirm-[0-9]+
+- extendedWaitUntil:
+    visible:
+      id: kaibot-open-[0-9]+
+    timeout: 30000

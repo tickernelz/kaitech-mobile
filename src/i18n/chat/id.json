@@ -24,8 +24,8 @@
       "unread": "Belum dibaca",
       "people": "Pribadi",
       "rooms": "Grup",
-      "mention": "Sebutan",
-      "agent": "Coworker"
+      "mention": "Mention",
+      "agent": "Bot"
     },
     "offline": "Tidak ada koneksi. Pesan terkirim saat tersambung lagi.",
     "offlineQueued_one": "Tidak ada koneksi. {{count}} pesan terkirim saat tersambung lagi.",
@@ -37,9 +37,13 @@
       "people": "Belum ada percakapan pribadi.",
       "rooms": "Belum ikut grup atau channel.",
       "mention": "Belum ada yang menyebut Anda.",
-      "agent": "Belum ada percakapan dengan Coworker."
+      "agent": "Belum ada percakapan dengan bot."
     },
-    "loading": "Memuat percakapan…"
+    "loading": "Memuat percakapan…",
+    "coworkerRow": "Coworker · {{name}}",
+    "coworkerAsk": "Tanya Coworker tentang program ini",
+    "coworkerWaiting_one": "Menunggu Anda: {{count}} keputusan",
+    "coworkerWaiting_other": "Menunggu Anda: {{count}} keputusan"
   },
   "errors": {
     "network": "Server tidak bisa dihubungi. Menampilkan data tersimpan.",
@@ -129,7 +133,7 @@
     "releaseToCancel": "Lepas untuk membatalkan",
     "slideToCancel": "Geser untuk batal",
     "attach": "Lampirkan",
-    "placeholder": "Pesan",
+    "placeholder": "Tulis pesan",
     "send": "Kirim",
     "recordVoice": "Rekam pesan suara",
     "closeSheet": "Tutup",
@@ -191,7 +195,8 @@
       "restored": "Pesan suara yang belum terkirim masih ada."
     },
     "cameraHint": "Tahan untuk membuka galeri",
-    "pickerNote": "Foto dan video dipilih lewat pemilih foto sistem. Kaitech tidak meminta akses ke seluruh galeri."
+    "pickerNote": "Foto dan video dipilih lewat pemilih foto sistem. Kaitech tidak meminta akses ke seluruh galeri.",
+    "placeholderCommands": "Ketik / untuk perintah"
   },
   "voice": {
     "play": "Putar pesan suara",
@@ -745,21 +750,60 @@
     "only": "Hanya {{people}} yang bisa memutus ini.",
     "you": "Kamu",
     "offline": "Butuh koneksi untuk memutus; pesan tetap terkirim begitu kamu tersambung lagi.",
-    "programme": "Program: {{name}}",
     "timeline": "Riwayat",
-    "linked": "Tertaut: {{list}}",
     "follow": "Ikuti",
     "unfollow": "Berhenti mengikuti",
     "stop": "Hentikan tiket",
     "keep": "Tetap kerjakan",
     "stopConfirm": "Semua agent yang masih mengerjakan tiket ini berhenti, dan tiketnya dibatalkan. Kamu bisa meminta lagi dalam 14 hari dengan membalas kartunya.",
     "scope": {
-      "waiting": "Menunggu saya",
-      "mine": "Saya minta",
-      "threads": "Percakapan saya"
+      "waiting": "Menunggu Anda",
+      "mine": "Saya",
+      "threads": "Semua chat"
     },
-    "loading": "Memuat tiket…",
-    "none": "Belum ada tiket di sini."
+    "one": "Tiket",
+    "goneTitle": "Tiket ini tidak bisa Anda baca lagi",
+    "goneBody": "Tiketnya dihapus, atau Anda sudah keluar dari percakapan asalnya.",
+    "loadFailed": "Tiket tidak bisa dimuat.",
+    "goneRow": "{{number}} tidak lagi terlihat oleh Anda",
+    "stopTitle": "Hentikan {{number}}?",
+    "openInChat": "Buka di chat",
+    "correction": "Tulis koreksi",
+    "sendCorrection": "Kirim koreksi",
+    "correctionSent": "Terkirim ke thread tiket",
+    "correctionFailed": "Koreksi tidak bisa diantrekan. Coba lagi.",
+    "result": "Hasil",
+    "related": "Tiket terkait",
+    "facts": {
+      "requester": "Peminta",
+      "agent": "Agent",
+      "thread": "Chat asal",
+      "programme": "Program",
+      "opened": "Dibuka",
+      "waitingFor": "Menunggu"
+    },
+    "section": {
+      "blocked": "Menunggu keputusan",
+      "progress": "Berjalan",
+      "draft": "Draf",
+      "closed": "Selesai"
+    },
+    "search": "Cari nomor atau judul",
+    "filter": "Filter tiket",
+    "filterOn": "Filter tiket, aktif",
+    "filterState": "Status",
+    "filterThread": "Chat",
+    "filterAgent": "Agent",
+    "all": "Semua",
+    "clearFilter": "Hapus filter",
+    "noMatch": "Tidak ada tiket yang cocok",
+    "loadingMore": "Memuat tiket lain…",
+    "empty": {
+      "waiting": "Tidak ada tiket yang menunggu Anda",
+      "mine": "Anda belum punya tiket",
+      "threads": "Belum ada tiket di percakapan Anda"
+    },
+    "emptyBody": "Coworker membuka tiket untuk pekerjaan panjang seperti implementasi, issue, atau pengecekan, dan kartu persetujuan menunggu di tiket. Chat kecil tidak membuat tiket."
   },
   "directory": {
     "title": "Percakapan baru",
@@ -961,6 +1005,30 @@
         "links": "Pesan yang berisi tautan web terkumpul di tab ini.",
         "audio": "Pesan suara dan berkas audio yang dikirim di sini terkumpul di tab ini."
       }
+    }
+  },
+  "slash": {
+    "task": "Buat tugas dari sini",
+    "poll": "Buat polling",
+    "location": "Kirim lokasi",
+    "urgent": "Kirim sebagai mendesak",
+    "quick": "Balasan cepat"
+  },
+  "kaibot": {
+    "name": "KaiBot",
+    "subtitle": "Asisten kerja Kaitim",
+    "start": "Minta KaiBot menyiapkan tugas",
+    "newTask": "Tugas baru",
+    "confirm": "Buat tugas",
+    "cancel": "Batal",
+    "openTask": "Buka tugas",
+    "note": "KaiBot memakai hak akses Anda. Data HR dan kontrak tidak bisa dibaca bot.",
+    "state": {
+      "prepared": "Belum dibuat",
+      "done": "Dibuat",
+      "cancelled": "Dibatalkan",
+      "failed": "Gagal",
+      "expired": "Kedaluwarsa"
     }
   }
 }
