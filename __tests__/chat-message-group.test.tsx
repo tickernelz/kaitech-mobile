@@ -98,7 +98,7 @@ describe('message groups', () => {
   });
 });
 
-function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean) {
+function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean, readState: 'sent' | 'read' | null = null) {
   return (
     <MessageBubble
       key={'b' + id}
@@ -107,7 +107,7 @@ function bubble(id: number, mine: boolean, face: AuthorFace, first: boolean) {
       showAuthor={first && face !== 'none'}
       face={face}
       startsGroup={first}
-      readState={null}
+      readState={readState}
       quote={null}
       origin="https://lab0.example"
       hasThread={false}
@@ -129,14 +129,20 @@ describe('sender photo', () => {
   it('keeps the name and time above and the status under the bubble out of the screen reader, which reads them in the bubble', () => {
     let rendered: ReturnType<typeof create> | undefined;
     act(() => {
-      rendered = create(<View>{bubble(1, false, 'show', true)}</View>);
+      rendered = create(
+        <View>
+          {bubble(1, false, 'show', true)}
+          {bubble(2, true, 'none', true, 'read')}
+        </View>,
+      );
     });
-    const hiddenParts = ['message-1-head', 'message-1-foot'].map((id) => rendered?.root.findAll((node) => node.props.testID === id && typeof node.type === 'string')[0]);
+    const hiddenParts = ['message-1-head', 'message-2-foot'].map((id) => rendered?.root.findAll((node) => node.props.testID === id && typeof node.type === 'string')[0]);
     for (const part of hiddenParts.filter(Boolean)) {
       expect(part?.props.importantForAccessibility).toBe('no-hide-descendants');
       expect(part?.props.accessibilityElementsHidden).toBe(true);
     }
     expect(hiddenParts[0]).toBeTruthy();
+    expect(hiddenParts[1]).toBeTruthy();
   });
 });
 
