@@ -10,6 +10,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly detail: string | null = null,
     readonly reason: string | null = null,
+    readonly body: Record<string, unknown> | null = null,
   ) {
     super(code);
     this.name = 'ApiError';
@@ -39,10 +40,12 @@ export async function bearerHeaders(account: Account): Promise<Record<string, st
   return headers(account.db, await tokenOf(account));
 }
 
+const explained = new Set(['refused', 'approval_refused']);
+
 function refused(account: Account, status: number, body: Record<string, unknown> | null): never {
   if (status === 401) ended(account);
   const code = typeof body?.error_code === 'string' ? body.error_code : status >= 500 ? 'server' : 'unknown';
-  throw new ApiError(code, status, code === 'refused' && typeof body?.message === 'string' ? body.message : null);
+  throw new ApiError(code, status, explained.has(code) && typeof body?.message === 'string' ? body.message : null, null, body);
 }
 
 function queryOf(query?: Record<string, string | number>): string {
