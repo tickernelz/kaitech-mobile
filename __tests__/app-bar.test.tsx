@@ -133,6 +133,23 @@ describe('pushed screen header', () => {
     expect(StyleSheet.flatten(pushed.props.style).fontSize).toBe(17);
     expect(screen.getByTestId('header-back')).toBeTruthy();
   });
+
+  test('keeps the title on one line at normal text size and lets it wrap to two at large text', async () => {
+    const dimensions = jest.spyOn(require('react-native/Libraries/Utilities/useWindowDimensions'), 'default');
+    for (const [fontScale, lines] of [
+      [1, 1],
+      [1.3, 2],
+    ]) {
+      dimensions.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+      await render(
+        <SafeAreaProvider initialMetrics={{ frame, insets }}>
+          <PushHeader title="A long pushed screen title" />
+        </SafeAreaProvider>,
+      );
+      expect(screen.getByRole('header').props.numberOfLines).toBe(lines);
+    }
+    dimensions.mockRestore();
+  });
 });
 
 describe('pull to refresh', () => {

@@ -189,6 +189,18 @@ describe('KaiBot in the Chat list', () => {
   });
 });
 
+describe('Settings from the Chat list', () => {
+  it('gives an account with only the Chat tab its way to Settings, and leaves team accounts to the Kerja gear', async () => {
+    seed([conversation(1)]);
+    await show();
+    expect(screen.queryByTestId('open-settings')).toBeNull();
+    mockTeam = false;
+    await show();
+    await fireEvent.press(screen.getByTestId('open-settings'));
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+  });
+});
+
 describe('Chat list filters', () => {
   it('orders the chips as the design does, keeps Direct last, and counts unread and unread mentions', async () => {
     seed([conversation(1, { unread: 2, mentioned: true }), conversation(2, { unread: 1 }), conversation(3, { mentioned: true })]);
