@@ -187,9 +187,7 @@ onFlowComplete:
       - runFlow: ../shared/chat-list-top.yaml
       - extendedWaitUntil:
           visible:
-            id: icon-pin
-            childOf:
-              id: ${output.row}
+            text: ${'Uji baris ' + RUN + ', (1 unread message|1 pesan belum dibaca), (Muted|Dibisukan), (Pinned|Disematkan),.*'}
           timeout: 15000
       - runFlow:
           file: ../shared/screenshot.yaml

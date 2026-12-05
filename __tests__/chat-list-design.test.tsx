@@ -209,7 +209,14 @@ describe('Conversation rows as the design draws them', () => {
   });
 });
 
-describe('Muted conversation rows', () => {
+describe('Muted and pinned conversation rows', () => {
+  it('say Pinned to a screen reader while the unread count takes the pin\'s place', async () => {
+    seed([conversation(1, { unread: 1, mutedUntil: '2026-12-06 00:00:00' as never, pinned: '2026-12-01 00:00:00' as never, activityAt: 2 })]);
+    await show();
+    expect(within(screen.getByTestId('row-side-1', hidden)).queryByTestId('icon-pin', hidden)).toBeNull();
+    expect(screen.getByLabelText(/^Room 1, 1 unread message, Muted, Pinned, /, hidden)).toBeTruthy();
+  });
+
   it('grey the unread count and still say Muted to a screen reader, and show the muted bell once read', async () => {
     const { StyleSheet } = require('react-native');
     const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
