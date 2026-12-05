@@ -23,7 +23,7 @@ export function Sheet({ title, items, onClose, children, testID }: { title?: str
           onPress={() => undefined}
           accessibilityViewIsModal
           testID={testID}>
-          <SheetHandle testID={testID ? `${testID}-handle` : undefined} />
+          <SheetHandle gap={space.sm} testID={testID ? `${testID}-handle` : undefined} />
           {title ? <SheetHead title={title} onClose={onClose} closeTestID={testID ? `${testID}-close` : undefined} titleTestID={testID ? `${testID}-title` : undefined} /> : null}
           {children}
           {items?.length ? (

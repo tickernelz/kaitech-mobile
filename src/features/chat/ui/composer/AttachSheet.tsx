@@ -92,7 +92,7 @@ export function AttachSheet({
         <Pressable style={styles.fill} onPress={onClose} accessibilityLabel={t('composer.closeSheet')} accessibilityRole="button" />
       </Animated.View>
       <Animated.View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset, maxHeight: height - top - space.xl }, sheet]} accessibilityViewIsModal testID="attach-sheet">
-        <SheetHandle testID="attach-sheet-handle" />
+        <SheetHandle gap={space.sm} testID="attach-sheet-handle" />
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} bounces={false} testID="attach-scroll">
         <View style={styles.grid}>
           {[

@@ -33,10 +33,13 @@ describe('Bottom sheet as the design draws it', () => {
     ],
     ['ActionSheet', 'row-sheet', () => <ActionSheet title="Tim Gudang" actions={[{ key: 'pin', icon: 'pin', label: 'Sematkan' }]} onClose={close} />],
     ['FormSheet', 'rename', () => <FormSheet title="Ganti nama" fields={[{ key: 'name', label: 'Nama' }]} submit="Simpan" onSubmit={async () => null} onClose={close} testID="rename" />],
-  ])('%s opens with a 36 x 4 line handle 10 dp from the top, a 22/28 title and a 48 dp close button', async (_name, id, sheet) => {
+  ])('%s opens with a 36 x 4 line handle 10 dp from the top and 14 dp above the title, a 22/28 title and a 48 dp close button', async (_name, id, sheet) => {
     await render(sheet());
-    expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({ paddingTop: 10 });
-    expect(StyleSheet.flatten(screen.getByTestId(`${id}-handle`).props.style)).toMatchObject({ width: 36, height: 4, borderRadius: 2, backgroundColor: colorsFor('light').line, marginBottom: 14 });
+    const container = StyleSheet.flatten(screen.getByTestId(id).props.style);
+    const handle = StyleSheet.flatten(screen.getByTestId(`${id}-handle`).props.style);
+    expect(container).toMatchObject({ paddingTop: 10 });
+    expect(handle).toMatchObject({ width: 36, height: 4, borderRadius: 2, backgroundColor: colorsFor('light').line });
+    expect(Number(handle.marginBottom) + Number(container.gap ?? 0)).toBe(14);
     expect(StyleSheet.flatten(screen.getByTestId(`${id}-title`).props.style)).toMatchObject({ fontSize: 22, lineHeight: 28 });
     expect(StyleSheet.flatten(screen.getByTestId(`${id}-close`).props.style)).toMatchObject({ width: 48, height: 48 });
   });

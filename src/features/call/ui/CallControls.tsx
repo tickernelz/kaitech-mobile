@@ -7,7 +7,7 @@ import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { useBottomInset } from '../../../ui/insets';
 import { pill as pillSize } from '../../../ui/pill';
-import { SheetHandle, sheetTop } from '../../../ui/Sheet';
+import { SheetHandle, SheetHead, sheetTop } from '../../../ui/Sheet';
 import { Text } from '../../../ui/Text';
 import { Icon, type IconName } from '../../../ui/icons';
 import { Slider } from '../../../ui/Slider';
@@ -178,9 +178,9 @@ export function MoreSheet({
         <SheetHandle testID="call-sheet-handle" />
         {view === 'people' ? (
           <ScrollView style={styles.peopleList}>
-            <Text variant="title" accessibilityRole="header" style={styles.sheetTitle}>
-              {t('people')}
-            </Text>
+            <View style={styles.sheetTitle}>
+              <SheetHead title={t('people')} onClose={onClose} closeTestID="call-sheet-close" titleTestID="call-sheet-title" />
+            </View>
             {people.map((person) => (
               <View key={person.sid}>
                 <Pressable
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   endColumn: { marginTop: pillSize.call.endGap },
   backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, maxHeight: '70%' },
-  sheetTitle: { paddingHorizontal: space.xl, paddingVertical: space.sm },
+  sheetTitle: { paddingHorizontal: space.lg },
   sheetRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 52, paddingHorizontal: space.xl },
   peopleList: { flexGrow: 0 },
   groupTitle: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xs },

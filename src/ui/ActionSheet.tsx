@@ -46,7 +46,7 @@ export function ActionSheet({
   };
   const content = (
     <>
-      <SheetHandle testID="row-sheet-handle" />
+      <SheetHandle gap={space.xs} testID="row-sheet-handle" />
       <SheetHead
         title={page ? page.label : title}
         detail={!page ? subtitle : undefined}

@@ -69,9 +69,9 @@ export function Sheet({
   );
 }
 
-export function SheetHandle({ testID }: { testID?: string }) {
+export function SheetHandle({ gap = 0, testID }: { gap?: number; testID?: string }) {
   const { colors } = useTheme();
-  return <View style={[styles.handle, { backgroundColor: colors.line }]} testID={testID} />;
+  return <View style={[styles.handle, { backgroundColor: colors.line, marginBottom: space.x14 - gap }]} testID={testID} />;
 }
 
 export function SheetHead({
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   grow: { flexGrow: 0 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop },
-  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, marginBottom: space.x14 },
+  handle: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2 },
   body: { paddingHorizontal: space.lg, gap: space.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingBottom: space.x10 },
   close: { borderRadius: radius.pill, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
