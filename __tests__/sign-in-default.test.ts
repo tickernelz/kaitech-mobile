@@ -37,6 +37,10 @@ jest.mock('expo-constants', () => ({
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn() }),
   useLocalSearchParams: () => ({}),
+  Redirect: ({ href }: { href: string }) => {
+    mockPush(`redirect:${href}`);
+    return null;
+  },
 }));
 jest.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
@@ -46,7 +50,7 @@ jest.mock('expo-secure-store', () => ({
 }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: (...args: unknown[]) => mockOpen(...args) }));
 jest.mock('../src/auth/pkce', () => ({ createPkce: async () => ({ verifier: 'v', challenge: 'c', state: 's' }) }));
-jest.mock('../src/auth/session', () => ({ addAccount: jest.fn() }));
+jest.mock('../src/auth/session', () => ({ addAccount: jest.fn(), onAccountForgotten: jest.fn(), getSession: () => ({ accounts: [] }), hash: (text: string) => text }));
 
 require('../src/i18n');
 const Welcome = (require('../src/app/welcome') as typeof import('../src/app/welcome')).default;
@@ -76,13 +80,11 @@ beforeEach(() => {
 describe('sign-in with a build default server', () => {
   beforeEach(() => configure({ linkHost: 'lab0.kaitech.io', defaultDatabase: 'lab0' }));
 
-  it('opens the default server page from the welcome button without asking for anything', async () => {
+  it('signs in with email and password on the default server without opening the browser', async () => {
     await renderWithInsets(createElement(Welcome));
-    await fireEvent.press(screen.getByTestId('welcome-sign-in'));
-    await waitFor(() => expect(screen.getByTestId('welcome-error')).toHaveTextContent('Sign-in was cancelled.'));
-    expect(mockPush).not.toHaveBeenCalled();
-    expect(openedUrl().origin + openedUrl().pathname).toBe('https://lab0.kaitech.io/web/login');
-    expect(openedUrl().searchParams.get('db')).toBe('lab0');
+    expect(screen.getByTestId('password-sign-in-scan')).toHaveTextContent('Scan a code from lab0');
+    expect(screen.queryByTestId('sign-in-server')).toBeNull();
+    expect(mockOpen).not.toHaveBeenCalled();
   });
 
   it('checks a custom server and database before the browser opens, then goes back to the default', async () => {
@@ -130,11 +132,9 @@ describe('sign-in to a server with one database', () => {
 describe('sign-in when the build has no default database', () => {
   beforeEach(() => configure({ linkHost: 'lab0.kaitech.io' }));
 
-  it('sends the welcome button to the server form', async () => {
+  it('sends welcome to the server form', async () => {
     await renderWithInsets(createElement(Welcome));
-    expect(screen.queryByTestId('welcome-other-server')).toBeNull();
-    await fireEvent.press(screen.getByTestId('welcome-sign-in'));
-    expect(mockPush).toHaveBeenCalledWith('/sign-in');
+    expect(mockPush).toHaveBeenCalledWith('redirect:/sign-in');
     expect(mockOpen).not.toHaveBeenCalled();
   });
 

@@ -5,7 +5,7 @@ name: Sign another Kaitech app device of this account out from Devices
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow: ../shared/open-settings.yaml

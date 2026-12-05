@@ -141,6 +141,13 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Kaitech uses the camera to take photos and videos you send in messages, and to scan the code that connects this phone.",
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",

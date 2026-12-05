@@ -4,12 +4,12 @@ name: Chat media - send a document and a video with visible upload progress, the
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: (welcome-sign-in|tab-chat)
+      id: (password-sign-in-submit|tab-chat)
     timeout: 30000
 - runFlow:
     when:
       visible:
-        id: welcome-sign-in
+        id: password-sign-in-submit
     commands:
       - runFlow: ../shared/sign-in.yaml
 - tapOn:

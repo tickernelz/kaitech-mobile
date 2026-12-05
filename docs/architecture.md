@@ -166,7 +166,7 @@ TestIDs: the `testID` given to a dialog names the card, with `<testID>-title`, `
 
 Permission cards: `askPermission` shows a card that says what the camera, microphone or notifications are used for before the system prompt, so the system prompt only appears after Continue. When the system will not ask again, the card offers Settings instead, unless the screen shows its own notice (calls, MoM recording setup, notifications).
 
-Still drawn by the system, because the app cannot restyle them: the permission prompts themselves (camera, microphone, notifications; the app asks for no location), the photo, camera and file pickers (`expo-image-picker`, `expo-document-picker`), the share sheet (`expo-sharing`, `Share`), the biometric prompt of the app lock (`expo-local-authentication`), the screen capture consent of screen sharing, and the browser tab used to sign in.
+Still drawn by the system, because the app cannot restyle them: the permission prompts themselves (camera, microphone, notifications; the app asks for no location), the photo, camera and file pickers (`expo-image-picker`, `expo-document-picker`), the share sheet (`expo-sharing`, `Share`), the biometric prompt of the app lock (`expo-local-authentication`), and the screen capture consent of screen sharing.
 
 ## Row actions (`src/ui/RowActions.tsx`)
 

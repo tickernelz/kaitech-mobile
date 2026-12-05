@@ -5,7 +5,7 @@ name: MoM upload a meeting file from the phone instead of recording it, then rem
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow:

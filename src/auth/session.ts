@@ -58,7 +58,7 @@ export function getSession(): SessionState {
   return state;
 }
 
-function hash(text: string): string {
+export function hash(text: string): string {
   let value = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     value ^= text.charCodeAt(i);
