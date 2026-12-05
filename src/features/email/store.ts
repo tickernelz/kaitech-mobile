@@ -1,5 +1,4 @@
 import Storage from 'expo-sqlite/kv-store';
-import { onAccountForgotten } from '../../auth/session';
 
 export type EmailDraft = { to: string; cc: string; subject: string; body: string; savedAt: number };
 
@@ -44,9 +43,3 @@ export function chosenMailbox(account: string): number | null {
 export function chooseMailbox(account: string, id: number) {
   Storage.setItemSync(mailboxKey(account), String(id));
 }
-
-onAccountForgotten((account) => {
-  for (const key of Storage.getAllKeysSync()) {
-    if (key.startsWith(draftPrefix(account)) || key === mailboxKey(account)) Storage.removeItemSync(key);
-  }
-});
