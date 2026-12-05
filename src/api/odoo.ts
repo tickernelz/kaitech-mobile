@@ -57,7 +57,7 @@ function queryOf(query?: Record<string, string | number>): string {
 export async function bearer<T>(
   account: Account,
   path: string,
-  init: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown; query?: Record<string, string | number> } = {},
+  init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; query?: Record<string, string | number> } = {},
 ): Promise<T> {
   const { status, body } = await call(`${account.origin}${path}${queryOf(init.query)}`, {
     method: init.method ?? 'GET',
@@ -65,7 +65,7 @@ export async function bearer<T>(
     headers: headers(account.db, await tokenOf(account)),
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
-  if (status !== 200) refused(account, status, body);
+  if (status < 200 || status >= 300) refused(account, status, body);
   return body as T;
 }
 
