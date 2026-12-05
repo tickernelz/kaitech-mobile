@@ -22,7 +22,15 @@ import { serverLabel } from './serverLabel';
 const loginCodes = new Set(['credentialsInvalid', 'loginMissing', 'accountLocked']);
 const passwordCodes = new Set(['credentialsInvalid', 'passwordMissing']);
 
-export function PasswordSignIn({ endpoint, initialLogin = '', onDone }: { endpoint: Endpoint; initialLogin?: string; onDone: () => void }) {
+type Props = {
+  endpoint: Endpoint;
+  initialLogin?: string;
+  onDone: () => void;
+  onOtherServer?: () => void;
+  onUnsupported?: () => Promise<unknown>;
+};
+
+export function PasswordSignIn({ endpoint, initialLogin = '', onDone, onOtherServer, onUnsupported }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -60,9 +68,13 @@ export function PasswordSignIn({ endpoint, initialLogin = '', onDone }: { endpoi
     setBusy(true);
     setFailure(null);
     try {
-      const outcome = await signInWithPassword(endpoint, login, password, language);
+      const outcome = await signInWithPassword(endpoint, login, password, language).catch(async (caught: unknown) => {
+        if (!onUnsupported || failureOf(caught).code !== 'unsupported') throw caught;
+        await onUnsupported();
+        return null;
+      });
       setPassword('');
-      if ('twoFactor' in outcome) {
+      if (outcome && 'twoFactor' in outcome) {
         holdTwoFactor(outcome.twoFactor);
         router.push('/two-factor');
       } else {
@@ -170,6 +182,9 @@ export function PasswordSignIn({ endpoint, initialLogin = '', onDone }: { endpoi
       <Text variant="callout" tone="inkSoft" style={styles.help}>
         {t('passwordSignIn.help')}
       </Text>
+      {onOtherServer ? (
+        <Button kind="plain" label={t('signIn.otherServer')} disabled={busy} onPress={onOtherServer} testID="password-sign-in-other-server" />
+      ) : null}
       {forgot ? <ForgotPasswordSheet endpoint={endpoint} initialLogin={login} onClose={() => setForgot(false)} /> : null}
     </Screen>
   );

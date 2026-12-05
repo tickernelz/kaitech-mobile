@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 const mockExtra: Record<string, unknown> = {};
 const mockPush = jest.fn();
 const mockOpen = jest.fn();
+let mockActive: { origin: string; db: string; login: string } | null = null;
 
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
@@ -50,10 +51,17 @@ jest.mock('expo-secure-store', () => ({
 }));
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: (...args: unknown[]) => mockOpen(...args) }));
 jest.mock('../src/auth/pkce', () => ({ createPkce: async () => ({ verifier: 'v', challenge: 'c', state: 's' }) }));
-jest.mock('../src/auth/session', () => ({ addAccount: jest.fn() }));
+jest.mock('../src/auth/session', () => ({
+  addAccount: jest.fn(),
+  readTrust: async () => null,
+  saveTrust: async () => undefined,
+  useSession: () => ({ active: mockActive }),
+}));
 
 require('../src/i18n');
 const Welcome = (require('../src/app/welcome') as typeof import('../src/app/welcome')).default;
+const AddAccount = (require('../src/app/add-account') as typeof import('../src/app/add-account')).default;
+const ExpiredSignIn = (require('../src/app/expired-sign-in') as typeof import('../src/app/expired-sign-in')).default;
 const { SignInForm } = require('../src/screens/SignInForm') as typeof import('../src/screens/SignInForm');
 
 const frame = { x: 0, y: 0, width: 390, height: 844 };
@@ -87,8 +95,46 @@ describe('sign-in with a build default server', () => {
     expect(mockOpen).not.toHaveBeenCalled();
   });
 
-  it('checks a custom server and database before the browser opens, then goes back to the default', async () => {
-    await renderWithInsets(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack: jest.fn() }));
+  it('keeps another server reachable from the first screen', async () => {
+    await renderWithInsets(createElement(Welcome));
+    await fireEvent.press(screen.getByTestId('password-sign-in-other-server'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/sign-in', params: { custom: '1' } });
+  });
+
+  it('adds an account on another server and comes back to the password screen', async () => {
+    await renderWithInsets(createElement(AddAccount));
+    await fireEvent.press(screen.getByTestId('password-sign-in-other-server'));
+    expect(screen.getByTestId('sign-in-server')).toBeTruthy();
+    expect(screen.queryByTestId('sign-in-use-default')).toBeNull();
+    await fireEvent.changeText(screen.getByTestId('sign-in-server'), 'erp.example.com');
+    await fireEvent.changeText(screen.getByTestId('sign-in-database'), 'erp_main');
+    await fireEvent.press(screen.getByTestId('sign-in-continue'));
+    await waitFor(() => expect(mockOpen).toHaveBeenCalledTimes(1));
+    expect(openedUrl().host).toBe('erp.example.com');
+    await fireEvent.press(screen.getByTestId('sign-in-back'));
+    expect(screen.getByTestId('password-sign-in-email')).toBeTruthy();
+  });
+
+  it('signs an expired account in through the browser when its server has no password sign-in', async () => {
+    mockActive = { origin: 'https://erp.example.com', db: 'erp_main', login: 'dewi@erp.example' };
+    const fetched: string[] = [];
+    global.fetch = jest.fn(async (url: string) => {
+      fetched.push(new URL(url).pathname);
+      return { status: 404, text: async () => '' } as Response;
+    }) as unknown as typeof fetch;
+    await renderWithInsets(createElement(ExpiredSignIn));
+    await fireEvent.changeText(screen.getByTestId('password-sign-in-password'), 'secret');
+    await fireEvent.press(screen.getByTestId('password-sign-in-submit'));
+    await waitFor(() => expect(mockOpen).toHaveBeenCalledTimes(1));
+    expect(fetched).toEqual(['/kaitech_mobile/login']);
+    expect(openedUrl().host).toBe('erp.example.com');
+    expect(openedUrl().searchParams.get('db')).toBe('erp_main');
+    mockActive = null;
+  });
+
+  it('checks a custom server and database before the browser opens, and leaves the way back to the caller', async () => {
+    const onBack = jest.fn();
+    await renderWithInsets(createElement(SignInForm, { custom: true, onDone: jest.fn(), onBack }));
     await fireEvent.changeText(screen.getByTestId('sign-in-server'), 'http://erp.example.com');
     await fireEvent.press(screen.getByTestId('sign-in-continue'));
     await waitFor(() => expect(screen.getByTestId('sign-in-server-error')).toHaveTextContent('The server must use a secure connection (https).'));
@@ -98,12 +144,9 @@ describe('sign-in with a build default server', () => {
     await waitFor(() => expect(screen.getByTestId('sign-in-database-error')).toHaveTextContent("That doesn't look like a database name."));
     expect(mockOpen).not.toHaveBeenCalled();
 
-    await fireEvent.press(screen.getByTestId('sign-in-use-default'));
-    expect(screen.queryByTestId('sign-in-server')).toBeNull();
-    await fireEvent.press(screen.getByTestId('sign-in-continue'));
-    await waitFor(() => expect(mockOpen).toHaveBeenCalledTimes(1));
-    expect(openedUrl().host).toBe('lab0.kaitech.io');
-    expect(openedUrl().searchParams.get('db')).toBe('lab0');
+    expect(screen.queryByTestId('sign-in-use-default')).toBeNull();
+    await fireEvent.press(screen.getByTestId('sign-in-back'));
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it('signs in to a valid custom server and database', async () => {

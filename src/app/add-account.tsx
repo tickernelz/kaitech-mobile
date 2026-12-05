@@ -9,10 +9,15 @@ import { DialogLayer } from '../ui/Dialog';
 export default function AddAccount() {
   const router = useRouter();
   const [preset] = useState(defaultServer);
+  const [other, setOther] = useState(false);
   const done = () => router.dismissTo('/');
   return (
     <>
-      {preset ? <PasswordSignIn endpoint={endpointOf(preset)} onDone={done} /> : <SignInForm onDone={done} onBack={() => router.back()} />}
+      {preset && !other ? (
+        <PasswordSignIn endpoint={endpointOf(preset)} onDone={done} onOtherServer={() => setOther(true)} />
+      ) : (
+        <SignInForm custom={other} onDone={done} onBack={other ? () => setOther(false) : () => router.back()} />
+      )}
       <DialogLayer />
     </>
   );
