@@ -337,6 +337,27 @@ describe('Email · Tulis', () => {
     expect(screen.queryByTestId('email-draft-note')).toBeNull();
   });
 
+  it('keeps a draft that changed only the recipients and subject when it is opened again', async () => {
+    mockStore.set('email.draft.u1_a.new.12', JSON.stringify({ to: 'ayu@warehouse.example', cc: '', subject: 'Agenda', body: '', savedAt: 1 }));
+    mockApi.composeStart.mockResolvedValue({ ...start, mode: 'new', message_id: null, to: [], subject: '' });
+    await render(framed(<ComposeScreen mode="new" mailbox={12} />));
+    await act(async () => undefined);
+    expect(screen.getByTestId('email-subject').props.value).toBe('Agenda');
+    await act(async () => new Promise((done) => setTimeout(done, 900)));
+    expect(JSON.parse(mockStore.get('email.draft.u1_a.new.12') ?? 'null')).toMatchObject({ to: 'ayu@warehouse.example', subject: 'Agenda' });
+  });
+
+  it('still saves what was typed just before a send that failed', async () => {
+    mockApi.composeStart.mockResolvedValue(start);
+    mockApi.send.mockRejectedValueOnce(new ApiError('email_server_unreachable', 502));
+    await render(framed(<ComposeScreen mode="reply" message={301} />));
+    await act(async () => undefined);
+    await fireEvent.changeText(screen.getByTestId('email-body'), 'Typed right before sending');
+    await fireEvent.press(screen.getByTestId('email-send'));
+    await act(async () => new Promise((done) => setTimeout(done, 900)));
+    expect(mockStore.get('email.draft.u1_a.reply.301')).toContain('Typed right before sending');
+  });
+
   it('brings back a draft saved on this phone', async () => {
     mockStore.set('email.draft.u1_a.reply.301', JSON.stringify({ to: 'ayu@warehouse.example', cc: '', subject: 'Re: Meeting', body: 'Half written', savedAt: Date.UTC(2026, 11, 4, 2, 44) }));
     mockApi.composeStart.mockResolvedValue(start);

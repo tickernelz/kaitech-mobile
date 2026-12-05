@@ -53,7 +53,6 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
   const target = draftTarget(mode, mailbox ?? null, message ?? null);
   const ready = useRef(false);
   const initial = useRef({ to: '', cc: '', subject: '' });
-  const saving = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const accountId = active?.id;
   useEffect(() => {
@@ -65,7 +64,7 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
         if (!live) return;
         const draft = readEmailDraft(account.id, target);
         const first = { to: draft?.to ?? answer.to.join(', '), cc: draft?.cc ?? answer.cc.join(', '), subject: draft?.subject ?? answer.subject };
-        initial.current = first;
+        initial.current = { to: answer.to.join(', '), cc: answer.cc.join(', '), subject: answer.subject };
         setStart(answer);
         setTo(first.to);
         setCc(first.cc);
@@ -89,7 +88,6 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
   useEffect(() => {
     if (!accountId || !ready.current) return undefined;
     const timer = setTimeout(() => {
-      saving.current = null;
       if (!ready.current) return;
       const changed = body.trim() || to !== initial.current.to || cc !== initial.current.cc || subject !== initial.current.subject;
       if (!changed) {
@@ -101,11 +99,7 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
       writeEmailDraft(accountId, target, { to, cc, subject, body, savedAt: at });
       setSavedAt(at);
     }, saveAfterMs);
-    saving.current = timer;
-    return () => {
-      clearTimeout(timer);
-      if (saving.current === timer) saving.current = null;
-    };
+    return () => clearTimeout(timer);
   }, [accountId, target, to, cc, subject, body]);
 
   const maxBytes = (active ? peek<Mailboxes>(active, mailboxesPath)?.max_attachment_bytes : undefined) || defaultMaxBytes;
@@ -153,8 +147,6 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
     }
     setSending(true);
     setFailure(null);
-    if (saving.current) clearTimeout(saving.current);
-    saving.current = null;
     try {
       await send(active, {
         key: keyRef.current,
