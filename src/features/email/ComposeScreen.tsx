@@ -53,6 +53,7 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
   const target = draftTarget(mode, mailbox ?? null, message ?? null);
   const ready = useRef(false);
   const initial = useRef({ to: '', cc: '', subject: '' });
+  const saving = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const accountId = active?.id;
   useEffect(() => {
@@ -82,16 +83,29 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
   }, [accountId, mode, mailbox, message, target, attempt]);
 
   useEffect(() => {
-    if (!accountId || !ready.current) return undefined;
     keyRef.current = sendKey();
+  }, [to, cc, bcc, subject, body, files]);
+
+  useEffect(() => {
+    if (!accountId || !ready.current) return undefined;
     const timer = setTimeout(() => {
+      saving.current = null;
+      if (!ready.current) return;
       const changed = body.trim() || to !== initial.current.to || cc !== initial.current.cc || subject !== initial.current.subject;
-      if (!changed) return;
+      if (!changed) {
+        dropEmailDraft(accountId, target);
+        setSavedAt(null);
+        return;
+      }
       const at = Date.now();
       writeEmailDraft(accountId, target, { to, cc, subject, body, savedAt: at });
       setSavedAt(at);
     }, saveAfterMs);
-    return () => clearTimeout(timer);
+    saving.current = timer;
+    return () => {
+      clearTimeout(timer);
+      if (saving.current === timer) saving.current = null;
+    };
   }, [accountId, target, to, cc, subject, body]);
 
   const maxBytes = (active ? peek<Mailboxes>(active, mailboxesPath)?.max_attachment_bytes : undefined) || defaultMaxBytes;
@@ -114,7 +128,6 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
       try {
         const uploaded = await uploadAttachment(active, asset.uri, asset.mimeType ?? 'application/octet-stream');
         setFiles((current) => [...current, uploaded]);
-        keyRef.current = sendKey();
       } catch (error) {
         setFailure(errorText(error));
       } finally {
@@ -140,6 +153,8 @@ export function ComposeScreen({ mode, mailbox, message }: { mode: ComposeMode; m
     }
     setSending(true);
     setFailure(null);
+    if (saving.current) clearTimeout(saving.current);
+    saving.current = null;
     try {
       await send(active, {
         key: keyRef.current,

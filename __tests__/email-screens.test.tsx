@@ -16,6 +16,7 @@ const mockApi = {
   syncNow: jest.fn(),
 };
 let mockConfirm = true;
+let mockList: { data: unknown[]; onEndReached?: () => void } = { data: [] };
 
 jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual('react-native');
@@ -35,7 +36,12 @@ jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown
 jest.mock('@shopify/flash-list', () => {
   const { createElement, forwardRef } = jest.requireActual('react');
   const { FlatList } = jest.requireActual('react-native');
-  return { FlashList: forwardRef((props: object, ref: unknown) => createElement(FlatList, { ...props, ref })) };
+  return {
+    FlashList: forwardRef((props: { data: unknown[]; onEndReached?: () => void }, ref: unknown) => {
+      mockList = props;
+      return createElement(FlatList, { ...props, ref });
+    }),
+  };
 });
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
@@ -215,6 +221,21 @@ describe('Email · Kotak masuk', () => {
     expect(screen.getByTestId('email-list-loading', { includeHiddenElements: true })).toBeTruthy();
   });
 
+  it('keeps the pages loaded below the first when the first page comes back as a new but equal answer', async () => {
+    const row = (id: number) => ({ ...page.threads[1], id, unread: 0 });
+    const first = { total: 60, offset: 0, counts: { unread: 0 }, threads: Array.from({ length: 30 }, (_, index) => row(index + 1)) };
+    mockData.set('email.mailboxes', { mailboxes: [mailbox()], max_attachment_bytes: 10 });
+    mockData.set('email.threads.12.all.', first);
+    mockApi.threads.mockResolvedValueOnce({ ...first, offset: 30, threads: Array.from({ length: 30 }, (_, index) => row(index + 31)) });
+    const view = await render(framed(<EmailHome />));
+    await act(async () => mockList.onEndReached?.());
+    expect(mockApi.threads).toHaveBeenCalledWith(expect.anything(), 12, 'all', '', 30, 30);
+    expect(mockList.data).toHaveLength(60);
+    mockData.set('email.threads.12.all.', { ...first, threads: first.threads.map((one) => ({ ...one })) });
+    await view.rerender(framed(<EmailHome />));
+    expect(mockList.data).toHaveLength(60);
+  });
+
   it('asks to connect again when the email password changed, and hides Write on a read-only mailbox', async () => {
     mockData.set('email.mailboxes', { mailboxes: [mailbox({ state: 'error', error_code: 'email_login_failed', role: 'read' })], max_attachment_bytes: 10 });
     mockData.set('email.threads.12.all.', page);
@@ -275,6 +296,45 @@ describe('Email · Tulis', () => {
     await fireEvent.press(screen.getByTestId('email-send'));
     expect(screen.getByTestId('email-compose-error')).toHaveTextContent('ayu@warehouse is not a valid email address.');
     expect(mockApi.send).not.toHaveBeenCalled();
+  });
+
+  it('does not write the draft back after the email is sent', async () => {
+    mockApi.composeStart.mockResolvedValue(start);
+    mockApi.send.mockResolvedValueOnce({ thread_id: 88, message_id: 305, replayed: false });
+    await render(framed(<ComposeScreen mode="reply" message={301} />));
+    await act(async () => undefined);
+    await fireEvent.changeText(screen.getByTestId('email-body'), 'Tuesday at 10.00 works.');
+    await fireEvent.press(screen.getByTestId('email-send'));
+    await act(async () => new Promise((done) => setTimeout(done, 900)));
+    expect(mockStore.get('email.draft.u1_a.reply.301')).toBeUndefined();
+  });
+
+  it('sends with a new key once Bcc or an attachment changes after a failed send', async () => {
+    mockApi.composeStart.mockResolvedValue({ ...start, attachments: [{ id: 90, name: 'a.pdf', mimetype: 'application/pdf', size: 10 }] });
+    mockApi.send.mockRejectedValue(new ApiError('email_server_unreachable', 502));
+    await render(framed(<ComposeScreen mode="reply" message={301} />));
+    await act(async () => undefined);
+    await fireEvent.press(screen.getByTestId('email-send'));
+    await fireEvent.press(screen.getByTestId('email-copies'));
+    await fireEvent.changeText(screen.getByTestId('email-bcc'), 'sari@kaitech.io');
+    await fireEvent.press(screen.getByTestId('email-send'));
+    await fireEvent.press(screen.getByTestId('email-attached-90-remove'));
+    await fireEvent.press(screen.getByTestId('email-send'));
+    const keys = mockApi.send.mock.calls.map((call) => call[1].key);
+    expect(new Set(keys).size).toBe(3);
+  });
+
+  it('drops the saved draft once the text is back to what the server proposed', async () => {
+    mockApi.composeStart.mockResolvedValue(start);
+    await render(framed(<ComposeScreen mode="reply" message={301} />));
+    await act(async () => undefined);
+    await fireEvent.changeText(screen.getByTestId('email-body'), 'Half written');
+    await act(async () => new Promise((done) => setTimeout(done, 900)));
+    expect(mockStore.get('email.draft.u1_a.reply.301')).toContain('Half written');
+    await fireEvent.changeText(screen.getByTestId('email-body'), '');
+    await act(async () => new Promise((done) => setTimeout(done, 900)));
+    expect(mockStore.get('email.draft.u1_a.reply.301')).toBeUndefined();
+    expect(screen.queryByTestId('email-draft-note')).toBeNull();
   });
 
   it('brings back a draft saved on this phone', async () => {

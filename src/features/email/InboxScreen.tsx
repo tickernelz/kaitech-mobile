@@ -76,7 +76,7 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
   const [picking, setPicking] = useState(false);
-  const [extra, setExtra] = useState<{ after: ThreadPage | undefined; rows: ThreadLine[] }>({ after: undefined, rows: [] });
+  const [extra, setExtra] = useState<{ path: string; rows: ThreadLine[] }>({ path: '', rows: [] });
   const [fetchingMore, setFetchingMore] = useState(false);
   const [syncFailed, setSyncFailed] = useState<unknown>(null);
   const tabSpace = useTabBarSpace();
@@ -91,7 +91,12 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const pagePath = `email.threads.${mailbox.id}.${filter}.${search}`;
   const page = useResource<ThreadPage>(pagePath, (account) => threads(account, mailbox.id, filter, search), 10_000);
   const first = page.data;
-  const shown = useMemo(() => [...(first?.threads ?? []), ...(extra.after === first ? extra.rows : [])], [first, extra]);
+  const shown = useMemo(() => {
+    const top = first?.threads ?? [];
+    if (extra.path !== pagePath) return top;
+    const onTop = new Set(top.map((row) => row.id));
+    return [...top, ...extra.rows.filter((row) => !onTop.has(row.id))];
+  }, [first, extra, pagePath]);
   const total = first?.total ?? 0;
 
   const refreshPage = page.refresh;
@@ -130,7 +135,8 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
     try {
       const next = await threads(active, mailbox.id, filter, search, shown.length, threadPage);
       const known = new Set(shown.map((one) => one.id));
-      setExtra({ after: first, rows: [...shown.slice(first.threads.length), ...next.threads.filter((row) => !known.has(row.id))] });
+      const added = next.threads.filter((row) => !known.has(row.id));
+      setExtra((current) => ({ path: pagePath, rows: [...(current.path === pagePath ? current.rows : []), ...added] }));
     } catch {
       return;
     } finally {
@@ -141,6 +147,7 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const pull = async () => {
     if (!active) return;
     setSyncFailed(null);
+    setExtra({ path: '', rows: [] });
     try {
       const next = await syncNow(active, mailbox.id);
       update<Mailboxes>(`${active.id}:${mailboxesPath}`, (current) => ({
@@ -159,7 +166,7 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
         update<ThreadPage>(`${active.id}:${pagePath}`, (current) =>
           current ? { ...current, threads: current.threads.map((row) => (row.id === thread.id ? { ...row, unread: 0 } : row)) } : (current as never),
         );
-        setExtra((current) => ({ ...current, rows: current.rows.map((row) => (row.id === thread.id ? { ...row, unread: 0 } : row)) }));
+        setExtra((current) => ({ path: current.path, rows: current.rows.map((row) => (row.id === thread.id ? { ...row, unread: 0 } : row)) }));
       }
       router.push({ pathname: '/email/thread/[id]', params: { id: String(thread.id) } });
     },
