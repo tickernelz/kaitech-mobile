@@ -73,6 +73,8 @@ const iso = (days: number) => {
   return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
 };
 const activity = (id: number, state: string, deadline: string) => ({ id, summary: `Task ${id}`, note: '', typeId: 1, typeName: 'To-Do', category: 'default', deadline, state, resModel: 'crm.lead', resId: 4, resName: 'Lead', modelName: 'Lead', userId: 9, userName: 'Budi', canWrite: true });
+const approvalItem = (id: number, needsMe: boolean) => ({ source: 'leave', id, title: `Leave ${id}`, summary: '2 days from Monday', state: 'waiting' as const, needsMe, stage: null, requester: { userId: 1, partnerId: 2, name: 'Rian', photo: null, jobTitle: '', team: '' }, submittedAt: null, decidedAt: null });
+const approvalPage = (ids: number[], waiting: number) => ({ sources: [{ key: 'leave', label: 'Leave' }], waiting, items: ids.map((id) => approvalItem(id, true)), next: null });
 const ticketRow = (id: number) => rowFrom({ id, number: `TK-${id}`, name: `Ticket ${id}`, state: 'blocked', thread: 'Gudang', channel_id: 4, card_message_id: 90, updated_at: '2026-12-04 05:00:00' })!;
 
 beforeEach(() => {
@@ -100,6 +102,28 @@ describe('Beranda', () => {
     expect(screen.queryByTestId('home-deadline-2')).toBeNull();
     await fireEvent.press(screen.getByTestId('home-deadlines-head-action'));
     expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/tasks', params: { mode: 'tasks' } });
+  });
+
+  test('an approval waiting on me sits first under Menunggu Anda, counts every waiting approval, and opens its detail', async () => {
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockData['tickets.list.waiting'] = { rows: [ticketRow(7)], next: null };
+    mockData['approvals.waiting.all'] = approvalPage([4], 3);
+    await render(framed(<TeamHome />));
+    const waiting = screen.getByTestId('home-waiting');
+    expect(within(waiting).getAllByRole('button').map((node) => node.props.testID)).toEqual(['home-waiting-approval-leave-4', 'home-waiting-ticket-7']);
+    expect(screen.getByTestId('home-waiting-head')).toHaveTextContent('4', { exact: false });
+    await fireEvent.press(screen.getByTestId('home-waiting-approval-leave-4'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/approvals/[source]/[id]', params: { source: 'leave', id: '4' } });
+    await fireEvent.press(screen.getByTestId('home-waiting-approvals'));
+    expect(mockPush).toHaveBeenLastCalledWith('/approvals');
+  });
+
+  test('every waiting approval shown on Beranda leaves no extra link', async () => {
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockData['approvals.waiting.all'] = approvalPage([4], 1);
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-waiting-approval-leave-4')).toBeTruthy();
+    expect(screen.queryByTestId('home-waiting-approvals')).toBeNull();
   });
 
   test('Record starts a new meeting, or returns to the recording this account is making', async () => {
@@ -168,12 +192,18 @@ describe('Beranda', () => {
 
 describe('home rows', () => {
   test('waiting puts tickets before Discovery items and keeps only Discovery items that wait on me', () => {
-    const rows = homeWaiting([ticketRow(1)], [
+    const rows = homeWaiting([], 'Approvals', [ticketRow(1)], [
       { kind: 'agenda', engagement_id: 1, engagement: 'P', headline: 'A', count: 1, since: '' },
       { kind: 'coworker_asks', engagement_id: 1, engagement: 'P', headline: 'Q', count: 1, since: '', conversation_id: 8 },
     ]);
     expect(rows.map((row) => row.kind)).toEqual(['ticket', 'briefing']);
     expect(rows[1].title).toBe('Q');
+  });
+
+  test('approvals that wait on me come first, labelled with their summary; running ones stay off Beranda', () => {
+    const rows = homeWaiting([approvalItem(4, true), approvalItem(5, false)], 'Approvals', [ticketRow(1)], []);
+    expect(rows.map((row) => row.key)).toEqual(['approval-leave-4', 'ticket-1']);
+    expect(rows[0].detail).toBe('Approvals · 2 days from Monday');
   });
 
   test('due soon is late, today or tomorrow', () => {
