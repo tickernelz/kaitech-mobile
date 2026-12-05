@@ -1430,6 +1430,7 @@
     "background": "Chat background",
     "conversationBackground": "Background of this chat",
     "followDefault": "Same as all chats",
+    "plain": "Plain",
     "devicePhoto": "Your photo",
     "color": "Color {{value}}",
     "dim": "Dim",

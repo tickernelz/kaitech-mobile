@@ -9,7 +9,7 @@ export const BackgroundPaint = memo(function BackgroundPaint({ background, scope
   const photo = useDevicePhoto(accountId, scope);
   const dim = useDim(accountId);
   const paint =
-    background.kind === 'color' ? (
+    background.kind === 'default' ? null : background.kind === 'color' ? (
       <View style={[StyleSheet.absoluteFill, { backgroundColor: background.value }]} testID={`background-color-${background.value}`} />
     ) : background.kind === 'device' && photo ? (
       <Image source={{ uri: photo }} resizeMode="cover" resizeMethod="resize" fadeDuration={0} style={StyleSheet.absoluteFill} testID="background-device" />

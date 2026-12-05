@@ -1,17 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { radius, space, stroke, useTheme } from '../../../../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { radius, space, useTheme } from '../../../../theme';
+import { appBarHeight } from '../../../../ui/AppBar';
+import { IconButton } from '../../../../ui/IconButton';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
-import { Icon } from '../../../../ui/icons';
-import { KMark } from '../../../../ui/KMark';
+import { touchTarget } from '../../../../ui/touch';
 import { CallButton } from '../../../call/ui/CallButton';
-import type { Photo } from '../../../people/photo';
-import { reach, touchTarget } from '../../../../ui/touch';
-import { Avatar } from '../Avatar';
-
-const avatarSize = 40;
-const personSlop = reach(avatarSize, avatarSize);
 
 export type ThreadHeaderProps = {
   channelId: number;
@@ -20,54 +16,44 @@ export type ThreadHeaderProps = {
   typing: boolean;
   largeText?: boolean;
   status: string | null;
-  avatar: { seed: number; partnerId?: number | null; photo?: Photo | null; mark?: boolean };
   call: boolean;
   onBack?: () => void;
   onInfo?: () => void;
   onMore: () => void;
 };
 
-export function ThreadHeader({ channelId, name, subtitle, typing, largeText = false, status, avatar, call, onBack, onInfo, onMore }: ThreadHeaderProps) {
+export function ThreadHeader({ channelId, name, subtitle, typing, largeText = false, status, call, onBack, onInfo, onMore }: ThreadHeaderProps) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
+  const { top } = useSafeAreaInsets();
   return (
-    <View style={[styles.header, !onBack && styles.headerNoBack, { borderBottomColor: colors.line }]} testID="thread-header">
-      {!onBack ? null : (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('thread.back')} onPress={onBack} hitSlop={8} style={styles.button} testID="thread-back">
-          <Icon name="back" color={colors.ink} />
-        </Pressable>
-      )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('thread.openInfo', { name })}
-        accessibilityHint={status ? t('thread.status', { status }) : subtitle}
-        disabled={!onInfo}
-        onPress={onInfo}
-        hitSlop={personSlop}
-        style={({ pressed }) => [styles.head, pressed && { backgroundColor: colors.surface2 }]}
-        testID="thread-person">
-        {avatar.mark ? <KMark size={avatarSize} /> : <Avatar name={name} seed={avatar.seed} size={avatarSize} partnerId={avatar.partnerId} photo={avatar.photo} />}
-        <View style={styles.heading} testID="thread-heading">
-          <Text variant="headline" numberOfLines={largeText ? 2 : 1} testID="thread-title">
+    <View style={{ paddingTop: top, backgroundColor: colors.spine }} testID="thread-header">
+      <View style={[styles.bar, !onBack && styles.barNoBack]} testID="thread-bar">
+        {onBack ? <IconButton icon="back" label={t('thread.back')} onPress={onBack} testID="thread-back" /> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('thread.openInfo', { name })}
+          accessibilityHint={status ? t('thread.status', { status }) : subtitle}
+          disabled={!onInfo}
+          onPress={onInfo}
+          style={({ pressed }) => [styles.heading, pressed && { backgroundColor: colors.surface2 }]}
+          testID="thread-person">
+          <Text variant="headline" numberOfLines={largeText ? 2 : 1} style={{ color: colors.onSpine }} testID="thread-title">
             {name}
           </Text>
-          <Text variant="footnote" tone={typing ? 'link' : 'inkSoft'} numberOfLines={1} accessibilityLiveRegion="polite" testID="thread-subtitle">
+          <Text variant="footnote" tone={typing ? 'link' : undefined} numberOfLines={1} accessibilityLiveRegion="polite" style={typing ? undefined : { color: colors.spineSoft }} testID="thread-subtitle">
             {subtitle}
           </Text>
-        </View>
-      </Pressable>
-      {call ? <CallButton channelId={channelId} channelName={name} /> : null}
-      <Pressable accessibilityRole="button" accessibilityLabel={t('threadActions.more')} onPress={onMore} hitSlop={8} style={styles.button} testID="thread-more">
-        <Icon name="more" color={colors.ink} />
-      </Pressable>
+        </Pressable>
+        {call ? <CallButton channelId={channelId} channelName={name} /> : null}
+        <IconButton icon="more" label={t('threadActions.more')} onPress={onMore} testID="thread-more" />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs, paddingVertical: space.sm, borderBottomWidth: stroke.hairline, minHeight: 60 },
-  headerNoBack: { paddingLeft: space.md },
-  head: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touchTarget, borderRadius: radius.md, paddingRight: space.xs },
-  heading: { flex: 1, minHeight: touchTarget, justifyContent: 'center' },
-  button: { borderRadius: radius.pill, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', minHeight: appBarHeight, paddingLeft: 2, paddingRight: space.x6 },
+  barNoBack: { paddingLeft: space.lg - space.xs },
+  heading: { flex: 1, minHeight: touchTarget, justifyContent: 'center', borderRadius: radius.md, paddingLeft: space.xs },
 });
