@@ -165,6 +165,11 @@ describe('password sign-in screen', () => {
     expect(sent).toEqual([{ path: '/kaitech_mobile/password/forgot', body: { login: 'dewi@kaitech.example' } }]);
   });
 
+  it('hides the QR button for an account on another server', async () => {
+    await render(<PasswordSignIn endpoint={{ origin: 'https://erp.example.com', db: '' }} onDone={jest.fn()} />);
+    expect(screen.queryByTestId('password-sign-in-scan')).toBeNull();
+  });
+
   it('opens the QR scanner from the second button', async () => {
     await render(<PasswordSignIn endpoint={endpoint} onDone={jest.fn()} />);
     expect(screen.getByTestId('password-sign-in-scan')).toHaveTextContent('Scan a code from lab0');

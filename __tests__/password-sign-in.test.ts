@@ -28,7 +28,7 @@ const sent: Sent[] = [];
 const answers = new Map<string, { status: number; body: unknown }[]>();
 
 const endpoint = { origin: 'https://lab0.kaitech.io', db: 'lab0' };
-const preset = { server: 'lab0.kaitech.io', database: 'lab0' };
+const preset = { origin: 'https://lab0.kaitech.io', db: 'lab0' };
 const device = { access_token: 'tok-1', token_type: 'Bearer', device_id: 41, user_id: 7, partner_id: 9, name: 'Dewi', login: 'dewi@kaitech.example', db: 'lab0', session_seconds: 3600 };
 
 function answer(path: string, status: number, body: unknown) {
@@ -183,9 +183,6 @@ describe('pairTarget', () => {
     expect(pairTarget('https://lab0.kaitech.io/kaitech_mobile/pair#abcde-fghjk', preset)).toEqual({ origin: 'https://lab0.kaitech.io', db: 'lab0', code: 'ABCDE-FGHJK' });
   });
 
-  it('pairs with another server from its own link without the build database', () => {
-    expect(pairTarget('https://erp.example.com/kaitech_mobile/pair#ABCDEFGHJK', preset)).toEqual({ origin: 'https://erp.example.com', db: '', code: 'ABCDE-FGHJK' });
-  });
 
   it('takes a typed code with spaces and lower case for the build server', () => {
     expect(pairTarget(' abcde fghjk ', preset)).toEqual({ origin: 'https://lab0.kaitech.io', db: 'lab0', code: 'ABCDE-FGHJK' });
@@ -195,6 +192,7 @@ describe('pairTarget', () => {
     ['ABCDE-FGHJ', 'pairCodeFormat'],
     ['ABCDE-FGHJI', 'pairCodeFormat'],
     ['https://example.com/menu', 'pairCodeUnknown'],
+    ['https://erp.example.com/kaitech_mobile/pair#ABCDEFGHJK', 'pairCodeUnknown'],
     ['http://lab0.kaitech.io/kaitech_mobile/pair#ABCDEFGHJK', 'pairCodeUnknown'],
     ['https://lab0.kaitech.io/kaitech_mobile/pair#SHORT', 'pairCodeUnknown'],
   ])('refuses %p with %p', (text, code) => {

@@ -1,13 +1,12 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { failureOf, failureText, type Failure } from '../auth/failure';
-import { endpointOf, pairPhone, pairTarget } from '../auth/password';
-import { defaultServer } from '../auth/signIn';
+import { defaultEndpoint, pairPhone, pairTarget, type Endpoint } from '../auth/password';
 import { useLanguage } from '../i18n';
 import { radius, space, useTheme } from '../theme';
 import { appBarHeight } from '../ui/AppBar';
@@ -27,6 +26,12 @@ const retryScanMs = 2500;
 const steps = ['step1', 'step2', 'step3'] as const;
 
 export function ConnectPhone() {
+  const [home] = useState(defaultEndpoint);
+  if (!home) return <Redirect href="/" />;
+  return <Scanner home={home} />;
+}
+
+function Scanner({ home }: { home: Endpoint }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -42,8 +47,7 @@ export function ConnectPhone() {
   const lastFailed = useRef<{ text: string; at: number } | null>(null);
   const bottomInset = useBottomInset(space.x20);
   const { top } = useSafeAreaInsets();
-  const [preset] = useState(defaultServer);
-  const server = preset ? serverLabel(endpointOf(preset).origin) : 'web';
+  const server = serverLabel(home.origin);
   const granted = permission?.granted === true;
 
   useEffect(() => {
@@ -54,7 +58,7 @@ export function ConnectPhone() {
     setBusy(true);
     setFailure(null);
     try {
-      await pairPhone(pairTarget(text, preset), language);
+      await pairPhone(pairTarget(text, home), language);
       haptic.send();
       router.dismissTo('/');
     } catch (caught) {

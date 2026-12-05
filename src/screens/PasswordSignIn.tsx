@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { failureOf, failureText, type Failure } from '../auth/failure';
-import { holdTwoFactor, requestPasswordReset, signInWithPassword, type Endpoint } from '../auth/password';
+import { defaultEndpoint, holdTwoFactor, requestPasswordReset, signInWithPassword, type Endpoint } from '../auth/password';
 import { completeSignIn, takeStashedCallback } from '../auth/signIn';
 import { useLanguage } from '../i18n';
 import { space, stroke, useTheme } from '../theme';
@@ -34,6 +34,7 @@ export function PasswordSignIn({ endpoint, initialLogin = '', onDone }: { endpoi
   const [busy, setBusy] = useState(stashed !== null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [forgot, setForgot] = useState(false);
+  const [canPair] = useState(() => defaultEndpoint()?.origin === endpoint.origin);
   const passwordRef = useRef<TextFieldRef>(null);
   const done = useRef(onDone);
 
@@ -146,21 +147,25 @@ export function PasswordSignIn({ endpoint, initialLogin = '', onDone }: { endpoi
         </Pressable>
       </View>
       <Button label={t('passwordSignIn.submit')} busy={busy} onPress={() => void submit()} testID="password-sign-in-submit" />
-      <View style={styles.divider} importantForAccessibility="no-hide-descendants">
-        <View style={[styles.rule, { backgroundColor: colors.line }]} />
-        <Text variant="footnote" tone="inkFaint">
-          {t('passwordSignIn.or')}
-        </Text>
-        <View style={[styles.rule, { backgroundColor: colors.line }]} />
-      </View>
-      <Button
-        kind="outline"
-        icon="qrScan"
-        label={t('passwordSignIn.scan', { server })}
-        disabled={busy}
-        onPress={() => router.push('/connect-phone')}
-        testID="password-sign-in-scan"
-      />
+      {canPair ? (
+        <>
+          <View style={styles.divider} importantForAccessibility="no-hide-descendants">
+            <View style={[styles.rule, { backgroundColor: colors.line }]} />
+            <Text variant="footnote" tone="inkFaint">
+              {t('passwordSignIn.or')}
+            </Text>
+            <View style={[styles.rule, { backgroundColor: colors.line }]} />
+          </View>
+          <Button
+            kind="outline"
+            icon="qrScan"
+            label={t('passwordSignIn.scan', { server })}
+            disabled={busy}
+            onPress={() => router.push('/connect-phone')}
+            testID="password-sign-in-scan"
+          />
+        </>
+      ) : null}
       <View style={styles.fill} />
       <Text variant="callout" tone="inkSoft" style={styles.help}>
         {t('passwordSignIn.help')}

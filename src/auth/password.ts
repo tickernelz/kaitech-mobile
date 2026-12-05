@@ -2,7 +2,7 @@ import { AppError, type ErrorCode } from './errors';
 import { accessAtSignIn, call, grantFrom, headers, type Account } from './oauth';
 import { normalizeDatabase, normalizeServer } from './server';
 import { addAccount } from './session';
-import { deviceName, platform, type ServerChoice } from './signIn';
+import { defaultServer, deviceName, platform, type ServerChoice } from './signIn';
 import { readTrust, saveTrust } from './trust';
 
 export type Endpoint = { origin: string; db: string };
@@ -63,6 +63,11 @@ const pairErrors: Record<string, ErrorCode> = {
 
 export function endpointOf(choice: ServerChoice): Endpoint {
   return { origin: normalizeServer(choice.server), db: normalizeDatabase(choice.database) };
+}
+
+export function defaultEndpoint(): Endpoint | null {
+  const preset = defaultServer();
+  return preset ? endpointOf(preset) : null;
 }
 
 function failure(status: number, body: Body, table: Record<string, ErrorCode>): AppError {
@@ -147,25 +152,14 @@ const pairAlphabet = /^[0-9A-HJKMNP-TV-Z]{10}$/;
 
 export type PairTarget = Endpoint & { code: string };
 
-export function pairTarget(text: string, fallback: ServerChoice | null): PairTarget {
+export function pairTarget(text: string, home: Endpoint): PairTarget {
   const value = text.trim();
   const scanned = pairUrl.exec(value);
-  const home = fallback ? endpointOf(fallback) : null;
-  let endpoint: Endpoint;
-  let code: string;
-  if (scanned) {
-    const origin = normalizeServer(scanned[1]);
-    endpoint = { origin, db: home && home.origin === origin ? home.db : '' };
-    code = scanned[2];
-  } else {
-    if (/^[a-z][a-z0-9+.-]*:/i.test(value)) throw new AppError('pairCodeUnknown');
-    if (!home) throw new AppError('linkNotConfigured');
-    endpoint = home;
-    code = value;
-  }
-  const compact = code.replace(/[\s-]/g, '').toUpperCase();
+  if (!scanned && /^[a-z][a-z0-9+.-]*:/i.test(value)) throw new AppError('pairCodeUnknown');
+  if (scanned && scanned[1].toLowerCase() !== home.origin) throw new AppError('pairCodeUnknown');
+  const compact = (scanned ? scanned[2] : value).replace(/[\s-]/g, '').toUpperCase();
   if (!pairAlphabet.test(compact)) throw new AppError(scanned ? 'pairCodeUnknown' : 'pairCodeFormat');
-  return { ...endpoint, code: `${compact.slice(0, 5)}-${compact.slice(5)}` };
+  return { ...home, code: `${compact.slice(0, 5)}-${compact.slice(5)}` };
 }
 
 export async function pairPhone(target: PairTarget, language: string): Promise<Account> {
