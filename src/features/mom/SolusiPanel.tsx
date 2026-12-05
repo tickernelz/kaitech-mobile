@@ -10,6 +10,7 @@ import { useVoiceHold } from '../chat/ui/useVoiceHold';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
 import { Row, Section } from '../../ui/List';
+import { SheetHandle, SheetHead, sheetTop } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { Card, Chip, StateView } from '../../ui/Blocks';
@@ -158,6 +159,7 @@ function Sheet({ onClose, children, testID }: { onClose: () => void; children: R
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('mom.menu.close')}>
           <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID={testID}>
+            <SheetHandle testID={`${testID}-handle`} />
             <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
@@ -178,7 +180,7 @@ function VersionSheet({ solusi, data, meeting, onClose }: { solusi: number; data
     <Sheet onClose={onClose} testID="solusi-version-sheet">
       {view.data ? (
         <>
-          <Text variant="headline">{t('mom.assist.solusi.versionShort', { version: view.data.version })}</Text>
+          <SheetHead title={t('mom.assist.solusi.versionShort', { version: view.data.version })} onClose={onClose} closeTestID="solusi-version-sheet-close" titleTestID="solusi-version-sheet-title" />
           {view.data.overall ? <Text>{view.data.overall}</Text> : null}
           {view.data.items?.map((one) => <Row key={one.id} title={`${one.sequence}. ${one.title}`} detail={one.need} onPress={() => setItem(one)} />)}
           {data.canChange ? (
@@ -245,7 +247,7 @@ function ItemSheet({ item, data, meeting, older, onClose }: { item: SolusiItem; 
   const set = (key: keyof ItemDraft) => (value: string) => setDraft((current) => ({ ...current, [key]: value }));
   return (
     <Sheet onClose={onClose} testID="solusi-item-sheet">
-      <Text variant="headline">{`${item.sequence}. ${item.title}`}</Text>
+      <SheetHead title={`${item.sequence}. ${item.title}`} onClose={onClose} closeTestID="solusi-item-sheet-close" titleTestID="solusi-item-sheet-title" />
       <View style={styles.row}>
         <Chip label={t(`mom.assist.solusi.approach.${item.approach}` as never, { defaultValue: item.approach }) as string} tone="select" />
         {item.effort ? <Chip label={t(`mom.assist.solusi.effort.${item.effort}` as never, { defaultValue: item.effort }) as string} /> : null}
@@ -341,6 +343,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   voice: { minHeight: 48, borderRadius: radius.pill, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '90%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg },
   sheetBody: { gap: space.sm, paddingBottom: space.sm },
 });

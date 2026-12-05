@@ -5,6 +5,7 @@ import { Overlay } from '../../ui/Overlay';
 import { Pressable } from '../../ui/Pressable';
 import { radius, space, useTheme } from '../../theme';
 import { Icon, type IconName } from '../../ui/icons';
+import { SheetHandle, SheetHead, sheetTop } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { useBottomInset } from '../../ui/insets';
 
@@ -22,11 +23,8 @@ export function Sheet({ title, items, onClose, children, testID }: { title?: str
           onPress={() => undefined}
           accessibilityViewIsModal
           testID={testID}>
-          {title ? (
-            <Text variant="title" accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
-          ) : null}
+          <SheetHandle gap={space.sm} testID={testID ? `${testID}-handle` : undefined} />
+          {title ? <SheetHead title={title} onClose={onClose} closeTestID={testID ? `${testID}-close` : undefined} titleTestID={testID ? `${testID}-title` : undefined} /> : null}
           {children}
           {items?.length ? (
             <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
@@ -63,8 +61,7 @@ export function Sheet({ title, items, onClose, children, testID }: { title?: str
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   scrim: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.sm },
-  title: { paddingHorizontal: space.sm },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '85%', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: sheetTop, paddingHorizontal: space.lg, gap: space.sm },
   list: { flexGrow: 0 },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.sm, paddingVertical: space.sm, borderRadius: radius.md },
 });
