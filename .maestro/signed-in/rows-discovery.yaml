@@ -184,9 +184,17 @@ onFlowComplete:
       SCREEN: r13-evidence-more
 - tapOn:
     id: row-action-copy
+- extendedWaitUntil:
+    notVisible:
+      id: clipboard_preview
+    timeout: 15000
 - runFlow: ../shared/back-to-tabs.yaml
 - tapOn:
     id: tab-button-tasks
+- extendedWaitUntil:
+    visible:
+      id: tab-tasks
+    timeout: 15000
 - extendedWaitUntil:
     visible:
       id: activities-add-todo
