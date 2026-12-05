@@ -97,7 +97,7 @@ export function avatarTint(seed: number, colors: Colors): { fill: string; ink: s
   return { fill: colors[fill], ink: colors[ink] };
 }
 
-export const space = { xs: 4, x6: 6, sm: 8, x10: 10, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 40 } as const;
+export const space = { x3: 3, xs: 4, x5: 5, x6: 6, sm: 8, x10: 10, md: 12, x14: 14, lg: 16, x18: 18, x20: 20, xl: 24, xxl: 32, xxxl: 40 } as const;
 
 export const stroke = { hairline: StyleSheet.hairlineWidth, thin: PixelRatio.roundToNearestPixel(1) } as const;
 
@@ -107,7 +107,7 @@ export const radius = { sm: 6, md: 8, card: 10, field: 10, fab: 16, sheet: 28, p
 
 export const elevation = { flat: 0, raised: 1, floating: 3 } as const;
 
-export const shadow = { fab: '0px 3px 10px 0px #11051B33' } as const;
+export const shadow = { fab: '0px 3px 10px 0px #11051B33', segment: '0px 1px 3px 0px #11051B1A' } as const;
 
 export const touch = { min: 48 } as const;
 
@@ -136,6 +136,7 @@ export const type = {
   headline: face(text.title),
   row: face(text.row),
   body: face(text.body),
+  bodyStrong: face(text.bodyM),
   button: face(text.label),
   callout: face(text.small),
   footnote: face(text.meta),

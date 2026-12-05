@@ -286,15 +286,15 @@ The script runs the lint rules of `lint/design.js` over `src` (`src/theme` exclu
 
 | Rule | Message | Count | Meaning |
 |---|---|---|---|
-| design/spacing | literal | 14 | padding, margin or gap literal on the scale, written as a number instead of `space.*` |
-| design/spacing | offScale | 15 | padding, margin or gap literal off the spacing scale (1, 3, 5, 6, 11, 14, 30) |
+| design/spacing | literal | 15 | padding, margin or gap literal on the scale, written as a number instead of `space.*` |
+| design/spacing | offScale | 4 | padding, margin or gap literal off the spacing scale (1, 30); the scale took the design file's 3, 5, 6, 10, 14, 18 and 20 in ZHA-9313 |
 | design/radius | offScale | 2 | border radius off the radius scale and not half the element's size (5, 2) |
-| design/font-size | offScale | 6 | `fontSize` off the type scale (26, 30, 10, 4) |
-| design/line-height | offScale | 2 | `lineHeight` neither a token line height nor 1.18 to 1.5 times its font size |
+| design/font-size | offScale | 3 | `fontSize` off the type scale (26, 30, 10, 4) |
+| design/line-height | offScale | 1 | `lineHeight` neither a token line height nor 1.18 to 1.5 times its font size |
 | design/elevation | offScale | 2 | elevation 10 and 40, used for stacking |
 | design/duration | offScale | 8 | animation duration 70, 80, 150, 160, 280 or 500 |
 | design/colour | literal | 15 | colour literal outside `src/theme` (wallpaper presets, plain backgrounds and the icon mask are content and excluded) |
-| design/icon-size | offScale | 28 | `Icon` size 12, 14, 18, 22, 28 or 40 |
+| design/icon-size | offScale | 14 | `Icon` size 12, 14, 28 or 40; 18 and 22 are design sizes since ZHA-9313 |
 | design/ripple | unbounded | 0 | explicit `android_ripple` on a rounded, unclipped Pressable without a radius or `borderless` |
 | design/bottom-inset | direct | 0 | bottom safe-area inset read outside `src/ui/insets.ts` (`insets.bottom`, `useSafeAreaInsets().bottom`, a destructured `bottom`); 17 reads in 13 files at `d7649c9`, moved to `useBottomInset` in ZHA-8184 |
 

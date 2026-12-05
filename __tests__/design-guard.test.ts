@@ -1,6 +1,6 @@
 import { Linter } from 'eslint';
 
-jest.mock('../lint/design-exceptions', () => ({ 'src/features/probe.tsx': { spacing: [5], colour: ['#123456'] } }));
+jest.mock('../lint/design-exceptions', () => ({ 'src/features/probe.tsx': { spacing: [7], colour: ['#123456'] } }));
 
 const config = (require('../eslint.config.js') as Linter.Config[]).filter((entry) => !entry.plugins?.i18next);
 const linter = new Linter({ configType: 'flat', cwd: process.cwd() });
@@ -25,7 +25,7 @@ describe('design guard', () => {
     ['duration off the motion scale', 'export const timing = { duration: 70 };', 'design/duration'],
     ['hex colour', "export const s = StyleSheet.create({ a: { color: '#7955A0' } });", 'design/colour'],
     ['rgba colour in a template', 'export const shade = `rgba(0, 0, 0, 0.4)`;', 'design/colour'],
-    ['Icon size off the optical sizes', 'export const A = () => <Icon name="chat" color="red" size={18} />;', 'design/icon-size'],
+    ['Icon size off the optical sizes', 'export const A = () => <Icon name="chat" color="red" size={19} />;', 'design/icon-size'],
     [
       'square ripple on a rounded sheet style',
       "export const A = () => <Pressable android_ripple={{ color: 'red', foreground: true }} style={({ pressed }) => [s.pill, pressed && s.on]} />;\nconst s = StyleSheet.create({ pill: { borderRadius: radius.pill }, on: { opacity: 0.8 } });",
@@ -57,11 +57,11 @@ describe('design guard', () => {
   });
 
   test('a file exception covers only its listed values and fails once a value is gone', () => {
-    expect(flagged("export const s = StyleSheet.create({ a: { padding: 5, color: '#123456' } });", 'src/features/probe.tsx')).toEqual([]);
-    expect(flagged("export const s = StyleSheet.create({ a: { padding: 5, margin: 5, color: '#123456' } });", 'src/features/probe.tsx')).toEqual([
-      'design/spacing Spacing literal 5 is off the spacing scale: use space.* from src/theme.',
+    expect(flagged("export const s = StyleSheet.create({ a: { padding: 7, color: '#123456' } });", 'src/features/probe.tsx')).toEqual([]);
+    expect(flagged("export const s = StyleSheet.create({ a: { padding: 7, margin: 7, color: '#123456' } });", 'src/features/probe.tsx')).toEqual([
+      'design/spacing Spacing literal 7 is off the spacing scale: use space.* from src/theme.',
     ]);
-    expect(flagged('export const s = StyleSheet.create({ a: { padding: 5 } });', 'src/features/probe.tsx')).toEqual([
+    expect(flagged('export const s = StyleSheet.create({ a: { padding: 7 } });', 'src/features/probe.tsx')).toEqual([
       'design/colour The exception #123456 for design/colour no longer matches this file: remove it from lint/design-exceptions.js.',
     ]);
   });

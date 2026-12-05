@@ -197,15 +197,15 @@ describe('Android Material 3 floating action button', () => {
 });
 
 describe('the shared filled text field', () => {
-  test('the label sits above the value inside the field, at the page inset, whatever the state', async () => {
+  test('the label sits above the value inside the field at the design insets: label at 10, value at 28, 14 left and 12 right', async () => {
     await render(<TextField label="Name" value="Ops" onChangeText={() => undefined} testID="name" />);
     const label = screen.getByText('Name');
     expect(label).toBeTruthy();
     const field = screen.getByTestId('name-field');
     expect(StyleSheet.flatten(field.props.style)).toMatchObject({ minHeight: 60, borderRadius: 10 });
     const input = screen.getByTestId('name');
-    expect(StyleSheet.flatten(input.props.style)).toMatchObject({ minHeight: 58, paddingHorizontal: 16 });
-    expect(StyleSheet.flatten(label.props.style)).toMatchObject({ position: 'absolute' });
+    expect(StyleSheet.flatten(input.props.style)).toMatchObject({ minHeight: 58, paddingLeft: 13, paddingRight: 11, paddingTop: 27, fontSize: 15, lineHeight: 22 });
+    expect(StyleSheet.flatten(label.props.style)).toMatchObject({ position: 'absolute', top: 9, left: 13 });
     expect(label.props.pointerEvents ?? 'none').toBe('none');
   });
 

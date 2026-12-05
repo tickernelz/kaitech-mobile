@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useTabBarSpace } from '../layout/tabBar';
-import { elevation, radius, space, useTheme } from '../theme';
+import { radius, shadow, space, useTheme } from '../theme';
 import { fabSize } from './fabSpace';
 import { Icon, type IconName } from './icons';
 import { useBottomInset } from './insets';
@@ -21,8 +21,8 @@ export function Fab({ icon, label, onPress, testID }: { icon: IconName; label: s
         android_ripple={{ color: `${colors.onPrimary}33`, foreground: true }}
         style={({ pressed }) => [styles.press, pressed && { backgroundColor: colors.primaryPressed }]}
         testID={testID}>
-        <Icon name={icon} size={24} color={colors.onPrimary} />
-        <Text variant="headline" numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ color: colors.onPrimary }}>
+        <Icon name={icon} size={22} color={colors.onPrimary} variant="fill" />
+        <Text variant="button" numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ color: colors.onPrimary }}>
           {label}
         </Text>
       </Pressable>
@@ -31,6 +31,6 @@ export function Fab({ icon, label, onPress, testID }: { icon: IconName; label: s
 }
 
 const styles = StyleSheet.create({
-  fab: { position: 'absolute', right: space.lg, minHeight: fabSize, maxWidth: '70%', borderRadius: radius.fab, overflow: 'hidden', elevation: elevation.floating },
-  press: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: fabSize, paddingHorizontal: space.lg },
+  fab: { position: 'absolute', right: space.lg, minHeight: fabSize, maxWidth: '70%', borderRadius: radius.fab, boxShadow: shadow.fab },
+  press: { flexDirection: 'row', alignItems: 'center', gap: space.x10, minHeight: fabSize, paddingLeft: space.x18, paddingRight: space.x20, borderRadius: radius.fab, overflow: 'hidden' },
 });
