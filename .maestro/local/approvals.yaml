@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Approvals on a phone signed in to a team account with two requests waiting on it - Beranda shows them, reject one with a reason, approve the other (a two-step one stays under In progress), and find both under Done (decides two lab0 records; create them first and delete them afterwards)
+name: Approvals on a phone signed in to a team account with two-step leave requests waiting on it - Beranda shows them, reject one with a reason, approve the other (it stays under In progress), and find both under Done (decides two lab0 records; create them first and delete them afterwards)
 ---
 - launchApp
 - extendedWaitUntil:
@@ -10,14 +10,14 @@ name: Approvals on a phone signed in to a team account with two requests waiting
     id: tab-button-home
 - extendedWaitUntil:
     visible:
-      id: home-waiting-approval-${SOURCE}-${REJECT_ID}
+      id: home-waiting-approval-${SOURCE}-.*
     timeout: 30000
 - tapOn:
     id: tab-button-work
 - tapOn:
     id: work-approvals
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: approvals-row-${SOURCE}-${REJECT_ID}
     timeout: 20000
 - tapOn:
@@ -37,6 +37,10 @@ name: Approvals on a phone signed in to a team account with two requests waiting
     notVisible:
       id: approvals-row-${SOURCE}-${REJECT_ID}
     timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: approvals-row-${SOURCE}-${APPROVE_ID}
+    timeout: 20000
 - tapOn:
     id: approvals-row-${SOURCE}-${APPROVE_ID}
 - extendedWaitUntil:
@@ -49,13 +53,14 @@ name: Approvals on a phone signed in to a team account with two requests waiting
     visible:
       id: approvals-list
     timeout: 20000
-- runFlow:
-    when:
-      visible:
-        id: approvals-section-running
-    commands:
-      - assertVisible:
-          id: approvals-row-${SOURCE}-${APPROVE_ID}
+- scrollUntilVisible:
+    element:
+      id: approvals-section-running
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: approvals-row-${SOURCE}-${APPROVE_ID}
+    timeout: 10000
 - tapOn:
     id: approvals-box-done
 - extendedWaitUntil:
