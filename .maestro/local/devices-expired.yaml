@@ -6,10 +6,9 @@ name: The app shows sign in again once its device was signed out elsewhere
 - runFlow:
     when:
       visible:
-        id: open-settings
+        id: tab-button-chat
     commands:
-      - tapOn:
-          id: open-settings
+      - runFlow: ../shared/open-settings.yaml
       - tapOn:
           id: settings-security
       - tapOn:

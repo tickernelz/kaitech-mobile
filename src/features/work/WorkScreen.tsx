@@ -6,8 +6,8 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { readableWidth } from '../../layout/windowClass';
-import { HeaderActions } from '../../screens/HeaderActions';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { SearchButton, SettingsButton } from '../../ui/SearchButton';
+import { radius, space, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { Icon, type IconName } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
@@ -27,7 +27,7 @@ function Tile({ module }: { module: Module }) {
     <Pressable accessibilityRole="button" accessibilityLabel={module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
       {({ pressed }) => (
         <>
-          <View style={[styles.glyph, { backgroundColor: pressed ? colors.primaryPressed : colors.select }]}> 
+          <View style={[styles.glyph, { backgroundColor: colors.select, opacity: pressed ? 0.8 : 1 }]}>
             <Icon name={module.icon} color={colors.selectInk} />
             {module.badge ? (
               <View style={[styles.badge, { backgroundColor: colors.danger }]}>
@@ -37,7 +37,7 @@ function Tile({ module }: { module: Module }) {
               </View>
             ) : null}
           </View>
-          <Text variant="label" numberOfLines={2} maxFontSizeMultiplier={1.3} style={styles.label}>
+          <Text variant="footnote" numberOfLines={2} maxFontSizeMultiplier={1.3} style={styles.label}>
             {module.label}
           </Text>
         </>
@@ -46,10 +46,9 @@ function Tile({ module }: { module: Module }) {
   );
 }
 
-function Group({ title, modules, testID }: { title: string; modules: Module[]; testID: string }) {
-  const { colors } = useTheme();
+function Group({ title, modules }: { title: string; modules: Module[] }) {
   return (
-    <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={testID}>
+    <View style={styles.group}>
       <Text variant="headline" accessibilityRole="header">
         {title}
       </Text>
@@ -85,10 +84,18 @@ export function WorkScreen() {
   ];
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">
-      <TopAppBar title={t('tabs.work')} actions={<HeaderActions />} />
+      <TopAppBar
+        title={t('tabs.work')}
+        actions={
+          <>
+            <SearchButton />
+            <SettingsButton />
+          </>
+        }
+      />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
-        <Group title={t('work.meetings')} modules={meetings} testID="work-meetings-card" />
-        <Group title={t('work.filesAndData')} modules={data} testID="work-data-card" />
+        <Group title={t('work.meetings')} modules={meetings} />
+        <Group title={t('work.filesAndData')} modules={data} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -96,11 +103,11 @@ export function WorkScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
-  group: { borderRadius: radius.card, borderWidth: stroke.thin, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xl, gap: space.lg },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xl },
-  tile: { width: '25%', minHeight: 72, alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
-  glyph: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: -6, right: -8, minWidth: 16, height: 16, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  content: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.xl, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  group: { gap: space.x10 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs, rowGap: space.lg },
+  tile: { width: '25%', minHeight: 76, alignItems: 'center', gap: space.x6, paddingHorizontal: space.xs },
+  glyph: { width: 52, height: 52, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   label: { textAlign: 'center' },
 });

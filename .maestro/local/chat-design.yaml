@@ -1,0 +1,83 @@
+appId: io.kaitech.mobile
+name: Chat filters, the Coworker row, slash commands, message actions and the Discovery ask bar, read only, from the session on the phone
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-chat
+    timeout: 30000
+- tapOn:
+    id: tab-button-chat
+- extendedWaitUntil:
+    visible:
+      id: chat-filter-all
+    timeout: 15000
+- tapOn:
+    id: chat-filter-mention
+- tapOn:
+    id: chat-filter-rooms
+- tapOn:
+    id: chat-filter-agent
+- extendedWaitUntil:
+    visible:
+      id: chat-coworker-open
+    timeout: 15000
+- tapOn:
+    id: chat-coworker-open
+- extendedWaitUntil:
+    visible:
+      id: coworker-input
+    timeout: 15000
+- back
+- tapOn:
+    id: chat-filter-all
+- scrollUntilVisible:
+    element:
+      id: conversation-${CHANNEL}
+- tapOn:
+    id: conversation-${CHANNEL}
+- extendedWaitUntil:
+    visible:
+      id: composer-input
+    timeout: 15000
+- tapOn:
+    id: composer-input
+- inputText: /
+- extendedWaitUntil:
+    visible:
+      id: slash-poll
+    timeout: 5000
+- tapOn:
+    id: slash-poll
+- extendedWaitUntil:
+    visible:
+      id: poll-sheet
+    timeout: 5000
+- back
+- hideKeyboard
+- longPressOn:
+    id: bubble-[0-9]+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: message-actions
+    timeout: 5000
+- assertVisible:
+    id: action-reply
+- back
+- back
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: discovery
+- extendedWaitUntil:
+    visible:
+      id: discovery-ask
+    timeout: 30000
+- tapOn:
+    id: discovery-ask
+- extendedWaitUntil:
+    visible:
+      id: coworker-input
+    timeout: 15000
+- back

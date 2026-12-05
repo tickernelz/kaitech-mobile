@@ -6,7 +6,7 @@ export function RowIcon({ name, selected = false }: { name: IconName; selected?:
   const { colors } = useTheme();
   return (
     <View style={[styles.well, { backgroundColor: selected ? colors.surface : colors.select }]}>
-      <Icon name={name} size={20} color={colors.selectInk} variant={selected ? 'fill' : 'line'} />
+      <Icon name={name} size={22} color={colors.selectInk} variant={selected ? 'fill' : 'line'} />
     </View>
   );
 }

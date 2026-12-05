@@ -176,13 +176,27 @@ describe('Tugas mode', () => {
     expect(screen.getByTestId('activity-open-2')).toBeTruthy();
   });
 
+  test('a task title keeps one line at normal text size and wraps to two at large text', async () => {
+    mockMine = { activities: [activity(2, 'overdue')], groups: [], meetings: [], truncated: false };
+    const dimensions = jest.spyOn(require('react-native/Libraries/Utilities/useWindowDimensions'), 'default');
+    for (const [fontScale, lines] of [
+      [1, 1],
+      [1.3, 2],
+    ]) {
+      dimensions.mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+      await show();
+      expect(within(screen.getByTestId('activity-open-2')).getAllByText(/./)[0].props.numberOfLines).toBe(lines);
+    }
+    dimensions.mockRestore();
+  });
+
   test('the round check marks a task done on the server and refreshes; a refusal is said, not swallowed', async () => {
     mockMine = { activities: [activity(5, 'today')], groups: [], meetings: [], truncated: false };
     mockMarkDone.mockResolvedValueOnce(true);
     await show();
     const check = screen.getByTestId('activity-done-5');
     expect(check.props.accessibilityRole).toBe('checkbox');
-    expect(StyleSheet.flatten(check.props.style).width).toBeGreaterThanOrEqual(48);
+    expect(StyleSheet.flatten(check.props.style).width + 2 * check.props.hitSlop).toBeGreaterThanOrEqual(48);
     await act(async () => fireEvent.press(check));
     expect(mockMarkDone).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 5, '');
     expect(mockRefresh).toHaveBeenCalled();

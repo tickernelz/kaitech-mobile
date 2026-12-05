@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { radius, space, stroke, useTheme } from '../../../../theme';
 import { Pressable } from '../../../../ui/Pressable';
 import { Text } from '../../../../ui/Text';
-import { Icon, type IconName } from '../../../../ui/icons';
+import { Icon } from '../../../../ui/icons';
+import { KMark } from '../../../../ui/KMark';
 import { CallButton } from '../../../call/ui/CallButton';
 import type { Photo } from '../../../people/photo';
 import { reach, touchTarget } from '../../../../ui/touch';
@@ -19,7 +20,7 @@ export type ThreadHeaderProps = {
   typing: boolean;
   largeText?: boolean;
   status: string | null;
-  avatar: { seed: number; partnerId?: number | null; photo?: Photo | null; icon?: IconName };
+  avatar: { seed: number; partnerId?: number | null; photo?: Photo | null; mark?: boolean };
   call: boolean;
   onBack?: () => void;
   onInfo?: () => void;
@@ -45,7 +46,7 @@ export function ThreadHeader({ channelId, name, subtitle, typing, largeText = fa
         hitSlop={personSlop}
         style={({ pressed }) => [styles.head, pressed && { backgroundColor: colors.surface2 }]}
         testID="thread-person">
-        <Avatar name={name} seed={avatar.seed} size={avatarSize} partnerId={avatar.partnerId} photo={avatar.photo} icon={avatar.icon} />
+        {avatar.mark ? <KMark size={avatarSize} /> : <Avatar name={name} seed={avatar.seed} size={avatarSize} partnerId={avatar.partnerId} photo={avatar.photo} />}
         <View style={styles.heading} testID="thread-heading">
           <Text variant="headline" numberOfLines={largeText ? 2 : 1} testID="thread-title">
             {name}

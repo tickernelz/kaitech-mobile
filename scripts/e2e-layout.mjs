@@ -113,7 +113,7 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   const screenWidth = screen.children[0].right;
   lines.push(`${tab}: bar ${box(bar)} ${dp(bar.bottom - bar.top)}dp, title ${title ? box(title) : '-'} "${title?.text ?? ''}", search ${search ? box(search) : '-'}, profile ${profile ? box(profile) : '-'}`);
   if (!title || !title.text) failures.push(`${tab}: the bar shows no title`);
-  if (!search || !profile) failures.push(`${tab}: the bar lacks Search or the profile`);
+  if (!search) failures.push(`${tab}: the bar lacks Search`);
   for (const [name, node] of [['title', title], ['search', search], ['profile', profile]]) {
     if (node && (centerY(node) < bar.top || centerY(node) > bar.bottom)) failures.push(`${tab}: ${name} ${box(node)} is not in the bar row ${box(bar)}`);
   }
@@ -124,7 +124,7 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   for (const [name, node] of [['search', search], ['profile', profile]].filter(([, node]) => node)) {
     if (Math.abs(node.right - node.left - (node.bottom - node.top)) > 2 || node.left < 0 || node.right > screenWidth) failures.push(`${tab}: ${name} ${box(node)} is cut off`);
   }
-  const content = [...walk(screen)].filter((node) => inside(node) && node.top >= bar.bottom && node.bottom > node.top && (node.text || node.clickable || node.id?.endsWith('-card'))).sort((a, b) => a.top - b.top)[0];
+  const content = [...walk(screen)].filter((node) => inside(node) && node.top >= bar.bottom && node.bottom > node.top && (node.text || node.clickable)).sort((a, b) => a.top - b.top)[0];
   if (!content) failures.push(`${tab}: nothing under the bar`);
   else {
     const gap = dp(content.top - bar.bottom);

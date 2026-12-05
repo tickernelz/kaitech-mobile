@@ -1,11 +1,11 @@
 import type { Conversation } from './types';
 
 export type Filter = 'all' | 'unread' | 'mention' | 'people' | 'rooms' | 'agent';
-const baseFilters: Filter[] = ['all', 'unread', 'people', 'rooms'];
+const baseFilters: Filter[] = ['all', 'unread', 'rooms', 'people'];
 
 export function listFilters(chatFilters: boolean, agents: boolean): Filter[] {
   if (!chatFilters) return baseFilters;
-  return ['all', 'unread', 'mention', 'people', 'rooms', ...(agents ? (['agent'] as const) : [])];
+  return ['all', 'unread', 'mention', 'rooms', ...(agents ? (['agent'] as const) : []), 'people'];
 }
 
 export function matches(conversation: Conversation, filter: Filter): boolean {
@@ -19,4 +19,8 @@ export function matches(conversation: Conversation, filter: Filter): boolean {
 
 export function unreadCount(conversations: Conversation[]): number {
   return conversations.filter((conversation) => matches(conversation, 'unread')).length;
+}
+
+export function mentionCount(conversations: Conversation[]): number {
+  return conversations.filter((conversation) => conversation.mentioned === true && conversation.unread > 0).length;
 }

@@ -6,13 +6,13 @@ import '../src/i18n';
 const mockSend = jest.fn(async () => 'key');
 const mockSendFeel = jest.fn();
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
-jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel() } }));
+jest.mock('../src/ui/haptic', () => ({ haptic: { send: () => mockSendFeel(), tick: () => undefined } }));
 const mockSendVoice = jest.fn();
 const mockDiscard = jest.fn();
 const mockStartLocked = jest.fn();
 const mockKeyboard = { isVisible: false, height: 0 };
 let mockVoiceState: { phase: string; locked?: boolean; reason?: string | null } = { phase: 'idle' };
-let mockSeeThrough = true;
+let mockFeatures: Record<string, unknown> = { on: [], isAdmin: false, urgentLeft: null };
 let mockInsetBottom = 0;
 
 jest.mock('react-native-reanimated', () => {
@@ -42,7 +42,6 @@ jest.mock('react-native-reanimated', () => {
     withTiming: (value: unknown) => value,
   };
 });
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => mockSeeThrough, useSurface: () => 'solid' }));
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-keyboard-controller', () => ({
   KeyboardController: { dismiss: jest.fn(async () => undefined) },
@@ -66,7 +65,7 @@ jest.mock('../src/features/chat/chat', () => ({
   chatClient: () => null,
   notifyTyping: jest.fn(),
   send: (...args: unknown[]) => mockSend(...(args as [])),
-  useChat: (select: (state: unknown) => unknown) => select({ features: { on: [], isAdmin: false, urgentLeft: null }, origin: 'https://lab0.test' }),
+  useChat: (select: (state: unknown) => unknown) => select({ features: mockFeatures, origin: 'https://lab0.test' }),
 }));
 jest.mock('../src/features/chat/drafts', () => ({ readDraft: () => ({ text: '', mentions: [], parentId: null }), writeDraft: jest.fn(), clearDraft: jest.fn() }));
 jest.mock('../src/features/chat/push', () => ({ askForPushOnce: jest.fn() }));
@@ -114,6 +113,7 @@ jest.mock('../src/features/chat/ui/composer/LocationPicker', () => ({ LocationPi
 const { Composer } = require('../src/features/chat/ui/Composer') as typeof import('../src/features/chat/ui/Composer');
 const { DialogLayer } = require('../src/ui/Dialog') as typeof import('../src/ui/Dialog');
 const { pill } = require('../src/ui/pill') as typeof import('../src/ui/pill');
+const { colorsFor } = require('../src/theme/tokens') as typeof import('../src/theme/tokens');
 const { measureRendered } = require('./fixtures/measure') as typeof import('./fixtures/measure');
 
 const hidden = { includeHiddenElements: true };
@@ -133,11 +133,11 @@ function visible(testID: string): boolean {
 }
 
 beforeEach(() => {
+  mockFeatures = { on: [], isAdmin: false, urgentLeft: null };
   mockVoiceState = { phase: 'idle' };
   mockKeyboard.isVisible = false;
   mockKeyboard.height = 0;
   mockSend.mockClear();
-  mockSeeThrough = true;
   mockInsetBottom = 0;
   mockSendFeel.mockClear();
 });
@@ -363,10 +363,9 @@ describe('composer capsule spacing', () => {
     typing: async () => fireEvent.changeText(screen.getByTestId('composer-input'), 'Uji kapsul kaca light'),
     panel: async () => fireEvent.press(screen.getByTestId('composer-panel-toggle')),
   };
-  const cases = ([360, 411, 800] as const).flatMap((width) => [true, false].flatMap((seeThrough) => (Object.keys(states) as (keyof typeof states)[]).map((state) => [state, width, seeThrough] as const)));
+  const cases = ([360, 411, 800] as const).flatMap((width) => (Object.keys(states) as (keyof typeof states)[]).map((state) => [state, width] as const));
 
-  it.each(cases)('%s at %i dp (see-through %s): end icons sit as far from the capsule edge as attach, and clear of the send button', async (state, width, seeThrough) => {
-    mockSeeThrough = seeThrough;
+  it.each(cases)('%s at %i dp: end icons sit as far from the field edge as attach, and clear of the send button', async (state, width) => {
     await render(element());
     await states[state]();
     await screen.rerender(element());
@@ -397,12 +396,13 @@ describe('floating composer', () => {
     return node !== null;
   };
 
-  it('has no solid bar behind it: only the glass capsule and the send button carry a surface', async () => {
+  it('is a solid bar as in the design: surface with a 1 dp line on top, and a surface2 field with no edge or shadow', async () => {
+    const colors = colorsFor('light');
     await show();
-    expect(flat('composer').backgroundColor).toBeUndefined();
-    expect(flat('composer').borderTopWidth).toBeUndefined();
-    expect(screen.getByTestId('composer').props.pointerEvents).toBe('box-none');
-    expect(flat('composer-capsule')).toMatchObject({ borderWidth: 1, boxShadow: expect.any(String) });
+    expect(flat('composer')).toMatchObject({ backgroundColor: colors.surface, borderTopColor: colors.line, borderTopWidth: 1 });
+    expect(flat('composer-capsule').backgroundColor).toBe(colors.surface2);
+    expect(flat('composer-capsule').borderWidth).toBeUndefined();
+    expect(flat('composer-capsule').boxShadow).toBeUndefined();
     expect(within('composer-input', 'composer-capsule')).toBe(true);
     expect(within('composer-attach', 'composer-capsule')).toBe(true);
     expect(within('composer-camera', 'composer-capsule')).toBe(true);
@@ -433,38 +433,26 @@ describe('floating composer', () => {
     expect(onOverlap).toHaveBeenCalledTimes(1);
   });
 
-  it('turns solid with the same 1 dp edge when Reduce Transparency or high contrast is on', async () => {
-    mockSeeThrough = false;
+  it('centres attach, emoji, camera and the text line on the send button', async () => {
     await show();
-    expect(screen.queryByTestId('glass-backdrop', hidden)).toBeNull();
-    expect(flat('composer-capsule')).toMatchObject({ backgroundColor: expect.stringMatching(/^#[0-9A-F]{6}$/i), borderWidth: 1 });
-  });
-
-  it.each([true, false])('centres attach, emoji, camera and the text line on the send button (see-through %s)', async (seeThrough) => {
-    mockSeeThrough = seeThrough;
-    await show();
-    const edge = flat('composer-capsule').borderWidth;
     const centre = flat('composer-send-slot').height / 2;
     expect(centre).toBe(pill.composer.button / 2);
     for (const id of ['composer-attach', 'composer-panel-toggle', 'composer-camera', 'composer-input']) {
       const box = flat(id);
-      expect([id, edge + (box.height ?? box.minHeight) / 2]).toEqual([id, centre]);
+      expect([id, (box.height ?? box.minHeight) / 2]).toEqual([id, centre]);
     }
   });
 
-  it.each([true, false])('draws the idle mic in the capsule glass and lifts send like the capsule, or both solid (see-through %s)', async (seeThrough) => {
-    mockSeeThrough = seeThrough;
+  it('draws the idle mic on the field colour and send flat, with no shadow on either', async () => {
     await show();
-    expect(within('composer-mic-glass', 'composer-mic')).toBe(true);
-    const capsule = flat('composer-capsule');
-    const mic = flat('composer-mic-glass');
-    if (seeThrough) expect(mic).toMatchObject({ borderWidth: capsule.borderWidth, borderColor: capsule.borderColor, boxShadow: capsule.boxShadow });
-    else expect(mic).toMatchObject({ backgroundColor: capsule.backgroundColor, borderWidth: 1 });
+    expect(within('composer-mic-surface', 'composer-mic')).toBe(true);
+    expect(flat('composer-mic-surface').backgroundColor).toBe(flat('composer-capsule').backgroundColor);
+    expect(flat('composer-mic-surface').boxShadow).toBeUndefined();
     expect(screen.queryByTestId('composer-mic-held', hidden)).toBeNull();
-    expect(flat('composer-send').boxShadow).toBe(seeThrough ? capsule.boxShadow : undefined);
+    expect(flat('composer-send').boxShadow).toBeUndefined();
   });
 
-  it('a recording row sits in the same glass capsule, so it stays readable over the chat', async () => {
+  it('a recording row sits in the same field', async () => {
     mockVoiceState = { phase: 'recording', locked: true };
     await show();
     expect(screen.getByTestId('composer-voice-capsule', hidden)).toBeTruthy();
@@ -515,7 +503,57 @@ describe('captions for several files', () => {
     expect(screen.queryByTestId('caption-strip')).toBeNull();
     expect(screen.getByTestId('staged-file')).toBeTruthy();
     expect(screen.getByTestId('composer-input').props.value).toBe('Pintu masuk');
-    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Message');
+    expect(screen.getByTestId('composer-input').props.placeholder).toBe('Write a message');
   });
 });
 
+
+describe('slash commands', () => {
+  const said = { id: 41, channelId: 12, authorId: 7, author: 'Budi', body: '<p>Stock is 12 units short</p>', date: 1, type: 'comment', attachments: [], parentId: null, reactions: [] };
+
+  async function showWith(props: Record<string, unknown>) {
+    await render(createElement(View, null, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn(), ...props }), createElement(DialogLayer, { root: true })));
+  }
+
+  it('tells the field that / opens commands and lists them only while a command is being typed', async () => {
+    await show();
+    const input = screen.getByTestId('composer-input');
+    expect(input.props.placeholder).toBe('Type / for commands');
+    await fireEvent.changeText(input, '/');
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+    expect(screen.getByTestId('slash-location').props.accessibilityLabel).toBe('/location, Share a location');
+    expect(screen.queryByTestId('slash-task')).toBeNull();
+    await fireEvent.changeText(input, '/po');
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+    expect(screen.queryByTestId('slash-location')).toBeNull();
+    await fireEvent.changeText(input, '/zz');
+    expect(screen.queryByTestId('slash-suggestions')).toBeNull();
+    await fireEvent.changeText(input, '/poll now');
+    expect(screen.queryByTestId('slash-suggestions')).toBeNull();
+  });
+
+  it('opens the poll sheet from /poll and leaves an empty field instead of sending the command', async () => {
+    await show();
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/po');
+    await fireEvent.press(screen.getByTestId('slash-poll'));
+    expect(screen.getByTestId('poll-sheet')).toBeTruthy();
+    expect(screen.getByTestId('composer-input').props.value).toBe('');
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('hands the message the thread offers a task for to the task sheet from /task', async () => {
+    const onTask = jest.fn();
+    await showWith({ messages: [said], taskMessage: said, onTask });
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    await fireEvent.press(screen.getByTestId('slash-task'));
+    expect(onTask).toHaveBeenCalledWith(said);
+    expect(screen.getByTestId('composer-input').props.value).toBe('');
+  });
+
+  it('offers no /task when the thread offers no task for any message', async () => {
+    await showWith({ messages: [said], taskMessage: null, onTask: jest.fn() });
+    await fireEvent.changeText(screen.getByTestId('composer-input'), '/');
+    expect(screen.queryByTestId('slash-task')).toBeNull();
+    expect(screen.getByTestId('slash-poll')).toBeTruthy();
+  });
+});

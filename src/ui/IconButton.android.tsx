@@ -30,7 +30,6 @@ export function IconButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
-      hitSlop={4}
       onPress={onPress}
       testID={testID}
       android_ripple={{ color: `${ink}1A`, foreground: true }}
@@ -41,5 +40,5 @@ export function IconButton({
 }
 
 const styles = StyleSheet.create({
-  button: { width: 40, height: 40, margin: 2, borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  button: { width: 48, height: 48, borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 });

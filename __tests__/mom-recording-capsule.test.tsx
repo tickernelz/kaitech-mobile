@@ -2,6 +2,7 @@ import { StyleSheet, type ViewStyle } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { RecordingCapsule } from '../src/features/mom/RecordingCapsule';
 import { capsuleHeightFallback, setCapsuleRoom, setThreadOverlap } from '../src/layout/capsuleRoom';
+import { tabBarCover } from '../src/layout/tabBar';
 import '../src/i18n';
 
 type Phase = 'recording' | 'paused' | 'saving';
@@ -46,7 +47,6 @@ jest.mock('../src/layout/windowClass', () => ({
   useWindowClass: () => ({ windowClass: mockWindowClass, width: mockWindowClass === 'compact' ? 390 : mockWindowClass === 'medium' ? 700 : 1000, height: 800, landscape: mockWindowClass !== 'compact', short: false }),
   windowClassFor: (width: number) => (width < 600 ? 'compact' : width < 840 ? 'medium' : 'expanded'),
 }));
-jest.mock('../src/ui/glass', () => ({ useSeeThrough: () => false, useSurface: () => 'solid' }));
 jest.mock('../src/ui/undo', () => ({ useUndo: () => mockUndo, useUndoBarHeight: () => mockUndoHeight }));
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ activeId: 'acc-1' }) }));
 jest.mock('../src/features/mom/recorder', () => ({
@@ -153,7 +153,7 @@ describe('RecordingCapsule', () => {
 
   it('sits above the tab bar on compact windows', async () => {
     await render(<RecordingCapsule />);
-    expect(wrapStyle().bottom).toBe(80);
+    expect(wrapStyle().bottom).toBe(tabBarCover(0) + 8);
   });
 
   it.each(['medium', 'expanded'] as const)('sits above the composer fallback on %s chat threads', async (windowClass) => {
@@ -200,6 +200,6 @@ describe('RecordingCapsule', () => {
     mockUndo = { id: 1, label: 'Archived', failed: false, notice: false };
     mockUndoHeight = 72;
     await render(<RecordingCapsule />);
-    expect(wrapStyle().bottom).toBe(80 + 72 + 8);
+    expect(wrapStyle().bottom).toBe(tabBarCover(0) + 8 + 72 + 8);
   });
 });

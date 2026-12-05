@@ -1,8 +1,8 @@
-export type DirectoryRole = 'Coworker' | 'Lead' | 'Team';
+export type DirectoryRole = 'Coworker' | 'KaiBot' | 'Lead' | 'Team';
 
 export type DirectoryPerson = { partnerId: number; name: string; role: DirectoryRole; programme: string };
 
-const directoryRoles: readonly DirectoryRole[] = ['Coworker', 'Lead', 'Team'];
+const directoryRoles: readonly DirectoryRole[] = ['Coworker', 'KaiBot', 'Lead', 'Team'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

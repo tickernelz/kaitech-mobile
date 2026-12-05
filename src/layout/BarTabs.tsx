@@ -1,5 +1,5 @@
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useTheme } from '../theme';
 import { useBottomInset } from '../ui/insets';
 import { NavBar } from './NavBar';
@@ -14,13 +14,14 @@ import { useWindowClass } from './windowClass';
 export function BarTabs() {
   const { material } = useTheme();
   const bottomInset = useBottomInset(0);
+  const { fontScale } = useWindowDimensions();
   const { windowClass } = useWindowClass();
   const rail = windowClass !== 'compact';
   useClientLanding();
   useTabWarmup();
   const render = useTabScenes();
   return (
-    <TabBarSpace value={rail ? 0 : tabBarCover(bottomInset)}>
+    <TabBarSpace value={rail ? 0 : tabBarCover(bottomInset, fontScale)}>
       <Tabs style={[styles.fill, styles.row, { backgroundColor: material.background }]}>
         <TabList style={styles.hidden}>
           {allTabs.map((name) => (

@@ -13,7 +13,7 @@ import { useLanguage } from '../../i18n';
 import { intlLocale } from '../../i18n/language';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { HeaderActions } from '../../screens/HeaderActions';
+import { SettingsButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { useArrival } from '../../theme/motion';
 import { Appear } from '../../ui/Appear';
@@ -303,7 +303,7 @@ export function ClientHome() {
   };
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-home">
-      <TopAppBar title={t('tabs.home')} actions={<HeaderActions />} />
+      <TopAppBar title={t('tabs.home')} actions={<SettingsButton />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
         refreshControl={<Refresh onRefresh={home.refresh} />}

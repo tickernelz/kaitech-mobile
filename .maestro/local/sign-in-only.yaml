@@ -10,5 +10,5 @@ name: Sign in only, for multi-device checks
 - runFlow: ../shared/sign-in.yaml
 - extendedWaitUntil:
     visible:
-      id: open-settings
+      id: tab-button-chat
     timeout: 60000
