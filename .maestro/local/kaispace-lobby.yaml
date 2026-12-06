@@ -12,6 +12,7 @@ name: KaiSpace from Kerja on a phone signed in to a team account whose lab0 serv
     visible:
       id: work-kaispace
     timeout: 15000
+- takeScreenshot: kaispace-work-tile
 - tapOn:
     id: work-kaispace
 - extendedWaitUntil:
