@@ -26,8 +26,6 @@ jest.mock('react-native-reanimated', () => {
     },
   };
 });
-const mockGlides: unknown[] = [];
-jest.mock('react-native-worklets', () => ({ scheduleOnUI: (fn: (...args: unknown[]) => void, ...args: unknown[]) => { mockGlides.push(args); fn(...args); } }));
 jest.mock('../src/ui/undo', () => ({ showNotice: jest.fn() }));
 jest.mock('expo-secure-store', () => ({ WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0, getItemAsync: async () => null, setItemAsync: async () => undefined, deleteItemAsync: async () => undefined }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] }));
@@ -57,7 +55,6 @@ jest.mock('../src/features/kaispace/room/connection', () => ({
 
 require('../src/i18n');
 const { useRoom, rosterFlushMs } = require('../src/features/kaispace/room/useRoom') as typeof import('../src/features/kaispace/room/useRoom');
-const { drainMs } = require('../src/features/kaispace/room/motion') as typeof import('../src/features/kaispace/room/motion');
 const { showNotice } = require('../src/ui/undo') as { showNotice: jest.Mock };
 
 const account = { id: 'u1_a', name: 'Ana', partnerId: 3, userId: 9, origin: 'https://lab0.test', db: 'lab0' } as never;
@@ -80,14 +77,13 @@ const me = (x: number, y: number) => ({ id: 'me', name: 'Ana', x, y, direction: 
 
 beforeEach(() => {
   mockLinks.length = 0;
-  mockGlides.length = 0;
   showNotice.mockClear();
 });
 
 afterEach(() => jest.useRealTimers());
 
 describe('useRoom', () => {
-  test('moves of other people reach the UI thread in one call per 50 ms and the screen state once per second, not once per packet', async () => {
+  test('moves of other people slide their avatar at once and reach the screen state once per second, not once per packet', async () => {
     jest.useFakeTimers();
     const { hook, link } = await joined([me(at(0), at(0)), { id: 'b', name: 'Budi', x: at(5), y: at(5), direction: 'down' }]);
     const before = hook.result.current.view;
@@ -95,13 +91,8 @@ describe('useRoom', () => {
       for (let seq = 1; seq <= 5; seq++) link.dispatch({ type: 'moved', payload: { id: 'b', x: at(5) - seq, y: at(5), seq } });
     });
     expect(hook.result.current.view).toBe(before);
-    expect(mockGlides).toHaveLength(0);
-    await act(async () => jest.advanceTimersByTime(drainMs));
-    expect(mockGlides).toHaveLength(1);
     expect(hook.result.current.motion.spot('b').x.get()).toBe(at(5) - 5);
     await act(async () => link.dispatch({ type: 'moved', payload: { id: 'b', x: 1, y: 1, seq: 2 } }));
-    await act(async () => jest.advanceTimersByTime(drainMs));
-    expect(mockGlides).toHaveLength(1);
     expect(hook.result.current.motion.spot('b').x.get()).toBe(at(5) - 5);
     await act(async () => jest.advanceTimersByTime(rosterFlushMs));
     expect(hook.result.current.view.players.b.x).toBe(at(5) - 5);
