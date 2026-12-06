@@ -68,6 +68,7 @@ const eyeParts = [body('M2.5 12C5 7.5 8.2 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.7 6.
 const locationParts = [body('M12 21.5 6.8 14.2A7 7 0 1 1 17.2 14.2Z'), cut(circle(12, 9.5, 2.5))];
 const leaveParts = [line('M13 4H6v16h7'), line('M10 12h10.5M17 8.5l3.5 3.5-3.5 3.5')];
 const wifiParts = [line('M2.5 9a13.5 13.5 0 0 1 19 0'), line('M5.75 12.5a9 9 0 0 1 12.5 0'), line('M9 16a4.5 4.5 0 0 1 6 0'), dot(circle(12, 19.5, 1.5))];
+const zoneFrame = line('M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M11 3h2M21 11v2M11 21h2M3 11v2');
 const viewfinder = line('M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5');
 
 export const lockShackleDrop = 3.6;
@@ -258,6 +259,26 @@ export const glyphs = {
   pdf: { parts: [body(page), cut(fold), cutDot(tile(7.5, 13, 16.5, 18, 1))] },
   tune: { parts: [line('M3 7h3M12 7h9M3 17h9M18 17h3'), body(circle(9, 7, 2.25)), body(circle(15, 17, 2.25))] },
   question: { parts: [body(circle(12, 12, 9)), cut('M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6'), cutDot(square(11, 16, 2))] },
+  kaispace: { parts: [body(tile(3, 3, 21, 21)), cut('M12 3v6.5M3 13h6'), cutDot(circle(15.5, 16, 2.25))] },
+  room: { parts: [line('M3 21h18'), line('M13.5 4H16a2 2 0 0 1 2 2v15'), body('M6 21V4.5l7.5-2V21Z'), cutDot(circle(10.75, 12.5, 1.25))] },
+  doorLocked: { parts: [line('M3 21h18'), body('M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16Z'), cutDot(circle(12, 10, 1.75)), cut('M12 11v4.5')] },
+  zoneMeeting: { parts: [zoneFrame, body(tile(7.5, 9.5, 13.5, 14.5, 1.5)), body('M13.5 11.5 16.5 9.75v4.5l-3-1.75Z')] },
+  zoneRecord: { parts: [zoneFrame, body(circle(12, 12, 4)), line(circle(12, 12, 0.85))] },
+  zoneAccess: { parts: [zoneFrame, body(circle(10, 12, 2.5)), line('M12.5 12H17M15.5 12v2.5')] },
+  raiseHand: {
+    parts: [
+      body('M9.5 21 6.5 17.5 3.9 12.6a1.4 1.4 0 0 1 2.4-1.4L7 12.8V8.5a1.375 1.375 0 0 1 2.75 0V5.5a1.375 1.375 0 0 1 2.75 0V6a1.375 1.375 0 0 1 2.75 0v2.5a1.375 1.375 0 0 1 2.75 0V15l-2.5 6Z'),
+      line('M9.75 8.5V12M12.5 6V12M15.25 8.5V12'),
+    ],
+  },
+  teleport: {
+    parts: [
+      body('M12 17.5 8.4 12.6A4.6 4.6 0 1 1 15.6 12.6Z'),
+      cut(circle(12, 9.8, 1.75)),
+      line('M4.5 18.5A7.5 2.75 0 0 1 9 15.98M15 15.98A7.5 2.75 0 0 1 19.5 18.5M4.5 18.5a7.5 2.75 0 0 0 15 0'),
+    ],
+  },
+  joystick: { parts: [body(tile(4, 16, 20, 21, 2.5)), line('M12 16v-5.5'), body(circle(12, 7, 3.5))] },
 } satisfies Record<string, Glyph>;
 
 export type IconName = keyof typeof glyphs;
