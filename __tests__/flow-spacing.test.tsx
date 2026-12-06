@@ -210,9 +210,9 @@ describe('form spacing on the flow screens', () => {
     mockDocument.mockResolvedValue(doc());
     await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-edit-step-7'));
+    await fireEvent.press(screen.getByTestId('flow-edit-step-7'));
     await waitFor(() => expect(screen.getByTestId('flow-field-text')).toBeTruthy());
     expect(inputsOf(tree()).length).toBeGreaterThanOrEqual(3);
     expect(audit(tree())).toEqual([]);
@@ -222,7 +222,7 @@ describe('form spacing on the flow screens', () => {
     mockDocument.mockResolvedValue(doc());
     await render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lock')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-lock'));
+    await fireEvent.press(screen.getByTestId('flow-lock'));
     await waitFor(() => expect(screen.getByTestId('flow-signer-name')).toBeTruthy());
     expect(inputsOf(tree()).length).toBeGreaterThanOrEqual(3);
     expect(audit(tree())).toEqual([]);
@@ -232,7 +232,7 @@ describe('form spacing on the flow screens', () => {
     mockDocument.mockResolvedValue(doc());
     await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lanes')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-lanes'));
+    await fireEvent.press(screen.getByTestId('flow-lanes'));
     await waitFor(() => expect(screen.getByTestId('flow-lane-add')).toBeTruthy());
     expect(audit(tree())).toEqual([]);
   });

@@ -157,7 +157,7 @@ describe('flow list', () => {
     mockImport.mockResolvedValue({ flows: [{ id: 31, code: 'TD-17', title: 'Baru' }], warnings: [] });
     await render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockImport).toHaveBeenCalled());
     const [account, programme, documents, key] = mockImport.mock.calls[0];
     expect(programme).toBe(7);
@@ -179,7 +179,7 @@ describe('flow list', () => {
     mockImport.mockResolvedValue({ flows: [{ id: 31, code: 'TD-01', title: 'A' }], warnings: [] });
     await render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockImport).toHaveBeenCalled());
     expect((mockImport.mock.calls[0] as unknown[])[2]).toEqual([{ name: 'a.pdf', mimetype: 'application/pdf', data: 'REVG' }]);
     expect(mockNotify).toHaveBeenCalledWith('One import holds 25 MB in total, so these files were left out: b.pdf');
@@ -192,7 +192,7 @@ describe('flow list', () => {
     mockPickAttachments.mockResolvedValue([{ uri: 'file://notes.txt', name: 'notes.txt', mimetype: 'text/plain', size: 10, voice: false, durationMs: null }]);
     await render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockDrop).toHaveBeenCalledWith('file://notes.txt'));
     expect(mockImport).not.toHaveBeenCalled();
   });
@@ -208,10 +208,10 @@ describe('flow list', () => {
     mockImport.mockResolvedValueOnce({ flows: [{ id: 31, code: 'TD-01', title: 'A' }], warnings: [] });
     await render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockImport).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(mockNotify).toHaveBeenCalled());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockImport).toHaveBeenCalledTimes(2));
     expect((mockImport.mock.calls[1] as unknown[])[3]).toBe((mockImport.mock.calls[0] as unknown[])[3]);
   });
@@ -222,7 +222,7 @@ describe('flow list', () => {
     mockPickAttachments.mockResolvedValue([{ uri: 'file://notes.txt', name: 'notes.txt', mimetype: 'text/plain', size: 10, voice: false, durationMs: null }]);
     await render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('Only PDF, PNG, JPEG and WebP files are read.'));
     expect(mockImport).not.toHaveBeenCalled();
   });
@@ -235,7 +235,7 @@ describe('flow list', () => {
     mockImport.mockResolvedValue({ flows: [{ id: 31, code: 'TD-01', title: 'A' }], warnings: ['big.pdf: read pages 1-8 and left 9-17 for the next request.'] });
     await render(<FlowListScreen programme={7} />);
     await waitFor(() => expect(screen.getByTestId('flow-import')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-import'));
+    await fireEvent.press(screen.getByTestId('flow-import'));
     await waitFor(() => expect(mockNotify).toHaveBeenCalledWith('big.pdf: read pages 1-8 and left 9-17 for the next request.'));
   });
 
@@ -259,11 +259,11 @@ describe('flow reader', () => {
     mockLock.mockResolvedValue({ kind: 'not_approver' });
     await render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lock')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-lock'));
+    await fireEvent.press(screen.getByTestId('flow-lock'));
     await waitFor(() => expect(screen.getByTestId('flow-signer-name')).toBeTruthy());
-    fireEvent.changeText(screen.getByTestId('flow-signer-name'), 'Rina');
-    await waitFor(() => {
-      fireEvent.press(screen.getByTestId('flow-lock-confirm'));
+    await fireEvent.changeText(screen.getByTestId('flow-signer-name'), 'Rina');
+    await waitFor(async () => {
+      await fireEvent.press(screen.getByTestId('flow-lock-confirm'));
       expect(mockLock).toHaveBeenCalled();
     });
     expect(mockLock.mock.calls[0][3]).toMatchObject({ name: 'Rina' });
@@ -276,11 +276,11 @@ describe('flow reader', () => {
     mockLock.mockResolvedValue({ kind: 'ok', doc: doc('locked') });
     await render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lock')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-lock'));
+    await fireEvent.press(screen.getByTestId('flow-lock'));
     await waitFor(() => expect(screen.getByTestId('flow-signer-name')).toBeTruthy());
-    fireEvent.changeText(screen.getByTestId('flow-signer-name'), 'Mas Khusnul');
-    await waitFor(() => {
-      fireEvent.press(screen.getByTestId('flow-lock-confirm'));
+    await fireEvent.changeText(screen.getByTestId('flow-signer-name'), 'Mas Khusnul');
+    await waitFor(async () => {
+      await fireEvent.press(screen.getByTestId('flow-lock-confirm'));
       expect(mockLock).toHaveBeenCalled();
     });
     await waitFor(() => expect(screen.getByTestId('flow-locked')).toBeTruthy());
@@ -295,7 +295,7 @@ describe('flow reader', () => {
     ]);
     await render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-versions')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-versions'));
+    await fireEvent.press(screen.getByTestId('flow-versions'));
     await waitFor(() => expect(screen.getByTestId('flow-version-4')).toBeTruthy());
     expect(screen.getByText(/Version 3/)).toBeTruthy();
   });
@@ -304,9 +304,9 @@ describe('flow reader', () => {
     mockDocument.mockResolvedValue(doc('draft'));
     await render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-mode-list')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-mode-list'));
+    await fireEvent.press(screen.getByTestId('flow-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-step-7')).toBeTruthy());
-    fireEvent.press(screen.getByTestId('flow-step-7'));
+    await fireEvent.press(screen.getByTestId('flow-step-7'));
     await waitFor(() => expect(screen.getByTestId('flow-step-sheet')).toBeTruthy());
     expect(screen.getByText('Barang dicatat di Odoo')).toBeTruthy();
     expect(screen.getByText('Inventory / Receipts')).toBeTruthy();
