@@ -45,7 +45,8 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('expo-secure-store', () => ({ WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0, getItemAsync: async () => null, setItemAsync: async () => undefined, deleteItemAsync: async () => undefined }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] }));
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ slug: 'main-office' }), Stack: { Screen: () => null } }));
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => mockRouter, useLocalSearchParams: () => ({ slug: 'main-office' }), Stack: { Screen: () => null } }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 const mockAccount = { id: 'u1_a' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }), getSession: () => ({ accounts: [mockAccount] }) }));
 const mockSession = jest.fn();
@@ -82,6 +83,7 @@ beforeEach(() => {
   mockWeb.props = null;
   mockWeb.mounts = 0;
   backPress = null;
+  screenFocus.focused = true;
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, handler) => {
     backPress = () => handler({} as never);
     return { remove: () => undefined };
@@ -171,6 +173,13 @@ describe('KaiSpace room in the web client', () => {
     await say({ type: 'ready' });
     expect(press()).toBe(true);
     expect(mockInject).toHaveBeenLastCalledWith(backScript);
+  });
+
+  test('the back button is not taken while another screen covers the room', async () => {
+    screenFocus.focused = false;
+    await open();
+    await say({ type: 'ready' });
+    expect(backPress).toBeNull();
   });
 
   test('pages of other sites open outside the app', async () => {

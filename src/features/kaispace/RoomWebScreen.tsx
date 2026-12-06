@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, Linking, StyleSheet, View } from 'react-native';
@@ -130,15 +130,18 @@ export function RoomWebScreen() {
     [onEvent],
   );
 
-  useEffect(() => {
-    if (phase.kind !== 'open') return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!bridged.current) return false;
-      web.current?.injectJavaScript(backScript);
-      return true;
-    });
-    return () => subscription.remove();
-  }, [phase.kind]);
+  const open = phase.kind === 'open';
+  useFocusEffect(
+    useCallback(() => {
+      if (!open) return;
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!bridged.current) return false;
+        web.current?.injectJavaScript(backScript);
+        return true;
+      });
+      return () => subscription.remove();
+    }, [open]),
+  );
 
   const baseUrl = session?.baseUrl ?? '';
   const onNavigate = useCallback(
