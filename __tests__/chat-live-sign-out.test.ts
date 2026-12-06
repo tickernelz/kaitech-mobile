@@ -14,6 +14,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
     getItemSync: (key: string) => mockKv.get(key) ?? null,
     setItemSync: (key: string, value: string) => mockKv.set(key, value),
     removeItemSync: (key: string) => mockKv.delete(key),
+    getAllKeysSync: () => [...mockKv.keys()],
   },
 }));
 jest.mock('expo-file-system', () => ({ File: class {}, UploadType: {} }));

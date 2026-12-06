@@ -40,7 +40,7 @@ jest.mock('../src/features/home/TeamHome', () => ({ TeamHome: () => {
 } }));
 
 require('../src/i18n');
-const { WorkScreen } = require('../src/features/work/WorkScreen') as typeof import('../src/features/work/WorkScreen');
+const { WorkScreen, tileLabel } = require('../src/features/work/WorkScreen') as typeof import('../src/features/work/WorkScreen');
 const HomeTab = (require('../src/app/(tabs)/home') as { default: () => React.JSX.Element }).default;
 const ActivityRoute = (require('../src/app/activity') as { default: () => React.JSX.Element }).default;
 
@@ -184,6 +184,25 @@ describe('Kerja hub', () => {
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();
       expect(StyleSheet.flatten(tile.props.style).minHeight).toBeGreaterThanOrEqual(48);
+    }
+  });
+
+  test('a tile label breaks only between words and, at large font sizes, shrinks back to its normal size instead of splitting a word', async () => {
+    expect(tileLabel('Persetujuan')).toBe('Persetujuan');
+    expect(tileLabel(' Files  and data ')).toBe('Files\nand data');
+    expect(tileLabel('Rapat dan email')).toBe('Rapat\ndan email');
+    mockProgrammes = [{ id: 5 }];
+    mockApprovals = { sources: [{ key: 'leave', label: 'Leave' }], waiting: 3, items: [], next: null };
+    mockContracts = { needsAction: [], history: [], visibilityNote: '' };
+    await render(framed(<WorkScreen />));
+    const labels = screen.getAllByTestId(/^work-.+-label$/);
+    expect(labels.map((label) => label.props.testID)).toEqual(expect.arrayContaining(['work-approvals-label', 'work-contracts-label', 'work-recordings-label', 'work-documents-label']));
+    for (const label of labels) {
+      const lines = String(label.props.children).split('\n');
+      expect(label.props.numberOfLines).toBe(lines.length);
+      expect(lines.length).toBeLessThanOrEqual(2);
+      expect(label.props.adjustsFontSizeToFit).toBe(true);
+      expect(label.props.maxFontSizeMultiplier * label.props.minimumFontScale).toBeLessThanOrEqual(1);
     }
   });
 });

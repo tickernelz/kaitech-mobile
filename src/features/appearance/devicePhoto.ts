@@ -2,11 +2,11 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import Storage from 'expo-sqlite/kv-store';
 import { useCallback, useSyncExternalStore } from 'react';
+import { wallpaperFolder as folder, wallpaperPrefix } from '../../auth/accountData';
 import { accountKnown, onAccountForgotten } from '../../auth/session';
 import { shrinkToJpeg } from '../media/shrink';
 import type { Scope } from './appearance';
 
-const folder = 'wallpapers';
 const longestSide = 1600;
 const maxDim = 0.8;
 const listeners = new Set<() => void>();
@@ -64,7 +64,7 @@ export async function pickDevicePhoto(accountId: string, scope: Scope): Promise<
   }
   const directory = new Directory(Paths.document, folder);
   if (!directory.exists) directory.create({ intermediates: true });
-  const name = `${accountId}-${String(scope)}-${Date.now()}.jpg`;
+  const name = `${wallpaperPrefix(accountId)}${String(scope)}-${Date.now()}.jpg`;
   await shrunk.move(fileOf(name));
   const current = names(accountId);
   const previous = current[String(scope)];

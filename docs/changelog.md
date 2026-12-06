@@ -8,6 +8,11 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 - KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details, drawn with the KaiSpace glyphs (#344, ZHA-9405).
 
+### Fixed
+
+- Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
+- Signing out or removing an account deletes everything that account left on the phone, even when the screen that keeps it was never opened since the app started: email drafts and the chosen mailbox, Discovery drafts, the Tasks mode, recent emoji and skin tones, the last emoji panel tab, voice note speed and played marks, voice note drafts, wallpapers picked from the phone and exported tables (#338, ZHA-9381).
+
 ### Known gaps
 
 - The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).

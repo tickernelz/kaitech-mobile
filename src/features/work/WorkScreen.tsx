@@ -24,11 +24,19 @@ import { useContractList } from '../contracts/useContracts';
 
 type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
 
+export function tileLabel(label: string): string {
+  const words = label.trim().split(/\s+/);
+  const cuts = words.slice(1).map((_, at) => [words.slice(0, at + 1).join(' '), words.slice(at + 1).join(' ')]);
+  const longest = (pair: string[]) => Math.max(...pair.map((line) => line.length));
+  return cuts.length ? cuts.reduce((best, pair) => (longest(pair) < longest(best) ? pair : best)).join('\n') : words[0];
+}
+
 function Tile({ module }: { module: Module }) {
   const { colors } = useTheme();
   const router = useRouter();
   const fill = module.tone === 'warn' ? colors.warnBand : colors.select;
   const ink = module.tone === 'warn' ? colors.warnInk : colors.selectInk;
+  const label = tileLabel(module.label);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
       {({ pressed }) => (
@@ -43,8 +51,8 @@ function Tile({ module }: { module: Module }) {
               </View>
             ) : null}
           </View>
-          <Text variant="footnote" numberOfLines={2} maxFontSizeMultiplier={1.3} style={styles.label}>
-            {module.label}
+          <Text variant="footnote" numberOfLines={label.includes('\n') ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.3} style={styles.label} testID={`work-${module.key}-label`}>
+            {label}
           </Text>
         </>
       )}

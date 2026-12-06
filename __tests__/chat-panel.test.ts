@@ -1,5 +1,4 @@
 const mockStore = new Map<string, string>();
-const mockForgotten: ((id: string) => void)[] = [];
 const mockSession = { activeId: 'acct-1' as string | null };
 
 jest.mock('expo-sqlite/kv-store', () => ({
@@ -8,12 +7,15 @@ jest.mock('expo-sqlite/kv-store', () => ({
     getItemSync: (key: string) => mockStore.get(key) ?? null,
     setItemSync: (key: string, value: string) => mockStore.set(key, value),
     removeItemSync: (key: string) => mockStore.delete(key),
+    getAllKeysSync: () => [...mockStore.keys()],
   },
 }));
-jest.mock('../src/auth/session', () => ({ getSession: () => mockSession, onAccountForgotten: (listener: (id: string) => void) => mockForgotten.push(listener) }));
+jest.mock('../src/auth/session', () => ({ getSession: () => mockSession }));
 
 const { noteEmoji, recentEmoji, rememberSkin, skinFor, supportsSkin, withSkin } = require('../src/features/chat/emoji/emoji') as typeof import('../src/features/chat/emoji/emoji');
 const { emojiColumns, emojiRows, halfPanelHeight, handleOutcome, lastPanelTab, problemOf, rememberPanelTab, sectionAt, stickerSections } = require('../src/features/chat/ui/composer/panel/logic') as typeof import('../src/features/chat/ui/composer/panel/logic');
+
+const { forgetAccountData } = require('../src/auth/accountData') as typeof import('../src/auth/accountData');
 
 const sticker = (id: number) => ({ source: 'pack' as const, id, packId: 1, alt: `s${id}`, animated: false, width: 512, height: 512, url: `/s/${id}`, poster: `/p/${id}` });
 
@@ -45,7 +47,7 @@ describe('emoji skin tones', () => {
     mockSession.activeId = 'acct-2';
     expect(skinFor('👍')).toBe(0);
     mockSession.activeId = 'acct-1';
-    mockForgotten.forEach((listener) => listener('acct-1'));
+    forgetAccountData('acct-1');
     expect(skinFor('👍')).toBe(0);
   });
 
@@ -108,7 +110,7 @@ describe('panel', () => {
     mockSession.activeId = 'acct-2';
     expect(lastPanelTab()).toBe('emoji');
     mockSession.activeId = 'acct-1';
-    mockForgotten.forEach((listener) => listener('acct-1'));
+    forgetAccountData('acct-1');
     expect(lastPanelTab()).toBe('emoji');
   });
 
