@@ -807,7 +807,8 @@
       "mine": "Anda belum punya tiket",
       "threads": "Belum ada tiket di percakapan Anda"
     },
-    "emptyBody": "Coworker membuka tiket untuk pekerjaan panjang seperti implementasi, issue, atau pengecekan, dan kartu persetujuan menunggu di tiket. Chat kecil tidak membuat tiket."
+    "emptyBody": "Coworker membuka tiket untuk pekerjaan panjang seperti implementasi, issue, atau pengecekan, dan kartu persetujuan menunggu di tiket. Chat kecil tidak membuat tiket.",
+    "pick": "Pilih tiket untuk melihatnya di sini."
   },
   "directory": {
     "title": "Percakapan baru",

@@ -2394,7 +2394,8 @@
     "markDone": "Tandai {{name}} selesai",
     "done": "{{name}} selesai",
     "badgeMore_one": "sedikitnya {{count}} terlambat atau menunggu Anda",
-    "badgeMore_other": "sedikitnya {{count}} terlambat atau menunggu Anda"
+    "badgeMore_other": "sedikitnya {{count}} terlambat atau menunggu Anda",
+    "pick": "Pilih tugas untuk melihatnya di sini."
   },
   "notices": {
     "title": "Notifikasi",
@@ -2793,7 +2794,15 @@
     "projectWhole_other": "Seluruh project · {{count}} berkas",
     "uploadTo": "Unggah ke",
     "uploadNote": "Taruh berkas di project atau di salah satu tugasnya. Hanya manajer project yang bisa menaruh berkas di project itu sendiri.",
-    "chooseFile": "Pilih berkas"
+    "chooseFile": "Pilih berkas",
+    "preview": "Pratinjau",
+    "pick": "Pilih berkas untuk melihatnya di sini.",
+    "openFile": "Buka {{name}}",
+    "fact": {
+      "size": "Ukuran",
+      "place": "Lokasi",
+      "by": "Diunggah oleh"
+    }
   },
   "calendar": {
     "previousWeek": "Minggu sebelumnya",

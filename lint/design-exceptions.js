@@ -8,6 +8,9 @@ module.exports = {
   'src/features/email/ConnectScreen.tsx': {
     spacing: [28],
   },
+  'src/features/files/FilePane.tsx': {
+    radius: [3],
+  },
   'src/features/call/ui/IncomingCall.tsx': {
     elevation: [40],
   },

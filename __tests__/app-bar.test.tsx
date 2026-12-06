@@ -17,7 +17,7 @@ jest.mock('react-native-reanimated', () => {
     withSpring: (value: unknown) => value,
   };
 });
-jest.mock('../src/features/tasks/TasksPane', () => ({ TasksPane: () => null }));
+jest.mock('../src/features/tasks/TasksPane', () => ({ TasksPane: ({ header }: { header: unknown }) => header }));
 jest.mock('../src/features/chat/chat', () => ({ ...jest.requireActual('../src/features/chat/chat'), useChat: (pick: (state: { features: { on: string[] } }) => unknown) => pick({ features: { on: [] } }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));

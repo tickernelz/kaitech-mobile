@@ -2394,7 +2394,8 @@
     "markDone": "Mark {{name}} done",
     "done": "{{name}} is done",
     "badgeMore_one": "at least {{count}} late or waiting on you",
-    "badgeMore_other": "at least {{count}} late or waiting on you"
+    "badgeMore_other": "at least {{count}} late or waiting on you",
+    "pick": "Choose a task to see it here."
   },
   "notices": {
     "title": "Notifications",
@@ -2793,7 +2794,15 @@
     "projectWhole_other": "Whole project · {{count}} files",
     "uploadTo": "Upload to",
     "uploadNote": "Put the file on the project or on one of its tasks. Only project managers can add files to the project itself.",
-    "chooseFile": "Choose a file"
+    "chooseFile": "Choose a file",
+    "preview": "Preview",
+    "pick": "Choose a file to see it here.",
+    "openFile": "Open {{name}}",
+    "fact": {
+      "size": "Size",
+      "place": "Location",
+      "by": "Uploaded by"
+    }
   },
   "calendar": {
     "previousWeek": "Previous week",
