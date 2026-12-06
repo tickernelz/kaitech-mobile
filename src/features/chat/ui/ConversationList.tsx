@@ -22,7 +22,8 @@ import { getChat, loadArchived, loadMoreConversations, refreshConversations, sub
 import { useBottomInset } from '../../../ui/insets';
 import { IconButton } from '../../../ui/IconButton';
 import { hasFeature } from '../features';
-import { listFilters, matches, mentionCount, type Filter } from '../listFilters';
+import { listed, listFilters, matches, mentionCount, type Filter } from '../listFilters';
+import type { ChatFeatures } from '../features';
 import { useUnreadConversations } from '../unread';
 import { pushSupported } from '../push';
 import type { Conversation } from '../types';
@@ -51,8 +52,8 @@ import { StateView } from '../../../ui/Blocks';
 const listEnter = FadeIn.duration(duration.base);
 const rowLayout = LayoutAnimation.create(duration.base, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity);
 
-function shownOf(conversations: Conversation[], archived: Conversation[] | null, filter: Filter, archive: boolean): Conversation[] {
-  return archive ? (archived ?? []) : conversations.filter((conversation) => matches(conversation, filter));
+function shownOf(conversations: Conversation[], archived: Conversation[] | null, filter: Filter, archive: boolean, features: ChatFeatures): Conversation[] {
+  return archive ? (archived ?? []) : listed(conversations, features).filter((conversation) => matches(conversation, filter));
 }
 
 function idsOf(rows: Conversation[]): string {
@@ -77,14 +78,15 @@ function useRowMotion(filter: Filter, archive: boolean, paneOpen: boolean) {
     LayoutAnimation.configureNext(motion);
   }, [motion, paneOpen]);
   useEffect(() => {
-    let { conversations, archived } = getChat();
-    let ids = idsOf(shownOf(conversations, archived, filter, archive));
+    let { conversations, archived, features } = getChat();
+    let ids = idsOf(shownOf(conversations, archived, filter, archive, features));
     return subscribeChat(() => {
       const now = getChat();
-      if (now.conversations === conversations && now.archived === archived) return;
+      if (now.conversations === conversations && now.archived === archived && now.features === features) return;
       conversations = now.conversations;
       archived = now.archived;
-      const next = idsOf(shownOf(conversations, archived, filter, archive));
+      features = now.features;
+      const next = idsOf(shownOf(conversations, archived, filter, archive, features));
       if (next === ids) return;
       const appended = next.startsWith(`${ids},`);
       ids = next;
@@ -273,7 +275,7 @@ export function ConversationList({
     for (const item of pending) counts.set(item.channelId, (counts.get(item.channelId) ?? 0) + 1);
     return counts;
   }, [pending]);
-  const shown = useMemo(() => shownOf(conversations, archived, filter, archive), [archived, conversations, filter, archive]);
+  const shown = useMemo(() => shownOf(conversations, archived, filter, archive, features), [archived, conversations, filter, archive, features]);
   const { list, animate } = useRowMotion(filter, archive, selectedId !== null);
   const renderRow = useCallback(
     ({ item }: { item: Conversation }) => (
@@ -293,7 +295,7 @@ export function ConversationList({
     void loadArchived();
   };
   const unreadTotal = useUnreadConversations();
-  const mentionTotal = useMemo(() => mentionCount(conversations), [conversations]);
+  const mentionTotal = useMemo(() => mentionCount(listed(conversations, features)), [conversations, features]);
   const emptyIn = useMotion(listEnter);
 
   const archiveBack = <IconButton icon="back" label={t('translation:row.back')} onPress={() => router.back()} testID="chat-archive-back" />;

@@ -173,6 +173,35 @@ describe('KaiBot in the Chat list', () => {
     expect(screen.getAllByText('KaiBot')).toHaveLength(1);
   });
 
+  it('leaves the house bot chat out next to the KaiBot offer, under every chip and in the counts', async () => {
+    const house = conversation(5, { type: 'chat', partnerId: 90, name: 'Coworker', agent: true, unread: 2, mentioned: true });
+    seed([house, conversation(1)], on, 77);
+    await show();
+    expect(screen.getByTestId('chat-kaibot-open')).toBeTruthy();
+    expect(screen.queryByTestId('row-5')).toBeNull();
+    expect(screen.queryByText('Coworker')).toBeNull();
+    expect(chipLabels()).toEqual(['All', 'Unread', 'Mentions', 'Groups', 'Bots']);
+    await fireEvent.press(screen.getByTestId('chat-filter-agent'));
+    expect(screen.queryByTestId('row-5')).toBeNull();
+    expect(screen.getAllByText('KaiBot')).toHaveLength(1);
+  });
+
+  it('shows only the KaiBot chat when the reader also has a house bot chat', async () => {
+    seed([conversation(5, { type: 'chat', partnerId: 90, name: 'KaiBot', agent: true }), conversation(3, { type: 'chat', partnerId: 77, name: 'KaiBot', bot: 'kaibot', agent: true })], on, 77);
+    await show();
+    expect(screen.getByTestId('row-3')).toBeTruthy();
+    expect(screen.queryByTestId('row-5')).toBeNull();
+    expect(screen.queryByTestId('chat-kaibot-open')).toBeNull();
+    expect(screen.getAllByText('KaiBot')).toHaveLength(1);
+  });
+
+  it('keeps the house bot chat while the server has KaiBot off', async () => {
+    seed([conversation(5, { type: 'chat', partnerId: 90, name: 'KaiBot', agent: true, unread: 1 })], ['chat_filters', 'agents'], 77);
+    await show();
+    expect(screen.getByTestId('row-5')).toBeTruthy();
+    expect(chipLabels()).toEqual(['All', 'Unread 1', 'Mentions', 'Groups', 'Bots']);
+  });
+
   it('lists the existing KaiBot chat with the K mark instead of the offer', async () => {
     seed([conversation(3, { type: 'chat', partnerId: 77, name: 'KaiBot', bot: 'kaibot', agent: true })], on, 77);
     await show();
