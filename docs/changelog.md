@@ -2,7 +2,7 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## 0.32.1 - 2026-12-06
+## 0.33.0 - 2026-12-06
 
 First published release with the changes of 0.32.0, which was tagged but never published.
 
@@ -25,14 +25,14 @@ First published release with the changes of 0.32.0, which was tagged but never p
 
 ### Known gaps
 
-- v0.32.0 was never published (its GitHub Release stayed a draft, run 47597072599), so sign-in with email, two-factor and QR, Approvals, Email, Files, Calendar and Tables, and Contracts reach people for the first time in 0.32.1.
+- v0.32.0 was never published (its GitHub Release stayed a draft, run 47597072599), so sign-in with email, two-factor and QR, Approvals, Email, Files, Calendar and Tables, and Contracts reach people for the first time in 0.33.0.
 - None of the six modules (sign-in with email, two-factor and QR; Attendance and time off; Approvals; Email; Files, Calendar and Tables; Contracts) has been tested on an iOS device; iOS has only the unsigned IPA built in CI (ZHA-7277).
 - The face photo check runs on Android only and refuses a frame with almost no person in it; it does not recognise faces, and iOS sends the photo without it. HR and the direct manager review the photos (#340, ZHA-9248).
 - The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).
 
 ## 0.32.0 - 2026-12-06
 
-Not published: Release run 47597072599 built and checked every asset, but its install check failed on both phone landscape cells (`welcome.yaml` and `sign-in-form.yaml` did not scroll to the sign-in buttons), so its GitHub Release stayed a draft. These changes first ship in 0.32.1.
+Not published: Release run 47597072599 built and checked every asset, but its install check failed on both phone landscape cells (`welcome.yaml` and `sign-in-form.yaml` did not scroll to the sign-in buttons), so its GitHub Release stayed a draft. These changes first ship in 0.33.0.
 
 ### Added
 
