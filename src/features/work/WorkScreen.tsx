@@ -20,6 +20,8 @@ import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
 import { useAttendanceToday } from '../attendance/AttendanceCard';
+import { useCan } from '../../auth/useAccess';
+import { useContractList } from '../contracts/useContracts';
 
 type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn' | 'ok'; spoken?: string };
 
@@ -81,6 +83,7 @@ export function WorkScreen() {
     { key: 'record', icon: 'mic', label: t('work.record'), href: recordingHere ? '/mom/record' : '/mom/new' },
     { key: 'mom', icon: 'minutes', label: t('work.mom'), href: '/mom' },
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
+    { key: 'calendar', icon: 'calendar', label: t('work.calendar'), href: '/calendar' },
     { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail, spoken: unreadEmail ? t('work.emailUnread', { count: unreadEmail }) : undefined },
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
@@ -88,6 +91,8 @@ export function WorkScreen() {
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
   const approvals = useWaitingApprovals();
   const hr = useAttendanceToday();
+  const contracts = useContractList(useCan('team'));
+  const signable = contracts.data?.needsAction.length ?? 0;
   const attendance: Module[] = [];
   if (hr.data) {
     attendance.push({ key: 'attendance', icon: 'fingerprint', label: t('work.checkIn'), href: '/attendance', tone: 'ok' });
@@ -96,9 +101,14 @@ export function WorkScreen() {
   if (approvals.available) {
     attendance.push({ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined });
   }
+  if (contracts.data) {
+    attendance.push({ key: 'contracts', icon: 'contract', label: t('work.contracts'), href: '/contracts', badge: signable, tone: signable ? 'warn' : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined });
+  }
   const data: Module[] = [
-    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
+    { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
+    { key: 'tables', icon: 'table', label: t('work.tables'), href: '/tables' },
+    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
   ];
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">

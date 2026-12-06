@@ -24,36 +24,9 @@ import { start, type StartResult } from './recorder';
 import { importLark } from './records';
 import { setUploadWifiOnly, useUploadWifiOnly } from './devicePrefs';
 import { adoptPicked, enqueue } from './uploads';
+import { clockIn } from '../calendar/time';
 
 type Mode = 'new' | 'held';
-
-export function clockIn(zone: string, at: Date): string {
-  const parts: Record<string, string> = {};
-  try {
-    const format = new Intl.DateTimeFormat('en-GB', {
-      timeZone: zone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    });
-    for (const part of format.formatToParts(at)) parts[part.type] = part.value;
-  } catch {
-    const two = (value: number) => String(value).padStart(2, '0');
-    Object.assign(parts, {
-      year: String(at.getFullYear()),
-      month: two(at.getMonth() + 1),
-      day: two(at.getDate()),
-      hour: two(at.getHours()),
-      minute: two(at.getMinutes()),
-      second: two(at.getSeconds()),
-    });
-  }
-  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
-}
 
 export function SetupScreen() {
   const { t } = useTranslation();
@@ -76,9 +49,18 @@ export function SetupScreen() {
   const [busy, setBusy] = useState(false);
   const [lark, setLark] = useState<string | null>(null);
   const errorText = useErrorText();
-  const params = useLocalSearchParams<{ start?: string }>();
+  const params = useLocalSearchParams<{ start?: string; meeting?: string }>();
   const autoPicked = useRef(false);
+  const [heldPicked, setHeldPicked] = useState(false);
 
+  const wantedMeeting = Number(params.meeting);
+  if (!heldPicked && wantedMeeting && options.data) {
+    setHeldPicked(true);
+    if (options.data.meetings.some((meeting) => meeting.id === wantedMeeting && !meeting.signed)) {
+      setMode('held');
+      setMeetingId(wantedMeeting);
+    }
+  }
   const meetings = (options.data?.meetings ?? []).filter((meeting) => !meeting.signed);
   const chosen = mode === 'held' ? meetings.find((meeting) => meeting.id === meetingId) ?? null : null;
   const needsConsent = mode === 'new' || !chosen?.consent;

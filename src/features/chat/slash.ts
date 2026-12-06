@@ -3,11 +3,11 @@ import { hasFeature, type ChatFeatures } from './features';
 import { isRemoved } from './odoo';
 import type { Message } from './types';
 
-export type SlashKey = 'task' | 'doc' | 'absen' | 'poll' | 'location' | 'urgent' | 'quick';
+export type SlashKey = 'task' | 'doc' | 'base' | 'absen' | 'poll' | 'location' | 'urgent' | 'quick';
 
 export type SlashCommand = { key: SlashKey; command: string; icon: IconName; label: string };
 
-const icons: Record<SlashKey, IconName> = { task: 'task', doc: 'doc', absen: 'clock', poll: 'poll', location: 'location', urgent: 'alert', quick: 'reply' };
+const icons: Record<SlashKey, IconName> = { task: 'task', doc: 'doc', base: 'table', absen: 'clock', poll: 'poll', location: 'location', urgent: 'alert', quick: 'reply' };
 
 const typed = /^\/(\S{0,24})$/;
 
@@ -30,7 +30,7 @@ export function slashKeys({ features, team, editing, urgent, canTask, attendance
   if (editing) return [];
   const keys: SlashKey[] = [];
   if (canTask) keys.push('task');
-  if (team) keys.push('doc');
+  if (team) keys.push('doc', 'base');
   if (team && attendance) keys.push('absen');
   keys.push('poll', 'location');
   if (team && hasFeature(features, 'urgent') && !urgent && (features.urgentLeft === null || features.urgentLeft > 0)) keys.push('urgent');

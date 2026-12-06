@@ -6,6 +6,7 @@ import { glidesTo, placeAfterScroll } from '../../bottom';
 import type { EndScroller } from '../../fold';
 
 const glideSettleMs = 700;
+const momentumWaitMs = 2000;
 
 function endOf<T>(list: FlashListRef<T> | null): EndScroller | null {
   return (list?.getNativeScrollRef() as EndScroller | null | undefined) ?? null;
@@ -16,6 +17,8 @@ export type FollowBottom = {
   far: boolean;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   onHand: () => void;
+  onDragEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  onMomentumEnd: () => void;
   onContentSize: () => void;
   onResize: () => void;
   onFirstLook: (lastRowShown: boolean) => void;
@@ -30,6 +33,10 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const frame = useRef(0);
   const glide = useRef(false);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chasing = useRef(false);
+  const chase = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragging = useRef(false);
+  const letGo = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNewest = useRef(newest);
   const lastArrival = useRef<number | null>(null);
   const [away, setAway] = useState(!startsAtBottom);
@@ -54,13 +61,24 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
     settle.current = null;
   }, []);
 
+  const endChase = useCallback(() => {
+    chasing.current = false;
+    if (chase.current) clearTimeout(chase.current);
+    chase.current = null;
+  }, []);
+
   const follow = useCallback(
     (animated: boolean) => {
+      if (!dragging.current) {
+        chasing.current = true;
+        if (chase.current) clearTimeout(chase.current);
+        chase.current = setTimeout(endChase, glideSettleMs);
+      }
       glide.current ||= animated;
       if (frame.current) return;
       frame.current = requestAnimationFrame(() => {
         frame.current = 0;
-        const smooth = glide.current && !reduceMotion;
+        const smooth = glide.current && !reduceMotion && !dragging.current;
         glide.current = false;
         if (smooth) {
           gliding.current = true;
@@ -74,13 +92,15 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
         if (!smooth) setAt(true);
       });
     },
-    [list, reduceMotion, setAt, stopGlide],
+    [endChase, list, reduceMotion, setAt, stopGlide],
   );
 
   useEffect(
     () => () => {
       if (frame.current) cancelAnimationFrame(frame.current);
       if (settle.current) clearTimeout(settle.current);
+      if (chase.current) clearTimeout(chase.current);
+      if (letGo.current) clearTimeout(letGo.current);
     },
     [],
   );
@@ -93,7 +113,8 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       const beforeY = lastY.current;
       lastY.current = contentOffset.y;
       lastHeight.current = contentSize.height;
-      const onlyGrew = beforeHeight !== null && contentSize.height > beforeHeight && contentOffset.y >= beforeY;
+      const grew = beforeHeight !== null && contentSize.height > beforeHeight;
+      const onlyGrew = grew && contentOffset.y >= beforeY;
       const isFar = gap > layoutMeasurement.height;
       if (isFar !== farNow.current) {
         farNow.current = isFar;
@@ -102,8 +123,14 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       if (gliding.current) {
         if (gap <= 1) {
           stopGlide();
+          endChase();
           setAt(true);
-        }
+        } else if (grew && !dragging.current) follow(true);
+        return;
+      }
+      if (chasing.current) {
+        if (gap <= 1) endChase();
+        else if (grew) follow(false);
         return;
       }
       if (onlyGrew && atBottom.current) {
@@ -114,15 +141,36 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       held.current = place.held;
       setAt(place.at);
     },
-    [follow, setAt, stopGlide],
+    [endChase, follow, setAt, stopGlide],
   );
 
+  const releaseHand = useCallback(() => {
+    dragging.current = false;
+    if (letGo.current) clearTimeout(letGo.current);
+    letGo.current = null;
+  }, []);
+
   const onHand = useCallback(() => {
+    endChase();
+    releaseHand();
+    dragging.current = true;
     held.current = false;
     if (!gliding.current) return;
     stopGlide();
     setAway(!atBottom.current);
-  }, [stopGlide]);
+  }, [endChase, releaseHand, stopGlide]);
+
+  const onDragEnd = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (!event.nativeEvent.velocity?.y) {
+        releaseHand();
+        return;
+      }
+      if (letGo.current) clearTimeout(letGo.current);
+      letGo.current = setTimeout(releaseHand, momentumWaitMs);
+    },
+    [releaseHand],
+  );
 
   const onContentSize = useCallback(() => {
     const grew = newest !== lastNewest.current;
@@ -153,9 +201,10 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
 
   const leave = useCallback(() => {
     stopGlide();
+    endChase();
     held.current = true;
     setAt(false);
-  }, [setAt, stopGlide]);
+  }, [endChase, setAt, stopGlide]);
 
   const jump = useCallback(() => {
     held.current = false;
@@ -163,5 +212,5 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
     follow(true);
   }, [follow]);
 
-  return { away, far, onScroll, onHand, onContentSize, onResize, onFirstLook, leave, jump };
+  return { away, far, onScroll, onHand, onDragEnd, onMomentumEnd: releaseHand, onContentSize, onResize, onFirstLook, leave, jump };
 }

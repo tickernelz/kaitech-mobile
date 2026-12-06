@@ -136,7 +136,7 @@ describe('leave wording', () => {
 
   test('/absen is offered to team accounts with attendance only', () => {
     const base = { features: noFeatures, team: true, editing: false, urgent: false, canTask: false };
-    expect(slashKeys({ ...base, attendance: true }).slice(0, 2)).toEqual(['doc', 'absen']);
+    expect(slashKeys({ ...base, attendance: true }).slice(0, 3)).toEqual(['doc', 'base', 'absen']);
     expect(slashKeys({ ...base, attendance: false })).not.toContain('absen');
     expect(slashKeys({ ...base, team: false, attendance: true })).not.toContain('absen');
   });

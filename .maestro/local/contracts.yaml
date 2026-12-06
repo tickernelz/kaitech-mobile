@@ -1,0 +1,111 @@
+appId: io.kaitech.mobile
+name: Contracts on a phone signed in to a team account with two contracts waiting for its signature - ask HR for a revision on one, read and search the other, agree, draw a signature and ask for the code (a server without outgoing mail answers email_failed, which the pad shows); create both contracts first and archive them afterwards
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- scrollUntilVisible:
+    element:
+      id: work-contracts
+    timeout: 20000
+- tapOn:
+    id: work-contracts
+- extendedWaitUntil:
+    visible:
+      id: contracts-row-${REVISE_ID}
+    timeout: 20000
+- takeScreenshot: contracts-list
+- tapOn:
+    id: contracts-row-${REVISE_ID}
+- extendedWaitUntil:
+    visible:
+      id: contract-read-sign
+    timeout: 20000
+- tapOn:
+    id: contract-read-sign
+- extendedWaitUntil:
+    visible:
+      id: contract-clause-1
+    timeout: 20000
+- tapOn:
+    id: contract-ask-revision
+- tapOn:
+    id: contract-revision-note
+- inputText: ${REASON}
+- hideKeyboard
+- tapOn:
+    id: contract-revision-send
+- extendedWaitUntil:
+    notVisible:
+      id: contract-revision-sheet
+    timeout: 20000
+- assertNotVisible:
+    id: contract-read-actions
+- back
+- extendedWaitUntil:
+    visible:
+      id: contract-revision
+    timeout: 20000
+- takeScreenshot: contracts-revision
+- back
+- extendedWaitUntil:
+    visible:
+      id: contracts-row-${SIGN_ID}
+    timeout: 20000
+- tapOn:
+    id: contracts-row-${SIGN_ID}
+- extendedWaitUntil:
+    visible:
+      id: contract-read-sign
+    timeout: 20000
+- takeScreenshot: contracts-detail
+- tapOn:
+    id: contract-read-sign
+- extendedWaitUntil:
+    visible:
+      id: contract-clause-1
+    timeout: 20000
+- tapOn:
+    id: contract-search-toggle
+- inputText: ${SEARCH}
+- extendedWaitUntil:
+    visible:
+      id: contract-search-count
+    timeout: 10000
+- takeScreenshot: contracts-search
+- hideKeyboard
+- tapOn:
+    id: contract-search-toggle
+- tapOn:
+    id: contract-sign
+- tapOn:
+    id: contract-consent-check
+- takeScreenshot: contracts-consent
+- tapOn:
+    id: contract-consent-next
+- extendedWaitUntil:
+    visible:
+      id: contract-pad
+    timeout: 20000
+- swipe:
+    from:
+      id: contract-pad
+    direction: RIGHT
+    duration: 600
+- swipe:
+    from:
+      id: contract-pad
+    direction: UP
+    duration: 400
+- takeScreenshot: contracts-signature
+- tapOn:
+    id: contract-send-code
+- extendedWaitUntil:
+    visible:
+      id: contract-sign-error
+    timeout: 30000
+- takeScreenshot: contracts-email-failed
