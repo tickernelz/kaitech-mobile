@@ -13,7 +13,8 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { Panes } from '../../layout/Panes';
-import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
+import { useScreenFocused } from '../../layout/split';
+import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -62,15 +63,16 @@ export function MomHome() {
   const recording = useRecording();
   const ownRecording = recording && recording.account === active?.id ? recording : null;
   const shownClass = useRef(windowClass);
+  const focused = useScreenFocused();
 
   useEffect(() => {
     const before = shownClass.current;
     shownClass.current = windowClass;
-    if (before === 'expanded' && windowClass !== 'expanded' && selected) {
+    if (before === 'expanded' && windowClass !== 'expanded' && selected && focused.current) {
       setSelection(null);
       router.push({ pathname: '/mom/[meeting]', params: { meeting: String(selected) } });
     }
-  }, [windowClass, selected, router]);
+  }, [windowClass, selected, router, focused]);
 
   const open = useCallback(
     (meeting: number) => {
@@ -203,7 +205,7 @@ export function MomHome() {
 
   return (
     <SafeAreaView edges={expanded ? ['right', 'bottom'] : ['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-mom">
-      <Panes list={list} detail={detail} />
+      <Panes list={list} detail={detail} width={paneWidth.mom} />
       {moreOpen ? (
         <MoreSheet
           title={t('mom.menu.title')}

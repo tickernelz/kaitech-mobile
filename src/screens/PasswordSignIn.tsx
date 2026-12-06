@@ -6,7 +6,8 @@ import { failureOf, failureText, type Failure } from '../auth/failure';
 import { defaultEndpoint, holdTwoFactor, requestPasswordReset, signInWithPassword, type Endpoint } from '../auth/password';
 import { completeSignIn, takeStashedCallback } from '../auth/signIn';
 import { useLanguage } from '../i18n';
-import { space, stroke, useTheme } from '../theme';
+import { useWindowClass } from '../layout/windowClass';
+import { radius, space, stroke, useTheme } from '../theme';
 import { Button } from '../ui/Button';
 import { haptic } from '../ui/haptic';
 import { IconButton } from '../ui/IconButton';
@@ -33,6 +34,7 @@ type Props = {
 export function PasswordSignIn({ endpoint, initialLogin = '', onDone, onOtherServer, onUnsupported }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const wide = useWindowClass().windowClass !== 'compact';
   const router = useRouter();
   const { language } = useLanguage();
   const [login, setLogin] = useState(initialLogin);
@@ -92,8 +94,8 @@ export function PasswordSignIn({ endpoint, initialLogin = '', onDone, onOtherSer
   const server = serverLabel(endpoint.origin);
   const code = failure?.code;
 
-  return (
-    <Screen scroll background="surface" contentStyle={styles.content} testID="password-sign-in">
+  const form = (
+    <>
       <View style={styles.head}>
         <KMark size={52} />
         <View style={styles.markGap} />
@@ -178,6 +180,19 @@ export function PasswordSignIn({ endpoint, initialLogin = '', onDone, onOtherSer
           />
         </>
       ) : null}
+    </>
+  );
+
+  return (
+    <Screen scroll background={wide ? 'canvas' : 'surface'} contentStyle={wide ? styles.centre : styles.content} testID="password-sign-in">
+      {wide ? <View style={styles.fill} /> : null}
+      {wide ? (
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="password-sign-in-card">
+          {form}
+        </View>
+      ) : (
+        form
+      )}
       <View style={styles.fill} />
       <Text variant="callout" tone="inkSoft" style={styles.help}>
         {t('passwordSignIn.help')}
@@ -269,4 +284,6 @@ const styles = StyleSheet.create({
   rule: { flex: 1, height: stroke.thin },
   fill: { flexGrow: 1 },
   help: { textAlign: 'center' },
+  centre: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.x20, paddingTop: space.xxl, paddingBottom: space.xl },
+  card: { width: 440, maxWidth: '100%', gap: space.x10, padding: space.xxl, borderWidth: stroke.thin, borderRadius: radius.fab },
 });

@@ -2048,7 +2048,14 @@
     "deadlinesNone": "Tidak ada yang jatuh tempo hari ini atau terlambat.",
     "all": "Semua",
     "loading": "Memuat beranda",
-    "allApprovals": "Semua persetujuan"
+    "allApprovals": "Semua persetujuan",
+    "agendaToday": "Agenda hari ini",
+    "calendar": "Kalender",
+    "uploads": "Unggahan",
+    "see": "Lihat",
+    "recentChats": "Chat terbaru",
+    "meetingsNone": "Tidak ada rapat hari ini.",
+    "chatsNone": "Belum ada chat."
   },
   "users": {
     "title": "Pengguna",
@@ -2394,7 +2401,8 @@
     "markDone": "Tandai {{name}} selesai",
     "done": "{{name}} selesai",
     "badgeMore_one": "sedikitnya {{count}} terlambat atau menunggu Anda",
-    "badgeMore_other": "sedikitnya {{count}} terlambat atau menunggu Anda"
+    "badgeMore_other": "sedikitnya {{count}} terlambat atau menunggu Anda",
+    "pick": "Pilih tugas untuk melihatnya di sini."
   },
   "notices": {
     "title": "Notifikasi",
@@ -2481,7 +2489,8 @@
     "alreadyTitle": "Sudah diputuskan",
     "alreadyBy": "{{name}} sudah memutuskan pengajuan ini lebih dulu.",
     "alreadyBody": "Pengajuan ini sudah diputuskan lebih dulu.",
-    "failedTitle": "Belum terkirim"
+    "failedTitle": "Belum terkirim",
+    "pick": "Pilih pengajuan untuk membaca dan memutuskannya."
   },
   "email": {
     "title": "Email",
@@ -2540,7 +2549,8 @@
         "sent": "Belum ada email terkirim"
       },
       "unread": "Belum dibaca",
-      "hasAttachment": "ada lampiran"
+      "hasAttachment": "ada lampiran",
+      "pickThread": "Pilih email untuk membacanya di sini."
     },
     "filter": {
       "all": "Semua",
@@ -2730,7 +2740,8 @@
       "code_used": "Kode ini sudah dipakai.",
       "too_many_attempts": "Terlalu banyak kode salah. Mulai lagi.",
       "file_missing": "Berkas ini belum siap."
-    }
+    },
+    "signer": "Nama"
   },
   "welcome": {
     "title": "Selamat datang di Kaitech",
@@ -2791,7 +2802,15 @@
     "projectWhole_other": "Seluruh project · {{count}} berkas",
     "uploadTo": "Unggah ke",
     "uploadNote": "Taruh berkas di project atau di salah satu tugasnya. Hanya manajer project yang bisa menaruh berkas di project itu sendiri.",
-    "chooseFile": "Pilih berkas"
+    "chooseFile": "Pilih berkas",
+    "preview": "Pratinjau",
+    "pick": "Pilih berkas untuk melihatnya di sini.",
+    "openFile": "Buka {{name}}",
+    "fact": {
+      "size": "Ukuran",
+      "place": "Lokasi",
+      "by": "Diunggah oleh"
+    }
   },
   "calendar": {
     "previousWeek": "Minggu sebelumnya",
@@ -2837,7 +2856,10 @@
     "findPeople": "Cari rekan",
     "noPeople": "Rekan tidak ditemukan",
     "peopleDone_one": "Selesai, {{count}} peserta",
-    "peopleDone_other": "Selesai, {{count}} peserta"
+    "peopleDone_other": "Selesai, {{count}} peserta",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "newAgenda": "Agenda baru"
   },
   "tables": {
     "title": "Tabel",
@@ -3066,7 +3088,10 @@
       "failedTitle": "Absen belum tercatat",
       "cameraOff": "Foto wajah butuh akses kamera.",
       "allowCamera": "Izinkan kamera"
-    }
+    },
+    "todayTitle": "Hari ini",
+    "thisWeek": "Minggu ini",
+    "historyLink": "Riwayat"
   },
   "leave": {
     "title": "Ajukan cuti",

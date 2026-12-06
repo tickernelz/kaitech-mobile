@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -30,7 +31,8 @@ const mockPush = jest.fn();
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
 const mockAccount = { id: 'u9_a', name: 'Dewi Lestari', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
-jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
+jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockActive ?? mockAccount }) }));
+let mockActive: { id: string } | null = null;
 const mockBearer = jest.fn();
 const mockBearerFile = jest.fn();
 const mockRpc = jest.fn();
@@ -54,6 +56,11 @@ jest.mock('../src/api/resource', () => ({
   invalidate: (...args: unknown[]) => mockInvalidate(...args),
 }));
 const mockNotice = jest.fn();
+let mockWindow: 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: 1192, height: 772, landscape: true, short: false } : actual.useWindowClass()) };
+});
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 
 const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
@@ -119,6 +126,8 @@ beforeEach(() => {
   mockLimit.value = null;
   mockFiles.copied = [];
   mockFiles.deleted = [];
+  mockWindow = null;
+  mockActive = null;
 });
 
 describe('file answers', () => {
@@ -166,6 +175,38 @@ describe('file answers', () => {
     expect(api.samePlace({ place: 'mine' }, { place: 'mine' })).toBe(true);
     expect(api.placeOf(api.fileFrom(rawFile(1, { place: { kind: 'task', id: 4, name: 'T' } }))!)).toEqual({ place: 'task', taskId: 4 });
     expect(api.placeOf(api.fileFrom(rawFile(1, { space: 'shared', place: { kind: 'chat', id: 4, name: 'C' } }))!)).toBeNull();
+  });
+});
+
+describe('Files on a landscape tablet (figcraft Tablet · Berkas)', () => {
+  it('lists at 460 dp, shows a picked file beside the list, and uploads from the header', async () => {
+    mockWindow = 'expanded';
+    mockData[api.filesPath('mine', null, '')] = files([rawFile(1), rawFile(2, { name: 'Selisih.xlsx', size: 880_640, place: { kind: 'project', id: 4, name: 'Gudang Contoh' } })]);
+    await render(framed(<FilesScreen />));
+    expect(StyleSheet.flatten(screen.getByTestId('pane-list').props.style).width).toBe(460);
+    expect(screen.getByTestId('files-pick')).toHaveTextContent('Choose a file to see it here.');
+    expect(screen.getByTestId('files-upload').props.accessibilityRole).toBe('button');
+    expect(screen.queryByTestId('files-upload-surface')).toBeNull();
+    await fireEvent.press(screen.getByTestId('files-file-2'));
+    expect(mockBearerFile).not.toHaveBeenCalled();
+    expect(screen.getByTestId('files-file-2').props.accessibilityState.selected).toBe(true);
+    const facts = screen.getByTestId('files-pane-facts');
+    expect(facts).toHaveTextContent('Gudang Contoh', { exact: false });
+    expect(facts).toHaveTextContent('Dewi Lestari', { exact: false });
+    await fireEvent.press(screen.getByTestId('files-pane-share'));
+    expect(screen.getByText('Share to')).toBeTruthy();
+  });
+
+  it('switching to an account whose list holds the same file id shows no pane for the file picked under the other account', async () => {
+    mockWindow = 'expanded';
+    mockData[api.filesPath('mine', null, '')] = files([rawFile(2)]);
+    const view = await render(framed(<FilesScreen />));
+    await fireEvent.press(screen.getByTestId('files-file-2'));
+    expect(screen.getByTestId('files-pane')).toBeTruthy();
+    mockActive = { ...mockAccount, id: 'u2_b' };
+    await view.rerender(framed(<FilesScreen />));
+    expect(screen.queryByTestId('files-pane')).toBeNull();
+    expect(screen.getByTestId('files-pick')).toBeTruthy();
   });
 });
 

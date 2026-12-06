@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../../api/odoo';
 import { invalidate } from '../../api/resource';
 import { useSession } from '../../auth/session';
-import { readableWidth } from '../../layout/windowClass';
-import { space, useTheme } from '../../theme';
+import { paneWidth, readableWidth, useWindowClass } from '../../layout/windowClass';
+import { Icon } from '../../ui/icons';
+import { radius, space, stroke, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
 import { useAlive } from '../../ui/useAlive';
 import { Button } from '../../ui/Button';
@@ -19,7 +20,7 @@ import { detailPath, listPath, maxSignatureBytes, startSigning, type Challenge }
 import { useContract } from './DetailScreen';
 import { contractError, settledCodes } from './errors';
 import { inkLength, minInk } from './format';
-import { ActionBar } from './parts';
+import { ActionBar, DataRow, Group } from './parts';
 import { SignaturePad, type SignaturePadHandle } from './SignaturePad';
 
 export function codeHref(id: number, challenge: Challenge) {
@@ -47,6 +48,7 @@ export function SignScreen({ id, consented }: { id: number; consented: boolean }
   const [failure, setFailure] = useState<string | null>(null);
   const data = contract.data;
   const inked = inkLength(strokes) >= minInk;
+  const split = useWindowClass().windowClass === 'expanded';
   const addStroke = useCallback((points: number[]) => {
     setStrokes((was) => [...was, points]);
     setFailure(null);
@@ -88,6 +90,78 @@ export function SignScreen({ id, consented }: { id: number; consented: boolean }
     );
   }
 
+  const redo = (
+    <View style={styles.redo}>
+      <Button
+        kind="plain"
+        icon="undo"
+        label={t('contracts.redo')}
+        disabled={!strokes.length || busy}
+        onPress={() => {
+          haptic.tick();
+          setStrokes([]);
+          setFailure(null);
+        }}
+        testID="contract-pad-redo"
+      />
+    </View>
+  );
+  const failed = failure ? (
+    <Text variant="footnote" tone="dangerInk" accessibilityRole="alert" testID="contract-sign-error">
+      {failure}
+    </Text>
+  ) : null;
+  const sendButton = <Button label={t('contracts.sendCode')} onPress={() => void send()} disabled={!inked || !data} busy={busy} style={styles.fill} testID="contract-send-code" />;
+
+  if (split) {
+    return (
+      <SafeAreaView edges={['left', 'right']} style={[styles.fill, styles.row, { backgroundColor: colors.canvas }]} testID="contract-sign">
+        <View style={styles.fill}>
+          <PushHeader title={data?.number || t('contracts.title')} subtitle={data?.title || undefined} fallback="/contracts" />
+          <ScrollView contentContainerStyle={styles.document} testID="contract-sign-document">
+            {data ? (
+              <View style={[styles.page, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                {data.clauses.map((clause) => (
+                  <View key={clause.number} style={styles.clause} testID={`contract-sign-clause-${clause.number}`}>
+                    <Text variant="row" accessibilityRole="header">
+                      {clause.title ? t('contracts.clauseTitle', { number: clause.number, title: clause.title }) : t('contracts.clauseNumber', { number: clause.number })}
+                    </Text>
+                    {clause.body ? <Text variant="body" selectable>{clause.body}</Text> : null}
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <StateView loading={contract.loading || contract.error === undefined} error={contract.error} onRetry={() => void contract.refresh()} testID="contract-sign-document" />
+            )}
+          </ScrollView>
+        </View>
+        <View style={{ width: paneWidth.side, backgroundColor: colors.surface }} testID="contract-sign-pane">
+          <PushHeader title={t('contracts.signTitle')} back={false} />
+          <ScrollView contentContainerStyle={styles.sideBody} keyboardShouldPersistTaps="handled">
+            <SignaturePad ref={pad} strokes={strokes} onStroke={addStroke} height={170} testID="contract-pad" />
+            {redo}
+            <Group testID="contract-sign-facts">
+              <DataRow first label={t('contracts.signer')} value={active?.name ?? ''} />
+              <DataRow label={t('contracts.otpEmail')} value={data?.emailMasked ?? t('contracts.noEmail')} />
+            </Group>
+            {data?.consentText ? (
+              <View style={styles.consent} testID="contract-sign-consent">
+                <View style={[styles.box, { backgroundColor: colors.primary }]}>
+                  <Icon name="check" size={16} color={colors.onPrimary} />
+                </View>
+                <Text variant="callout" style={styles.fill}>
+                  {data.consentText}
+                </Text>
+              </View>
+            ) : null}
+            {failed}
+          </ScrollView>
+          <View style={styles.sideAction}>{sendButton}</View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="contract-sign">
       <PushHeader title={t('contracts.signTitle')} subtitle={data?.number || undefined} fallback="/contracts" />
@@ -96,29 +170,10 @@ export function SignScreen({ id, consented }: { id: number; consented: boolean }
           {t('contracts.drawHint')}
         </Text>
         <SignaturePad ref={pad} strokes={strokes} onStroke={addStroke} testID="contract-pad" />
-        <View style={styles.redo}>
-          <Button
-            kind="plain"
-            icon="undo"
-            label={t('contracts.redo')}
-            disabled={!strokes.length || busy}
-            onPress={() => {
-              haptic.tick();
-              setStrokes([]);
-              setFailure(null);
-            }}
-            testID="contract-pad-redo"
-          />
-        </View>
-        {failure ? (
-          <Text variant="footnote" tone="dangerInk" accessibilityRole="alert" testID="contract-sign-error">
-            {failure}
-          </Text>
-        ) : null}
+        {redo}
+        {failed}
       </View>
-      <ActionBar testID="contract-sign-actions">
-        <Button label={t('contracts.sendCode')} onPress={() => void send()} disabled={!inked || !data} busy={busy} style={styles.fill} testID="contract-send-code" />
-      </ActionBar>
+      <ActionBar testID="contract-sign-actions">{sendButton}</ActionBar>
     </SafeAreaView>
   );
 }
@@ -127,4 +182,12 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.x10, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
   redo: { flexDirection: 'row', justifyContent: 'flex-end' },
+  row: { flexDirection: 'row' },
+  document: { padding: space.xl, gap: space.md },
+  page: { gap: space.x10, padding: space.x20, borderWidth: stroke.thin, borderRadius: radius.sm },
+  clause: { gap: space.x10 },
+  box: { width: 22, height: 22, marginTop: 2, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  sideBody: { padding: space.x20, gap: space.x10 },
+  consent: { flexDirection: 'row', gap: space.x10 },
+  sideAction: { flexDirection: 'row', paddingHorizontal: space.x20, paddingBottom: space.x20 },
 });

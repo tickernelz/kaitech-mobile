@@ -41,6 +41,7 @@ jest.mock('expo-router/ui', () => ({
 }));
 jest.mock('expo-haptics', () => ({ selectionAsync: async () => undefined, performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
 jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: false, height: 0 }) }));
+jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => null }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => 0 }));
 jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: 0, more: false }) }));
@@ -80,7 +81,6 @@ const { unreadCount } = require('../src/features/chat/listFilters') as typeof im
 const { noFeatures } = require('../src/features/chat/features') as typeof import('../src/features/chat/features');
 const { ConversationList } = require('../src/features/chat/ui/ConversationList') as typeof import('../src/features/chat/ui/ConversationList');
 const { NavBar } = require('../src/layout/NavBar') as typeof import('../src/layout/NavBar');
-const { NavRail: MaterialRail } = require('../src/layout/NavRail.android') as typeof import('../src/layout/NavRail.android');
 const { NavRail } = require('../src/layout/NavRail') as typeof import('../src/layout/NavRail');
 
 const metrics = { frame: { x: 0, y: 0, width: 411, height: 914 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
@@ -145,7 +145,6 @@ describe('unread conversation count', () => {
 
 describe.each([
   ['bottom bar', () => <NavBar />],
-  ['Material rail', () => <MaterialRail />],
   ['rail', () => <NavRail />],
 ])('Chat tab badge on the %s and the Unread chip', (_, bar) => {
   test('no unread conversation shows no badge, no chip count and a plain tab label', async () => {

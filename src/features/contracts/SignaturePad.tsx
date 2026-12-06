@@ -15,6 +15,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const inkWidth = 3;
 const step = 1.5;
 const exportScale = 2;
+const padHeight = 200;
+const lineLift = 44;
 const paperInk = colorsFor('light').ink;
 
 export type SignaturePadHandle = { picture: () => Promise<string | null> };
@@ -29,7 +31,7 @@ const Strokes = memo(function Strokes({ strokes, color }: { strokes: number[][];
   );
 });
 
-export function SignaturePad({ strokes, onStroke, ref, testID }: { strokes: number[][]; onStroke: (points: number[]) => void; ref?: Ref<SignaturePadHandle>; testID?: string }) {
+export function SignaturePad({ strokes, onStroke, ref, height = padHeight, testID }: { strokes: number[][]; onStroke: (points: number[]) => void; ref?: Ref<SignaturePadHandle>; height?: number; testID?: string }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -110,7 +112,7 @@ export function SignaturePad({ strokes, onStroke, ref, testID }: { strokes: numb
         accessible
         accessibilityLabel={t('contracts.padLabel')}
         accessibilityHint={t('contracts.padHint')}
-        style={[styles.pad, { backgroundColor: colors.surface, borderColor: colors.line }]}
+        style={[styles.pad, { height, backgroundColor: colors.surface, borderColor: colors.line }]}
         testID={testID}>
         {size.width ? (
           <>
@@ -118,8 +120,8 @@ export function SignaturePad({ strokes, onStroke, ref, testID }: { strokes: numb
               <Strokes strokes={strokes} color={paperInk} />
             </Svg>
             <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surface }]} pointerEvents="none" />
-            <View style={[styles.line, { backgroundColor: colors.line }]} pointerEvents="none" />
-            <Text variant="footnote" tone="inkFaint" style={styles.hint} pointerEvents="none">
+            <View style={[styles.line, { top: height - lineLift, backgroundColor: colors.line }]} pointerEvents="none" />
+            <Text variant="footnote" tone="inkFaint" style={[styles.hint, { top: height - lineLift + space.sm }]} pointerEvents="none">
               {t('contracts.padLine')}
             </Text>
             <Svg width={size.width} height={size.height} style={StyleSheet.absoluteFill} pointerEvents="none" testID={testID ? `${testID}-ink` : undefined}>
@@ -134,7 +136,7 @@ export function SignaturePad({ strokes, onStroke, ref, testID }: { strokes: numb
 }
 
 const styles = StyleSheet.create({
-  pad: { height: 200, borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
-  line: { position: 'absolute', left: space.xl, right: space.xl, top: 156, height: stroke.thin },
-  hint: { position: 'absolute', left: space.xl, top: 164 },
+  pad: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
+  line: { position: 'absolute', left: space.xl, right: space.xl, height: stroke.thin },
+  hint: { position: 'absolute', left: space.xl },
 });
