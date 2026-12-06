@@ -3,6 +3,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 let mockStarred = 0;
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-reanimated', () => {
@@ -23,7 +24,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }, getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: { id: 'u1_a', origin: 'https://lab0.test', db: 'lab0', userId: 1, partnerId: 3, name: 'Saya', login: 'saya@example.com' } }), onAccountForgotten: () => undefined, accountKnown: () => true }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useActivityOverview: () => ({ data: undefined, loading: false, error: undefined, refresh: jest.fn() }) }));
 jest.mock('../src/features/discovery/api', () => ({ search: jest.fn(async () => ({ chat: [], discovery: [], mom: [] })) }));
@@ -56,6 +57,7 @@ async function show() {
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockNavigate.mockClear();
 });
 
 describe('Starred messages from Search', () => {
@@ -66,7 +68,8 @@ describe('Starred messages from Search', () => {
     expect(row).toHaveTextContent('4', { exact: false });
     await fireEvent.press(row);
     await act(async () => fireEvent.press(screen.getByTestId('starred-sheet')));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/chat/[id]', params: { id: '7', message: '41' } });
+    expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/', params: { channel: '7', message: '41' } });
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('leave the row out when nothing is starred', async () => {
