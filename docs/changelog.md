@@ -2,6 +2,24 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.35.0 - 2026-12-06
+
+### Changed
+
+- The lab0 assistant is called KaiBot everywhere in the app, in English and Indonesian: the Discovery ask bar and thread, chat info bot settings, tickets, the work bar, search, meetings, task suggestions, the email automation note and Android message notifications (#360, ZHA-9467).
+- Chat shows one KaiBot, as the design draws it. On a server with KaiBot, the KaiBot chat (or the row that starts it) is the only bot entry: the Programme assistant row and a direct chat with the former house bot leave the Chat list, its Unread and Mentions counts, the Chat tab badge and Home's recent chats; that chat still opens from its notification, Search and Archived, and the Programme assistant stays on Home and the Programme screens. On a server without KaiBot the Programme assistant row is named KaiBot. New conversation lists one KaiBot as well (#360, ZHA-9467).
+- The Tugas segments (Mine, I follow, I assigned) size to their labels, so "Saya tugaskan" is no longer cut at 360 dp; the email connection texts and the KaiBot subtitle say Kaitech instead of Kaitim (#359, ZHA-9465).
+
+### Fixed
+
+- A new message or location sent at the bottom of a chat no longer ends up under the composer on Android: the scroll to the end is sent again once the taller list is drawn (#355, ZHA-9296).
+- VoiceOver reaches the footer buttons of every sheet on iOS, such as Send link in the forgot-password sheet (#350, ZHA-9429).
+
+### Known gaps
+
+- Names the server sends (the bot's chat name and message author) say Coworker until the lab0 rename (ZHA-9468) is installed (#360, ZHA-9467).
+- KaiBot was checked on the Mblu 21 and by unit tests and CI; not on an iPhone (#360, ZHA-9467).
+
 ## 0.34.0 - 2026-12-06
 
 ### Added
