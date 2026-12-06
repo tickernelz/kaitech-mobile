@@ -1,0 +1,12 @@
+appId: io.kaitech.mobile
+name: Come back to the app after it was in the background or the phone was locked; the KaiSpace room is still open
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-web
+    timeout: 30000
+- assertNotVisible:
+    id: kaispace-room-ended
+- takeScreenshot: kaispace-room-return

@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -24,6 +25,7 @@ import androidx.core.content.ContextCompat
 class RoomService : Service() {
   private var type = 0
   private var watching = false
+  private var awake: PowerManager.WakeLock? = null
   private val main = Handler(Looper.getMainLooper())
   private val recordings = object : AudioManager.AudioRecordingCallback() {
     override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
@@ -46,6 +48,7 @@ class RoomService : Service() {
         current = Room(slug, intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getStringExtra(EXTRA_ACCOUNT).orEmpty())
         watch()
         show()
+        if (type != 0) keepAwake()
       }
       ACTION_REFRESH -> if (current != null) show() else finish()
       else -> finish()
@@ -57,6 +60,14 @@ class RoomService : Service() {
     if (watching) return
     getSystemService(AudioManager::class.java)?.registerAudioRecordingCallback(recordings, main)
     watching = true
+  }
+
+  private fun keepAwake() {
+    if (awake?.isHeld == true) return
+    awake = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_TAG)?.apply {
+      setReferenceCounted(false)
+      acquire()
+    }
   }
 
   private fun capturing(): Boolean {
@@ -101,6 +112,8 @@ class RoomService : Service() {
 
   private fun finish() {
     current = null
+    awake?.let { if (it.isHeld) it.release() }
+    awake = null
     if (watching) {
       getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(recordings)
       watching = false
@@ -120,6 +133,7 @@ class RoomService : Service() {
 
   companion object {
     private const val TAG = "KaitechRoom"
+    private const val WAKE_TAG = "kaitech:room"
     const val CHANNEL = "kaitech_room"
     const val ONGOING_ID = 7301
     const val ENDED_ID = 7302
