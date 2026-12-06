@@ -154,7 +154,7 @@ for orientation in $orientations; do
       grep -lE 'onCommandFinished: .* FAILED' "$dir"/maestro/*/*/logs/maestro.log 2> /dev/null | while read -r flow_log; do
         flow_dir="$(dirname "$(dirname "$flow_log")")"
         echo "== $(basename "$flow_dir")"
-        find "$flow_dir" -name device-simulator.log -exec grep -ahE 'installcoordinationd|installd|lsd|launchd_sim|SpringBoard|io\.kaitech\.mobile|Kaitech\[|CFNetwork|libnetwork|mDNSResponder|trustd|nsurlsessiond' {} + \
+        find "$flow_dir" -name device-simulator.log -exec grep -ahE 'installcoordinationd|installd|lsd|launchd_sim|SpringBoard|io\.kaitech\.mobile|Kaitech\[|CFNetwork|libnetwork|mDNSResponder|trustd' {} + \
           | grep -aviE 'token|cookie|session|password|authorization|secret' | tail -n 3000
       done > "$dir/simulator-failure.txt" || true
     fi
