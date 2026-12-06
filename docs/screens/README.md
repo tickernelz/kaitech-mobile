@@ -2,7 +2,7 @@
 
 How the main screens look on the test phone at the latest release that changed one of them. A reviewer compares a visual change against these pictures, and [Design quality](../design-quality.md) gives the rules behind them.
 
-Phone: Meizu Mblu 21 (Android 17, 720 by 1640 px, 1.75 px per dp), system font size, signed in as the lab0 test account `zha7238_phone`. Release: v0.31.0, taken 5 December 2026 with its JavaScript (`main` at `ffe1dab`) repacked onto versionCode 1704. MoM shows the test account's failed-upload count; it is the account's real state, not a layout defect. The thread bar shows no name and reads "Channel" because the direct conversation is opened from the person screen while it is not in the loaded chat list; that is a defect listed in the 0.31.0 changelog, not the intended layout. The next release that changes one of these screens replaces them from its published APK.
+Phone: Meizu Mblu 21 (Android 17, 720 by 1640 px, 1.75 px per dp), system font size, signed in as the lab0 test account `zha7238_phone`. Release: v0.33.0, taken 6 December 2026 from its published arm64-v8a APK (`kaitech-1966-d9603e3-arm64-v8a.apk`, versionCode 1966). Home shows the attendance card because the test account has not clocked in that day. MoM shows the test account's failed-upload count and the drafts other test runs left; that is the account's real state, not a layout defect. The thread bar shows no name and reads "Channel" because the direct conversation is opened from the person screen while it is not in the loaded chat list; that is a defect listed in the 0.31.0 changelog and still open in 0.33.0, not the intended layout. The next release that changes one of these screens replaces them from its published APK.
 
 | Screen | Light | Dark |
 |---|---|---|
