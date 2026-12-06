@@ -42,25 +42,9 @@ onFlowStart:
     id: password-sign-in-password
 - inputText: not-the-password
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - repeat:
-          while:
-            notVisible:
-              id: password-sign-in-title
-          times: 6
-          commands:
-            - swipe:
-                start: 50%, 10%
-                end: 50%, 45%
-      - tapOn:
-          id: password-sign-in-title
+    file: shared/dismiss-keyboard.yaml
+    env:
+      KEYBOARD_TITLE_ID: password-sign-in-title
 - scrollUntilVisible:
     element:
       id: password-sign-in-submit
