@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { useSharedValue } from 'react-native-reanimated';
 import type { Account } from '../../../auth/oauth';
 import { showNotice } from '../../../ui/undo';
+import { useReduceMotion } from '../../../theme/reduceMotion';
 import { kaispaceCode } from '../errors';
 import { kaispaceRequest, kaispaceSession } from '../session';
 import { RoomConnection, type Ack, type RoomNotice } from './connection';
-import { exitPoint, record, zoneAt, type Direction, type Zone } from './model';
+import { exitPoint, playerFrom, record, zoneAt, type Direction, type Player, type Zone } from './model';
+import { Motion } from './motion';
 import { initialRoom, roomReducer, type RoomEvent, type RoomView, type Toggle } from './state';
 
 export const confirmStopMs = 800;
-export const moveFlushMs = 100;
+export const rosterFlushMs = 1_000;
 
 export function avatarOf(me: unknown, name: string): Record<string, unknown> {
   const config = record(record(record(me)?.user)?.avatarConfig);
@@ -45,12 +47,18 @@ export function useRoom(account: Account | null, slug: string) {
   const latest = useRef<RoomView>(view);
   const confirm = useRef<{ timer: ReturnType<typeof setTimeout>; n: number } | null>(null);
   const pending = useRef<RoomEvent[]>([]);
+  const selfId = useRef<string | null>(null);
+  const [motion] = useState(() => new Motion());
   const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const facing = useSharedValue<Direction>('down');
   const walking = useSharedValue(false);
   const notify = useNotices();
+  const still = useReduceMotion();
+  useEffect(() => {
+    motion.setStill(still);
+  }, [motion, still]);
   useLayoutEffect(() => {
     latest.current = view;
   });
@@ -59,6 +67,21 @@ export function useRoom(account: Account | null, slug: string) {
     fresh.current = renew;
     setAttempt((count) => count + 1);
   }, []);
+
+  const follow = useCallback(
+    (event: RoomEvent) => {
+      if (event.type === 'connected') selfId.current = event.selfId;
+      if (!('payload' in event)) return;
+      const raw = record(event.payload);
+      if (event.type === 'state') {
+        const players = (Array.isArray(raw?.players) ? raw.players : []).map(playerFrom).filter((player): player is Player => player !== null);
+        motion.reset(players.filter((player) => player.id !== selfId.current));
+      } else if (event.type === 'joined') motion.landed(event.payload, false);
+      else if (event.type === 'left') motion.forget(typeof event.payload === 'string' ? event.payload : String(raw?.id ?? ''));
+      else if ((event.type === 'stopped' || event.type === 'teleported') && raw?.id !== selfId.current) motion.landed(event.payload, event.type === 'stopped');
+    },
+    [motion],
+  );
 
   const flush = useCallback(() => {
     if (flushTimer.current) clearTimeout(flushTimer.current);
@@ -72,11 +95,13 @@ export function useRoom(account: Account | null, slug: string) {
   const onEvent = useCallback(
     (event: RoomEvent) => {
       if (event.type === 'moved') {
+        if (record(event.payload)?.id !== selfId.current) motion.moved(event.payload);
         pending.current.push(event);
-        if (!flushTimer.current) flushTimer.current = setTimeout(flush, moveFlushMs);
+        if (!flushTimer.current) flushTimer.current = setTimeout(flush, rosterFlushMs);
         return;
       }
       flush();
+      follow(event);
       if (event.type === 'failed' && event.reason === 'invalid_token' && !renewed.current) {
         renewed.current = true;
         restart(true);
@@ -94,7 +119,7 @@ export function useRoom(account: Account | null, slug: string) {
       }
       dispatch(event);
     },
-    [restart, flush],
+    [restart, flush, follow, motion],
   );
 
   const syncZone = useCallback((px: number, py: number) => {
@@ -258,5 +283,5 @@ export function useRoom(account: Account | null, slug: string) {
     restart(false);
   }, [restart]);
 
-  return { view, here: view.here, x, y, facing, walking, move, stop, teleport, toggle, requestRelease, cancelRelease, retry, takeBack };
+  return { view, here: view.here, motion, x, y, facing, walking, move, stop, teleport, toggle, requestRelease, cancelRelease, retry, takeBack };
 }

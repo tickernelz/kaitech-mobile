@@ -1,13 +1,13 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Svg, { Rect, Text as SvgText } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme, type Colors } from '../../../theme';
-import { useReduceMotion } from '../../../theme/reduceMotion';
 import { AvatarDot } from './Avatar';
-import { moveIntervalMs, runsOf, tileSize, type Player, type RoomMap as Map, type TileKind, type Zone } from './model';
+import type { Spot } from './motion';
+import { runsOf, tileSize, type Player, type RoomMap as Map, type TileKind, type Zone } from './model';
 
 export const cell = 28;
 const scale = cell / tileSize;
@@ -63,15 +63,8 @@ const Floor = memo(function Floor({ map, colors }: { map: Map; colors: Colors })
   );
 });
 
-const Remote = memo(function Remote({ player, still }: { player: Player; still: boolean }) {
-  const x = useSharedValue(player.x * scale);
-  const y = useSharedValue(player.y * scale);
-  useEffect(() => {
-    const config = { duration: moveIntervalMs * 2, easing: Easing.linear };
-    x.set(still ? player.x * scale : withTiming(player.x * scale, config));
-    y.set(still ? player.y * scale : withTiming(player.y * scale, config));
-  }, [player.x, player.y, still, x, y]);
-  const place = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }] }));
+const Remote = memo(function Remote({ player, spot }: { player: Player; spot: Spot }) {
+  const place = useAnimatedStyle(() => ({ transform: [{ translateX: spot.x.get() * scale }, { translateY: spot.y.get() * scale }] }));
   return (
     <Animated.View pointerEvents="none" style={[styles.pin, place]}>
       <AvatarDot name={player.name} color={player.color} hand={player.hand} testID={`kaispace-player-${player.id}`} />
@@ -79,15 +72,16 @@ const Remote = memo(function Remote({ player, still }: { player: Player; still: 
   );
 }, sameRemote);
 
-export function sameRemote(a: { player: Player; still: boolean }, b: { player: Player; still: boolean }): boolean {
+export function sameRemote(a: { player: Player; spot: Spot }, b: { player: Player; spot: Spot }): boolean {
   const p = a.player;
   const q = b.player;
-  return a.still === b.still && p.x === q.x && p.y === q.y && p.name === q.name && p.color === q.color && p.hand === q.hand;
+  return a.spot === b.spot && p.name === q.name && p.color === q.color && p.hand === q.hand;
 }
 
 export function RoomMap({
   map,
   others,
+  spotOf,
   self,
   x,
   y,
@@ -96,6 +90,7 @@ export function RoomMap({
 }: {
   map: Map;
   others: Player[];
+  spotOf: (id: string, x: number, y: number) => Spot;
   self: Player | null;
   x: SharedValue<number>;
   y: SharedValue<number>;
@@ -103,7 +98,6 @@ export function RoomMap({
   label: string;
 }) {
   const { colors } = useTheme();
-  const still = useReduceMotion();
   const width = useSharedValue(0);
   const height = useSharedValue(0);
   const wide = map.width * cell;
@@ -140,7 +134,7 @@ export function RoomMap({
             <Floor map={map} colors={colors} />
           </View>
           {others.map((player) => (
-            <Remote key={player.id} player={player} still={still} />
+            <Remote key={player.id} player={player} spot={spotOf(player.id, player.x, player.y)} />
           ))}
           {self ? (
             <Animated.View pointerEvents="none" style={[styles.pin, mine]}>

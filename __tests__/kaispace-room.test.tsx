@@ -39,7 +39,7 @@ const mockRoom = {
   stop: jest.fn(),
 };
 jest.mock('../src/features/kaispace/room/useRoom', () => ({
-  useRoom: () => ({ ...mockRoom, here: mockRoom.view.here, x: { get: () => 48, set: () => undefined }, y: { get: () => 48, set: () => undefined }, walking: { get: () => false, set: () => undefined } }),
+  useRoom: () => ({ ...mockRoom, here: mockRoom.view.here, motion: { spot: () => ({ x: { get: () => 0 }, y: { get: () => 0 } }) }, x: { get: () => 48, set: () => undefined }, y: { get: () => 48, set: () => undefined }, walking: { get: () => false, set: () => undefined } }),
 }));
 jest.mock('../src/features/kaispace/room/useWalker', () => ({ useWalker: () => ({ dx: { get: () => 0 }, dy: { get: () => 0 } }) }));
 
