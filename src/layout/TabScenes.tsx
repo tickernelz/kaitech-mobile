@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { defaultTabsSlotRender } from 'expo-router/ui';
+import type { defaultTabsSlotRender } from 'expo-router/ui';
 import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -36,9 +36,21 @@ function Placeholder({ tab }: { tab: TabName | null }) {
   );
 }
 
-function TabScene({ tab, focused, started, children }: { tab: TabName | null; focused: boolean; started: RefObject<boolean>; children: ReactNode }) {
+function TabScene({ tab, focused, started, testID, children }: { tab: TabName | null; focused: boolean; started: RefObject<boolean>; testID: string; children: ReactNode }) {
   const reduceMotion = useReduceMotion();
+  const { colors } = useTheme();
   const shown = useSharedValue(1);
+  const [wasFocused, setWasFocused] = useState(focused);
+  const [leaving, setLeaving] = useState(false);
+  if (wasFocused !== focused) {
+    setWasFocused(focused);
+    setLeaving(!focused && !reduceMotion);
+  }
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(false), duration.slow);
+    return () => clearTimeout(timer);
+  }, [leaving]);
   const before = useRef<boolean | null>(null);
   const [ready, setReady] = useState(() => !focused || !started.current);
   useLayoutEffect(() => {
@@ -54,7 +66,15 @@ function TabScene({ tab, focused, started, children }: { tab: TabName | null; fo
     return () => cancelAnimationFrame(frame);
   }, [ready]);
   const scene = useAnimatedStyle(() => (shown.get() === 1 ? { opacity: 1, transform: [] } : { opacity: shown.get(), transform: [{ scale: 0.98 + 0.02 * shown.get() }] }));
-  return <Animated.View style={[styles.fill, scene]}>{ready ? children : <Placeholder tab={tab} />}</Animated.View>;
+  return (
+    <View
+      style={[styles.screen, focused ? styles.focused : leaving ? styles.leaving : styles.hidden]}
+      pointerEvents={focused ? 'auto' : 'none'}
+      importantForAccessibility={focused ? 'auto' : 'no-hide-descendants'}
+      testID={testID}>
+      <Animated.View style={[styles.fill, { backgroundColor: colors.canvas }, scene]}>{ready ? children : <Placeholder tab={tab} />}</Animated.View>
+    </View>
+  );
 }
 
 export function useTabPremount(): TabName[] {
@@ -84,19 +104,13 @@ export function useTabScenes(): SlotRender {
     started.current = true;
   }, []);
   return useCallback<SlotRender>(
-    (descriptor, options) => {
+    (descriptor, { isFocused, loaded }) => {
       const tab = tabOfRoute(descriptor.route.name);
-      const loaded = options.loaded || (tab !== null && premounted.includes(tab));
-      return defaultTabsSlotRender(
-        {
-          ...descriptor,
-          render: () => (
-            <TabScene tab={tab} focused={options.isFocused} started={started}>
-              <SceneContent route={descriptor.route} element={descriptor.render()} />
-            </TabScene>
-          ),
-        },
-        { ...options, loaded },
+      if (!isFocused && !loaded && !(tab !== null && premounted.includes(tab))) return null;
+      return (
+        <TabScene key={descriptor.route.key} tab={tab} focused={isFocused} started={started} testID={`screen-${descriptor.route.key}`}>
+          <SceneContent route={descriptor.route} element={descriptor.render()} />
+        </TabScene>
       );
     },
     [premounted],
@@ -105,4 +119,8 @@ export function useTabScenes(): SlotRender {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  screen: { flex: 1, height: '100%' },
+  focused: { zIndex: 1, display: 'flex', flexShrink: 0, flexGrow: 1 },
+  leaving: { ...StyleSheet.absoluteFill, zIndex: 0, display: 'flex' },
+  hidden: { zIndex: -1, display: 'none', flexShrink: 1, flexGrow: 0 },
 });

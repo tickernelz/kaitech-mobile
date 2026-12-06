@@ -29,7 +29,7 @@ export function BarTabs() {
           ))}
         </TabList>
         {rail ? <NavRail /> : null}
-        <TabSlot style={styles.fill} renderFn={render} />
+        <TabSlot style={styles.fill} renderFn={render} detachInactiveScreens={false} />
         {rail ? null : <NavBar />}
       </Tabs>
     </TabBarSpace>
