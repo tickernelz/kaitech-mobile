@@ -140,21 +140,22 @@ player with a transform on the UI thread. Each `player:moved` of another person 
 only that person's avatar redraws (`Remote` is memoized on position, name, colour and hand); it slides to the new
 position with a 100 ms linear animation, or jumps when Reduce motion is on.
 
-Measured on the Mblu 21 (90 Hz) in an empty room with four headless walkers, about 62 moves per second reaching the
-phone, 60 s per run, runs interleaved in one session (ZHA-9406 round 3). Janky is the share of frames over the
-phone's frame deadline (`dumpsys gfxinfo`); the budget for the Mblu 21 is 7%.
+Measured on the Mblu 21 (90 Hz) in an empty room with four headless walkers, about 63 moves per second reaching the
+phone, 60 s per run, builds interleaved in one session; a run was dropped when the move rate was off by more than 10%,
+a walker failed to start, or it drew fewer than half the median frames (ZHA-9406 round 3). Janky is the share of
+frames over the frame deadline in `dumpsys gfxinfo`; the budget for the Mblu 21 is 7%.
 
-| Remote movement | Runs | Janky frames, median (range) | CPU of the app process |
-|---|---|---|---|
-| Each move applied at once (shipped) | 2 | 3.5% (1.7-5.3%) | 138% |
-| Same, before the memo and the idle frame gate (6fdc201) | 2 | 2.1% (1.4-2.9%) | 166% |
-| Moves batched every 100 ms | 8 | 10.6% (9.8-10.8%) | 95% |
-| Moves sent straight to UI-thread shared values | 7 | 10.0% (1.9-12.6%) | 105% |
+| Remote movement | Runs kept | Janky frames, median (range) | p99 frame | CPU of the app |
+|---|---|---|---|---|
+| Each move applied at once, memoized avatars (shipped) | 6 | 5.6% (1.5-7.8%) | 20 ms | 132% |
+| Each move applied at once, no memo (6fdc201) | 5 | 1.7% (1.2-3.0%) | 21 ms | 172% |
+| Moves batched every 100 ms | 7 | 10.7% (10.4-10.8%) | 16 ms | 95% |
+| Moves sent straight to UI-thread shared values | 5 | 10.7% (1.9-12.6%) | 15 ms | 105% |
 
-Batching or bypassing React lowers CPU but adds janky frames: the room state then changes in bursts or the UI thread
-runs one timing animation per packet, and either misses the 11 ms deadline more often. The shipped path keeps janky
-frames inside the budget and costs about 140% CPU (out of 800%) while four people walk nearby; standing still in the
-room costs about 5.5% with no frames drawn.
+Batching moves, or bypassing React with one timing animation per packet on the UI thread, saves CPU but pushes janky
+frames over the budget. The shipped path stays inside the budget and uses about 40 points less CPU (out of 800) than
+6fdc201 while four people walk nearby, at the cost of about 4 points more janky frames. Standing still in the room
+costs about 5.5% CPU with no frames drawn.
 
 ### Controls
 
