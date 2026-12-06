@@ -9,7 +9,7 @@ import { loadClient, loadLiveKit, type LiveParticipant, type LiveRoom } from './
 import { callNative, onCallAction, type CallAction } from './native';
 import { invitationChannels, invitationsFrom, invitedIdsFrom, peopleFrom, sessionIdsFrom, type Invitation } from './odoo';
 import { notePhotos } from '../people/photos';
-import { ensureCamera, ensureMicrophone } from './permissions';
+import { ensureBluetooth, ensureCamera, ensureMicrophone } from './permissions';
 import { accountFromPush } from './account';
 import { pickBroadcast } from './screenShare';
 import { currentRecording, startRecording, stopRecording } from './recording';
@@ -20,6 +20,8 @@ import { applyBlur, blurPreferred, blurSupported, prepareBlur, setBlurPreferred,
 import { screenOffNearEar, type AudioRoute } from './proximity';
 import { onAudioRouteChange, proximityNative } from './proximityNative';
 import { userInApp } from './presence';
+import { claimLive, holdLive } from './exclusive';
+import { restartFacing } from './facing';
 
 export type CallPhase = 'idle' | 'incoming' | 'outgoing' | 'connecting' | 'active' | 'reconnecting' | 'ended';
 
@@ -384,10 +386,14 @@ export async function startCall(input: { channelId: number; channelName: string 
   if (state.phase !== 'idle' && state.phase !== 'ended') return;
   const api = callClient();
   if (!api) return;
+  if (!(await claimLive('call'))) return;
+  if (state.phase !== 'idle' && state.phase !== 'ended') return;
   cancelIdle();
   const started = ++generation;
   callAccount = api.account;
-  if (!(await ensureMicrophone())) {
+  const allowed = await ensureMicrophone();
+  await ensureBluetooth();
+  if (!allowed) {
     if (started === generation) {
       publish({ ...idle, phase: 'ended', endedReason: 'microphone', version: state.version + 1 });
       scheduleIdle();
@@ -412,10 +418,13 @@ export async function answer() {
   if (state.phase !== 'incoming') return;
   const api = sessionClient();
   if (!api) return;
+  if (!(await claimLive('call')) || state.phase !== 'incoming') return;
   const started = generation;
   stopRinging();
   publish({ answering: true });
-  if (!(await ensureMicrophone())) {
+  const allowed = await ensureMicrophone();
+  await ensureBluetooth();
+  if (!allowed) {
     if (stale(started)) return;
     publish({ phase: 'ended', endedReason: 'microphone', ringing: false });
     scheduleIdle();
@@ -671,7 +680,7 @@ export async function toggleCamera(): Promise<CameraResult> {
   }
   if (room !== instance) return 'unavailable';
   try {
-    await instance.localParticipant.setCameraEnabled(next);
+    await instance.localParticipant.setCameraEnabled(next, next ? { facingMode: state.facing } : undefined);
   } catch {
     if (room === instance) collect();
     return 'unavailable';
@@ -696,11 +705,9 @@ async function speakerForCamera(instance: unknown) {
 export async function flipCamera() {
   const participant = room?.localParticipant;
   if (!participant) return;
-  for (const publication of participant.trackPublications.values()) {
-    const track = publication.videoTrack as { switchCamera?: () => Promise<void> | void } | undefined;
-    if (track?.switchCamera) await track.switchCamera();
-  }
-  publish({ facing: state.facing === 'user' ? 'environment' : 'user' });
+  const next = state.facing === 'user' ? 'environment' : 'user';
+  if (!(await restartFacing(participant, next).catch(() => false))) return;
+  if (room?.localParticipant === participant) publish({ facing: next });
 }
 
 export async function toggleSpeaker() {
@@ -1101,6 +1108,9 @@ export async function takePendingActions() {
 }
 
 onCallAction(fromNative);
+
+const liveCall: CallPhase[] = ['outgoing', 'connecting', 'active', 'reconnecting'];
+holdLive('call', { live: () => liveCall.includes(state.phase), end: () => hangUp('left') });
 
 subscribeCall(syncPictureInPicture);
 onPictureInPictureAllowedChange(syncPictureInPicture);

@@ -186,6 +186,7 @@ jest.mock('../src/features/call/recording', () => ({
 
 jest.mock('../src/features/call/permissions', () => ({
   ensureMicrophone: () => Promise.resolve(true),
+  ensureBluetooth: () => Promise.resolve(true),
   ensureCamera: () => Promise.resolve(true),
 }));
 

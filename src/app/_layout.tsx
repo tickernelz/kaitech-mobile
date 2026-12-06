@@ -10,6 +10,7 @@ import { ReducedMotionConfig, ReduceMotion, useReducedMotion } from 'react-nativ
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getSession, useSession, verifyActiveSession } from '../auth/session';
 import { CallRuntime, CallStrip } from '../features/call/CallRuntime';
+import { RoomRuntime } from '../features/kaispace/RoomRuntime';
 import { setLocked } from '../features/call/call';
 import { ChatRuntime } from '../features/chat/ChatRuntime';
 import { RecordingCapsule } from '../features/mom/RecordingCapsule';
@@ -122,6 +123,7 @@ export default function RootLayout() {
         {signedIn && session.onboarded ? <RecordingCapsule /> : null}
       </View>
       <CallRuntime account={signedIn && session.onboarded ? session.active : null} />
+      <RoomRuntime account={signedIn && session.onboarded ? session.active : null} />
       {locked ? <LockScreen /> : null}
       </KeyboardProvider>
     </SafeAreaProvider>

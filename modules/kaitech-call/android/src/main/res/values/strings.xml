@@ -55,4 +55,12 @@
     <item quantity="one">%d chat</item>
     <item quantity="other">%d chats</item>
   </plurals>
+  <string name="kaitech_room_channel">KaiSpace room</string>
+  <string name="kaitech_room_channel_description">Keeps you in a KaiSpace room while Kaitech is in the background</string>
+  <string name="kaitech_room_title">In %1$s</string>
+  <string name="kaitech_room_body">You stay online in the room while Kaitech is in the background.</string>
+  <string name="kaitech_room_body_mic">You stay online and your microphone stays on while Kaitech is in the background.</string>
+  <string name="kaitech_room_leave">Leave room</string>
+  <string name="kaitech_room_ended_title">You left %1$s</string>
+  <string name="kaitech_room_ended_body">Android allows 6 hours a day in the background, so Kaitech took you out of the room. Tap to go back in.</string>
 </resources>

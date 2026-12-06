@@ -51,6 +51,18 @@ const mockAccount = { id: 'u1_a' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }), getSession: () => ({ accounts: [mockAccount] }) }));
 const mockSession = jest.fn();
 jest.mock('../src/features/kaispace/session', () => ({ kaispaceSession: (...args: unknown[]) => mockSession(...args) }));
+const mockNative = { startRoom: jest.fn((..._: unknown[]) => Promise.resolve(true)), stopRoom: jest.fn(() => Promise.resolve(true)) };
+const mockActions = new Set<(action: object) => void>();
+jest.mock('../src/features/call/native', () => ({
+  callNative: () => mockNative,
+  onCallAction: (listener: (action: object) => void) => {
+    mockActions.add(listener);
+    return () => mockActions.delete(listener);
+  },
+}));
+const mockConfirm = jest.fn((_: unknown) => Promise.resolve(true));
+jest.mock('../src/ui/dialog', () => ({ confirm: (spec: unknown) => mockConfirm(spec) }));
+jest.mock('../src/features/call/permissions', () => ({ ensureBluetooth: () => Promise.resolve(true), ensureNotifications: () => Promise.resolve(true) }));
 
 require('../src/i18n');
 const { RoomWebScreen } = require('../src/features/kaispace/RoomWebScreen') as typeof import('../src/features/kaispace/RoomWebScreen');
@@ -59,12 +71,13 @@ const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top:
 const kai = (token: string) => ({ token, baseUrl: 'https://kaispace.example', user: { id: 'k1', displayName: 'Ana', accountRole: 'user' }, expiresAt: null });
 
 async function open() {
-  await render(
+  const view = await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <RoomWebScreen />
     </SafeAreaProvider>,
   );
   await act(async () => undefined);
+  return view;
 }
 
 async function say(message: object) {
@@ -75,7 +88,15 @@ async function say(message: object) {
 let backPress: (() => boolean | null | undefined) | null = null;
 const press = () => backPress!();
 
+async function fromNative(action: object) {
+  await act(async () => mockActions.forEach((listener) => listener({ type: 'room', ...action })));
+  await act(async () => undefined);
+}
+
 beforeEach(() => {
+  mockNative.startRoom.mockClear();
+  mockNative.stopRoom.mockClear();
+  mockConfirm.mockReset();
   mockInject.mockClear();
   mockRouter.back.mockClear();
   mockSession.mockReset();
@@ -222,5 +243,91 @@ describe('KaiSpace embed bridge', () => {
     expect(embedEvent(JSON.stringify({ source: 'kaispace-embed', type: 'removed', reason: 'kicked', message: 7 }))).toEqual({ type: 'removed', reason: 'kicked', message: '' });
     expect(embedEvent('not json')).toBeNull();
     expect(embedEvent('[1]')).toBeNull();
+  });
+});
+
+describe('KaiSpace room in the background', () => {
+  test('keeps the person in the room through the native service while the room is open', async () => {
+    const view = await open();
+    expect(mockNative.startRoom).toHaveBeenCalledWith('main-office', '', 'u1_a');
+    expect(mockNative.stopRoom).not.toHaveBeenCalled();
+    await say({ type: 'left' });
+    await act(async () => view.unmount());
+    expect(mockNative.stopRoom).toHaveBeenCalledTimes(1);
+  });
+
+  test('the Android background limit takes the person out of the room and offers to go back in', async () => {
+    await open();
+    await fromNative({ action: 'timeout', slug: 'main-office' });
+    expect(screen.queryByTestId('kaispace-room-web')).toBeNull();
+    expect(screen.getByText('You left the room')).toBeTruthy();
+    expect(mockInject).toHaveBeenCalledWith(signOutScript);
+    expect(mockNative.stopRoom).toHaveBeenCalledTimes(1);
+    await act(async () => fireEvent.press(screen.getByTestId('kaispace-room-rejoin')));
+    await act(async () => undefined);
+    expect(screen.getByTestId('kaispace-room-web')).toBeTruthy();
+    expect(mockNative.startRoom).toHaveBeenCalledTimes(2);
+  });
+
+  test('a limit reached for another room leaves this one open', async () => {
+    await open();
+    await fromNative({ action: 'timeout', slug: 'other-room' });
+    expect(screen.getByTestId('kaispace-room-web')).toBeTruthy();
+  });
+
+  test('Leave room on the notification closes the room', async () => {
+    await open();
+    await fromNative({ action: 'leave', slug: 'main-office' });
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  });
+
+  test('tapping the notification after the limit opens the room again', async () => {
+    const { reopenRoom } = require('../src/features/kaispace/web/presence') as typeof import('../src/features/kaispace/web/presence');
+    await open();
+    await fromNative({ action: 'timeout', slug: 'main-office' });
+    await act(async () => reopenRoom('main-office'));
+    await act(async () => undefined);
+    expect(screen.getByTestId('kaispace-room-web')).toBeTruthy();
+  });
+});
+
+describe('KaiSpace room and a lab0 call share one microphone', () => {
+  test('entering during a call asks first, and staying in the call goes back without opening the room', async () => {
+    const { holdLive } = require('../src/features/call/exclusive') as typeof import('../src/features/call/exclusive');
+    const end = jest.fn(() => Promise.resolve());
+    const release = holdLive('call', { live: () => true, end });
+    mockConfirm.mockResolvedValueOnce(false);
+    await open();
+    release();
+    expect(mockConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'End the call?' }));
+    expect(end).not.toHaveBeenCalled();
+    expect(mockSession).not.toHaveBeenCalled();
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  });
+
+  test('ending the call when asked opens the room', async () => {
+    const { holdLive } = require('../src/features/call/exclusive') as typeof import('../src/features/call/exclusive');
+    let calling = true;
+    const release = holdLive('call', { live: () => calling, end: async () => void (calling = false) });
+    mockConfirm.mockResolvedValueOnce(true);
+    await open();
+    release();
+    expect(calling).toBe(false);
+    expect(screen.getByTestId('kaispace-room-web')).toBeTruthy();
+  });
+
+  test('a call taking the microphone takes the person out of the room and lets them go back in', async () => {
+    const { claimLive } = require('../src/features/call/exclusive') as typeof import('../src/features/call/exclusive');
+    await open();
+    mockConfirm.mockResolvedValueOnce(true);
+    let claimed = false;
+    await act(async () => void (claimed = await claimLive('call')));
+    await act(async () => undefined);
+    expect(claimed).toBe(true);
+    expect(mockConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Leave the KaiSpace room?' }));
+    expect(screen.queryByTestId('kaispace-room-web')).toBeNull();
+    expect(screen.getByText('You left the room for a call')).toBeTruthy();
+    expect(mockNative.stopRoom).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('kaispace-room-rejoin')).toBeTruthy();
   });
 });

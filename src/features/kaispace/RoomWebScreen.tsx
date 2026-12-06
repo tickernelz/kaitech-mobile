@@ -9,15 +9,20 @@ import { getSession, useSession } from '../../auth/session';
 import { space, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
+import { claimLive, holdLive } from '../call/exclusive';
+import { ensureBluetooth, ensureNotifications } from '../call/permissions';
 import { kaispaceError } from './errors';
 import { kaispaceSession, type KaiSession } from './session';
 import { backScript, embedEvent, opensOutside, roomUrl, signInScript, signOutScript, staysInRoom, type EmbedEvent } from './web/embed';
+import { holdRoomPresence, onReopenRoom, onRoomAction } from './web/presence';
 
 type Ended =
   | { kind: 'takenOver'; renew: boolean }
   | { kind: 'removed'; body: string }
   | { kind: 'notFound' }
   | { kind: 'expired' }
+  | { kind: 'switched' }
+  | { kind: 'background' }
   | { kind: 'failed'; error?: unknown };
 
 type Phase = { kind: 'signing' } | { kind: 'open'; session: KaiSession } | { kind: 'ended'; ended: Ended };
@@ -33,7 +38,10 @@ function EndedView({ ended, onBack, onRetry, onTakeBack }: { ended: Ended; onBac
           ? { title: t('kaispace.room.denied.title'), body: t('kaispace.room.denied.not-found') }
           : ended.kind === 'expired'
             ? { title: t('kaispace.room.failed.invalid_token') }
-            : { title: ended.error === undefined ? t('kaispace.room.failed.unknown') : kaispaceError(ended.error, t) };
+            : ended.kind === 'switched' || ended.kind === 'background'
+              ? { title: t(`kaispace.room.${ended.kind}.title`), body: t(`kaispace.room.${ended.kind}.body`) }
+              : { title: ended.error === undefined ? t('kaispace.room.failed.unknown') : kaispaceError(ended.error, t) };
+  const rejoin = ended.kind === 'switched' || ended.kind === 'background';
   const retryable = ended.kind === 'failed' || ended.kind === 'expired';
   return (
     <View style={styles.ended} testID="kaispace-room-ended">
@@ -41,6 +49,7 @@ function EndedView({ ended, onBack, onRetry, onTakeBack }: { ended: Ended; onBac
       <View style={styles.actions}>
         {ended.kind === 'takenOver' ? <Button label={t('kaispace.room.takenOver.useHere')} onPress={onTakeBack} testID="kaispace-room-take-back" /> : null}
         {retryable ? <Button label={t('kaispace.retry')} onPress={onRetry} testID="kaispace-room-retry" /> : null}
+        {rejoin ? <Button label={t('kaispace.room.goBackIn')} onPress={onRetry} testID="kaispace-room-rejoin" /> : null}
         <Button label={t('kaispace.room.back')} kind="secondary" onPress={onBack} testID="kaispace-room-back" />
       </View>
     </View>
@@ -51,7 +60,9 @@ export function RoomWebScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { active } = useSession();
-  const slug = String(useLocalSearchParams<{ slug: string }>().slug ?? '');
+  const params = useLocalSearchParams<{ slug: string; name?: string }>();
+  const slug = String(params.slug ?? '');
+  const name = String(params.name ?? '');
   const [phase, setPhase] = useState<Phase>({ kind: 'signing' });
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -62,22 +73,6 @@ export function RoomWebScreen() {
   const over = useRef(false);
   const token = useRef<string | undefined>(undefined);
   const accountId = active?.id ?? null;
-
-  useEffect(() => {
-    const signedIn = getSession().accounts.find((account) => account.id === accountId);
-    if (!signedIn) return;
-    let live = true;
-    kaispaceSession(signedIn, refused.current)
-      .then((session) => {
-        if (!live) return;
-        token.current = session.token;
-        setPhase({ kind: 'open', session });
-      })
-      .catch((error: unknown) => live && setPhase({ kind: 'ended', ended: { kind: 'failed', error } }));
-    return () => {
-      live = false;
-    };
-  }, [accountId, attempt]);
 
   const restart = useCallback((refuse?: string) => {
     refused.current = refuse;
@@ -100,7 +95,64 @@ export function RoomWebScreen() {
     setPhase({ kind: 'ended', ended });
   }, []);
 
+  useEffect(() => {
+    const signedIn = getSession().accounts.find((account) => account.id === accountId);
+    if (!signedIn) return;
+    let live = true;
+    void (async () => {
+      if (!(await claimLive('room'))) {
+        if (live) leave();
+        return;
+      }
+      await ensureBluetooth();
+      await ensureNotifications();
+      if (!live) return;
+      try {
+        const session = await kaispaceSession(signedIn, refused.current);
+        if (!live) return;
+        token.current = session.token;
+        setPhase({ kind: 'open', session });
+      } catch (error) {
+        if (live) setPhase({ kind: 'ended', ended: { kind: 'failed', error } });
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [accountId, attempt, leave]);
+
   const session = phase.kind === 'open' ? phase.session : null;
+
+  useEffect(() => {
+    if (!session || !accountId) return;
+    const release = holdLive('room', {
+      live: () => !over.current,
+      end: async () => end({ kind: 'switched' }),
+    });
+    const stopPresence = holdRoomPresence(slug, name, accountId);
+    return () => {
+      release();
+      stopPresence();
+    };
+  }, [session, accountId, slug, name, end]);
+
+  useEffect(
+    () =>
+      onRoomAction((action, target) => {
+        if (over.current || (target && target !== slug)) return;
+        if (action === 'leave') leave();
+        else end({ kind: 'background' });
+      }),
+    [slug, leave, end],
+  );
+
+  useEffect(
+    () =>
+      onReopenRoom((target) => {
+        if (target === slug && over.current) restart();
+      }),
+    [slug, restart],
+  );
 
   const onEvent = useCallback(
     (event: EmbedEvent) => {

@@ -63,6 +63,7 @@ jest.mock('../src/features/call/livekit', () => ({
 
 jest.mock('../src/features/call/permissions', () => ({
   ensureMicrophone: () => Promise.resolve(true),
+  ensureBluetooth: () => Promise.resolve(true),
   ensureCamera: () => Promise.resolve(true),
 }));
 

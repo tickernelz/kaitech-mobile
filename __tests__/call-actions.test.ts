@@ -49,8 +49,10 @@ class MockLocal {
     this.isMicrophoneEnabled = on;
     return Promise.resolve();
   }
-  setCameraEnabled(on: boolean) {
+  cameraOptions: unknown[] = [];
+  setCameraEnabled(on: boolean, options?: unknown) {
     this.isCameraEnabled = on;
+    this.cameraOptions.push(options);
     return Promise.resolve();
   }
   setScreenShareEnabled(on: boolean) {
@@ -179,7 +181,7 @@ jest.mock('../src/features/call/recording', () => ({
   stopRecording: () => Promise.resolve(null),
   currentRecording: () => Promise.resolve(null),
 }));
-jest.mock('../src/features/call/permissions', () => ({ ensureMicrophone: () => Promise.resolve(true), ensureCamera: () => Promise.resolve(true) }));
+jest.mock('../src/features/call/permissions', () => ({ ensureMicrophone: () => Promise.resolve(true), ensureCamera: () => Promise.resolve(true), ensureBluetooth: () => Promise.resolve(true) }));
 jest.mock('../src/features/call/volumes', () => ({
   loadVolumes: () => Promise.resolve(new Map([[77, 0.3]])),
   saveVolume: (_account: unknown, partnerId: number, volume: number) => {
@@ -187,6 +189,8 @@ jest.mock('../src/features/call/volumes', () => ({
     return Promise.resolve();
   },
 }));
+const mockConfirm = jest.fn((_: unknown) => Promise.resolve(true));
+jest.mock('../src/ui/dialog', () => ({ confirm: (spec: unknown) => mockConfirm(spec) }));
 jest.mock('../src/features/chat/chat', () => ({
   conversationById: () => ({ id: 5, type: 'chat', partnerId: 77 }),
   getChat: () => ({ threads: {}, conversations: [] }),
@@ -385,5 +389,99 @@ describe('call actions from More', () => {
     await call.toggleDeafen();
     expect(mockRooms).toHaveLength(0);
     expect(call.callState()).toMatchObject({ hand: false, deaf: false });
+  });
+});
+
+describe('one microphone between a call and a KaiSpace room', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.resetModules();
+    mockRooms.length = 0;
+    mockConfirm.mockReset();
+  });
+
+  afterEach(async () => {
+    const call = require('../src/features/call/call');
+    await call.hangUp('left');
+    await flush();
+    jest.runOnlyPendingTimers();
+    await flush();
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('a call asks to leave the room first and does not start when the person stays', async () => {
+    const call = require('../src/features/call/call');
+    const { holdLive } = require('../src/features/call/exclusive');
+    const end = jest.fn(() => Promise.resolve());
+    holdLive('room', { live: () => true, end });
+    mockConfirm.mockResolvedValueOnce(false);
+    await call.startCall({ channelId: 5, channelName: 'Team' });
+    await flush();
+    expect(mockConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'call:switch.room.title', confirm: 'call:switch.room.confirm' }));
+    expect(end).not.toHaveBeenCalled();
+    expect(call.callState().phase).toBe('idle');
+    expect(mockRooms).toHaveLength(0);
+  });
+
+  it('a call leaves the room once the person agrees, then connects', async () => {
+    const call = require('../src/features/call/call');
+    const { holdLive } = require('../src/features/call/exclusive');
+    let inRoom = true;
+    const end = jest.fn(async () => {
+      inRoom = false;
+    });
+    holdLive('room', { live: () => inRoom, end });
+    mockConfirm.mockResolvedValueOnce(true);
+    await call.startCall({ channelId: 5, channelName: 'Team' });
+    await flush();
+    expect(end).toHaveBeenCalledTimes(1);
+    expect(call.callState().phase).toBe('active');
+  });
+
+  it('a call does not start when the room could not be left', async () => {
+    const call = require('../src/features/call/call');
+    const { holdLive } = require('../src/features/call/exclusive');
+    holdLive('room', { live: () => true, end: () => Promise.resolve() });
+    mockConfirm.mockResolvedValueOnce(true);
+    await call.startCall({ channelId: 5, channelName: 'Team' });
+    await flush();
+    expect(call.callState().phase).toBe('idle');
+    expect(mockRooms).toHaveLength(0);
+  });
+
+  it('entering a room during a call ends the call only after the person agrees', async () => {
+    const { call, room } = await activeCall();
+    const { claimLive } = require('../src/features/call/exclusive');
+    mockConfirm.mockResolvedValueOnce(false);
+    await expect(claimLive('room')).resolves.toBe(false);
+    expect(call.callState().phase).toBe('active');
+    mockConfirm.mockResolvedValueOnce(true);
+    const disconnect = jest.spyOn(room, 'disconnect');
+    await expect(claimLive('room')).resolves.toBe(true);
+    expect(mockConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'call:switch.call.title' }));
+    expect(call.callState().phase).toBe('ended');
+    expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('switch camera restarts the camera facing the other way', async () => {
+    const { call, room } = await activeCall();
+    await call.toggleCamera();
+    expect(room.localParticipant.cameraOptions.at(-1)).toEqual({ facingMode: 'user' });
+    const restartTrack = jest.fn((_: unknown) => Promise.resolve());
+    room.localParticipant.trackPublications.set('cam', { source: 'camera', track: { restartTrack } });
+    await call.flipCamera();
+    expect(restartTrack).toHaveBeenLastCalledWith({ facingMode: 'environment' });
+    expect(call.callState().facing).toBe('environment');
+    await call.flipCamera();
+    expect(restartTrack).toHaveBeenLastCalledWith({ facingMode: 'user' });
+    expect(call.callState().facing).toBe('user');
+  });
+
+  it('switch camera keeps the shown side when the camera cannot restart', async () => {
+    const { call, room } = await activeCall();
+    room.localParticipant.trackPublications.set('cam', { source: 'camera', track: { restartTrack: () => Promise.reject(new Error('busy')) } });
+    await call.flipCamera();
+    expect(call.callState().facing).toBe('user');
   });
 });
