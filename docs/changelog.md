@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.36.1 - 2026-12-06
+
+### Fixed
+
+- Switching tabs no longer shows one frame of the bare background without the top bar: the tab you leave stays drawn under the one fading in until the fade ends. With Reduce Motion the switch is instant as before. Warm switches on the Mblu 21 draw the same share of janky frames, with the 90th percentile frame about 5 ms longer while both tabs are drawn (#363, ZHA-9481).
+- Android back in chat info closes the instructions editor, its history and the Coworker name editor first instead of the whole screen, and asks before throwing away unsaved instructions (#363, ZHA-9481).
+- Android back inside a project folder in Files returns to the folder list; Files closes only from the list (#363, ZHA-9481).
+- A screen opened over another one takes Android back for itself: a PDF opened from a Files folder, a call answered over chat info, the permissions step after setup, and a chat opened over a MoM import run or the emoji panel or the attach sheet no longer need a second back (#363, ZHA-9481).
+
+### Known gaps
+
+- The reference screens are unchanged; this release changes behaviour, not how any screen looks (#363, ZHA-9481).
+
 ## 0.36.0 - 2026-12-06
 
 ### Added
