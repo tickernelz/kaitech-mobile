@@ -1,14 +1,9 @@
-import { Directory, File, Paths } from 'expo-file-system';
-import { onAccountForgotten } from '../../../auth/session';
+import { Directory, File } from 'expo-file-system';
+import { voiceDraftFolder as accountFolder } from '../../../auth/accountData';
 
-export const draftRoot = 'chat-voice-draft';
 const draftName = 'draft.json';
 
 export type VoiceDraft = { parts: string[]; durationMs: number; levels: number[] };
-
-function accountFolder(accountId: string): Directory {
-  return new Directory(Paths.document, draftRoot, encodeURIComponent(accountId));
-}
 
 export function draftFolder(accountId: string, channelId: number): Directory {
   const folder = new Directory(accountFolder(accountId), String(channelId));
@@ -49,12 +44,3 @@ export function dropVoiceDraft(accountId: string, channelId: number) {
     return;
   }
 }
-
-onAccountForgotten((accountId) => {
-  try {
-    const folder = accountFolder(accountId);
-    if (folder.exists) folder.delete();
-  } catch {
-    return;
-  }
-});

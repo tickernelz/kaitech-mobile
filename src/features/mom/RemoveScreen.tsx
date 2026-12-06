@@ -6,6 +6,7 @@ import { invalidate, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
+import { useAlive } from '../../ui/useAlive';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
@@ -18,6 +19,7 @@ export function RemoveScreen({ recording, meeting }: { recording: number; meetin
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const errorText = useErrorText();
   const { active } = useSession();
   const board = useResource(`mom.recordings.${meeting}`, (account) => meetingRecordings(account, meeting));
@@ -38,7 +40,7 @@ export function RemoveScreen({ recording, meeting }: { recording: number; meetin
       const outcome = await removeRecording(active, recording, title, password);
       if (outcome.ok) {
         invalidate(`${active.id}:mom.`);
-        router.back();
+        if (alive()) router.back();
         return;
       }
       setProblem(outcome.message ?? t('errors.unknown'));

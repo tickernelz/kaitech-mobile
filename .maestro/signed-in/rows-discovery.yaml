@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Discovery, Activity and Search rows, rename and delete a Coworker conversation with Undo, More sheet on programme, evidence, activity and search rows
+name: Discovery, Activity and Search rows, rename and delete a KaiBot conversation with Undo, More sheet on programme, evidence, activity and search rows
 tags:
   - signed-in
   - rows
@@ -18,12 +18,12 @@ onFlowComplete:
 - launchApp
 - extendedWaitUntil:
     visible:
-      id: (welcome-sign-in|tab-chat)
+      id: (password-sign-in-submit|tab-chat)
     timeout: 30000
 - runFlow:
     when:
       visible:
-        id: welcome-sign-in
+        id: password-sign-in-submit
     commands:
       - runFlow: ../shared/sign-in.yaml
 - runScript:

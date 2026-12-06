@@ -1,0 +1,54 @@
+appId: io.kaitech.mobile
+name: Android back inside a project folder of Files closes a PDF opened there first, then returns to the folder list, and only back from the list leaves Files (ZHA-9481 G-1h). Needs a signed-in team account that can read the project named FOLDER, which holds the PDF named PDF.
+---
+- launchApp
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: files
+- extendedWaitUntil:
+    visible:
+      id: files-space-project
+    timeout: 30000
+- tapOn:
+    id: files-space-project
+- extendedWaitUntil:
+    visible:
+      text: ${FOLDER}
+    timeout: 30000
+- tapOn:
+    text: ${FOLDER}
+- extendedWaitUntil:
+    visible:
+      id: files-trail-root
+    timeout: 15000
+- takeScreenshot: g1h-1-in-folder
+- tapOn:
+    text: ${PDF}
+- extendedWaitUntil:
+    visible:
+      id: pdf-viewer
+    timeout: 30000
+- takeScreenshot: g1h-2-pdf
+- back
+- extendedWaitUntil:
+    visible:
+      id: files-trail-root
+    timeout: 10000
+- assertNotVisible:
+    id: pdf-viewer
+- back
+- extendedWaitUntil:
+    visible:
+      text: ${FOLDER}
+    timeout: 10000
+- assertNotVisible:
+    id: files-trail-root
+- assertVisible:
+    id: files-space-project
+- takeScreenshot: g1h-3-folder-list
+- back
+- extendedWaitUntil:
+    visible:
+      id: work-files
+    timeout: 10000

@@ -6,6 +6,7 @@ import { useResource } from '../../api/resource';
 import { signOut, useSession } from '../../auth/session';
 import { useCan } from '../../auth/useAccess';
 import { appDevices } from '../../features/account/security';
+import { mailboxes, mailboxesPath } from '../../features/email/api';
 import { changeAppearance, themes, useChatAppearance, type Theme } from '../../features/appearance/appearance';
 import { Avatar } from '../../features/chat/ui/Avatar';
 import { parseServerDate } from '../../features/discovery/dates';
@@ -45,6 +46,8 @@ export default function Settings() {
   const quality = useRecordingQuality();
   const appearance = useChatAppearance(active?.id ?? null);
   const devices = useResource('account.appDevices', appDevices, 30_000);
+  const email = useResource(team ? mailboxesPath : null, mailboxes, 60_000, true);
+  const ownMailbox = email.data?.mailboxes[0];
   const partnerId = active?.partnerId;
   const person = useResource(partnerId ? `person.${partnerId}` : null, (account) => personCard(account, partnerId as number), 60_000);
   if (!active) return null;
@@ -137,6 +140,19 @@ export default function Settings() {
               onPress={() => router.push('/settings/recording-quality')}
               testID="settings-recording-quality"
             />
+            {ownMailbox ? (
+              <>
+                <Divider inset={tileInset} />
+                <Row
+                  leading={<RowIcon name="mail" tone="neutral" />}
+                  title={t('settings.emailAccount')}
+                  detail={ownMailbox.email}
+                  trailing={more}
+                  onPress={() => router.push('/settings/email')}
+                  testID="settings-email"
+                />
+              </>
+            ) : null}
           </>
         ) : null}
       </Section>

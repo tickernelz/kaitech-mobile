@@ -85,7 +85,7 @@ export function NotifySheet({
   return (
     <Overlay visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('actions.close')}>
-        <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="notify-sheet">
+        <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessible={false} accessibilityViewIsModal testID="notify-sheet">
           <SheetHandle gap={space.xs} testID="notify-sheet-handle" />
           <SheetHead title={t('notify.title')} detail={status ?? undefined} onClose={onClose} closeTestID="notify-sheet-close" titleTestID="notify-sheet-title" />
           {items.map((item) => (

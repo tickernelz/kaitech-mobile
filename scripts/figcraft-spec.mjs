@@ -169,6 +169,18 @@ for (const frameId of system.children ?? []) {
 }
 writeFileSync(join(outDir, 'system.md'), systemLines.join('\n'));
 
+const tablet = pageNamed('Layar · Tablet');
+if (!tablet) throw new Error('design file is missing the tablet page');
+const tabletFrames = (tablet.children ?? []).flatMap((id) => (node(id).type === 'section' ? node(id).children ?? [] : [id])).map(node).filter((entry) => entry.type === 'frame');
+const tabletLines = header('Tablet (Layar · Tablet)', `The ${tabletFrames.length} frames of the page "${tablet.name}": the same screens laid out for a 1280 x 800 dp landscape or 800 x 1280 dp portrait tablet, with the navigation rail and side-by-side panels.`);
+for (const frame of tabletFrames) {
+  tabletLines.push(`## ${frame.name} (${num(frame.width ?? 0)} x ${num(frame.height ?? 0)})`, '', `Node ${frame.id}.`, '');
+  const out = [];
+  tree(frame.id, 0, out);
+  tabletLines.push(...out, '');
+}
+writeFileSync(join(outDir, 'tablet.md'), tabletLines.join('\n'));
+
 const modes = doc.variables.collections[0].modes;
 const tokenLines = ['| Variable | ' + modes.map((mode) => mode.name).join(' | ') + ' |', '| --- |' + modes.map(() => ' --- |').join('')];
 for (const variable of doc.variables.variables) {
@@ -203,9 +215,10 @@ const readme = [
   '## Pages',
   '',
   '- [System](system.md): type scale, components, colour tokens.',
+  `- [Tablet](tablet.md): ${tabletFrames.map((frame) => frame.name).join(', ')}.`,
   ...written.map((entry) => `- [${entry.title}](${entry.file}): ${entry.frames.join(', ')}.`),
   '',
-  `Dark mode: the page "${dark.name}" redraws ${darkFrames.size} of these frames with the Teduh Gelap mode; each frame above names its dark twin. Tablet and desktop frames are indexed in [screens.md](../screens.md).`,
+  `Dark mode: the page "${dark.name}" redraws ${darkFrames.size} of these frames with the Teduh Gelap mode; each frame above names its dark twin. Desktop frames are indexed in [screens.md](../screens.md).`,
   '',
   '## Colour variables',
   '',

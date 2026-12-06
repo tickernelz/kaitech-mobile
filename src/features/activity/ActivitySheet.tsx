@@ -2,10 +2,11 @@ import { File } from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSession } from '../../auth/session';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
+import { PushHeader } from '../../ui/PushHeader';
 import { Sheet, SheetItem } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
@@ -27,6 +28,7 @@ export function ActivitySheet({
   onEdit,
   onNext,
   onOpenRecord,
+  inline = false,
 }: {
   activity: Activity;
   onClose: () => void;
@@ -34,6 +36,7 @@ export function ActivitySheet({
   onEdit: () => void;
   onNext: (next: NonNullable<NextStep>) => void;
   onOpenRecord: () => void;
+  inline?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -104,8 +107,10 @@ export function ActivitySheet({
     if (go && active) void run(() => cancel(active, activity.id));
   };
 
-  return (
-    <Sheet title={activity.summary || activity.typeName} detail={[activity.modelName, activity.resName].filter(Boolean).join(' · ')} onClose={onClose} testID="activity-sheet">
+  const title = activity.summary || activity.typeName;
+  const detail = [activity.modelName, activity.resName].filter(Boolean).join(' · ');
+  const body = (
+    <>
       <View style={styles.facts}>
         <Fact icon={iconOfCategory(activity.category)} text={activity.typeName} />
         <Fact icon="clock" text={due(activity.deadline)} danger={activity.state === 'overdue'} />
@@ -157,6 +162,21 @@ export function ActivitySheet({
           </Text>
         ) : null}
       </View>
+    </>
+  );
+  if (inline) {
+    return (
+      <View style={[styles.panel, { backgroundColor: colors.canvas }]} testID="activity-panel">
+        <PushHeader title={title} subtitle={detail || undefined} back={false} />
+        <ScrollView contentContainerStyle={styles.panelBody} keyboardShouldPersistTaps="handled">
+          {body}
+        </ScrollView>
+      </View>
+    );
+  }
+  return (
+    <Sheet title={title} detail={detail} onClose={onClose} testID="activity-sheet">
+      {body}
     </Sheet>
   );
 }
@@ -179,4 +199,6 @@ const styles = StyleSheet.create({
   primary: { gap: space.sm, paddingBottom: space.sm },
   nested: { borderWidth: stroke.thin, borderRadius: radius.md, padding: space.xs, gap: space.xs },
   foot: { minHeight: space.lg, alignItems: 'center', justifyContent: 'center' },
+  panel: { flex: 1 },
+  panelBody: { padding: space.x20, gap: space.xs },
 });

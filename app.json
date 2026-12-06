@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kaitech",
     "slug": "kaitech-mobile",
-    "version": "0.30.2",
+    "version": "0.36.1",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -141,6 +141,13 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Kaitech uses the camera to take photos and videos you send in messages, to scan the code that connects this phone, and to take the face photo that records your attendance.",
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
@@ -152,7 +159,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Kaitech uses your location only when you send a place or share your live location in a chat.",
+          "locationWhenInUsePermission": "Kaitech uses your location when you send a place or share your live location in a chat, and to check that you are at your office when you record attendance.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": true,

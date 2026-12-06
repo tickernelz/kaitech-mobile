@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Chat filters, the Coworker row, slash commands, message actions and the Discovery ask bar, read only, from the session on the phone
+name: Chat filters, the single KaiBot row, slash commands, message actions and the Discovery ask bar, read only, from the session on the phone
 ---
 - launchApp
 - extendedWaitUntil:
@@ -20,15 +20,12 @@ name: Chat filters, the Coworker row, slash commands, message actions and the Di
     id: chat-filter-agent
 - extendedWaitUntil:
     visible:
-      id: chat-coworker-open
+      text: KaiBot
     timeout: 15000
-- tapOn:
+- assertNotVisible:
     id: chat-coworker-open
-- extendedWaitUntil:
-    visible:
-      id: coworker-input
-    timeout: 15000
-- back
+- assertNotVisible:
+    text: .*Coworker.*
 - tapOn:
     id: chat-filter-all
 - scrollUntilVisible:

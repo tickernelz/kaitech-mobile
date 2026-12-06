@@ -77,12 +77,145 @@ describe('following new messages at the bottom of a thread', () => {
     await hook.rerender({ newest: 'm2' });
     await act(async () => {
       hook.result.current.onContentSize();
+      jest.advanceTimersByTime(800);
+    });
+    scrollToEnd.mockClear();
+    await scrolled(2200, 3250);
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+    expect(hook.result.current.away).toBe(false);
+  });
+
+  it('stays at the bottom through the scroll events of its own scroll to the end and follows the row that grew meanwhile', async () => {
+    const scrollToEnd = jest.fn();
+    const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
+    const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, true, true), { initialProps: { newest: 'm1' } });
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        hook.result.current.onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await hook.rerender({ newest: 'm2' });
+    await act(async () => {
+      hook.result.current.onContentSize();
+      jest.advanceTimersByTime(20);
+    });
+    await scrolled(1100, 3000);
+    scrollToEnd.mockClear();
+    await scrolled(2200, 3250);
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(hook.result.current.away).toBe(false);
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps gliding to the end when the list grows during the glide', async () => {
+    const { scrollToEnd, result } = await followAt(now);
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        result().onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await act(async () => {
+      result().jump();
       jest.advanceTimersByTime(20);
     });
     scrollToEnd.mockClear();
     await scrolled(2200, 3250);
+    expect(scrollToEnd.mock.calls).toEqual([[{ animated: true }]]);
+  });
+
+  it('lets the reader leave the bottom when rows above are measured while the finger drags up', async () => {
+    const scrollToEnd = jest.fn();
+    const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
+    const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, true, true), { initialProps: { newest: 'm1' } });
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        hook.result.current.onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await act(async () => {
+      hook.result.current.onHand();
+    });
+    await scrolled(2150, 3000);
+    await act(async () => {
+      hook.result.current.onContentSize();
+      jest.advanceTimersByTime(20);
+    });
+    await scrolled(1900, 3100);
+    await scrolled(1700, 3200);
+    await act(async () => {
+      hook.result.current.onDragEnd({ nativeEvent: { velocity: { y: 0 } } } as never);
+      jest.advanceTimersByTime(1000);
+    });
+    expect(hook.result.current.away).toBe(true);
+    scrollToEnd.mockClear();
+    await hook.rerender({ newest: 'm2' });
+    await act(async () => {
+      hook.result.current.onContentSize();
+      jest.advanceTimersByTime(20);
+    });
+    expect(scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('does not start a glide that would hold the bottom while the finger drags up', async () => {
+    const { arrive, result } = await followAt(now);
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        result().onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await act(async () => {
+      result().onHand();
+    });
+    await arrive('m2', 1000);
+    await scrolled(1700, 3000);
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(result().away).toBe(true);
+  });
+
+  it('scrolls to the end again on the next frame, after Android has drawn the taller list', async () => {
+    const scrollToEnd = jest.fn();
+    const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
+    const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, true, true), { initialProps: { newest: 'm1' } });
+    await hook.rerender({ newest: 'm2' });
+    await act(async () => {
+      hook.result.current.onContentSize();
+      jest.advanceTimersByTime(100);
+    });
+    expect(scrollToEnd.mock.calls).toEqual([[{ animated: false }], [{ animated: false }]]);
+  });
+
+  it('does not scroll to the end again once the finger is down', async () => {
+    const scrollToEnd = jest.fn();
+    const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
+    const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, true, true), { initialProps: { newest: 'm1' } });
+    await hook.rerender({ newest: 'm2' });
+    await act(async () => {
+      hook.result.current.onContentSize();
+      hook.result.current.onHand();
+      jest.advanceTimersByTime(100);
+    });
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
-    expect(hook.result.current.away).toBe(false);
+  });
+
+  it('snaps to the end when a glide settles, in case the glide aimed at an end the list has since passed', async () => {
+    const { scrollToEnd, arrive } = await followAt(now);
+    await arrive('m2', 0);
+    scrollToEnd.mockClear();
+    await act(async () => {
+      jest.advanceTimersByTime(800);
+    });
+    expect(scrollToEnd.mock.calls).toEqual([[{ animated: false }]]);
   });
 
   it('leaves the bottom when the user scrolls up past the leave distance', async () => {

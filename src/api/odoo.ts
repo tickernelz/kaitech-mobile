@@ -10,6 +10,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly detail: string | null = null,
     readonly reason: string | null = null,
+    readonly body: Record<string, unknown> | null = null,
   ) {
     super(code);
     this.name = 'ApiError';
@@ -39,10 +40,12 @@ export async function bearerHeaders(account: Account): Promise<Record<string, st
   return headers(account.db, await tokenOf(account));
 }
 
+const explained = new Set(['refused', 'approval_refused']);
+
 function refused(account: Account, status: number, body: Record<string, unknown> | null): never {
   if (status === 401) ended(account);
   const code = typeof body?.error_code === 'string' ? body.error_code : status >= 500 ? 'server' : 'unknown';
-  throw new ApiError(code, status, code === 'refused' && typeof body?.message === 'string' ? body.message : null);
+  throw new ApiError(code, status, explained.has(code) && typeof body?.message === 'string' ? body.message : null, null, body);
 }
 
 function queryOf(query?: Record<string, string | number>): string {
@@ -54,7 +57,7 @@ function queryOf(query?: Record<string, string | number>): string {
 export async function bearer<T>(
   account: Account,
   path: string,
-  init: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown; query?: Record<string, string | number> } = {},
+  init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; query?: Record<string, string | number> } = {},
 ): Promise<T> {
   const { status, body } = await call(`${account.origin}${path}${queryOf(init.query)}`, {
     method: init.method ?? 'GET',
@@ -62,7 +65,7 @@ export async function bearer<T>(
     headers: headers(account.db, await tokenOf(account)),
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
   });
-  if (status !== 200) refused(account, status, body);
+  if (status < 200 || status >= 300) refused(account, status, body);
   return body as T;
 }
 
@@ -102,7 +105,21 @@ export async function bearerUpload<T>(account: Account, path: string, body: unkn
   return answer as T;
 }
 
-export async function bearerFile<T>(account: Account, path: string, uri: string, mimeType: string): Promise<T> {
+export type FormFile = { uri: string; name: string; type: string; size?: number };
+
+export async function bearerForm<T>(account: Account, path: string, fields: Record<string, string>, files: { field: string; file: FormFile }[]): Promise<T> {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(fields)) form.append(name, value);
+  for (const { field, file } of files) form.append(field, { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+  const sent = headers(account.db, await tokenOf(account));
+  delete sent['Content-Type'];
+  const bytes = files.reduce((sum, one) => sum + (one.file.size ?? 0), 0);
+  const { status, body } = await call(`${account.origin}${path}`, { method: 'POST', credentials: 'omit', headers: sent, body: form }, uploadDeadlineMs(bytes));
+  if (status < 200 || status >= 300) refused(account, status, body);
+  return body as T;
+}
+
+export async function bearerFile<T>(account: Account, path: string, uri: string, mimeType: string, parameters?: Record<string, string>): Promise<T> {
   const token = await tokenOf(account);
   const file = new File(uri);
   if (!file.exists) throw new ApiError('file_missing', 400);
@@ -115,6 +132,7 @@ export async function bearerFile<T>(account: Account, path: string, uri: string,
       uploadType: UploadType.MULTIPART,
       fieldName: 'file',
       mimeType,
+      ...(parameters ? { parameters } : {}),
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...(account.db ? { 'X-Odoo-Database': account.db } : {}) },
       signal: controller.signal,
     });

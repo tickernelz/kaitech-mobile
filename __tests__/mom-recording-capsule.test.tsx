@@ -38,6 +38,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('../src/layout/NavRail', () => ({ NavRail: () => null, railWidth: 88 }));
+jest.mock('../src/features/chat/selection', () => ({ useSelectedChannel: () => null }));
 jest.mock('../src/layout/windowClass', () => ({
   compactHeight: 480,
   largeFontScale: 1.5,
@@ -185,6 +186,16 @@ describe('RecordingCapsule', () => {
     const style = wrapStyle();
     expect(style.bottom).toBe(80);
     expect(style.paddingLeft).toBe(104);
+  });
+
+  it.each(['medium', 'expanded'] as const)('clears the rail on %s Kerja module screens, which carry the rail too', async (windowClass) => {
+    mockWindowClass = windowClass;
+    mockPathname = '/approvals';
+    await render(<RecordingCapsule />);
+    expect(wrapStyle().paddingLeft).toBe(104);
+    mockPathname = '/call/9';
+    await render(<RecordingCapsule />);
+    expect(wrapStyle().paddingLeft).toBe(16);
   });
 
   it.each(['compact', 'medium', 'expanded'] as const)('rises above the call pill on %s call screens', async (windowClass) => {

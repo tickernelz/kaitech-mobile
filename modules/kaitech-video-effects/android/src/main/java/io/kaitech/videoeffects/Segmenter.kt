@@ -1,6 +1,8 @@
 package io.kaitech.videoeffects
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.SystemClock
 import android.util.Log
 import com.google.android.gms.tflite.java.TfLite
@@ -114,5 +116,50 @@ object Segmenter {
 
   fun clear() {
     mask = null
+  }
+
+  fun personShare(context: Context, path: String, done: (Double?) -> Unit) {
+    prepare(context) { ready ->
+      if (!ready) {
+        done(null)
+        return@prepare
+      }
+      worker.execute {
+        val share = try {
+          measure(path)
+        } catch (error: Throwable) {
+          Log.w(TAG, "person check failed", error)
+          null
+        }
+        done(share)
+      }
+    }
+  }
+
+  private fun measure(path: String): Double? {
+    val model = interpreter ?: return null
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= SIDE) sample *= 2
+    val decoded = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    val scaled = Bitmap.createScaledBitmap(decoded, SIDE, SIDE, true)
+    if (scaled !== decoded) decoded.recycle()
+    val pixels = IntArray(SIDE * SIDE)
+    scaled.getPixels(pixels, 0, SIDE, 0, 0, SIDE, SIDE)
+    scaled.recycle()
+    input.rewind()
+    for (pixel in pixels) {
+      input.putFloat(((pixel shr 16) and 0xff) / 255f)
+      input.putFloat(((pixel shr 8) and 0xff) / 255f)
+      input.putFloat((pixel and 0xff) / 255f)
+    }
+    input.rewind()
+    output.rewind()
+    model.run(input, output)
+    output.rewind()
+    output.asFloatBuffer().get(confidence)
+    return confidence.count { it > 0.5f }.toDouble() / confidence.size
   }
 }

@@ -26,7 +26,8 @@ jest.mock('react-native-safe-area-context', () => {
   return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
 });
 jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: false, height: 0 }) }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, replace: jest.fn(), canGoBack: () => true }), useFocusEffect: jest.fn() }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, replace: jest.fn(), canGoBack: () => true }), useFocusEffect: require('./fixtures/focus').useFocusEffect }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: null }), onAccountForgotten: jest.fn(), getSession: () => ({ accounts: [], activeId: null }) }));
 jest.mock('../src/features/mom/recorder', () => ({ clock: () => '', useRecorderClock: () => 0 }));
 jest.mock('../src/features/mom/uploads', () => ({ discard: jest.fn(), dismiss: jest.fn(), retry: jest.fn() }));
@@ -46,6 +47,7 @@ jest.mock('../src/api/resource', () => ({
 let backHandlers: (() => boolean)[];
 
 beforeEach(() => {
+  screenFocus.focused = true;
   mockBack.mockClear();
   backHandlers = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
@@ -73,6 +75,16 @@ describe('MoM import admin back', () => {
     expect(screen.queryByTestId('import-run-back')).toBeNull();
     expect(screen.getByTestId('import-run-4')).toBeTruthy();
     expect(backHandlers).toHaveLength(0);
+  });
+
+  it('leaves Android back to a screen pushed over the run panel', async () => {
+    const view = await render(<AdminScreen part="import" />);
+    await fireEvent.press(screen.getByTestId('import-run-4'));
+    expect(backHandlers).toHaveLength(1);
+    screenFocus.focused = false;
+    await view.rerender(<AdminScreen part="import" />);
+    expect(backHandlers).toHaveLength(0);
+    expect(screen.getByTestId('import-run-back')).toBeTruthy();
   });
 
   it('closes the run panel from the header back button before leaving the page', async () => {

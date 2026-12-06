@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Sign in on the server page, finish setup, reach the tabs, sign out
+name: Sign in with work email and password, finish setup, reach the tabs, sign out
 tags:
   - signed-in
 onFlowStart:
@@ -9,50 +9,29 @@ onFlowStart:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: 01-welcome
 - tapOn:
-    id: welcome-sign-in
-- extendedWaitUntil:
-    visible:
-      text: (Email|Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-    timeout: 60000
-- runFlow:
-    file: ../shared/screenshot.yaml
-    env:
-      SCREEN: 02-server-page
+    id: password-sign-in-email
+- inputText: ${LOGIN}
+- tapOn:
+    id: password-sign-in-password
+- inputText: ${PASSWORD}
 - runFlow:
     when:
-      visible:
-        text: (Password|Kata Sandi)
+      platform: Android
     commands:
-      - tapOn:
-          text: (Email|Login)
-          index: 0
-      - inputText: ${LOGIN}
-      - tapOn:
-          text: (Password|Kata Sandi)
-          index: 0
-      - inputText: ${PASSWORD}
-      - pressKey: Enter
-- extendedWaitUntil:
-    visible:
-      text: (Sign in to the Kaitech app on this device\?|Masuk ke aplikasi Kaitech di perangkat ini\?)
-    timeout: 60000
+      - hideKeyboard
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
-      SCREEN: 03-confirm-device
-- scrollUntilVisible:
-    element:
-      text: (Sign in|Masuk)
+      SCREEN: 02-filled
 - tapOn:
-    text: (Sign in|Masuk)
-    index: -1
+    id: password-sign-in-submit
 - extendedWaitUntil:
     visible:
       id: setup
@@ -70,6 +49,16 @@ onFlowStart:
     commands:
       - tapOn:
           id: setup-lock-later
+- extendedWaitUntil:
+    visible:
+      id: permissions-continue
+    timeout: 30000
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: 04b-permissions
+- tapOn:
+    id: permissions-continue
 - extendedWaitUntil:
     visible:
       id: tab-chat
@@ -117,7 +106,7 @@ onFlowStart:
     id: sign-out-dialog-confirm
 - extendedWaitUntil:
     visible:
-      id: welcome-title
+      id: password-sign-in-title
     timeout: 30000
 - runFlow:
     file: ../shared/screenshot.yaml

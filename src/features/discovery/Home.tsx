@@ -11,6 +11,7 @@ import { useFormatters } from '../../i18n';
 import { Panes } from '../../layout/Panes';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
+import { useScreenFocused } from '../../layout/split';
 import { useWindowClass } from '../../layout/windowClass';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
@@ -187,15 +188,16 @@ export function DiscoveryHome() {
   const [focusInput, setFocusInput] = useState(0);
   const threadActive = useRef(false);
   const shownClass = useRef(windowClass);
+  const focused = useScreenFocused();
 
   useEffect(() => {
     const before = shownClass.current;
     shownClass.current = windowClass;
-    if (before === 'expanded' && windowClass !== 'expanded' && threadActive.current && programme) {
+    if (before === 'expanded' && windowClass !== 'expanded' && threadActive.current && programme && focused.current) {
       threadActive.current = false;
       router.push({ pathname: '/program/[id]/coworker', params: { id: String(programme) } });
     }
-  }, [windowClass, programme, router]);
+  }, [windowClass, programme, router, focused]);
   useLatestConversation(programme);
 
   useEffect(() => {

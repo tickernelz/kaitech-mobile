@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Discovery home, finding with its evidence, ask the Coworker, decision card, search, Activity
+name: Discovery home, finding with its evidence, ask KaiBot, decision card, search, Activity
 tags:
   - signed-in
 onFlowStart:
@@ -9,7 +9,7 @@ onFlowStart:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow:

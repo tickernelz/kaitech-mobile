@@ -95,11 +95,30 @@ set_language() {
   plutil -replace AppleLocale -string "$2" "$prefs"
 }
 
+warm_network() {
+  local host="${KAITECH_LINK_HOST:-}"
+  host="${host#*://}"
+  host="${host%%/*}"
+  [ -n "$host" ] || return 0
+  log "network warm-up: open https://$host/web/login in Safari"
+  xcrun simctl openurl "$udid" "https://$host/web/login" || true
+  local waited=0
+  until xcrun simctl spawn "$udid" launchctl list 2> /dev/null | grep -q com.apple.mobilesafari; do
+    [ "$waited" -lt 300 ] || break
+    sleep 5
+    waited=$((waited + 5))
+  done
+  log "network warm-up: Safari running after ${waited}s"
+  sleep 20
+  xcrun simctl terminate "$udid" com.apple.mobilesafari 2> /dev/null || true
+}
+
 status=0
 set_language "$language" "${locale/-/_}"
 boot
 xcrun simctl install "$udid" "$app"
 log "installed"
+warm_network
 
 hold_server "${GITHUB_RUN_ID:-local} ios $size-$locale"
 for orientation in $orientations; do
@@ -114,14 +133,16 @@ for orientation in $orientations; do
     recorder=$!
     sleep 2
 
+    failed=0
     if ! run_flows; then
       if grep -q IOSDriverTimeoutException "$dir/maestro-console.log"; then
         log "$cell: iOS driver not ready in time, retrying once"
         mv "$dir/maestro-console.log" "$dir/maestro-console-attempt1.log"
-        run_flows || status=1
+        run_flows || failed=1
       else
-        status=1
+        failed=1
       fi
+      [ "$failed" = 0 ] || status=1
       maestro --device "$udid" hierarchy 2> /dev/null | node scripts/screen-text.mjs > "$dir/screen-at-failure.txt" || true
     fi
 
@@ -129,6 +150,14 @@ for orientation in $orientations; do
     wait "$recorder" || true
 
     find "$dir/maestro" -path '*/takeScreenshot/*.png' -exec cp {} "$dir/screenshots/" \;
+    if [ "$failed" = 1 ]; then
+      grep -lE 'onCommandFinished: .* FAILED' "$dir"/maestro/*/*/logs/maestro.log 2> /dev/null | while read -r flow_log; do
+        flow_dir="$(dirname "$(dirname "$flow_log")")"
+        echo "== $(basename "$flow_dir")"
+        find "$flow_dir" -name device-simulator.log -exec grep -ahE 'installcoordinationd|installd|lsd|launchd_sim|SpringBoard|io\.kaitech\.mobile|Kaitech\[|CFNetwork|libnetwork|mDNSResponder|trustd' {} + \
+          | grep -aviE 'token|cookie|session|password|authorization|secret' | tail -n 3000
+      done > "$dir/simulator-failure.txt" || true
+    fi
     find "$dir/maestro" -name device-simulator.log -delete
     log "$cell: done"
     node scripts/check-screenshots.mjs "$dir/screenshots" "$size" "$orientation" "$language" || status=1

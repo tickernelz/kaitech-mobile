@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Flow card in the Coworker chat - the export card shares its A3 PDF
+name: Flow card in KaiBot chat - the export card shares its A3 PDF
 tags:
   - local
 onFlowStart:

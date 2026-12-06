@@ -107,6 +107,24 @@ describe('KaiBot contract', () => {
   });
 });
 
+describe('one KaiBot in New conversation', () => {
+  const person = (partner_id: number, name: string, role: string, programme = '') => ({ partner_id, name, role, programme });
+
+  it('keeps the KaiBot entry and drops the house bot rows listed next to it', () => {
+    const people = directoryFrom({ people: [person(90, 'KaiBot', 'Coworker', 'Gudang'), person(90, 'KaiBot', 'Coworker', 'Retail'), person(77, 'KaiBot', 'KaiBot'), person(8, 'Khusnul', 'Lead', 'Gudang')] });
+    expect(people.map((row) => [row.partnerId, row.role])).toEqual([
+      [77, 'KaiBot'],
+      [8, 'Lead'],
+    ]);
+  });
+
+  it('keeps a single house bot row when the server has no KaiBot, and no bot row when it lists none', () => {
+    expect(directoryFrom({ people: [person(90, 'KaiBot', 'Coworker', 'Gudang'), person(90, 'KaiBot', 'Coworker', 'Retail')] }).map((row) => row.programme)).toEqual(['Gudang']);
+    expect(directoryFrom({ people: [person(8, 'Khusnul', 'Lead')] }).map((row) => row.role)).toEqual(['Lead']);
+    expect(directoryFrom({ people: [] })).toEqual([]);
+  });
+});
+
 function Probe({ messageId, onOpen = () => undefined }: { messageId: number; onOpen?: (record: { model: string; id: number }) => void }) {
   const store = useBotActions(true);
   if (!store) return null;

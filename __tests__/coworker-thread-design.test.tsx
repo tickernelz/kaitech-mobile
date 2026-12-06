@@ -97,7 +97,7 @@ describe('Decision card as the waiting row', () => {
     const card = { id: 3, title: 'Approval PO: Fit atau perlu Config?', why: '', stage: '', kind: 'decision', state: 'open', settled: false, decided_by: '', decided_by_you: false, withdrawn: false, item_count: 0, doubtful_count: 0, items: [], instruction: { state: 'awaiting', yours: true } } as unknown as Card;
     await render(<DecisionCard card={card} />);
     expect(StyleSheet.flatten(screen.getByTestId('card-3').props.style)).toMatchObject({ backgroundColor: colors.warnBand, borderRadius: 10, padding: 12, gap: 10 });
-    expect(screen.getByText('Confirm what the Coworker understood. Approval PO: Fit atau perlu Config?')).toBeTruthy();
+    expect(screen.getByText('Confirm what KaiBot understood. Approval PO: Fit atau perlu Config?')).toBeTruthy();
     for (const id of ['card-3-agree', 'card-3-contradict']) {
       expect(StyleSheet.flatten(screen.getByTestId(id).props.style)).toMatchObject({ minHeight: 38 });
       expect(screen.getByTestId(id).props.hitSlop).toEqual({ top: 4, bottom: 4 });

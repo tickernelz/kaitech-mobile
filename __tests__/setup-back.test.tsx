@@ -4,6 +4,7 @@ import Setup from '../src/app/setup';
 import '../src/i18n';
 
 const mockOnboarded = jest.fn();
+const mockPush = jest.fn();
 let mockLock: { resolve: (done: boolean) => void } | null = null;
 
 jest.mock('react-native-reanimated', () => {
@@ -31,6 +32,8 @@ jest.mock('react-native-keyboard-controller', () => {
   return { KeyboardAwareScrollView: ScrollView, KeyboardAvoidingView: View, KeyboardStickyView: View, useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: false, height: 0 }) };
 });
 jest.mock('../src/auth/session', () => ({ markOnboarded: () => mockOnboarded() }));
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => ({ push: mockPush }) }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 jest.mock('../src/lock/lock', () => ({
   useLock: () => ({ enabled: false }),
   setLockEnabled: () => new Promise<boolean>((resolve) => (mockLock = { resolve })),
@@ -41,7 +44,9 @@ jest.mock('../src/screens/LanguageChoices', () => ({ LanguageChoices: () => null
 let backHandlers: (() => boolean)[];
 
 beforeEach(() => {
+  screenFocus.focused = true;
   mockOnboarded.mockClear();
+  mockPush.mockClear();
   mockLock = null;
   backHandlers = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
@@ -73,6 +78,16 @@ describe('setup back', () => {
     expect(mockOnboarded).not.toHaveBeenCalled();
   });
 
+  it('leaves Android back to the permissions screen pushed over the lock step', async () => {
+    const view = await render(<Setup />);
+    await fireEvent.press(screen.getByTestId('setup-next'));
+    expect(backHandlers).toHaveLength(1);
+    screenFocus.focused = false;
+    await view.rerender(<Setup />);
+    expect(backHandlers).toHaveLength(0);
+    expect(screen.getByTestId('setup-lock-enable')).toBeTruthy();
+  });
+
   it('holds the lock step while the lock prompt is open', async () => {
     await render(<Setup />);
     await fireEvent.press(screen.getByTestId('setup-next'));
@@ -80,5 +95,13 @@ describe('setup back', () => {
     expect(await pressBack()).toBe(true);
     expect(screen.getByTestId('setup-lock-enable')).toBeTruthy();
     await act(async () => mockLock!.resolve(false));
+  });
+
+  it('ends on the permissions screen instead of finishing onboarding', async () => {
+    await render(<Setup />);
+    await fireEvent.press(screen.getByTestId('setup-next'));
+    await fireEvent.press(screen.getByTestId('setup-lock-later'));
+    expect(mockPush).toHaveBeenCalledWith('/permissions');
+    expect(mockOnboarded).not.toHaveBeenCalled();
   });
 });

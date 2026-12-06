@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight } from 'react-native-reanimated';
@@ -16,6 +17,7 @@ type Step = 'language' | 'lock';
 
 export default function Setup() {
   const { t } = useTranslation();
+  const router = useRouter();
   const lock = useLock();
   const { method, label, ready } = useLockLabel();
   const [step, setStep] = useState<Step>('language');
@@ -29,23 +31,27 @@ export default function Setup() {
   );
   const exit = useMotion(index > 0 ? SlideOutRight.duration(duration.slow).easing(easing.exit) : SlideOutLeft.duration(duration.slow).easing(easing.exit));
   const previous = index > 0 ? steps[index - 1] : null;
-  useEffect(() => {
-    if (!previous) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (busy) return true;
-      setReturned(true);
-      setStep(previous);
-      return true;
-    });
-    return () => back.remove();
-  }, [busy, previous]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!previous) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (busy) return true;
+        setReturned(true);
+        setStep(previous);
+        return true;
+      });
+      return () => back.remove();
+    }, [busy, previous]),
+  );
   const fadeIn = useMotion(FadeIn);
   const fadeOut = useMotion(FadeOut);
+
+  const toPermissions = () => router.push('/permissions');
 
   const turnOnLock = async () => {
     setBusy(true);
     try {
-      if (await setLockEnabled(true, t('lock.prompt'), t('settings.cancel'))) markOnboarded();
+      if (await setLockEnabled(true, t('lock.prompt'), t('settings.cancel'))) toPermissions();
     } finally {
       setBusy(false);
     }
@@ -59,13 +65,13 @@ export default function Setup() {
         step === 'lock' && !lock.enabled ? (
           <>
             <Button label={t('wizard.lockEnable')} busy={busy} onPress={() => void turnOnLock()} testID="setup-lock-enable" />
-            <Button kind="plain" label={t('wizard.lockLater')} onPress={markOnboarded} disabled={busy} testID="setup-lock-later" />
+            <Button kind="plain" label={t('wizard.lockLater')} onPress={toPermissions} disabled={busy} testID="setup-lock-later" />
           </>
         ) : (
           <Button
-            label={last ? t('wizard.done') : t('wizard.next')}
+            label={t('wizard.next')}
             disabled={!ready}
-            onPress={() => (last ? markOnboarded() : setStep(steps[index + 1]))}
+            onPress={() => (last ? toPermissions() : setStep(steps[index + 1]))}
             testID="setup-next"
           />
         )

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { render, screen, waitFor, within } from '@testing-library/react-native';
 import type { DirectoryPerson } from '../src/features/chat/directory';
 
 require('../src/i18n');
@@ -21,16 +21,18 @@ jest.mock('../src/features/chat/newConversation', () => ({ loadDirectory: () => 
 const { DirectorySheet } = require('../src/features/chat/ui/list/DirectorySheet') as typeof import('../src/features/chat/ui/list/DirectorySheet');
 
 describe('DirectorySheet', () => {
-  it('says what the Coworker does and names the role and programme of a person', async () => {
+  it('draws the house bot as KaiBot with the K mark, says what it does, and names the role and programme of a person', async () => {
     mockLoad.mockResolvedValue({
       ok: true,
       value: [
-        { partnerId: 7, name: 'Coworker', role: 'Coworker', programme: '' },
+        { partnerId: 7, name: 'KaiBot', role: 'Coworker', programme: '' },
         { partnerId: 8, name: 'Khusnul', role: 'Lead', programme: 'Duta Cemerlang' },
       ],
     });
     await render(<DirectorySheet onClose={() => undefined} onOpen={() => undefined} />);
-    await waitFor(() => expect(screen.getByTestId('directory-7')).toHaveTextContent('CoworkerAnswers about your programmes'));
+    await waitFor(() => expect(screen.getByTestId('directory-7')).toHaveTextContent('KaiBotAnswers about your programmes'));
+    expect(within(screen.getByTestId('directory-7')).getByTestId('k-mark', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(screen.getByTestId('directory-8')).queryByTestId('k-mark', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByTestId('directory-8')).toHaveTextContent('KhusnulProgramme lead · Duta Cemerlang');
   });
 });

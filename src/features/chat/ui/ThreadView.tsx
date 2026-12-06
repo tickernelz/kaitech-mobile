@@ -668,6 +668,8 @@ export function ThreadView({
               userScrolled.current = true;
               follow.onHand();
             }}
+            onScrollEndDrag={follow.onDragEnd}
+            onMomentumScrollEnd={follow.onMomentumEnd}
             onStartReached={showOlder}
             onStartReachedThreshold={0.6}
             onEndReached={thread.hasNewer ? () => void fetchNewer(channelId) : undefined}

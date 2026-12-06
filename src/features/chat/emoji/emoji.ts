@@ -1,5 +1,5 @@
 import Storage from 'expo-sqlite/kv-store';
-import { getSession, onAccountForgotten } from '../../../auth/session';
+import { getSession } from '../../../auth/session';
 import { emojiData, type EmojiCategory } from './data';
 import { modifierBases } from './skinData';
 
@@ -114,8 +114,3 @@ export function rememberSkin(emoji: string, tone: number) {
   else delete skins[emoji];
   Storage.setItemSync(skinKey(activeAccount()), JSON.stringify(skins));
 }
-
-onAccountForgotten((account) => {
-  Storage.removeItemSync(recentKey(account));
-  Storage.removeItemSync(skinKey(account));
-});

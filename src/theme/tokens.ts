@@ -51,6 +51,7 @@ const pairs = {
   wordmark: ['#200C30', design.ink.teduhDark],
   scrim: teduh('scrim'),
   camera: teduh('camera'),
+  onCamera: teduh('onCamera'),
   stage: ['#000000', '#000000'],
   onStage: ['#FFFFFF', '#FFFFFF'],
   stageRaised: ['#2A2433', '#2A2433'],

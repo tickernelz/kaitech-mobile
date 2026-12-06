@@ -1,0 +1,35 @@
+appId: io.kaitech.mobile
+name: KaiSpace from Kerja on a phone signed in to a team account whose lab0 server issues KaiSpace tickets - the lobby lists the rooms with who is online, a room opens its map
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- extendedWaitUntil:
+    visible:
+      id: work-kaispace
+    timeout: 15000
+- takeScreenshot: kaispace-work-tile
+- tapOn:
+    id: work-kaispace
+- extendedWaitUntil:
+    visible:
+      id: kaispace-rooms-title
+    timeout: 30000
+- takeScreenshot: kaispace-lobby
+- tapOn:
+    id: kaispace-room-.+
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: kaispace-map
+    timeout: 30000
+- takeScreenshot: kaispace-room
+- back
+- extendedWaitUntil:
+    visible:
+      id: kaispace-quick-join
+    timeout: 10000

@@ -11,6 +11,8 @@ const mockSignOut = jest.fn(async (_id: string) => 'revoked');
 const mockConfirm = jest.fn(async (_options: unknown) => true);
 const mockWriteMe = jest.fn(async (..._args: unknown[]) => undefined);
 const mockSetChannels = jest.fn(async (..._args: unknown[]): Promise<void> => undefined);
+const mockPush = jest.fn();
+let mockMailboxes: { mailboxes: { id: number; email: string }[]; max_attachment_bytes: number } = { mailboxes: [], max_attachment_bytes: 0 };
 const mockAccount: { id: string; origin: string; db: string; userId: number; partnerId: number; name: string; login: string; access?: Access } = { id: 'u7_x', origin: 'https://lab0.test', db: 'lab0', userId: 7, partnerId: 8, name: 'Dewi Lestari', login: 'dewi@example.com' };
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -21,7 +23,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
-  return { useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
+  return { useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => true }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
 });
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('react-native-reanimated', () => {
@@ -43,6 +45,7 @@ jest.mock('../src/features/appearance/appearance', () => ({
   changeAppearance: (account: unknown, patch: unknown) => mockChange(account, patch),
 }));
 jest.mock('../src/features/account/security', () => ({ appDevices: () => mockAppDevices() }));
+jest.mock('../src/features/email/api', () => ({ ...jest.requireActual('../src/features/email/api'), mailboxes: async () => mockMailboxes }));
 jest.mock('../src/features/account/odoo', () => ({
   ...jest.requireActual('../src/features/account/odoo'),
   readMe: jest.fn(async () => ({ email: 'dewi@example.com', phone: '', tz: 'Asia/Jakarta', lang: 'en_US', signature: '', notificationType: 'email', outOfOfficeFrom: '', outOfOfficeTo: '', outOfOfficeMessage: '', calendarPrivacy: 'public', totpEnabled: false })),
@@ -71,6 +74,7 @@ beforeEach(() => {
   invalidate('');
   mockStore.clear();
   mockAccount.access = team;
+  mockMailboxes = { mailboxes: [], max_attachment_bytes: 0 };
 });
 
 describe('Settings (Setelan)', () => {
@@ -97,6 +101,18 @@ describe('Settings (Setelan)', () => {
     await fireEvent.press(screen.getByTestId('settings-upload-wifi'));
     expect(mockStore.get('mom.uploadWifiOnly')).toBe('1');
     expect(screen.getByTestId('settings-upload-wifi').props.accessibilityState).toMatchObject({ checked: true });
+  });
+
+  it('shows the connected email account and opens it, and has no row while no email is connected', async () => {
+    const view = await render(<Settings />);
+    await waitFor(() => expect(screen.getByTestId('settings-recording-quality')).toBeTruthy());
+    expect(screen.queryByTestId('settings-email')).toBeNull();
+    mockMailboxes = { mailboxes: [{ id: 12, email: 'dewi@kaitech.example' }], max_attachment_bytes: 0 };
+    invalidate('');
+    await view.rerender(<Settings />);
+    await waitFor(() => expect(within(screen.getByTestId('settings-email')).getByText('dewi@kaitech.example')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('settings-email'));
+    expect(mockPush).toHaveBeenCalledWith('/settings/email');
   });
 
   it('leaves upload and recording choices out for a client account, which cannot record meetings', async () => {

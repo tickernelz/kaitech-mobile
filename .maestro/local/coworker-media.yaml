@@ -1,11 +1,11 @@
 appId: io.kaitech.mobile
-name: Coworker media - voice note, video and a document to the Coworker, then open and share what it hands back (local only)
+name: KaiBot media - voice note, video and a document to KaiBot, then open and share what it hands back (local only)
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow:
