@@ -13,6 +13,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
   getItemSync: (key: string) => mockKv.get(key) ?? null,
   setItemSync: (key: string, value: string) => void mockKv.set(key, value),
   removeItemSync: (key: string) => void mockKv.delete(key),
+  getAllKeysSync: () => [...mockKv.keys()],
 }));
 jest.mock('expo-device', () => ({ deviceName: 'Pixel 8\nDewi', modelName: 'Pixel 8' }));
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { extra: {} } } }));
