@@ -20,7 +20,8 @@ name: KaiSpace from Kerja on a phone signed in to a team account whose lab0 serv
     timeout: 30000
 - takeScreenshot: kaispace-lobby
 - tapOn:
-    id: kaispace-room-${ROOM}
+    id: kaispace-room-.+
+    index: 0
 - extendedWaitUntil:
     visible:
       id: kaispace-room-online
