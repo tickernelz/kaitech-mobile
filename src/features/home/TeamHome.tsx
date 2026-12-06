@@ -28,7 +28,7 @@ import { useChat } from '../chat/chat';
 import { ticketHref } from '../chat/ui/coworker/Tickets';
 import { briefing } from '../discovery/api';
 import { openConversation, rememberProgramme } from '../discovery/store';
-import { useRecording } from '../mom/recorder';
+import { useOpenRecorder } from '../mom/useOpenRecorder';
 import { useInbox } from '../notifications/NotificationsScreen';
 import { useTicketPage } from '../tasks/TicketsPane';
 import { approvalHref } from '../approvals/InboxScreen';
@@ -43,16 +43,16 @@ export function TeamHome() {
   const { colors } = useTheme();
   const router = useRouter();
   const { active } = useSession();
-  const { short } = useWindowClass();
+  const { short, windowClass } = useWindowClass();
+  const rail = windowClass !== 'compact';
   const tabSpace = useTabBarSpace();
-  const listBottom = useCapsulePadding(tabSpace + (short ? space.lg : fabClearance));
+  const listBottom = useCapsulePadding(tabSpace + (short || rail ? space.lg : fabClearance));
   const due = useDueLabel();
   const agents = useChat((state) => state.features.on.includes('agents'));
   const discovery = useResource('activity.discovery', briefing, 30_000, true);
   const activities = useActivityOverview();
   const tickets = useTicketPage('waiting', agents);
   const notices = useInbox();
-  const recording = useRecording();
   const approvals = useWaitingApprovals();
   const attendance = useAttendanceToday();
   const approvalLabel = t('approvals.title');
@@ -74,7 +74,7 @@ export function TeamHome() {
     await Promise.all([discovery.refresh(), activities.refresh(), agents ? tickets.refresh() : Promise.resolve(), notices.refresh(), approvals.refresh(), attendance.refresh()]);
   }
 
-  const record = () => router.push(recording && recording.account === active?.id ? '/mom/record' : '/mom/new');
+  const record = useOpenRecorder();
 
   const openWaiting = (item: Waiting) => {
     if (!active) return;
@@ -120,7 +120,7 @@ export function TeamHome() {
         title={t('tabs.home')}
         actions={
           <>
-            {short ? <IconButton icon="mic" label={t('home.record')} onPress={record} testID="home-record" /> : null}
+            {short && !rail ? <IconButton icon="mic" label={t('home.record')} onPress={record} testID="home-record" /> : null}
             <SearchButton />
             {bell}
           </>
@@ -205,7 +205,7 @@ export function TeamHome() {
           </>
         )}
       </ScrollView>
-      {short ? null : <Fab icon="mic" label={t('home.record')} onPress={record} testID="home-record" />}
+      {short || rail ? null : <Fab icon="mic" label={t('home.record')} onPress={record} testID="home-record" />}
     </SafeAreaView>
   );
 }

@@ -5,19 +5,21 @@ import { stroke, useTheme } from '../theme';
 import { hideWhen, useCovered } from '../ui/cover';
 import { listPaneWidth, useWindowClass } from './windowClass';
 
-export function Panes({ list, detail }: { list: ReactNode; detail: ReactNode }) {
+export function Panes({ list, detail, width = listPaneWidth }: { list: ReactNode; detail: ReactNode; width?: number }) {
   const { windowClass } = useWindowClass();
   const { colors } = useTheme();
   const covered = useCovered();
-  if (windowClass !== 'expanded') return <View style={styles.fill}>{list}</View>;
+  const split = windowClass === 'expanded';
   return (
     <View style={[styles.fill, styles.row]}>
-      <View style={[styles.list, { borderColor: colors.line }]} importantForAccessibility={hideWhen(covered)}>
+      <View style={split ? [styles.list, { width, borderColor: colors.line }] : styles.fill} importantForAccessibility={split ? hideWhen(covered) : 'auto'} testID="pane-list">
         {list}
       </View>
-      <SafeAreaView edges={['top']} style={styles.fill}>
-        {detail}
-      </SafeAreaView>
+      {split ? (
+        <SafeAreaView edges={['top']} style={styles.fill} testID="pane-detail">
+          {detail}
+        </SafeAreaView>
+      ) : null}
     </View>
   );
 }
@@ -25,5 +27,5 @@ export function Panes({ list, detail }: { list: ReactNode; detail: ReactNode }) 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row' },
-  list: { width: listPaneWidth, borderRightWidth: stroke.hairline },
+  list: { borderRightWidth: stroke.thin },
 });

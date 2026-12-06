@@ -56,6 +56,11 @@ jest.mock('../src/features/notifications/inbox', () => ({
 const mockNotice = jest.fn();
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 
+let mockWindow: 'compact' | 'medium' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: mockWindow === 'compact' ? 411 : 800, height: 1280, landscape: false, short: false } : actual.useWindowClass()) };
+});
 require('../src/i18n');
 const { TeamHome } = require('../src/features/home/TeamHome') as typeof import('../src/features/home/TeamHome');
 const { NotificationsScreen } = require('../src/features/notifications/NotificationsScreen') as typeof import('../src/features/notifications/NotificationsScreen');
@@ -128,6 +133,7 @@ describe('Beranda', () => {
 
   test('Record starts a new meeting, or returns to the recording this account is making', async () => {
     mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockWindow = 'compact';
     const view = await render(framed(<TeamHome />));
     await fireEvent.press(screen.getByTestId('home-record'));
     expect(mockPush).toHaveBeenLastCalledWith('/mom/new');
@@ -135,6 +141,10 @@ describe('Beranda', () => {
     await view.rerender(framed(<TeamHome />));
     await fireEvent.press(screen.getByTestId('home-record'));
     expect(mockPush).toHaveBeenLastCalledWith('/mom/record');
+    mockWindow = 'medium';
+    await view.rerender(framed(<TeamHome />));
+    expect(screen.queryByTestId('home-record')).toBeNull();
+    mockWindow = null;
   });
 
   test('nothing waiting and nothing due says so; no dead placeholder for attendance', async () => {

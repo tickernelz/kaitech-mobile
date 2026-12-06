@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Panes } from '../../../layout/Panes';
-import { useWindowClass } from '../../../layout/windowClass';
+import { paneWidth, useWindowClass } from '../../../layout/windowClass';
 import { space, useTheme } from '../../../theme';
 import { Text } from '../../../ui/Text';
 import { Wordmark } from '../../../ui/Wordmark';
@@ -80,7 +80,7 @@ export function ChatHome({ archive = false }: { archive?: boolean }) {
 
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={archive ? 'chat-archive' : 'tab-chat'}>
-      <Panes list={<ConversationList selectedId={expanded ? selected : null} onOpen={open} onNew={() => setCreating(true)} archive={archive} />} detail={detail} />
+      <Panes list={<ConversationList selectedId={expanded ? selected : null} onOpen={open} onNew={() => setCreating(true)} archive={archive} />} detail={detail} width={paneWidth.chat} />
       {creating && !team ? (
         <DirectorySheet
           onClose={() => setCreating(false)}

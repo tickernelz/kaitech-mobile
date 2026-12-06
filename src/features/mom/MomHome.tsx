@@ -13,7 +13,7 @@ import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useBottomInset } from '../../ui/insets';
 import { Panes } from '../../layout/Panes';
-import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
+import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { TopAppBar } from '../../ui/AppBar';
 import { BackButton } from '../../ui/BackButton';
 import { radius, space, stroke, useTheme } from '../../theme';
@@ -203,7 +203,7 @@ export function MomHome() {
 
   return (
     <SafeAreaView edges={expanded ? ['right', 'bottom'] : ['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-mom">
-      <Panes list={list} detail={detail} />
+      <Panes list={list} detail={detail} width={paneWidth.mom} />
       {moreOpen ? (
         <MoreSheet
           title={t('mom.menu.title')}
