@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.37.1 - 2026-12-07
+
+### Changed
+
+- The change from #285 that held back older messages and the visible-message work while a thread was still moving after a fling is withdrawn: paired measurements on the CI emulator showed no difference in half-empty frames against the nightly build, and it added a state that could hold rows back (#297, ZHA-8245).
+- The Android E2E layout check measures the tablet Work tab against its panel padding from the design (32 dp, plus the 1 dp line under the panel head) instead of the 24 dp limit of the other tabs, which follow a tighter spacing (#369, ZHA-9492).
+
+### Known gaps
+
+- A fast fling through a long thread can still show part of the list empty for a moment on a slow device (#297, ZHA-8245).
+
+The reference screens are unchanged: neither change alters how a screen looks.
+
 ## 0.37.0 - 2026-12-07
 
 ### Added
