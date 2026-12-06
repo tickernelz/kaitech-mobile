@@ -2295,7 +2295,8 @@
     "emailUnread_other": "Email, {{count}} unread",
     "calendar": "Calendar",
     "files": "Files",
-    "tables": "Tables"
+    "tables": "Tables",
+    "kaispace": "KaiSpace"
   },
   "reader": {
     "documents": "Documents",
@@ -2852,5 +2853,38 @@
     "clear": "Clear",
     "doneCount_one": "Done, {{count}} chosen",
     "doneCount_other": "Done, {{count}} chosen"
+  },
+  "kaispace": {
+    "title": "KaiSpace",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "online_one": "{{count}} online of {{max}}",
+    "online_other": "{{count}} online of {{max}}",
+    "owner": "Made by {{name}}",
+    "quickJoin": "Quick join",
+    "create": "Create room",
+    "createTitle": "New room",
+    "roomName": "Room name",
+    "retry": "Try again",
+    "emptyTitle": "No rooms yet",
+    "emptyBody": "A room shows up here once an admin creates one.",
+    "emptyBodyCreate": "Create the first room for your team.",
+    "errors": {
+      "team_only": "KaiSpace is for team accounts only.",
+      "kaispace_not_configured": "KaiSpace is not set up on this server yet. Ask your admin.",
+      "account_inactive": "Your KaiSpace account is turned off. Ask your admin.",
+      "invalid_ticket": "Could not sign in to KaiSpace. Try again.",
+      "ticket_replayed": "Could not sign in to KaiSpace. Try again.",
+      "kaispace_superseded": "KaiSpace is open on another device. Try again to use it here.",
+      "kaispace_signed_out": "KaiSpace signed you out. Try again to sign in.",
+      "forbidden": "Only KaiSpace admins can do this.",
+      "not_found": "This room is gone, or you cannot open it.",
+      "rate_limited": "Too many tries. Wait a moment and try again.",
+      "login_not_email": "Your lab0 sign-in is not an email address, so KaiSpace cannot match it. Ask your admin.",
+      "email_invalid": "Your lab0 sign-in is not an email address, so KaiSpace cannot match it. Ask your admin.",
+      "seat_limit": "KaiSpace has no free seat for a new account. Ask your admin.",
+      "email_taken": "Your email already belongs to another KaiSpace workspace. Ask your admin.",
+      "account_linked": "Your KaiSpace account is already linked to another lab0 account. Ask your admin."
+    }
   }
 }

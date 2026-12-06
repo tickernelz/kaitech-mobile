@@ -1,4 +1,5 @@
 import '../i18n';
+import '../features/kaispace/session';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
