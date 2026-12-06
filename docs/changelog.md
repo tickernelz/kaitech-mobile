@@ -6,7 +6,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Fixed
 
-- Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (ZHA-9414).
+- Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
 
 ## 0.31.0 - 2026-12-05
 
