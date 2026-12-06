@@ -1,0 +1,99 @@
+appId: io.kaitech.mobile
+name: Android back in chat info closes the instructions editor (asking first when the text changed) and its history before chat info itself (ZHA-9481 G-1g). Needs a signed-in account that may edit the instructions of the chat named CHAT; it saves one change to them.
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-chat
+    timeout: 30000
+- tapOn:
+    id: tab-button-chat
+- tapOn:
+    text: ${CHAT}
+- extendedWaitUntil:
+    visible:
+      id: thread-person
+    timeout: 30000
+- tapOn:
+    id: thread-person
+- extendedWaitUntil:
+    visible:
+      id: chat-info-tab-settings
+    timeout: 30000
+- tapOn:
+    id: chat-info-tab-settings
+- scrollUntilVisible:
+    element:
+      id: chat-info-instructions-edit
+    direction: DOWN
+- tapOn:
+    id: chat-info-instructions-edit
+- extendedWaitUntil:
+    visible:
+      id: chat-info-editor-input
+    timeout: 10000
+- inputText: " uji"
+- hideKeyboard
+- assertVisible:
+    id: chat-info-editor
+- back
+- extendedWaitUntil:
+    visible:
+      id: chat-info-discard
+    timeout: 10000
+- takeScreenshot: g1g-1-discard-dialog
+- tapOn:
+    id: chat-info-discard-cancel
+- assertVisible:
+    id: chat-info-editor
+- back
+- extendedWaitUntil:
+    visible:
+      id: chat-info-discard
+    timeout: 10000
+- tapOn:
+    id: chat-info-discard-confirm
+- extendedWaitUntil:
+    visible:
+      id: chat-info
+    timeout: 10000
+- assertNotVisible:
+    id: chat-info-editor
+- takeScreenshot: g1g-2-back-to-info
+- tapOn:
+    id: chat-info-instructions-edit
+- extendedWaitUntil:
+    visible:
+      id: chat-info-editor-input
+    timeout: 10000
+- inputText: " uji"
+- hideKeyboard
+- tapOn:
+    id: chat-info-editor-save
+- extendedWaitUntil:
+    visible:
+      id: chat-info
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: chat-info-history
+    direction: DOWN
+- tapOn:
+    id: chat-info-history
+- extendedWaitUntil:
+    visible:
+      id: chat-info-history-panel
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: chat-info
+    timeout: 10000
+- assertNotVisible:
+    id: chat-info-history-panel
+- takeScreenshot: g1g-3-history-closed
+- back
+- extendedWaitUntil:
+    visible:
+      id: thread-person
+    timeout: 10000
