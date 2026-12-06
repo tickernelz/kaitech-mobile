@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Coworker quick replies - a kt-block reply is drawn as buttons and a tap sends its text (local only)
+name: KaiBot quick replies - a kt-block reply is drawn as buttons and a tap sends its text (local only)
 ---
 - launchApp:
     clearState: true

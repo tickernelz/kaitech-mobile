@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Flow card in the Coworker chat - the lock card locks the flow for an approver, or names the approvers to anyone else
+name: Flow card in KaiBot chat - the lock card locks the flow for an approver, or names the approvers to anyone else
 tags:
   - local
 onFlowStart:

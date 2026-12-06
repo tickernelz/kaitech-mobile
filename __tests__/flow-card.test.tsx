@@ -155,7 +155,7 @@ describe('flow card in the Coworker chat', () => {
     expect(screen.getByText('New in this change')).toBeTruthy();
     expect(screen.getByTestId('flow-card-card-12-apply')).toBeTruthy();
     expect(screen.getByTestId('flow-card-card-12-dismiss')).toBeTruthy();
-    expect(screen.queryByText('Coworker draft · not a decision')).toBeNull();
+    expect(screen.queryByText('KaiBot draft · not a decision')).toBeNull();
   });
 
   test('Apply reaches the server and the card redraws from its answer', async () => {
@@ -172,7 +172,7 @@ describe('flow card in the Coworker chat', () => {
     const conflict = change({ problem: { code: 'conflict', since: 4, now: 5, conflicts: [] }, may: { ...may, rebase: true, dismiss: true, open: true } });
     mockPress.mockResolvedValue(cardFrom(change({ state: 'applied', decided_by: 'Rina', may })));
     await draw(fence({ card: 12 }), { 'card,12': conflict });
-    expect(screen.getByText('Somebody changed this flow after the Coworker wrote this card, so nothing was applied. Version 4 then, version 5 now.')).toBeTruthy();
+    expect(screen.getByText('Somebody changed this flow after KaiBot wrote this card, so nothing was applied. Version 4 then, version 5 now.')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('flow-card-card-12-rebase'));
     await waitFor(() => expect(mockPress).toHaveBeenCalledWith(account, 12, 'apply', true));
   });

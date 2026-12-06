@@ -11,12 +11,12 @@ import { parseServerDate } from '../../discovery/dates';
 import { chatRow, rowAvatar } from './chatRow';
 import { useChatFormat } from './format';
 
-export const CoworkerRow = memo(function CoworkerRow({ programme, onPress }: { programme: Programme; onPress: () => void }) {
+export const KaiBotProgrammeRow = memo(function KaiBotProgrammeRow({ programme, onPress }: { programme: Programme; onPress: () => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const { listTime } = useChatFormat();
-  const name = t('list.coworkerRow', { name: programme.name });
-  const preview = programme.waiting > 0 ? t('list.coworkerWaiting', { count: programme.waiting }) : t('list.coworkerAsk');
+  const name = t('kaibot.name');
+  const preview = programme.waiting > 0 ? t('list.kaibotWaiting', { count: programme.waiting }) : t('list.kaibotAsk', { name: programme.name });
   const time = listTime(parseServerDate(programme.last_activity_at)?.getTime() ?? 0);
   const lines = useOneLineUntilScaled();
   return (

@@ -176,7 +176,7 @@ object MessageNotifications {
 
   private fun sender(context: Context, push: MessagePush): String {
     val name = push.senderName.ifBlank { push.channelName }
-    if (!push.agent || name.contains("Coworker", ignoreCase = true)) return name
+    if (!push.agent || name.contains("KaiBot", ignoreCase = true)) return name
     return context.getString(R.string.kaitech_message_agent, name)
   }
 

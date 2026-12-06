@@ -237,7 +237,7 @@
       "programme_invalid": "Program ini sudah tidak tersedia.",
       "programme_not_found": "Program ini sudah tidak tersedia.",
       "request_missing": "Tulis pertanyaan dulu.",
-      "coworker_retired": "Coworker program ini sudah tidak aktif.",
+      "coworker_retired": "KaiBot program ini sudah tidak aktif.",
       "ask_refused": "Pertanyaan ini tidak bisa diajukan di percakapan ini.",
       "agree_invalid": "Jawaban belum tercatat. Coba lagi.",
       "card_invalid": "Kartu ini sudah tidak tersedia.",
@@ -322,27 +322,27 @@
       "sources": "Dokumen",
       "questions": "Pertanyaan terjawab",
       "answered": "{{answered}} dari {{total}}",
-      "ask": "Tanya Coworker tentang {{name}}",
-      "askShort": "Tanya Coworker",
+      "ask": "Tanya KaiBot tentang {{name}}",
+      "askShort": "Tanya KaiBot",
       "switch": "Program: {{name}}. Ganti program",
       "noneTitle": "Belum ada program",
       "waiting": "Menunggu Anda",
       "evidenceAndFindings": "Temuan dan bukti",
-      "conversations": "Percakapan Coworker",
+      "conversations": "Percakapan KaiBot",
       "recent": "Temuan baru"
     },
     "thread": {
-      "title": "Coworker",
+      "title": "KaiBot",
       "new": "Percakapan baru",
-      "who": "Coworker · {{time}}",
-      "emptyTitle": "Tanya Coworker soal program ini",
+      "who": "KaiBot · {{time}}",
+      "emptyTitle": "Tanya KaiBot soal program ini",
       "emptyBody": "Jawaban disertai bukti dari catatan program.",
-      "placeholder": "Tanya Coworker",
+      "placeholder": "Tanya KaiBot",
       "send": "Kirim",
       "sending": "Mengirim",
-      "failed": "Coworker belum bisa menjawab. Coba tanya lagi.",
-      "working": "Coworker sedang bekerja",
-      "waitingForYou": "Coworker menunggu jawaban Anda",
+      "failed": "KaiBot belum bisa menjawab. Coba tanya lagi.",
+      "working": "KaiBot sedang bekerja",
+      "waitingForYou": "KaiBot menunggu jawaban Anda",
       "steps_one": "{{count}} langkah",
       "steps_other": "{{count}} langkah",
       "attach": "Lampirkan berkas",
@@ -354,7 +354,7 @@
     },
     "block": {
       "sources": "Sumber",
-      "draft": "Draf Coworker · bukan keputusan",
+      "draft": "Draf KaiBot · bukan keputusan",
       "openWeb": "Buka di web",
       "copy": "Salin",
       "copied": "Tersalin",
@@ -499,7 +499,7 @@
         "reload": "Membaca ulang kartu…"
       },
       "problem": {
-        "conflict": "Flow ini diubah orang lain setelah Coworker menulis kartu ini, jadi belum ada yang diterapkan.",
+        "conflict": "Flow ini diubah orang lain setelah KaiBot menulis kartu ini, jadi belum ada yang diterapkan.",
         "stale_version": "Flow berubah setelah kartu ini disiapkan.",
         "flow_locked": "Flow ini terkunci, jadi tidak bisa diubah sampai administrator membuka kuncinya.",
         "already_locked": "Flow ini sudah terkunci.",
@@ -556,7 +556,7 @@
       "shareFailed": "PDF tidak bisa diunduh. Coba lagi.",
       "lockOnly": "Hanya {{names}} yang bisa menguncinya: di kartu ini bila ia anggota tim, atau di flow pada aplikasi Kaitech.",
       "lockNobody": "Belum ada yang memegang peran approver flow ini. Administrator Odoo bisa menguncinya, atau tunjuk approver di matriks persetujuan.",
-      "empty": "Flow ini belum punya langkah. Ceritakan ke Coworker apa yang terjadi pertama dan siapa yang mengerjakannya.",
+      "empty": "Flow ini belum punya langkah. Ceritakan ke KaiBot apa yang terjadi pertama dan siapa yang mengerjakannya.",
       "unread": "Kartu flow ini tidak bisa dibaca: sudah dihapus, atau milik program yang tidak kamu ikuti.",
       "tryAgain": "Coba lagi",
       "failed": "Server tidak terjangkau, jadi tidak ada yang berubah.",
@@ -577,7 +577,7 @@
       "ask": {
         "label": "Apa yang perlu diubah?",
         "placeholder": "Misalnya: manajer menyetujui sebelum keuangan membayar",
-        "send": "Kirim ke Coworker",
+        "send": "Kirim ke KaiBot",
         "cancel": "Batal"
       },
       "decided": {
@@ -597,13 +597,13 @@
     "card": {
       "title": "Kartu keputusan",
       "needsYou": "Butuh keputusan Anda",
-      "confirm": "Pastikan pemahaman Coworker",
+      "confirm": "Pastikan pemahaman KaiBot",
       "settled": "Sudah diputuskan",
       "withdrawn": "Ditarik",
       "accepted": "Diterima",
       "held": "Ditahan",
       "doubtful": "Belum pasti",
-      "saidBack": "Yang Coworker tangkap dari {{name}}",
+      "saidBack": "Yang KaiBot tangkap dari {{name}}",
       "decidedByYou": "Diputuskan oleh Anda.",
       "decidedBy": "Diputuskan oleh {{name}}.",
       "replyHint": "Putuskan dengan membalas di percakapan.",
@@ -670,7 +670,7 @@
       "delete": "Hapus",
       "archivedDone": "Percakapan diarsipkan",
       "deletedDone": "Percakapan dihapus",
-      "ask": "Tanya Coworker",
+      "ask": "Tanya KaiBot",
       "askShort": "Tanya",
       "evidence": "Bukti"
     }
@@ -678,7 +678,7 @@
   "activity": {
     "kind": {
       "card": "Kartu keputusan",
-      "coworker_asks": "Pertanyaan Coworker",
+      "coworker_asks": "Pertanyaan KaiBot",
       "answer": "Pertanyaan untuk dijawab",
       "chase": "Tindak lanjut",
       "agenda": "Agenda",
@@ -704,7 +704,7 @@
     },
     "kind": {
       "programme": "Program",
-      "conversation": "Percakapan Coworker",
+      "conversation": "Percakapan KaiBot",
       "card": "Kartu keputusan",
       "recording": "Rekaman",
       "minutes": "Notulen",
@@ -717,9 +717,9 @@
         "project": "Berkas · tim"
       }
     },
-    "ask": "Tanya Coworker: \"{{q}}\"",
+    "ask": "Tanya KaiBot: \"{{q}}\"",
     "noneTitle": "Tidak ada hasil",
-    "noneBody": "Coba kata lain atau tanya Coworker.",
+    "noneBody": "Coba kata lain atau tanya KaiBot.",
     "hintTitle": "Cari semuanya",
     "seeAll": "Semua {{count}}",
     "clear": "Hapus pencarian"
@@ -855,7 +855,7 @@
         "transcript": "Transkrip",
         "final": "MoM Final"
       },
-      "unverified": "Ditulis Coworker, belum diperiksa orang.",
+      "unverified": "Ditulis KaiBot, belum diperiksa orang.",
       "tapToHear": "Ketuk butir untuk mendengar bagian rekamannya.",
       "summary": "Ringkasan",
       "decisions": "Keputusan dan tindak lanjut",
@@ -948,7 +948,7 @@
       "filedUnder": "Diarsipkan di",
       "serves": "Departemen klien yang dilayani",
       "noClientDepartments": "Klien belum punya departemen",
-      "ask": "Tanya Coworker"
+      "ask": "Tanya KaiBot"
     },
     "remove": {
       "action": "Hapus rekaman",
@@ -1040,7 +1040,7 @@
       "name": "Yang harus dikerjakan",
       "detail": "Rincian",
       "save": "Simpan",
-      "draftedByCoworker": "Disusun Coworker dari notulen"
+      "draftedByCoworker": "Disusun KaiBot dari notulen"
     },
     "finalTools": {
       "content": {
@@ -1228,7 +1228,7 @@
       "dynamics": "Dinamika rapat",
       "milestones": "Petunjuk milestone ({{count}})",
       "context": "Yang diberikan ke model",
-      "review": "Tinjau {{count}} butir yang menunggu bersama Coworker",
+      "review": "Tinjau {{count}} butir yang menunggu bersama KaiBot",
       "reviewText": "Taruh objek pengetahuan rapat “{{meeting}}” yang masih menunggu tinjauan ke kartu persetujuan untukku."
     },
     "itemFilters": {
@@ -1401,7 +1401,7 @@
         "approvedWaiting_one": "{{count}} solusi disetujui menunggu dijadikan tugas.",
         "approvedWaiting_other": "{{count}} solusi disetujui menunggu dijadikan tugas."
       },
-      "coworker": "Coworker"
+      "coworker": "KaiBot"
     },
     "clientOrg": {
       "title": "Organisasi klien",
@@ -1866,7 +1866,7 @@
     "findings": "Temuan",
     "indexed": "{{count}} potongan",
     "knowledge": "Pengetahuan",
-    "knowledgeDetail": "Dokumen yang dibaca Coworker, dan pencarian",
+    "knowledgeDetail": "Dokumen yang dibaca KaiBot, dan pencarian",
     "knowledgeTotals": "{{documents}} dokumen, {{chunks}} potongan, {{waiting}} menunggu",
     "live": "Berjalan",
     "loadFailed": "Gagal memuat. Coba lagi.",
@@ -2380,7 +2380,7 @@
       "assigned": "Tidak ada tugas dari Anda yang masih terbuka"
     },
     "suggestion": {
-      "title": "Usulan Coworker",
+      "title": "Usulan KaiBot",
       "from": "Dari {{meeting}}",
       "state": "Usulan",
       "accept": "Terima",
@@ -2614,7 +2614,7 @@
       "server": "Server {{host}}",
       "automation": "Automation",
       "allow": "Izinkan automation membaca",
-      "allowedOn": "Coworker dan automation boleh membaca email ini.",
+      "allowedOn": "KaiBot dan automation boleh membaca email ini.",
       "allowedOff": "Hanya Anda yang membaca email ini.",
       "byCompany": "Kebijakan perusahaan mengizinkan automation membaca semua kotak email.",
       "disconnect": "Putuskan email",
