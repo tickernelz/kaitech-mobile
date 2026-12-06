@@ -2848,7 +2848,10 @@
     "findPeople": "Cari rekan",
     "noPeople": "Rekan tidak ditemukan",
     "peopleDone_one": "Selesai, {{count}} peserta",
-    "peopleDone_other": "Selesai, {{count}} peserta"
+    "peopleDone_other": "Selesai, {{count}} peserta",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "newAgenda": "Agenda baru"
   },
   "tables": {
     "title": "Tabel",

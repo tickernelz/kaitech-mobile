@@ -2848,7 +2848,10 @@
     "findPeople": "Find a colleague",
     "noPeople": "No colleague found",
     "peopleDone_one": "Done, {{count}} guest",
-    "peopleDone_other": "Done, {{count}} guests"
+    "peopleDone_other": "Done, {{count}} guests",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "newAgenda": "New event"
   },
   "tables": {
     "title": "Tables",
