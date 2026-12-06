@@ -249,7 +249,7 @@ describe('KaiSpace embed bridge', () => {
 describe('KaiSpace room in the background', () => {
   test('keeps the person in the room through the native service while the room is open', async () => {
     const view = await open();
-    expect(mockNative.startRoom).toHaveBeenCalledWith('main-office', '', 'u1_a');
+    expect(mockNative.startRoom).toHaveBeenCalledWith('main-office', '', 'u1_a', 'https://kaispace.example');
     expect(mockNative.stopRoom).not.toHaveBeenCalled();
     await say({ type: 'left' });
     await act(async () => view.unmount());

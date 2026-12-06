@@ -129,7 +129,7 @@ export function RoomWebScreen() {
       live: () => !over.current,
       end: async () => end({ kind: 'switched' }),
     });
-    const stopPresence = holdRoomPresence(slug, name, accountId);
+    const stopPresence = holdRoomPresence(slug, name, accountId, session.baseUrl);
     return () => {
       release();
       stopPresence();

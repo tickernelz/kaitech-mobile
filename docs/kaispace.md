@@ -134,9 +134,16 @@ notification ("In <room>", with Leave room), so Android neither freezes the app 
 microphone when the app goes to the background or the screen locks. The page keeps its socket, so the person stays
 online, and a meeting keeps its audio both ways.
 
-- The service holds a partial wake lock (`kaitech:room`) for as long as it runs. A foreground service alone does not
-  keep the CPU awake: on the Mblu 21 with the screen locked and no wake lock the page stopped answering the server's
-  pings and KaiSpace took the avatar out about 70 s after the lock (ZHA-9407, first phone round).
+- Chromium freezes a hidden page 60 s after it becomes hidden (the page gets the Page Lifecycle `freeze` event, its
+  timers stop, and its socket stops answering the server's pings), so KaiSpace took the avatar out about 85 s later
+  (its ping interval of 25 s plus ping timeout of 60 s). Measured on the Mblu 21 through DevTools: `freeze` came
+  60.0 s after `visibilitychange` to hidden in two runs, with a Web Lock held or not, and the network, the process
+  freezer and the CPU were not the cause (`netpolicy` effective NONE, renderer `oom_score_adj` 201, a wake lock
+  changed nothing). While the service runs, it therefore tells the KaiSpace WebView (matched by the room's host only)
+  that its window is still visible each time the activity stops (`dispatchWindowVisibilityChanged`, 0.3 s and 1.5 s
+  after `onStop`), so the page stays visible to Chromium and keeps its socket: the same phone answered every ping
+  for 8 minutes with the screen locked. The service also holds a partial wake lock (`kaitech:room`) so the CPU keeps
+  serving the socket with the screen off.
 - The service type follows the microphone. While the page records (the app's own entry in
   `AudioManager.getActiveRecordingConfigurations`, watched with `registerAudioRecordingCallback`) it runs as
   `microphone`, which Android allows without a time limit; otherwise as `dataSync`. The type changes only while the app

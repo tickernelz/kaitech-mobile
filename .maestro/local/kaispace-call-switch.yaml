@@ -1,0 +1,109 @@
+appId: io.kaitech.mobile
+name: A lab0 call and a KaiSpace room share one microphone, and Switch camera turns the call to the back camera; starts from the session on the phone with a group chat CHANNEL of that account and a KaiSpace room ROOM
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: tab-button-chat
+    timeout: 30000
+- tapOn:
+    id: tab-button-chat
+- scrollUntilVisible:
+    element:
+      id: conversation-${CHANNEL}
+- tapOn:
+    id: conversation-${CHANNEL}
+- extendedWaitUntil:
+    visible:
+      id: call-start
+    timeout: 15000
+- tapOn:
+    id: call-start
+- extendedWaitUntil:
+    visible:
+      id: call-minimize
+    timeout: 30000
+- tapOn:
+    id: call-minimize
+- extendedWaitUntil:
+    visible:
+      id: call-banner
+    timeout: 10000
+- pressKey: back
+- tapOn:
+    id: tab-button-work
+- tapOn:
+    id: work-kaispace
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-${ROOM}
+    timeout: 30000
+- tapOn:
+    id: kaispace-room-${ROOM}
+- extendedWaitUntil:
+    visible:
+      id: live-switch-room
+    timeout: 15000
+- takeScreenshot: switch-ask-end-call
+- tapOn:
+    id: live-switch-room-cancel
+- extendedWaitUntil:
+    visible:
+      id: kaispace-quick-join
+    timeout: 15000
+- assertVisible:
+    id: call-banner
+- takeScreenshot: switch-stayed-in-call
+- tapOn:
+    id: kaispace-room-${ROOM}
+- extendedWaitUntil:
+    visible:
+      id: live-switch-room
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: live-switch-room
+    commands:
+      - tapOn:
+          id: live-switch-room-confirm
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-web
+    timeout: 30000
+- assertNotVisible:
+    id: call-banner
+- takeScreenshot: switch-room-after-call
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: kaispace-quick-join
+    timeout: 20000
+- pressKey: back
+- tapOn:
+    id: tab-button-chat
+- scrollUntilVisible:
+    element:
+      id: conversation-${CHANNEL}
+- tapOn:
+    id: conversation-${CHANNEL}
+- tapOn:
+    id: call-start
+- extendedWaitUntil:
+    visible:
+      id: call-camera
+    timeout: 30000
+- tapOn:
+    id: call-camera
+- extendedWaitUntil:
+    visible:
+      id: call-flip
+    timeout: 15000
+- takeScreenshot: call-camera-front
+- tapOn:
+    id: call-flip
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: call-camera-back

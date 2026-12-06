@@ -156,8 +156,8 @@ class KaitechCallModule : Module() {
 
     AsyncFunction("takeMessageOpen") { MessageIntents.take(appContext.currentActivity) }
 
-    AsyncFunction("startRoom") { slug: String, name: String, account: String ->
-      RoomService.start(requireContext(), RoomService.Room(slug, name, account))
+    AsyncFunction("startRoom") { slug: String, name: String, account: String, origin: String ->
+      RoomService.start(requireContext(), RoomService.Room(slug, name, account, origin))
       true
     }
 

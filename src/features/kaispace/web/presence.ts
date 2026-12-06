@@ -4,10 +4,10 @@ export type RoomAction = 'leave' | 'timeout';
 
 const reopenListeners = new Set<(slug: string) => void>();
 
-export function holdRoomPresence(slug: string, name: string, account: string): () => void {
+export function holdRoomPresence(slug: string, name: string, account: string, origin: string): () => void {
   const native = callNative();
   if (!native) return () => undefined;
-  void native.startRoom(slug, name, account).catch(() => false);
+  void native.startRoom(slug, name, account, origin).catch(() => false);
   return () => void native.stopRoom().catch(() => false);
 }
 

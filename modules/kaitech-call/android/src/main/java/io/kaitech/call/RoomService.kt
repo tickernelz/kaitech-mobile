@@ -1,6 +1,8 @@
 package io.kaitech.call
 
 import android.Manifest
+import android.app.Activity
+import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,12 +14,17 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -26,6 +33,19 @@ class RoomService : Service() {
   private var type = 0
   private var watching = false
   private var awake: PowerManager.WakeLock? = null
+  private var observing = false
+  private val lifecycle = object : Application.ActivityLifecycleCallbacks {
+    override fun onActivityStopped(activity: Activity) {
+      val decor = activity.window?.decorView ?: return
+      for (delay in REVEAL_DELAYS) decor.postDelayed({ reveal(decor) }, delay)
+    }
+    override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+    override fun onActivityStarted(activity: Activity) = Unit
+    override fun onActivityResumed(activity: Activity) = Unit
+    override fun onActivityPaused(activity: Activity) = Unit
+    override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+    override fun onActivityDestroyed(activity: Activity) = Unit
+  }
   private val main = Handler(Looper.getMainLooper())
   private val recordings = object : AudioManager.AudioRecordingCallback() {
     override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
@@ -33,7 +53,7 @@ class RoomService : Service() {
     }
   }
 
-  data class Room(val slug: String, val name: String, val account: String)
+  data class Room(val slug: String, val name: String, val account: String, val origin: String = "")
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -45,8 +65,9 @@ class RoomService : Service() {
           finish()
           return START_NOT_STICKY
         }
-        current = Room(slug, intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getStringExtra(EXTRA_ACCOUNT).orEmpty())
+        current = Room(slug, intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getStringExtra(EXTRA_ACCOUNT).orEmpty(), intent.getStringExtra(EXTRA_ORIGIN).orEmpty())
         watch()
+        observe()
         show()
         if (type != 0) keepAwake()
       }
@@ -60,6 +81,22 @@ class RoomService : Service() {
     if (watching) return
     getSystemService(AudioManager::class.java)?.registerAudioRecordingCallback(recordings, main)
     watching = true
+  }
+
+  private fun observe() {
+    if (observing) return
+    application.registerActivityLifecycleCallbacks(lifecycle)
+    observing = true
+  }
+
+  private fun reveal(view: View) {
+    val room = current ?: return
+    if (view is WebView) {
+      if (sameHost(view.url, room.origin)) view.dispatchWindowVisibilityChanged(View.VISIBLE)
+      return
+    }
+    if (view !is ViewGroup) return
+    for (index in 0 until view.childCount) reveal(view.getChildAt(index))
   }
 
   private fun keepAwake() {
@@ -112,6 +149,10 @@ class RoomService : Service() {
 
   private fun finish() {
     current = null
+    if (observing) {
+      application.unregisterActivityLifecycleCallbacks(lifecycle)
+      observing = false
+    }
     awake?.let { if (it.isHeld) it.release() }
     awake = null
     if (watching) {
@@ -144,10 +185,18 @@ class RoomService : Service() {
     const val EXTRA_SLUG = "kaitech.room.slug"
     const val EXTRA_NAME = "kaitech.room.name"
     const val EXTRA_ACCOUNT = "kaitech.room.account"
+    const val EXTRA_ORIGIN = "kaitech.room.origin"
+    private val REVEAL_DELAYS = longArrayOf(300, 1500)
 
     @Volatile
     var current: Room? = null
       private set
+
+    fun sameHost(url: String?, origin: String): Boolean {
+      if (url.isNullOrEmpty() || origin.isEmpty()) return false
+      val host = Uri.parse(origin).host ?: return false
+      return Uri.parse(url).host.equals(host, ignoreCase = true)
+    }
 
     fun roomType(capturing: Boolean): Int =
       if (capturing) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
@@ -158,6 +207,7 @@ class RoomService : Service() {
         .putExtra(EXTRA_SLUG, room.slug)
         .putExtra(EXTRA_NAME, room.name)
         .putExtra(EXTRA_ACCOUNT, room.account)
+        .putExtra(EXTRA_ORIGIN, room.origin)
       NotificationManagerCompat.from(context).cancel(ENDED_ID)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent) else context.startService(intent)
     }

@@ -74,8 +74,32 @@ name: Open a KaiSpace room from Kerja and wait until the web client is in it
           text: Join Room
 - extendedWaitUntil:
     visible:
-      id: kaispace-room-ended
+      text: (Status kamu hari ini\?|WFH)
     timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: WFH
+    commands:
+      - tapOn:
+          text: WFH
+- extendedWaitUntil:
+    visible:
+      text: (Lewati|Skip)
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: (Lewati|Skip)
+    commands:
+      - tapOn:
+          text: (Lewati|Skip)
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-ended
+    timeout: 5000
     optional: true
 - assertNotVisible:
     id: kaispace-room-ended
