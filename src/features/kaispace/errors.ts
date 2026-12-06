@@ -3,7 +3,7 @@ import { ApiError } from '../../api/odoo';
 import { errorKey } from '../../ui/Blocks';
 
 export const kaispaceCodes = [
-  'account_not_team',
+  'team_only',
   'kaispace_not_configured',
   'account_inactive',
   'invalid_ticket',
@@ -15,7 +15,7 @@ export const kaispaceCodes = [
   'rate_limited',
 ] as const;
 
-export const blockingCodes = new Set<string>(['account_not_team', 'kaispace_not_configured', 'account_inactive']);
+export const blockingCodes = new Set<string>(['team_only', 'kaispace_not_configured', 'account_inactive']);
 
 const known = new Set<string>(kaispaceCodes);
 

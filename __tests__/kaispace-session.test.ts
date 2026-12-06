@@ -108,7 +108,7 @@ describe('signing in to KaiSpace once', () => {
   });
 
   test.each([
-    ['a client account', { status: 403, body: { error: 'Team only', error_code: 'account_not_team' } }, 'account_not_team'],
+    ['a client account', { status: 403, body: { error: 'Team only', error_code: 'team_only' } }, 'team_only'],
     ['a server without KaiSpace', { status: 503, body: { error: 'Not configured', error_code: 'kaispace_not_configured' } }, 'kaispace_not_configured'],
   ])('lab0 refusing the ticket for %s stops before KaiSpace', async (_name, refusal, code) => {
     const ana = await account();
@@ -168,6 +168,16 @@ describe('renewing quietly', () => {
     expect((await readLobby(ana)).rooms).toHaveLength(1);
     expect(seen.at(-1)?.auth).toBe(`Bearer ${second}`);
     expect(stored(ana.id)?.token).toBe(second);
+  });
+
+  test('a request refused with a token another request already replaced uses the new token without a second sign-in', async () => {
+    const ana = await account();
+    const second = jwt(86400);
+    answers = { [ticketUrl]: [ticket(), ticket()], [exchangeUrl]: [exchanged(), exchanged('user', second)] };
+    const first = await kaispaceSession(ana);
+    expect((await kaispaceSession(ana, first.token)).token).toBe(second);
+    expect((await kaispaceSession(ana, first.token)).token).toBe(second);
+    expect(paths().filter((one) => one.includes('ticket'))).toHaveLength(2);
   });
 
   test('a token refused again after renewing is reported, not retried in a loop', async () => {

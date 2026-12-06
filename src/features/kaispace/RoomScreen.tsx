@@ -34,7 +34,10 @@ export function RoomScreen() {
   const retry = useCallback(async () => {
     if (room.key && active) await load(room.key, () => readRoom(active, slug, true));
   }, [room.key, active, slug]);
-  useWhileShown(() => void room.refresh(), lobbyRefreshMs);
+  const blocked = code !== null && blockingCodes.has(code);
+  useWhileShown(() => {
+    if (!blocked) void room.refresh();
+  }, lobbyRefreshMs);
   const connection = useConnection({ shown: data !== undefined, failed: room.error !== undefined && data !== undefined, refresh: () => void room.refresh() });
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="kaispace-room">
@@ -64,11 +67,11 @@ export function RoomScreen() {
               offline={!connection.online}
               loading={room.loading && room.error === undefined}
               error={code === null ? room.error : undefined}
-              empty={code !== null ? { title: kaispaceError(room.error, t), icon: code !== null && blockingCodes.has(code) ? 'lock' : 'alert' } : undefined}
+              empty={code !== null ? { title: kaispaceError(room.error, t), icon: blocked ? 'lock' : 'alert' } : undefined}
               onRetry={() => void retry()}
               testID="kaispace-room"
             />
-            {code !== null && !blockingCodes.has(code) && code !== 'not_found' ? <Button label={t('kaispace.retry')} kind="secondary" onPress={() => void retry()} style={styles.retry} testID="kaispace-room-retry" /> : null}
+            {code !== null && !blocked && code !== 'not_found' ? <Button label={t('kaispace.retry')} kind="secondary" onPress={() => void retry()} style={styles.retry} testID="kaispace-room-retry" /> : null}
           </View>
         )}
       </ScrollView>

@@ -154,11 +154,9 @@ function signIn(account: Account): Promise<KaiSession> {
   return attempt;
 }
 
-export async function kaispaceSession(account: Account, renew = false): Promise<KaiSession> {
-  if (!renew) {
-    const known = await stored(account.id);
-    if (known && fresh(known)) return known;
-  }
+export async function kaispaceSession(account: Account, refusedToken?: string): Promise<KaiSession> {
+  const known = await stored(account.id);
+  if (known && fresh(known) && known.token !== refusedToken) return known;
   return signIn(account);
 }
 
@@ -180,7 +178,7 @@ export async function kaispaceRequest<T>(account: Account, path: string, init: K
   let session = await kaispaceSession(account);
   let answer = await send(session, path, init);
   if (renewable(answer.status, answer.body, init, interactive)) {
-    session = await kaispaceSession(account, true);
+    session = await kaispaceSession(account, session.token);
     answer = await send(session, path, init);
   }
   if (answer.status >= 200 && answer.status < 300) return answer.body as T;

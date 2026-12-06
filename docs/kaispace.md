@@ -17,7 +17,7 @@ The code lives in `src/features/kaispace/session.ts`.
 
 | Answer | Code in the app | What the person sees |
 |---|---|---|
-| lab0 `403 account_not_team` | `account_not_team` | KaiSpace is for team accounts only, no retry |
+| lab0 `403 team_only` | `team_only` | KaiSpace is for team accounts only, no retry |
 | lab0 `503 kaispace_not_configured` | `kaispace_not_configured` | KaiSpace is not set up on this server, no retry |
 | lab0 `401` | `sessionEnded` | the lab0 account is marked expired and its KaiSpace token is dropped |
 | KaiSpace `401 invalid_ticket` or `ticket_replayed` | same | could not sign in, with Try again |
@@ -36,7 +36,8 @@ switches KaiSpace identity with it.
 - The token's `exp` claim is read on the phone; a token with less than five minutes left is replaced with a new ticket
   and exchange before the request goes out.
 - A `401`, or a `403` on a read, from KaiSpace gets one new ticket and the same request again. A second refusal is
-  shown, never retried in a loop. A `403` on a write (creating a room as a member) is a real refusal and is not renewed.
+  shown, never retried in a loop. A request refused with a token that another request already replaced uses the new
+  token instead of asking for another ticket, because each exchange starts a new KaiSpace session. A `403` on a write (creating a room as a member) is a real refusal and is not renewed.
 - KaiSpace keeps one session per person. When the person signs in on another device, KaiSpace answers
   `401 SESSION_SUPERSEDED`. The 20 second refresh does not take the session back, because that would sign the other
   device out every 20 seconds; the lobby keeps the list it has and shows a banner whose Try again renews here.
@@ -57,7 +58,9 @@ at the next sign-in anywhere.
 - `GET /api/rooms` lists the rooms of the person's KaiSpace workspace with `playerCount`, the people connected to that
   room now. The list is cached per account like other lists, so it paints at once and is refreshed.
 - While the lobby is on screen and the app is in the foreground, the list is refreshed every 20 seconds; it stops when
-  another screen covers it, when the app goes to the background, and while the phone is offline.
+  another screen covers it, when the app goes to the background, while the phone is offline, and after a refusal that a
+  retry cannot change (not a team account, KaiSpace not set up, account turned off), so a refused phone does not ask
+  lab0 and KaiSpace for a ticket every 20 seconds.
 - Quick join opens the room with the most people online.
 - Create room is shown only when KaiSpace says `accountRole` is `admin` (the server refuses everyone else), asks
   for a name of up to 50 characters, and opens the new room.

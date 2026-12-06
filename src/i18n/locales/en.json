@@ -2870,7 +2870,7 @@
     "emptyBody": "A room shows up here once an admin creates one.",
     "emptyBodyCreate": "Create the first room for your team.",
     "errors": {
-      "account_not_team": "KaiSpace is for team accounts only.",
+      "team_only": "KaiSpace is for team accounts only.",
       "kaispace_not_configured": "KaiSpace is not set up on this server yet. Ask your admin.",
       "account_inactive": "Your KaiSpace account is turned off. Ask your admin.",
       "invalid_ticket": "Could not sign in to KaiSpace. Try again.",

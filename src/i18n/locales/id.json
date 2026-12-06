@@ -2870,7 +2870,7 @@
     "emptyBody": "Room muncul di sini setelah admin membuatnya.",
     "emptyBodyCreate": "Buat room pertama untuk tim Anda.",
     "errors": {
-      "account_not_team": "KaiSpace hanya untuk akun tim.",
+      "team_only": "KaiSpace hanya untuk akun tim.",
       "kaispace_not_configured": "KaiSpace belum disiapkan di server ini. Hubungi admin.",
       "account_inactive": "Akun KaiSpace Anda dinonaktifkan. Hubungi admin.",
       "invalid_ticket": "Gagal masuk ke KaiSpace. Coba lagi.",

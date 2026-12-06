@@ -41,7 +41,10 @@ export function LobbyScreen() {
   const retry = useCallback(async () => {
     if (lobby.key && active) await load(lobby.key, () => readLobby(active, true));
   }, [lobby.key, active]);
-  useWhileShown(() => void lobby.refresh(), lobbyRefreshMs);
+  const blocked = code !== null && blockingCodes.has(code);
+  useWhileShown(() => {
+    if (!blocked) void lobby.refresh();
+  }, lobbyRefreshMs);
   const connection = useConnection({ shown: data !== undefined, failed: lobby.error !== undefined && data !== undefined && code === null, refresh: () => void lobby.refresh() });
   const rooms = data?.rooms ?? [];
   const target = busiest(rooms);
@@ -66,7 +69,6 @@ export function LobbyScreen() {
       setCreating(false);
     }
   };
-  const blocked = code !== null && blockingCodes.has(code);
   const header = (
     <View style={styles.header}>
       <ConnectionBanner notice={connection.notice} onRetry={() => void retry()} parentGap={space.md} testID="kaispace-connection" />
