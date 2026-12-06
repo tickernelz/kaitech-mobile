@@ -94,7 +94,9 @@ sends. Leaving the screen sends `room:leave` and closes the socket.
 | `room:join_denied` | The reason is shown (`room-full`, `not-found`, `needs-request`, `pending`, `rejected`, `subscription-inactive`) and the socket stops; Try again only where it can help. |
 | `session:taken_over` | The same KaiSpace account joined from another phone or browser. The socket stops without reconnecting (reconnecting would take the room back and start a ping-pong) and the screen says so, with Back to rooms and Use KaiSpace here. |
 | Handshake refused with `SESSION_SUPERSEDED` | A newer sign-in elsewhere replaced this token. Same screen. Use KaiSpace here first joins with the token it has; only if the server refuses it again does it ask lab0 for a new ticket, because a new KaiSpace session signs the other device out. |
-| Handshake refused with `INVALID_TOKEN` | One new ticket and exchange, then the join again; a second refusal is shown. |
+| Handshake refused with `INVALID_TOKEN` | One new ticket and exchange, then the join again; a second refusal is shown. The allowance starts over after each `room:state`, so a token that expires during a long visit is renewed on the next reconnect too. |
+| `SESSION_SUPERSEDED` event | Sent before the server closes a socket whose session a newer sign-in replaced. Same screen as `session:taken_over`, without a reconnect attempt first. |
+| `player:kicked`, `queue:session_ended`, `GUEST_LINK_REVOKED` | The server removed this socket from the room (an admin, the end of a queue slot, a revoked guest link) without closing it. The socket stops and the screen says who removed the person or which slot ended, with Back to rooms. |
 
 ### State and ordering
 
@@ -107,33 +109,44 @@ reconnect gives everyone a new socket id. `player:hand_updated`, `player:mic_upd
 
 ### Walking and teleport
 
-- The joystick drives a frame callback on the UI thread (`room/useWalker.ts`): 184 px per second like the web client,
+- The joystick drives a frame callback on the UI thread (`room/useWalker.ts`), active only from the first touch of the
+  joystick until the stop after release, so a person standing still in the room runs no per-frame work: 184 px per
+  second like the web client,
   collision against wall, desk, chair and blocked tiles and the impassable and wall areas (the tile rules of
   `shared/tileCollision.ts`), sliding along a wall. A player the server placed inside a wall can walk out.
 - `player:move` goes out at most every 50 ms with a rising `seq` as a volatile packet, and `player:stop` when the
-  joystick is released, the same as the web client. The server echoes an accepted stop to everyone; it drops a refused
-  move or stop silently, so when no echo arrives within 800 ms the app sends `player:teleport_to` with its position,
-  which the server either accepts or answers with the position it holds (`server/src/socket/movementHandler.ts`).
+  joystick is released, the same as the web client. The server echoes an accepted stop to everyone and drops a refused
+  move or stop without telling the sender. When no echo arrives within 800 ms the app sends `player:teleport_to` with
+  its position. The server checks that teleport without the walking rules: on a wall it refuses again without an
+  answer, so the phone keeps its own position while the server keeps the last accepted one until the next accepted
+  move; at a closed animated door it accepts the position (`server/src/socket/movementHandler.ts`). A server answer to
+  the sender for a refused stop would close this gap; it is not in the server today.
   `player:stopped` and `player:teleported` for this player move the avatar to the server's position.
 - Tapping a zone on the map, or a zone in the people sheet, sends `player:teleport_to_zone`. The server picks the
   landing tile with its own rules (locked doors, locked zones, access areas) and answers `{ ok, reason }`; a refusal or
   no answer in 3 seconds is shown as a short notice.
 - Walking or teleporting into or out of a zone sends `zone:enter`/`zone:exit`, as the web client's zone watcher does;
   after a reconnect the zone is sent again. `zone:locked_denied` is shown as a notice.
+- `zone:session_ended` ends a queue slot in a queued zone (the CEO queue). With `nudgeOut` the server leaves the
+  walk-out to the client, as the web client does: the app teleports the person to the nearest free tile just outside
+  that zone, which sends `zone:exit`, and shows a notice. Without `nudgeOut` (a booking zone) it only shows the notice.
+  `force_pull:pulled` (an admin pulled the person) is a notice; the position comes with `player:teleported`.
 
 ### Map
 
 `room/RoomMap.tsx` draws the tiles once with react-native-svg (one rectangle per run of equal tiles in a row), plus
 furniture footprints and zones with their labels, and never redraws them while people move. The camera follows this
-player with a transform on the UI thread. Other people move with a 100 ms linear animation between packets, or jump
-when Reduce motion is on.
+player with a transform on the UI thread. Moves of other people are collected and applied once every 100 ms, so ten
+people walking cost ten screen updates per second, not two hundred; each person then slides there with a 100 ms
+linear animation, or jumps when Reduce motion is on. Only the people whose position or look changed redraw.
 
 ### Controls
 
 - Raise hand sends `player:hand`; others see a hand badge on the avatar and in the people sheet, and people near a
   raised hand get `player:hand_alert`, shown as a notice.
 - Mic and camera send `player:mic` and `player:camera`, the flags the web client shows on the avatar and in its member
-  list. Audio and video for zone meetings come with the meeting task (ZHA-9407).
+  list. Audio and video for zone meetings come with the meeting task (ZHA-9407). `player:force_muted` (an admin muted
+  the person) sets the mic flag off, sends `player:mic`, and shows who did it.
 - A guest held in an access area sees a card with Ask to enter (`access:release_request`, answered within 5 seconds)
   and Cancel request; the admin's decision comes back as `access:release_decided`.
 - The people sheet lists everyone in the room, this player first and raised hands next, with their zone and mic and

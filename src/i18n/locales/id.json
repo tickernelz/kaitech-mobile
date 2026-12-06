@@ -3022,6 +3022,15 @@
         "refused": "KaiSpace menolak sambungan. Coba lagi.",
         "invalid_token": "KaiSpace mengeluarkan Anda. Coba lagi untuk masuk.",
         "unknown": "Room tidak bisa dibuka. Coba lagi."
+      },
+      "zoneEnded": "Waktu Anda di {{zone}} sudah habis.",
+      "pulled": "{{name}} memindahkan Anda ke sini.",
+      "forceMuted": "{{name}} mematikan mikrofon Anda.",
+      "removed": {
+        "title": "Anda keluar dari room ini",
+        "kicked": "{{name}} mengeluarkan Anda dari room ini.",
+        "queue": "Giliran antrean Anda di {{name}} sudah selesai.",
+        "revoked": "Link tamu Anda dicabut oleh admin."
       }
     }
   },

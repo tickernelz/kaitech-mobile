@@ -3022,6 +3022,15 @@
         "refused": "KaiSpace refused the connection. Try again.",
         "invalid_token": "KaiSpace signed you out. Try again to sign in.",
         "unknown": "Could not open the room. Try again."
+      },
+      "zoneEnded": "Your time in {{zone}} has ended.",
+      "pulled": "{{name}} moved you here.",
+      "forceMuted": "{{name}} turned your mic off.",
+      "removed": {
+        "title": "You left this room",
+        "kicked": "{{name}} removed you from this room.",
+        "queue": "Your queue slot in {{name}} has ended.",
+        "revoked": "Your guest link was revoked by an admin."
       }
     }
   },

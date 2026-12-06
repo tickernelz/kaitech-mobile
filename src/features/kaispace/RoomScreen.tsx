@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +18,7 @@ import { Joystick } from './room/Joystick';
 import { zoneAt, type Zone } from './room/model';
 import { PeopleSheet } from './room/PeopleSheet';
 import { RoomMap } from './room/RoomMap';
-import { selfOf, type RoomView } from './room/state';
+import { endedStatuses, selfOf, type RoomView, type Toggle } from './room/state';
 import { useRoom } from './room/useRoom';
 import { useWalker } from './room/useWalker';
 
@@ -28,6 +28,7 @@ function useEndedText() {
   const { t } = useTranslation();
   return (view: RoomView): { title: string; body?: string } => {
     if (view.status === 'takenOver') return { title: t('kaispace.room.takenOver.title'), body: t('kaispace.room.takenOver.body') };
+    if (view.status === 'removed') return { title: t('kaispace.room.removed.title'), body: t(`kaispace.room.removed.${view.reason ?? 'kicked'}` as never, { name: view.by || t('kaispace.room.admin') }) as string };
     const reason = view.reason ?? 'error';
     if (view.status === 'denied') return { title: t('kaispace.room.denied.title'), body: t(`kaispace.room.denied.${reason}` as never, { defaultValue: t('kaispace.room.denied.error') }) as string };
     if (sessionCodes.has(reason)) return { title: t(`kaispace.errors.${reason}` as never) as string };
@@ -50,6 +51,18 @@ function Ended({ view, onBack, onRetry, onTakeBack }: { view: RoomView; onBack: 
     </View>
   );
 }
+
+const Controls = memo(function Controls({ hand, micMuted, cameraOff, onToggle }: { hand: boolean; micMuted: boolean; cameraOff: boolean; onToggle: (which: Toggle) => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.controls, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+      <RoundButton icon="raiseHand" label={hand ? t('kaispace.room.lowerHand') : t('kaispace.room.raiseHand')} active={hand} onStage={false} onPress={() => onToggle('hand')} testID="kaispace-hand" />
+      <RoundButton icon={micMuted ? 'micOff' : 'mic'} label={micMuted ? t('kaispace.room.micOn') : t('kaispace.room.micOff')} active={!micMuted} onStage={false} onPress={() => onToggle('micMuted')} testID="kaispace-mic" />
+      <RoundButton icon={cameraOff ? 'videoOff' : 'video'} label={cameraOff ? t('kaispace.room.cameraOn') : t('kaispace.room.cameraOff')} active={!cameraOff} onStage={false} onPress={() => onToggle('cameraOff')} testID="kaispace-camera" />
+    </View>
+  );
+});
 
 function ZoneChip({ zone, meeting, recording }: { zone: Zone; meeting: boolean; recording: boolean }) {
   const { t } = useTranslation();
@@ -100,7 +113,7 @@ export function RoomScreen() {
   const self = selfOf(view);
   const players = useMemo(() => Object.values(view.players), [view.players]);
   const others = useMemo(() => players.filter((player) => player.id !== view.selfId), [players, view.selfId]);
-  const { dx, dy } = useWalker({ grid: view.map?.grid ?? null, x: room.x, y: room.y, walking: room.walking, onMove: room.move, onStop: room.stop });
+  const walker = useWalker({ grid: view.map?.grid ?? null, x: room.x, y: room.y, facing: room.facing, walking: room.walking, onMove: room.move, onStop: room.stop });
   const map = view.map;
   const zones = map?.zones;
   const onTap = useCallback(
@@ -111,18 +124,25 @@ export function RoomScreen() {
     [zones, here, teleport],
   );
   const leave = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/kaispace')), [router]);
-  const ended = view.status === 'denied' || view.status === 'takenOver' || view.status === 'failed';
+  const ended = endedStatuses.has(view.status);
+  const joined = view.status === 'joined';
+  const title = view.name || t('kaispace.title');
+  const header = useMemo(
+    () => (
+      <PushHeader
+        title={title}
+        subtitle={joined ? t('kaispace.room.people', { count: players.length }) : undefined}
+        fallback="/kaispace"
+        actions={joined ? <IconButton icon="people" label={t('kaispace.room.peopleTitle')} color={colors.onSpine} onPress={() => setPeople(true)} testID="kaispace-people-open" /> : undefined}
+      />
+    ),
+    [title, joined, players.length, colors.onSpine, t],
+  );
   const current = here && map ? (map.zones.find((zone) => zone.id === here) ?? null) : null;
   const recordingElsewhere = view.recording.active && view.recording.zoneId !== here ? (map?.zones.find((zone) => zone.id === view.recording.zoneId) ?? null) : null;
-  const subtitle = view.status === 'joined' ? t('kaispace.room.people', { count: players.length }) : undefined;
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="kaispace-room">
-      <PushHeader
-        title={view.name || t('kaispace.title')}
-        subtitle={subtitle}
-        fallback="/kaispace"
-        actions={view.status === 'joined' ? <IconButton icon="people" label={t('kaispace.room.peopleTitle')} color={colors.onSpine} onPress={() => setPeople(true)} testID="kaispace-people-open" /> : undefined}
-      />
+      {header}
       {ended ? (
         <Ended view={view} onBack={leave} onRetry={room.retry} onTakeBack={room.takeBack} />
       ) : !map ? (
@@ -137,14 +157,8 @@ export function RoomScreen() {
             {recordingElsewhere ? <Banner tone="neutral" icon="record" text={t('kaispace.room.recordingRoom', { zone: recordingElsewhere.name || t('kaispace.room.unnamedZone') })} testID="kaispace-recording" /> : null}
           </View>
           <View style={[styles.bottom, { paddingBottom: bottom }]} pointerEvents="box-none">
-            <Joystick dx={dx} dy={dy} label={t('kaispace.room.joystick')} />
-            {self ? (
-              <View style={[styles.controls, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-                <RoundButton icon="raiseHand" label={self.hand ? t('kaispace.room.lowerHand') : t('kaispace.room.raiseHand')} active={self.hand} onStage={false} onPress={() => room.toggle('hand')} testID="kaispace-hand" />
-                <RoundButton icon={self.micMuted ? 'micOff' : 'mic'} label={self.micMuted ? t('kaispace.room.micOn') : t('kaispace.room.micOff')} active={!self.micMuted} onStage={false} onPress={() => room.toggle('micMuted')} testID="kaispace-mic" />
-                <RoundButton icon={self.cameraOff ? 'videoOff' : 'video'} label={self.cameraOff ? t('kaispace.room.cameraOn') : t('kaispace.room.cameraOff')} active={!self.cameraOff} onStage={false} onPress={() => room.toggle('cameraOff')} testID="kaispace-camera" />
-              </View>
-            ) : null}
+            <Joystick dx={walker.dx} dy={walker.dy} held={walker.held} running={walker.running} wake={walker.wake} label={t('kaispace.room.joystick')} />
+            {self ? <Controls hand={self.hand} micMuted={self.micMuted} cameraOff={self.cameraOff} onToggle={room.toggle} /> : null}
           </View>
         </View>
       )}

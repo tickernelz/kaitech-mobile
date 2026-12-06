@@ -1,6 +1,8 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { radius, stroke, useTheme } from '../../../theme';
 import { Icon } from '../../../ui/icons';
 
@@ -8,10 +10,32 @@ export const joystickSize = 132;
 const knobSize = 56;
 const reach = (joystickSize - knobSize) / 2;
 
-export function Joystick({ dx, dy, label }: { dx: SharedValue<number>; dy: SharedValue<number>; label: string }) {
+export const Joystick = memo(function Joystick({
+  dx,
+  dy,
+  held,
+  running,
+  wake,
+  label,
+}: {
+  dx: SharedValue<number>;
+  dy: SharedValue<number>;
+  held: SharedValue<boolean>;
+  running: SharedValue<boolean>;
+  wake: () => void;
+  label: string;
+}) {
   const { colors } = useTheme();
   const pan = usePanGesture({
     minDistance: 0,
+    onBegin: () => {
+      'worklet';
+      held.set(true);
+      if (!running.get()) {
+        running.set(true);
+        scheduleOnRN(wake);
+      }
+    },
     onUpdate: (event) => {
       'worklet';
       const length = Math.hypot(event.translationX, event.translationY);
@@ -21,6 +45,7 @@ export function Joystick({ dx, dy, label }: { dx: SharedValue<number>; dy: Share
     },
     onFinalize: () => {
       'worklet';
+      held.set(false);
       dx.set(0);
       dy.set(0);
     },
@@ -35,7 +60,7 @@ export function Joystick({ dx, dy, label }: { dx: SharedValue<number>; dy: Share
       </View>
     </GestureDetector>
   );
-}
+});
 
 const styles = StyleSheet.create({
   base: { width: joystickSize, height: joystickSize, borderRadius: radius.pill, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },

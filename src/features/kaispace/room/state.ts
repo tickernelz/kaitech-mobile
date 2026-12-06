@@ -1,10 +1,12 @@
 import { directionOf, finite, mapFrom, playerFrom, record, type Direction, type Player, type RoomMap } from './model';
 
-export type Status = 'connecting' | 'joined' | 'reconnecting' | 'denied' | 'takenOver' | 'failed';
+export type Status = 'connecting' | 'joined' | 'reconnecting' | 'denied' | 'takenOver' | 'removed' | 'failed';
+export type Removal = 'kicked' | 'queue' | 'revoked';
 export type Correction = { x: number; y: number; direction: Direction; teleport: boolean; n: number };
 export type RoomView = {
   status: Status;
   reason: string | null;
+  by: string;
   selfId: string | null;
   name: string;
   map: RoomMap | null;
@@ -22,6 +24,8 @@ export type RoomEvent =
   | { type: 'connected'; selfId: string }
   | { type: 'lost' }
   | { type: 'takenOver'; superseded: boolean }
+  | { type: 'removed'; reason: Removal; by: string }
+  | { type: 'batch'; events: RoomEvent[] }
   | { type: 'failed'; reason: string }
   | { type: 'walked'; x: number; y: number; direction: Direction }
   | { type: 'toggled'; toggle: Toggle; value: boolean }
@@ -34,6 +38,7 @@ export type RoomEvent =
 export const initialRoom: RoomView = {
   status: 'connecting',
   reason: null,
+  by: '',
   selfId: null,
   name: '',
   map: null,
@@ -46,7 +51,7 @@ export const initialRoom: RoomView = {
   here: null,
 };
 
-const ended = new Set<Status>(['denied', 'takenOver', 'failed']);
+export const endedStatuses = new Set<Status>(['denied', 'takenOver', 'removed', 'failed']);
 
 function idOf(payload: unknown): string {
   const raw = record(payload);
@@ -170,7 +175,8 @@ function socketEvent(view: RoomView, event: Extract<RoomEvent, { payload: unknow
 
 export function roomReducer(view: RoomView, event: RoomEvent): RoomView {
   if (event.type === 'connecting') return { ...initialRoom, correction: view.correction };
-  if (ended.has(view.status)) return view;
+  if (event.type === 'batch') return event.events.reduce(roomReducer, view);
+  if (endedStatuses.has(view.status)) return view;
   switch (event.type) {
     case 'connected':
       return {
@@ -186,6 +192,8 @@ export function roomReducer(view: RoomView, event: RoomEvent): RoomView {
       return view.status === 'joined' ? { ...view, status: 'reconnecting' } : view;
     case 'takenOver':
       return { ...view, status: 'takenOver', reason: null };
+    case 'removed':
+      return { ...view, status: 'removed', reason: event.reason, by: event.by };
     case 'failed':
       return { ...view, status: 'failed', reason: event.reason };
     case 'walked':

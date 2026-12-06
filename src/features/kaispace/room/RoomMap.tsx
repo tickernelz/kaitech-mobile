@@ -63,7 +63,7 @@ const Floor = memo(function Floor({ map, colors }: { map: Map; colors: Colors })
   );
 });
 
-function Remote({ player, still }: { player: Player; still: boolean }) {
+const Remote = memo(function Remote({ player, still }: { player: Player; still: boolean }) {
   const x = useSharedValue(player.x * scale);
   const y = useSharedValue(player.y * scale);
   useEffect(() => {
@@ -77,6 +77,12 @@ function Remote({ player, still }: { player: Player; still: boolean }) {
       <AvatarDot name={player.name} color={player.color} hand={player.hand} testID={`kaispace-player-${player.id}`} />
     </Animated.View>
   );
+}, sameRemote);
+
+export function sameRemote(a: { player: Player; still: boolean }, b: { player: Player; still: boolean }): boolean {
+  const p = a.player;
+  const q = b.player;
+  return a.still === b.still && p.x === q.x && p.y === q.y && p.name === q.name && p.color === q.color && p.hand === q.hand;
 }
 
 export function RoomMap({

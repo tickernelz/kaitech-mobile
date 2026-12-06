@@ -6,10 +6,11 @@ import { showNotice } from '../../../ui/undo';
 import { kaispaceCode } from '../errors';
 import { kaispaceRequest, kaispaceSession } from '../session';
 import { RoomConnection, type Ack, type RoomNotice } from './connection';
-import { record, zoneAt, type Direction, type Zone } from './model';
+import { exitPoint, record, zoneAt, type Direction, type Zone } from './model';
 import { initialRoom, roomReducer, type RoomEvent, type RoomView, type Toggle } from './state';
 
 export const confirmStopMs = 800;
+export const moveFlushMs = 100;
 
 export function avatarOf(me: unknown, name: string): Record<string, unknown> {
   const config = record(record(record(me)?.user)?.avatarConfig);
@@ -22,6 +23,9 @@ function useNotices() {
     (notice: RoomNotice) => {
       if (notice.kind === 'hand') showNotice(t('kaispace.room.handAlert', { name: notice.name || t('kaispace.room.someone') }));
       else if (notice.kind === 'release') showNotice(t(notice.allowed ? 'kaispace.room.releaseAllowed' : 'kaispace.room.releaseRefused', { name: notice.by || t('kaispace.room.admin') }));
+      else if (notice.kind === 'zoneEnded') showNotice(t('kaispace.room.zoneEnded', { zone: notice.name || t('kaispace.room.unnamedZone') }));
+      else if (notice.kind === 'pulled') showNotice(t('kaispace.room.pulled', { name: notice.by || t('kaispace.room.admin') }));
+      else if (notice.kind === 'muted') showNotice(t('kaispace.room.forceMuted', { name: notice.by || t('kaispace.room.admin') }));
       else showNotice(t(`kaispace.room.zoneDenied.${notice.reason}` as never, { defaultValue: t('kaispace.room.zoneDenied.locked') }) as string);
     },
     [t],
@@ -40,8 +44,11 @@ export function useRoom(account: Account | null, slug: string) {
   const zone = useRef<string | null>(null);
   const latest = useRef<RoomView>(view);
   const confirm = useRef<{ timer: ReturnType<typeof setTimeout>; n: number } | null>(null);
+  const pending = useRef<RoomEvent[]>([]);
+  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
+  const facing = useSharedValue<Direction>('down');
   const walking = useSharedValue(false);
   const notify = useNotices();
   useLayoutEffect(() => {
@@ -53,8 +60,23 @@ export function useRoom(account: Account | null, slug: string) {
     setAttempt((count) => count + 1);
   }, []);
 
+  const flush = useCallback(() => {
+    if (flushTimer.current) clearTimeout(flushTimer.current);
+    flushTimer.current = null;
+    const events = pending.current;
+    if (events.length === 0) return;
+    pending.current = [];
+    dispatch({ type: 'batch', events });
+  }, []);
+
   const onEvent = useCallback(
     (event: RoomEvent) => {
+      if (event.type === 'moved') {
+        pending.current.push(event);
+        if (!flushTimer.current) flushTimer.current = setTimeout(flush, moveFlushMs);
+        return;
+      }
+      flush();
       if (event.type === 'failed' && event.reason === 'invalid_token' && !renewed.current) {
         renewed.current = true;
         restart(true);
@@ -66,10 +88,47 @@ export function useRoom(account: Account | null, slug: string) {
         return;
       }
       if (event.type === 'connected') zone.current = null;
-      if (event.type === 'state') takingBack.current = false;
+      if (event.type === 'state') {
+        takingBack.current = false;
+        renewed.current = false;
+      }
       dispatch(event);
     },
-    [restart],
+    [restart, flush],
+  );
+
+  const syncZone = useCallback((px: number, py: number) => {
+    const map = latest.current.map;
+    const link = connection.current;
+    if (!map || !link || latest.current.status !== 'joined') return;
+    const next = zoneAt(map.zones, px, py)?.id ?? null;
+    if (next === zone.current) return;
+    if (zone.current) link.zoneExit(zone.current);
+    if (next) link.zoneEnter(next);
+    zone.current = next;
+    dispatch({ type: 'zone', id: next });
+  }, []);
+
+  const onNotice = useCallback(
+    (notice: RoomNotice) => {
+      const link = connection.current;
+      if (notice.kind === 'zoneEnded' && notice.nudge && link) {
+        const target = latest.current.map?.zones.find((item) => item.id === notice.zoneId);
+        const out = target && latest.current.map ? exitPoint(latest.current.map, target, x.get(), y.get()) : null;
+        if (out) link.teleportTo(out.x, out.y, facing.get());
+        else if (zone.current === notice.zoneId) {
+          link.zoneExit(notice.zoneId);
+          zone.current = null;
+          dispatch({ type: 'zone', id: null });
+        }
+      }
+      if (notice.kind === 'muted' && link) {
+        link.mic(true);
+        dispatch({ type: 'toggled', toggle: 'micMuted', value: true });
+      }
+      notify(notice);
+    },
+    [notify, x, y, facing],
   );
 
   useEffect(() => {
@@ -88,7 +147,7 @@ export function useRoom(account: Account | null, slug: string) {
         current = new RoomConnection(
           { baseUrl: session.baseUrl, token: session.token, slug, name: session.user.displayName, userId: session.user.id, avatar: avatarOf(me, session.user.displayName) },
           onEvent,
-          notify,
+          onNotice,
         );
         connection.current = current;
         current.start();
@@ -100,22 +159,13 @@ export function useRoom(account: Account | null, slug: string) {
       cancelled = true;
       if (confirm.current) clearTimeout(confirm.current.timer);
       confirm.current = null;
+      if (flushTimer.current) clearTimeout(flushTimer.current);
+      flushTimer.current = null;
+      pending.current = [];
       current?.close();
       if (connection.current === current) connection.current = null;
     };
-  }, [account, slug, attempt, onEvent, notify]);
-
-  const syncZone = useCallback((px: number, py: number) => {
-    const map = latest.current.map;
-    const link = connection.current;
-    if (!map || !link || latest.current.status !== 'joined') return;
-    const next = zoneAt(map.zones, px, py)?.id ?? null;
-    if (next === zone.current) return;
-    if (zone.current) link.zoneExit(zone.current);
-    if (next) link.zoneEnter(next);
-    zone.current = next;
-    dispatch({ type: 'zone', id: next });
-  }, []);
+  }, [account, slug, attempt, onEvent, onNotice]);
 
   const correction = view.correction;
   useEffect(() => {
@@ -127,9 +177,10 @@ export function useRoom(account: Account | null, slug: string) {
     if (correction.teleport || !walking.get()) {
       x.set(correction.x);
       y.set(correction.y);
+      facing.set(correction.direction);
       syncZone(correction.x, correction.y);
     }
-  }, [correction, x, y, walking, syncZone]);
+  }, [correction, x, y, facing, walking, syncZone]);
 
   const joined = view.status === 'joined';
   useEffect(() => {
@@ -170,10 +221,10 @@ export function useRoom(account: Account | null, slug: string) {
     async (target: Zone) => {
       const link = connection.current;
       if (!link) return;
-      const ack = await link.teleportToZone(target.id, latest.current.correction?.direction ?? 'down');
+      const ack = await link.teleportToZone(target.id, facing.get());
       if (!ack.ok) showNotice(refusal(ack));
     },
-    [refusal],
+    [refusal, facing],
   );
 
   const toggle = useCallback((which: Toggle) => {
@@ -207,5 +258,5 @@ export function useRoom(account: Account | null, slug: string) {
     restart(false);
   }, [restart]);
 
-  return { view, here: view.here, x, y, walking, move, stop, teleport, toggle, requestRelease, cancelRelease, retry, takeBack };
+  return { view, here: view.here, x, y, facing, walking, move, stop, teleport, toggle, requestRelease, cancelRelease, retry, takeBack };
 }

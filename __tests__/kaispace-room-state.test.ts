@@ -1,4 +1,4 @@
-import { mapFrom, step, tileSize, zoneAt } from '../src/features/kaispace/room/model';
+import { exitPoint, mapFrom, step, tileSize, zoneAt } from '../src/features/kaispace/room/model';
 import { initialRoom, roomReducer, selfOf, type RoomEvent, type RoomView } from '../src/features/kaispace/room/state';
 
 const floor = { type: 'floor' };
@@ -94,6 +94,21 @@ describe('Room state', () => {
     expect(run([{ type: 'connecting' }], taken).status).toBe('connecting');
   });
 
+  test('being removed by an admin or a finished queue slot ends the room and keeps who did it', () => {
+    const view = run([{ type: 'removed', reason: 'kicked', by: 'Sari' }, { type: 'state', payload: roomState([player('me', 1, 1)]) }], joinedAs('me', [player('me', at(1), at(1))]));
+    expect(view).toMatchObject({ status: 'removed', reason: 'kicked', by: 'Sari' });
+    expect(run([{ type: 'connecting' }], view)).toMatchObject({ status: 'connecting', reason: null, by: '' });
+  });
+
+  test('a batch of moves applies in order, so a stale packet inside it is still dropped', () => {
+    const view = run(
+      [{ type: 'batch', events: [{ type: 'moved', payload: { id: 'b', x: 210, y: 140, seq: 5 } }, { type: 'moved', payload: { id: 'b', x: 200, y: 140, seq: 4 } }, { type: 'moved', payload: { id: 'b', x: 220, y: 140, seq: 6 } }] }],
+      joinedAs('me', [player('me', at(1), at(1)), player('b', at(6), at(4))]),
+    );
+    expect(view.players.b.x).toBe(220);
+    expect(view.seqs.b).toBe(6);
+  });
+
   test('hand, mic and camera updates land on the right person', () => {
     let view = joinedAs('me', [player('me', at(1), at(1)), player('b', at(6), at(4))]);
     view = run([{ type: 'hand', payload: { id: 'b', handRaised: true } }, { type: 'mic', payload: { id: 'b', micMuted: false } }, { type: 'camera', payload: { id: 'b', cameraOff: false } }, { type: 'toggled', toggle: 'hand', value: true }], view);
@@ -142,6 +157,14 @@ describe('Room movement', () => {
     })!;
     expect(shown.shown.map((zone) => zone.id)).toEqual(['m', 'r2', 'r10', 'd2']);
     expect(shown.zones).toHaveLength(5);
+  });
+
+  test('leaving a zone picks the nearest free tile just outside it, never a wall or a tile inside', () => {
+    const zone = { id: 'z', name: 'CEO', x: 1, y: 1, width: 2, height: 2, kind: 'general' as const };
+    expect(exitPoint(map, zone, at(1), at(1))).toEqual({ x: at(1), y: at(0) });
+    expect(exitPoint(map, zone, at(2), at(2))).toEqual({ x: at(3), y: at(2) });
+    const boxed = mapFrom({ tiles: [[wall, wall, wall], [wall, floor, wall], [wall, wall, wall]] })!;
+    expect(exitPoint(boxed, { ...zone, x: 1, y: 1, width: 1, height: 1 }, at(1), at(1))).toBeNull();
   });
 
   test('a tap finds the smallest zone under it', () => {

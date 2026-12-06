@@ -164,13 +164,43 @@ describe('Room connection', () => {
     await expect(silent).resolves.toEqual({ ok: false, reason: 'timeout' });
   });
 
+  test.each([
+    ['player:kicked', { byName: 'Sari' }, { type: 'removed', reason: 'kicked', by: 'Sari' }],
+    ['queue:session_ended', { roomSlug: 'ceo', roomName: 'CEO Room' }, { type: 'removed', reason: 'queue', by: 'CEO Room' }],
+    ['GUEST_LINK_REVOKED', { message: 'x' }, { type: 'removed', reason: 'revoked', by: '' }],
+    ['SESSION_SUPERSEDED', { message: 'x' }, { type: 'takenOver', superseded: true }],
+  ])('%s from the server ends the room for good and stops the socket', (wire, payload, ending) => {
+    const { socket, events } = open();
+    socket.up();
+    socket.fire('room:state', {});
+    socket.fire(wire, payload);
+    expect(events.at(-1)).toEqual(ending);
+    expect(socket.io.reconnection).toHaveBeenCalledWith(false);
+    expect(socket.disconnect).toHaveBeenCalled();
+    socket.fire('disconnect', 'io server disconnect');
+    expect(socket.connect).toHaveBeenCalledTimes(1);
+    expect(events.at(-1)).toEqual(ending);
+  });
+
   test('hand alerts, release decisions and locked zones become notices', () => {
     const { socket, notices } = open();
     socket.up();
     socket.fire('player:hand_alert', { fromId: 'b', fromName: 'Budi' });
     socket.fire('access:release_decided', { allowed: true, byName: 'Sari' });
     socket.fire('zone:locked_denied', { zoneId: 'z1', reason: 'zone_full' });
-    expect(notices).toEqual([{ kind: 'hand', name: 'Budi' }, { kind: 'release', allowed: true, by: 'Sari' }, { kind: 'zoneDenied', reason: 'zone_full' }]);
+    socket.fire('zone:session_ended', { roomSlug: 'r', zoneId: 'z9', zoneName: 'CEO Office', nudgeOut: true });
+    socket.fire('zone:session_ended', { roomSlug: 'r', zoneId: 'z8', zoneName: 'Booth', nudgeOut: false });
+    socket.fire('force_pull:pulled', { byName: 'Sari' });
+    socket.fire('player:force_muted', { byName: 'Sari' });
+    expect(notices).toEqual([
+      { kind: 'hand', name: 'Budi' },
+      { kind: 'release', allowed: true, by: 'Sari' },
+      { kind: 'zoneDenied', reason: 'zone_full' },
+      { kind: 'zoneEnded', zoneId: 'z9', name: 'CEO Office', nudge: true },
+      { kind: 'zoneEnded', zoneId: 'z8', name: 'Booth', nudge: false },
+      { kind: 'pulled', by: 'Sari' },
+      { kind: 'muted', by: 'Sari' },
+    ]);
   });
 
   test('leaving tells the server before closing the socket', () => {

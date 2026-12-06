@@ -213,6 +213,29 @@ export function zoneAt(zones: Zone[], px: number, py: number): Zone | null {
   return best;
 }
 
+export function exitPoint(map: RoomMap, zone: Zone, px: number, py: number): { x: number; y: number } | null {
+  const reach = Math.max(map.width, map.height);
+  for (let ring = 1; ring <= reach; ring++) {
+    let best: { x: number; y: number; distance: number } | null = null;
+    const left = zone.x - ring;
+    const top = zone.y - ring;
+    const right = zone.x + zone.width - 1 + ring;
+    const bottom = zone.y + zone.height - 1 + ring;
+    for (let ty = top; ty <= bottom; ty++) {
+      for (let tx = left; tx <= right; tx++) {
+        if (ty !== top && ty !== bottom && tx !== left && tx !== right) continue;
+        const cx = tx * tileSize + tileSize / 2;
+        const cy = ty * tileSize + tileSize / 2;
+        if (blockedAt(map.grid, cx, cy)) continue;
+        const distance = Math.hypot(cx - px, cy - py);
+        if (!best || distance < best.distance) best = { x: cx, y: cy, distance };
+      }
+    }
+    if (best) return { x: best.x, y: best.y };
+  }
+  return null;
+}
+
 export function runsOf(map: RoomMap): { kind: TileKind; x: number; y: number; length: number }[] {
   const runs: { kind: TileKind; x: number; y: number; length: number }[] = [];
   for (let y = 0; y < map.height; y++) {
