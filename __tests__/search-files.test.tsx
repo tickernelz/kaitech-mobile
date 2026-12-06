@@ -96,6 +96,24 @@ describe('Files in search', () => {
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/files', params: { q: 'Opname-November.pdf', space: 'project', project: '5', projectName: 'Gudang Contoh' } });
   });
 
+  it('shows the other results while the file search is still running, then adds the files', async () => {
+    let land: (files: unknown[]) => void = () => undefined;
+    mockSearchFiles.mockReturnValue(new Promise((resolve) => (land = resolve)));
+    await typed('opname');
+    expect(screen.getByTestId('search-hit-chat-1')).toBeTruthy();
+    expect(screen.queryByTestId('search-hit-file-8')).toBeNull();
+    land([shared]);
+    expect(await screen.findByTestId('search-hit-file-8')).toBeTruthy();
+  });
+
+  it('keeps the other results when the file search fails', async () => {
+    mockSearchFiles.mockRejectedValue(new Error('server'));
+    await typed('opname');
+    expect(screen.getByTestId('search-hit-chat-1')).toBeTruthy();
+    expect(screen.queryByTestId('search-filter-files')).toBeTruthy();
+    expect(screen.queryByTestId('search-hit-file-8')).toBeNull();
+  });
+
   it('has no Files filter for a client account and never asks for files', async () => {
     mockTeam.value = false;
     await typed('opname');

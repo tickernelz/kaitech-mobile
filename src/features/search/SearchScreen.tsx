@@ -68,7 +68,7 @@ export function SearchScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [hits, setHits] = useState<SearchHits | null>(null);
   const [directory, setDirectory] = useState<DirectoryHits | null>(null);
-  const [fileHits, setFileHits] = useState<FileItem[] | null>(null);
+  const [fileHits, setFileHits] = useState<{ words: string; files: FileItem[] } | null>(null);
   const team = useCan('team');
   const filters = team ? allFilters : allFilters.filter((one) => one !== 'files');
   const [error, setError] = useState<unknown>(null);
@@ -91,15 +91,10 @@ export function SearchScreen() {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const [found, people, files] = await Promise.all([
-          search(active, words),
-          searchDirectory(active, words).catch(() => ({ people: [], channels: [] })),
-          team ? searchFiles(active, words) : Promise.resolve([]),
-        ]);
+        const [found, people] = await Promise.all([search(active, words), searchDirectory(active, words).catch(() => ({ people: [], channels: [] }))]);
         if (current) {
           setHits(found);
           setDirectory(people);
-          setFileHits(files);
           setError(null);
         }
       } catch (failure) {
@@ -107,6 +102,9 @@ export function SearchScreen() {
       } finally {
         if (current) setLoading(false);
       }
+      if (!current || !team) return;
+      const files = await searchFiles(active, words).catch(() => []);
+      if (current) setFileHits({ words, files });
     }, debounceMs);
     return () => {
       current = false;
@@ -120,6 +118,7 @@ export function SearchScreen() {
 
   const shownHits = words ? hits : null;
   const shownPeople = words ? directory : null;
+  const shownFiles = fileHits && fileHits.words === words ? fileHits.files : [];
   const openChannel = async (channel: DirectoryHits['channels'][number]) => {
     if (!active) return;
     if (!channel.member && channel.type === 'channel') await joinChannel(active, channel.id).catch(() => undefined);
@@ -176,7 +175,7 @@ export function SearchScreen() {
         {
           key: 'files' as const,
           title: t('search.groups.files'),
-          data: (fileHits ?? []).map<Hit>((file) => ({
+          data: shownFiles.map<Hit>((file) => ({
             key: `file-${file.id}`,
             icon: tileOf(file).icon,
             title: file.name,
@@ -230,7 +229,7 @@ export function SearchScreen() {
     discovery: shownHits?.discovery.length ?? 0,
     mom: shownHits?.mom.length ?? 0,
     tasks: shownHits ? taskHits.length : 0,
-    files: shownHits ? (fileHits?.length ?? 0) : 0,
+    files: shownHits ? shownFiles.length : 0,
   };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
