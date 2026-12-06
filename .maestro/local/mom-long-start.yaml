@@ -5,7 +5,7 @@ name: Long recording, part 1 - sign in and start recording (local only, the host
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow: ../shared/record-meeting.yaml

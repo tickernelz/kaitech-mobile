@@ -11,7 +11,7 @@ onFlowStart:
       all: unset
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-submit
     timeout: 30000
 - runFlow: ../shared/sign-in.yaml
 - runFlow: ../shared/pick-test-programme.yaml

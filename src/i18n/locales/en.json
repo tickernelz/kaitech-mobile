@@ -3,14 +3,9 @@
     "name": "Kaitech",
     "back": "Back"
   },
-  "welcome": {
-    "title": "Welcome to Kaitech",
-    "signIn": "Sign in"
-  },
   "language": {
     "en": "English",
-    "id": "Bahasa Indonesia",
-    "switchTo": "Switch to {{language}}"
+    "id": "Bahasa Indonesia"
   },
   "signIn": {
     "title": "Sign in",
@@ -26,6 +21,72 @@
     "continueHint": "Opens the server's sign-in page in the browser",
     "finishing": "Signing in…",
     "back": "Back"
+  },
+  "passwordSignIn": {
+    "title": "Sign in to Kaitech",
+    "body": "Use your Kaitech work account.",
+    "emailLabel": "Work email",
+    "passwordLabel": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgot": "Forgot password?",
+    "submit": "Sign in",
+    "or": "or",
+    "scan": "Scan a code from {{server}}",
+    "help": "No account yet? Contact the HR team."
+  },
+  "forgotPassword": {
+    "title": "Reset your password",
+    "body": "We'll send a link to your work email.",
+    "send": "Send link",
+    "sentBody": "If {{email}} has an account, the link is on its way. Open that email to set a new password.",
+    "done": "Done"
+  },
+  "twoFactor": {
+    "title": "Enter the verification code",
+    "totpBody": "Open your authenticator app, then type the 6-digit code for {{email}}.",
+    "emailBody": "We sent a 6-digit code to {{email}}. Type it here.",
+    "backupBody": "Type one of the backup codes you saved for {{email}}.",
+    "codeLabel": "Verification code",
+    "backupLabel": "Backup code",
+    "useBackup": "Use a backup code",
+    "useApp": "Use the app code",
+    "useEmail": "Use the email code",
+    "trust": "Trust this phone for 30 days",
+    "trustDetail": "No code asked again on this phone",
+    "verify": "Verify"
+  },
+  "connectPhone": {
+    "title": "Scan code",
+    "close": "Close",
+    "lightOn": "Turn on the light",
+    "lightOff": "Turn off the light",
+    "aim": "Point at the code on the {{server}} screen",
+    "sheetTitle": "Connect to Kaitech",
+    "step1": "Open Profile on {{server}}, then choose Connect phone.",
+    "step2": "Scan the QR code. It works for 5 minutes.",
+    "step3": "The key stays on this phone and can be revoked from {{server}}.",
+    "manual": "Enter the code manually",
+    "manualTitle": "Enter the code",
+    "manualBody": "Type the 10 characters shown under the QR code on {{server}}.",
+    "codeLabel": "Code",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "cameraNeeded": "Allow the camera to scan the code.",
+    "allowCamera": "Allow camera"
+  },
+  "permissionsIntro": {
+    "title": "Permissions Kaitech needs",
+    "body": "Kaitech asks for a permission only when you use its feature. You can change it any time in Settings.",
+    "notifications": "Notifications",
+    "notificationsDetail": "Messages, approvals and finished transcripts",
+    "microphone": "Microphone",
+    "microphoneDetail": "Recording meetings on the phone",
+    "location": "Location",
+    "locationDetail": "Only when you send a location in a chat",
+    "camera": "Camera",
+    "cameraDetail": "Photos in chats and scanning QR codes",
+    "continue": "Continue to Home"
   },
   "errors": {
     "serverRequired": "Enter your server address.",
@@ -43,7 +104,23 @@
     "linkNotConfigured": "This app version can't sign in yet. Contact your admin.",
     "unknown": "Didn't work. Try again.",
     "accountNotTeam": "The Kaitech app is for team accounts.",
-    "accountInactive": "This account is no longer active."
+    "accountInactive": "This account is no longer active.",
+    "loginMissing": "Type your work email.",
+    "passwordMissing": "Type your password.",
+    "credentialsInvalid": "Wrong email or password.",
+    "accountLocked": "Too many wrong attempts. Sign-in with this email is locked; try again in {{minutes}} min.",
+    "tooManyAttempts": "Too many attempts from this network. Try again in {{minutes}} min.",
+    "noProgramme": "This account has no open Programme yet. Contact the Kaitech team.",
+    "twoFactorUnsupported": "This account uses a verification the app doesn't support. Sign in on the web, then scan the code from there.",
+    "codeFormat": "That code doesn't look right. Check it and try again.",
+    "codeInvalid": "Wrong or already used code. Try the newest one.",
+    "backupCodeUsed": "That backup code was already used. Use another one.",
+    "twoFactorLocked": "Too many wrong codes. Try again in {{minutes}} min.",
+    "challengeExpired": "Verification timed out. Go back and sign in again.",
+    "pairCodeFormat": "The code has 10 letters and digits.",
+    "pairCodeUnknown": "Code not recognised. Make a new code on the web and scan again.",
+    "pairCodeExpired": "The code is older than 5 minutes. Make a new one on the web.",
+    "pairCodeUsed": "This code was already used, so the phone that used it was signed out. Make a new code on the web."
   },
   "network": {
     "offlineTitle": "No connection",
@@ -54,7 +131,6 @@
   "wizard": {
     "skip": "Skip",
     "next": "Next",
-    "done": "Done",
     "step": "Step {{current}} of {{total}}",
     "languageTitle": "Choose your language",
     "languageBody": "You can change this any time in Settings.",

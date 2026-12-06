@@ -11,6 +11,7 @@ export function IconButton({
   testID,
   filled = false,
   disabled,
+  color,
   ref,
 }: {
   icon: IconName;
@@ -19,10 +20,11 @@ export function IconButton({
   testID?: string;
   filled?: boolean;
   disabled?: boolean;
+  color?: string;
   ref?: Ref<ComponentRef<typeof View>>;
 }) {
   const { colors, material } = useTheme();
-  const ink = filled ? material.onPrimary : colors.ink;
+  const ink = filled ? material.onPrimary : (color ?? colors.ink);
   return (
     <Pressable
       ref={ref}

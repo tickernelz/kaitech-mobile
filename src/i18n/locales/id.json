@@ -3,14 +3,9 @@
     "name": "Kaitech",
     "back": "Kembali"
   },
-  "welcome": {
-    "title": "Selamat datang di Kaitech",
-    "signIn": "Masuk"
-  },
   "language": {
     "en": "English",
-    "id": "Bahasa Indonesia",
-    "switchTo": "Ganti ke {{language}}"
+    "id": "Bahasa Indonesia"
   },
   "signIn": {
     "title": "Masuk",
@@ -26,6 +21,72 @@
     "continueHint": "Membuka halaman masuk server di peramban",
     "finishing": "Sedang masuk…",
     "back": "Kembali"
+  },
+  "passwordSignIn": {
+    "title": "Masuk ke Kaitech",
+    "body": "Pakai akun kerja Kaitech Anda.",
+    "emailLabel": "Email kerja",
+    "passwordLabel": "Kata sandi",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "forgot": "Lupa kata sandi?",
+    "submit": "Masuk",
+    "or": "atau",
+    "scan": "Pindai kode dari {{server}}",
+    "help": "Belum punya akun? Hubungi Tim HR."
+  },
+  "forgotPassword": {
+    "title": "Atur ulang kata sandi",
+    "body": "Kami kirim tautan ke email kerja Anda.",
+    "send": "Kirim tautan",
+    "sentBody": "Kalau {{email}} terdaftar, tautannya sedang dikirim. Buka email itu untuk mengganti kata sandi.",
+    "done": "Selesai"
+  },
+  "twoFactor": {
+    "title": "Masukkan kode verifikasi",
+    "totpBody": "Buka aplikasi autentikator Anda, lalu ketik 6 digit kode untuk akun {{email}}.",
+    "emailBody": "Kami mengirim 6 digit kode ke {{email}}. Ketik kodenya di sini.",
+    "backupBody": "Ketik salah satu kode cadangan yang Anda simpan untuk akun {{email}}.",
+    "codeLabel": "Kode verifikasi",
+    "backupLabel": "Kode cadangan",
+    "useBackup": "Pakai kode cadangan",
+    "useApp": "Pakai kode dari aplikasi",
+    "useEmail": "Pakai kode dari email",
+    "trust": "Percayai HP ini 30 hari",
+    "trustDetail": "Kode tidak diminta lagi di HP ini",
+    "verify": "Verifikasi"
+  },
+  "connectPhone": {
+    "title": "Pindai kode",
+    "close": "Tutup",
+    "lightOn": "Nyalakan lampu",
+    "lightOff": "Matikan lampu",
+    "aim": "Arahkan ke kode di layar {{server}}",
+    "sheetTitle": "Hubungkan ke Kaitech",
+    "step1": "Buka Profil di {{server}}, lalu pilih Hubungkan HP.",
+    "step2": "Pindai kode QR. Kode berlaku 5 menit.",
+    "step3": "Kunci tersimpan di HP ini dan bisa dicabut dari {{server}}.",
+    "manual": "Masukkan kode manual",
+    "manualTitle": "Masukkan kode",
+    "manualBody": "Ketik 10 karakter di bawah kode QR di {{server}}.",
+    "codeLabel": "Kode",
+    "connect": "Hubungkan",
+    "connecting": "Menghubungkan…",
+    "cameraNeeded": "Izinkan kamera untuk memindai kode.",
+    "allowCamera": "Izinkan kamera"
+  },
+  "permissionsIntro": {
+    "title": "Izin yang dibutuhkan",
+    "body": "Kaitech hanya meminta izin saat fiturnya dipakai. Anda bisa mengubahnya kapan saja di Setelan.",
+    "notifications": "Notifikasi",
+    "notificationsDetail": "Pesan, persetujuan, dan transkrip selesai",
+    "microphone": "Mikrofon",
+    "microphoneDetail": "Merekam rapat di HP",
+    "location": "Lokasi",
+    "locationDetail": "Hanya saat Anda mengirim lokasi di chat",
+    "camera": "Kamera",
+    "cameraDetail": "Foto di chat dan memindai kode QR",
+    "continue": "Lanjut ke Beranda"
   },
   "errors": {
     "serverRequired": "Masukkan alamat server.",
@@ -43,7 +104,23 @@
     "linkNotConfigured": "Versi aplikasi ini belum bisa dipakai untuk masuk. Hubungi admin.",
     "unknown": "Belum berhasil. Coba lagi.",
     "accountNotTeam": "Aplikasi Kaitech hanya untuk akun tim.",
-    "accountInactive": "Akun ini sudah tidak aktif."
+    "accountInactive": "Akun ini sudah tidak aktif.",
+    "loginMissing": "Ketik email kerja Anda.",
+    "passwordMissing": "Ketik kata sandi Anda.",
+    "credentialsInvalid": "Email atau kata sandi salah.",
+    "accountLocked": "Terlalu banyak percobaan salah. Masuk dengan email ini dikunci, coba lagi dalam {{minutes}} menit.",
+    "tooManyAttempts": "Terlalu banyak percobaan dari jaringan ini. Coba lagi dalam {{minutes}} menit.",
+    "noProgramme": "Akun ini belum punya Program yang terbuka. Hubungi Tim Kaitech.",
+    "twoFactorUnsupported": "Akun ini memakai verifikasi yang belum didukung aplikasi. Masuk lewat web, lalu pindai kode dari sana.",
+    "codeFormat": "Bentuk kodenya salah. Periksa lalu coba lagi.",
+    "codeInvalid": "Kode salah atau sudah dipakai. Pakai kode terbaru.",
+    "backupCodeUsed": "Kode cadangan itu sudah terpakai. Pakai kode lain.",
+    "twoFactorLocked": "Terlalu banyak kode salah. Coba lagi dalam {{minutes}} menit.",
+    "challengeExpired": "Waktu verifikasi habis. Kembali lalu masuk lagi.",
+    "pairCodeFormat": "Kode terdiri dari 10 huruf dan angka.",
+    "pairCodeUnknown": "Kode tidak dikenali. Buat kode baru di web lalu pindai lagi.",
+    "pairCodeExpired": "Kode sudah lewat 5 menit. Buat kode baru di web.",
+    "pairCodeUsed": "Kode ini sudah pernah dipakai, jadi HP yang memakainya ikut dikeluarkan. Buat kode baru di web."
   },
   "network": {
     "offlineTitle": "Tidak ada koneksi",
@@ -54,7 +131,6 @@
   "wizard": {
     "skip": "Lewati",
     "next": "Berikutnya",
-    "done": "Selesai",
     "step": "Langkah {{current}} dari {{total}}",
     "languageTitle": "Pilih bahasa",
     "languageBody": "Bisa diubah kapan saja di Pengaturan.",

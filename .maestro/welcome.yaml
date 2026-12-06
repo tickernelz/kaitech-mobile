@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Welcome follows the device language and keeps the chosen one
+name: Sign-in screen follows the device language and offers email and QR sign-in
 tags:
   - welcome
 onFlowStart:
@@ -9,33 +9,18 @@ onFlowStart:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-title
+      id: password-sign-in-title
     timeout: 30000
 - assertVisible:
-    id: welcome-title
-    text: "${APP_LANGUAGE === 'id' ? 'Selamat datang di Kaitech' : 'Welcome to Kaitech'}"
+    id: password-sign-in-title
+    text: "${APP_LANGUAGE === 'id' ? 'Masuk ke Kaitech' : 'Sign in to Kaitech'}"
 - assertVisible:
-    id: welcome-sign-in
+    id: password-sign-in-email
+- assertVisible:
+    id: password-sign-in-scan
 - assertNotVisible:
     text: .*(Chat|Discovery|MoM).*
 - runFlow:
     file: shared/screenshot.yaml
     env:
       SCREEN: welcome
-- tapOn:
-    id: welcome-language
-- assertVisible:
-    id: welcome-title
-    text: "${APP_LANGUAGE === 'id' ? 'Welcome to Kaitech' : 'Selamat datang di Kaitech'}"
-- stopApp
-- launchApp
-- runFlow: shared/orientation.yaml
-- extendedWaitUntil:
-    visible:
-      id: welcome-title
-      text: "${APP_LANGUAGE === 'id' ? 'Welcome to Kaitech' : 'Selamat datang di Kaitech'}"
-    timeout: 30000
-- runFlow:
-    file: shared/screenshot.yaml
-    env:
-      SCREEN: welcome-switched

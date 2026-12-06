@@ -12,6 +12,8 @@ name: Android back and the header back on a MoM import run close the run panel b
       - tapOn:
           id: setup-lock-later
           optional: true
+      - tapOn:
+          id: permissions-continue
 - extendedWaitUntil:
     visible:
       id: tab-button-work
