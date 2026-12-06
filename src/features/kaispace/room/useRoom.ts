@@ -187,10 +187,11 @@ export function useRoom(account: Account | null, slug: string) {
       if (flushTimer.current) clearTimeout(flushTimer.current);
       flushTimer.current = null;
       pending.current = [];
+      motion.stop();
       current?.close();
       if (connection.current === current) connection.current = null;
     };
-  }, [account, slug, attempt, onEvent, onNotice]);
+  }, [account, slug, attempt, onEvent, onNotice, motion]);
 
   const correction = view.correction;
   useEffect(() => {
