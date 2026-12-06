@@ -2,12 +2,20 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## Unreleased
+## 0.32.1 - 2026-12-06
+
+First published release with the changes of 0.32.0, which was tagged but never published.
 
 ### Added
 
 - KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details, drawn with the KaiSpace glyphs (#344, ZHA-9405).
-- Attendance and time off for team accounts whose server runs kaitech_hr: an attendance card at the top of Home, check in and out after a location check against the office radius and a face photo, a correction with a reason when outside the radius or without GPS (withdrawable), attendance history by month, and time off requests with type and remaining days, a substitute checked for clashes, the approvers named before sending, attachments, and a list of my requests that can cancel. `/absen` in the composer opens Attendance (#340, ZHA-9248).
+- Attendance and time off for team accounts whose server runs kaitech_hr: an attendance card at the top of Home, check in and out after a location check against the office radius and a face photo, a correction with a reason when outside the radius or without GPS (withdrawable), attendance history by month, and time off requests with type and remaining days, a substitute checked for clashes, the approvers named before sending, attachments, and a list of my requests that can cancel. `/absen` in the composer opens Attendance (#340, #351, ZHA-9248).
+
+### Changed
+
+- E2E: the email sign-in flows scroll to the QR button, submit, error and fields, which sit below the fold on a landscape phone since #334; v0.32.0's install check failed there (#348, ZHA-9403).
+- E2E: cells that never sign in also hold lab0 against deploys, so a deploy no longer answers their sign-in form with 502 (#349, ZHA-9428).
+- Tests: the flow editor tests wait for each render, so a loaded CI runner no longer fails them at random (#347, ZHA-9414).
 
 ### Fixed
 
@@ -17,10 +25,14 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Known gaps
 
+- v0.32.0 was never published (its GitHub Release stayed a draft, run 47597072599), so sign-in with email, two-factor and QR, Approvals, Email, Files, Calendar and Tables, and Contracts reach people for the first time in 0.32.1.
+- None of the six modules (sign-in with email, two-factor and QR; Attendance and time off; Approvals; Email; Files, Calendar and Tables; Contracts) has been tested on an iOS device; iOS has only the unsigned IPA built in CI (ZHA-7277).
 - The face photo check runs on Android only and refuses a frame with almost no person in it; it does not recognise faces, and iOS sends the photo without it. HR and the direct manager review the photos (#340, ZHA-9248).
 - The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).
 
 ## 0.32.0 - 2026-12-06
+
+Not published: Release run 47597072599 built and checked every asset, but its install check failed on both phone landscape cells (`welcome.yaml` and `sign-in-form.yaml` did not scroll to the sign-in buttons), so its GitHub Release stayed a draft. These changes first ship in 0.32.1.
 
 ### Added
 
