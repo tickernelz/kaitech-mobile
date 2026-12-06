@@ -11,7 +11,7 @@ function install(path) {
   sleep(3000);
 }
 
-const usage = 'usage: work-open.mjs --module discovery|mom|approvals [--apk name=path ...] [--rounds 3] [--hold-ms 4000] [--serial S] [--out result.json] [--videos dir]';
+const usage = 'usage: work-open.mjs --module discovery|mom|approvals|files|calendar|tables [--apk name=path ...] [--rounds 3] [--hold-ms 4000] [--serial S] [--out result.json] [--videos dir]';
 const pkg = 'io.kaitech.mobile';
 const scale = 4;
 const changedLevel = 24;
@@ -22,6 +22,9 @@ const targets = {
   discovery: { tile: 'work-discovery', screen: 'tab-discovery', back: 'header-back' },
   mom: { tile: 'work-mom', screen: 'mom-menu', back: 'header-back' },
   approvals: { tile: 'work-approvals', screen: 'approvals-box', back: 'header-back' },
+  files: { tile: 'work-files', screen: 'files-trail', back: 'header-back' },
+  calendar: { tile: 'work-calendar', screen: 'calendar-day', back: 'header-back' },
+  tables: { tile: 'work-tables', screen: 'tables-list', back: 'header-back' },
 };
 
 function fail(message) {

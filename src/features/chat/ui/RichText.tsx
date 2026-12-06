@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { getSession } from '../../../auth/session';
 import { Pressable } from '../../../ui/Pressable';
 import { documentIdOf } from '../../reader/documents';
+import { rowOf } from '../../tables/api';
 import type { Span } from '../html';
 import { isFlatList, type MdBlock } from '../markdown';
 import { useFoldLines, useFoldProbe } from './foldProbe';
@@ -30,7 +31,9 @@ function open(href: string) {
   const session = getSession();
   const origin = session.accounts.find((account) => account.id === session.activeId)?.origin ?? '';
   const document = documentIdOf(href, origin);
+  const row = document ? null : rowOf(href, origin);
   if (document) router.push({ pathname: '/program/document/[doc]', params: { doc: String(document) } });
+  else if (row) router.push({ pathname: '/tables/[id]', params: { id: String(row.table), row: String(row.row) } });
   else void Linking.openURL(href);
 }
 

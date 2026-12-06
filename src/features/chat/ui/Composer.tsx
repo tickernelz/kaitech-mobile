@@ -45,6 +45,8 @@ import { AttachSheet, type Extra } from './composer/AttachSheet';
 import { LocationPicker } from './composer/LocationPicker';
 import { PollSheet } from './composer/PollSheet';
 import { DocumentPicker } from './composer/DocumentPicker';
+import { RowPicker } from './composer/RowPicker';
+import { rowUrl } from '../../tables/api';
 import { documentUrl } from '../../reader/documents';
 import { richLabel } from './RichMedia';
 import { FormatBar, useMarkup } from './FormatBar';
@@ -104,7 +106,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const attachButton = useRef<ComponentRef<typeof View>>(null);
   const [editing, setEditing] = useState<Message | null>(null);
   const [urgent, setUrgent] = useState(false);
-  const [extra, setExtra] = useState<'later' | 'poll' | 'location' | 'doc' | null>(null);
+  const [extra, setExtra] = useState<'later' | 'poll' | 'location' | 'doc' | 'base' | null>(null);
   const [panel, setPanel] = useState(false);
   const [panelKept, setPanelKept] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -238,6 +240,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     haptic.tick();
     if (item.key === 'task' && taskMessage) onTask?.(taskMessage);
     else if (item.key === 'doc') setExtra('doc');
+    else if (item.key === 'base') setExtra('base');
     else if (item.key === 'poll') setExtra('poll');
     else if (item.key === 'location') setExtra('location');
     else if (item.key === 'urgent') setUrgent(true);
@@ -709,6 +712,18 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           onPick={(document) => {
             setExtra(null);
             const pasted = `${document.name}\n${documentUrl(origin, document.id)}`;
+            setText(pasted);
+            setCursor(pasted.length);
+            input.current?.focus();
+          }}
+        />
+      ) : null}
+      {extra === 'base' ? (
+        <RowPicker
+          onClose={() => setExtra(null)}
+          onPick={(table, row) => {
+            setExtra(null);
+            const pasted = `${row.displayName}\n${rowUrl(origin, table.id, row.id)}`;
             setText(pasted);
             setCursor(pasted.length);
             input.current?.focus();
