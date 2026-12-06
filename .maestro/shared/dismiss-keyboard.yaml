@@ -18,11 +18,11 @@ name: Dismiss the keyboard once it is up, without the iOS back swipe
       - repeat:
           while:
             notVisible:
-              id: sign-in-title
+              id: "${typeof KEYBOARD_TITLE_ID === 'undefined' || !KEYBOARD_TITLE_ID ? 'sign-in-title' : KEYBOARD_TITLE_ID}"
           times: 6
           commands:
             - swipe:
                 start: 50%, 10%
                 end: 50%, 45%
       - tapOn:
-          id: sign-in-title
+          id: "${typeof KEYBOARD_TITLE_ID === 'undefined' || !KEYBOARD_TITLE_ID ? 'sign-in-title' : KEYBOARD_TITLE_ID}"

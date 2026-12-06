@@ -37,6 +37,7 @@ First published release with the changes of 0.32.0, which was tagged but never p
 
 - A screen left with Back while it was still waiting for the server no longer opens, replaces or closes another screen when the answer arrives (person, contract signing, email account, flows, MoM, records, search, new table row, attendance and time off) (#340, ZHA-9248).
 - Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
+- VoiceOver reaches the buttons at the bottom of a sheet, such as Send link in Reset your password; before, the whole sheet read as one element (#350, ZHA-9429).
 - Signing out or removing an account deletes everything that account left on the phone, even when the screen that keeps it was never opened since the app started: email drafts and the chosen mailbox, Discovery drafts, the Tasks mode, recent emoji and skin tones, the last emoji panel tab, voice note speed and played marks, voice note drafts, wallpapers picked from the phone and exported tables (#338, ZHA-9381).
 
 ### Known gaps

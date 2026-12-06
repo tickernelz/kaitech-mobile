@@ -21,6 +21,7 @@ export function Sheet({ title, items, onClose, children, testID }: { title?: str
         <Pressable
           style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]}
           onPress={() => undefined}
+          accessible={false}
           accessibilityViewIsModal
           testID={testID}>
           <SheetHandle gap={space.sm} testID={testID ? `${testID}-handle` : undefined} />
