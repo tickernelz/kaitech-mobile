@@ -11,14 +11,33 @@ onFlowStart:
     visible:
       id: password-sign-in-email
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-submit
 - tapOn:
     id: password-sign-in-submit
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-error
+    direction: UP
 - assertVisible:
     id: password-sign-in-error
     text: "${APP_LANGUAGE === 'id' ? 'Ketik email kerja Anda.' : 'Type your work email.'}"
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-email
+    direction: UP
 - tapOn:
     id: password-sign-in-email
 - inputText: nobody@kaitech.invalid
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-password
 - tapOn:
     id: password-sign-in-password
 - inputText: not-the-password
@@ -27,6 +46,9 @@ onFlowStart:
       platform: Android
     commands:
       - hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-submit
 - tapOn:
     id: password-sign-in-submit
 - extendedWaitUntil:
@@ -38,6 +60,10 @@ onFlowStart:
     file: shared/screenshot.yaml
     env:
       SCREEN: sign-in-wrong-password
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-forgot
+    direction: UP
 - tapOn:
     id: password-sign-in-forgot
 - extendedWaitUntil:
@@ -56,5 +82,7 @@ onFlowStart:
       SCREEN: sign-in-reset-sent
 - tapOn:
     id: forgot-password-done
-- assertVisible:
-    id: password-sign-in-title
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-title
+    direction: UP
