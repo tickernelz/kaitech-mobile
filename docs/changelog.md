@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.36.0 - 2026-12-06
+
+### Added
+
+- The KaiSpace Room is live: opening a room from the lobby shows the room map with everyone in it, a joystick to walk (with the same walls and speed as the web), tap a zone or pick it in the people sheet to teleport there with the server's rules, raise and lower a hand, and the mic and camera flags others see. The people sheet lists everyone with their zone and mic and camera state, then the zones. Each room visit has its own KaiSpace connection that reconnects on a network drop; a refused join, a session opened on another phone or browser, being removed by an admin, an ended queue slot and a revoked guest link each end the room with a clear message. A guest held in an access area can ask an admin to enter (#357, ZHA-9406).
+
+### Known gaps
+
+- Mic and camera only set the flags the web shows; zone meeting audio and video come with ZHA-9407. Room chat is not in the app (#357, ZHA-9406).
+- When the server refuses a move into a wall it does not tell the phone, so the phone can show its avatar a little past where the server keeps it until the next accepted move (#357, ZHA-9406).
+- With four people walking nearby the room uses about 132% CPU of 800% with 5.6% janky frames on the Mblu 21, against 172% and 1.7% for the first version of the Room screen; the numbers are in docs/kaispace.md (#357, ZHA-9406).
+- The reference screens are unchanged; the Room is a new screen and has no reference picture yet (#357, ZHA-9406).
+
 ## 0.35.0 - 2026-12-06
 
 ### Changed
