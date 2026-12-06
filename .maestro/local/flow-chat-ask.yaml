@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Ask the Coworker from the session on the phone and wait for its flow card (subflow)
+name: Ask KaiBot from the session on the phone and wait for its flow card (subflow)
 ---
 - launchApp
 - extendedWaitUntil:

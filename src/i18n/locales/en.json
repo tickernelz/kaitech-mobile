@@ -237,7 +237,7 @@
       "programme_invalid": "This programme is no longer available.",
       "programme_not_found": "This programme is no longer available.",
       "request_missing": "Type a question first.",
-      "coworker_retired": "This programme's Coworker is no longer active.",
+      "coworker_retired": "This programme's KaiBot is no longer active.",
       "ask_refused": "This question can't be asked in this conversation.",
       "agree_invalid": "Answer not recorded. Try again.",
       "card_invalid": "This card is no longer available.",
@@ -322,27 +322,27 @@
       "sources": "Documents",
       "questions": "Questions answered",
       "answered": "{{answered}} of {{total}}",
-      "ask": "Ask the Coworker about {{name}}",
-      "askShort": "Ask the Coworker",
+      "ask": "Ask KaiBot about {{name}}",
+      "askShort": "Ask KaiBot",
       "switch": "Programme: {{name}}. Switch programme",
       "noneTitle": "No programme yet",
       "waiting": "Waiting for you",
       "evidenceAndFindings": "Findings and evidence",
-      "conversations": "Coworker conversations",
+      "conversations": "KaiBot conversations",
       "recent": "New findings"
     },
     "thread": {
-      "title": "Coworker",
+      "title": "KaiBot",
       "new": "New conversation",
-      "who": "Coworker · {{time}}",
-      "emptyTitle": "Ask the Coworker about this programme",
+      "who": "KaiBot · {{time}}",
+      "emptyTitle": "Ask KaiBot about this programme",
       "emptyBody": "Answers cite the programme record.",
-      "placeholder": "Ask the Coworker",
+      "placeholder": "Ask KaiBot",
       "send": "Send",
       "sending": "Sending",
-      "failed": "The Coworker couldn't finish. Ask again.",
-      "working": "The Coworker is working",
-      "waitingForYou": "The Coworker is waiting for your answer",
+      "failed": "KaiBot couldn't finish. Ask again.",
+      "working": "KaiBot is working",
+      "waitingForYou": "KaiBot is waiting for your answer",
       "steps_one": "{{count}} step",
       "steps_other": "{{count}} steps",
       "attach": "Attach a file",
@@ -354,7 +354,7 @@
     },
     "block": {
       "sources": "Sources",
-      "draft": "Coworker draft · not a decision",
+      "draft": "KaiBot draft · not a decision",
       "openWeb": "Open on the web",
       "copy": "Copy",
       "copied": "Copied",
@@ -499,7 +499,7 @@
         "reload": "Reading the card again…"
       },
       "problem": {
-        "conflict": "Somebody changed this flow after the Coworker wrote this card, so nothing was applied.",
+        "conflict": "Somebody changed this flow after KaiBot wrote this card, so nothing was applied.",
         "stale_version": "The flow changed after this card was prepared.",
         "flow_locked": "This flow is locked, so it takes no change until an administrator unlocks it.",
         "already_locked": "This flow is already locked.",
@@ -556,7 +556,7 @@
       "shareFailed": "The PDF could not be downloaded. Try again.",
       "lockOnly": "Only {{names}} can lock it: on this card when they are on the team, or on the flow in the Kaitech app.",
       "lockNobody": "Nobody holds the approver role of this flow yet. An Odoo administrator can lock it, or name the approver in the sign-off matrix.",
-      "empty": "This flow has no steps yet. Tell the Coworker what happens first and who does it.",
+      "empty": "This flow has no steps yet. Tell KaiBot what happens first and who does it.",
       "unread": "This flow card could not be read: it was removed, or it belongs to a programme you do not follow.",
       "tryAgain": "Try again",
       "failed": "The server could not be reached, so nothing changed.",
@@ -577,7 +577,7 @@
       "ask": {
         "label": "What should change?",
         "placeholder": "For example: the manager approves before finance pays",
-        "send": "Send to the Coworker",
+        "send": "Send to KaiBot",
         "cancel": "Cancel"
       },
       "decided": {
@@ -597,13 +597,13 @@
     "card": {
       "title": "Decision card",
       "needsYou": "Needs your decision",
-      "confirm": "Confirm what the Coworker understood",
+      "confirm": "Confirm what KaiBot understood",
       "settled": "Decided",
       "withdrawn": "Withdrawn",
       "accepted": "Accepted",
       "held": "Held back",
       "doubtful": "Uncertain",
-      "saidBack": "What the Coworker took from {{name}}",
+      "saidBack": "What KaiBot took from {{name}}",
       "decidedByYou": "Decided by you.",
       "decidedBy": "Decided by {{name}}.",
       "replyHint": "Decide by replying in the conversation.",
@@ -670,7 +670,7 @@
       "delete": "Delete",
       "archivedDone": "Conversation archived",
       "deletedDone": "Conversation deleted",
-      "ask": "Ask the Coworker",
+      "ask": "Ask KaiBot",
       "askShort": "Ask",
       "evidence": "Evidence"
     }
@@ -678,7 +678,7 @@
   "activity": {
     "kind": {
       "card": "Decision card",
-      "coworker_asks": "Coworker question",
+      "coworker_asks": "KaiBot question",
       "answer": "Questions to answer",
       "chase": "Follow-up",
       "agenda": "Agenda",
@@ -704,7 +704,7 @@
     },
     "kind": {
       "programme": "Programme",
-      "conversation": "Coworker conversation",
+      "conversation": "KaiBot conversation",
       "card": "Decision card",
       "recording": "Recording",
       "minutes": "Minutes",
@@ -717,9 +717,9 @@
         "project": "File · team"
       }
     },
-    "ask": "Ask the Coworker: \"{{q}}\"",
+    "ask": "Ask KaiBot: \"{{q}}\"",
     "noneTitle": "No results",
-    "noneBody": "Try other words or ask the Coworker.",
+    "noneBody": "Try other words or ask KaiBot.",
     "hintTitle": "Search everything",
     "seeAll": "All {{count}}",
     "clear": "Clear search"
@@ -855,7 +855,7 @@
         "transcript": "Transcript",
         "final": "Final MoM"
       },
-      "unverified": "Written by the Coworker, not yet checked by a person.",
+      "unverified": "Written by KaiBot, not yet checked by a person.",
       "tapToHear": "Tap an item to hear that part of the recording.",
       "summary": "Summary",
       "decisions": "Decisions and follow-ups",
@@ -948,7 +948,7 @@
       "filedUnder": "Filed under",
       "serves": "Client departments it serves",
       "noClientDepartments": "The client has no departments yet",
-      "ask": "Ask the Coworker"
+      "ask": "Ask KaiBot"
     },
     "remove": {
       "action": "Delete a recording",
@@ -1040,7 +1040,7 @@
       "name": "What has to be done",
       "detail": "Detail",
       "save": "Save",
-      "draftedByCoworker": "Drafted by the Coworker from the minutes"
+      "draftedByCoworker": "Drafted by KaiBot from the minutes"
     },
     "finalTools": {
       "content": {
@@ -1228,7 +1228,7 @@
       "dynamics": "Meeting dynamics",
       "milestones": "Milestone hints ({{count}})",
       "context": "What the model was given",
-      "review": "Review {{count}} waiting items with the Coworker",
+      "review": "Review {{count}} waiting items with KaiBot",
       "reviewText": "Put the knowledge objects of the meeting “{{meeting}}” that still await review on an approval card for me."
     },
     "itemFilters": {
@@ -1401,7 +1401,7 @@
         "approvedWaiting_one": "{{count}} approved solution waits to become a task.",
         "approvedWaiting_other": "{{count}} approved solutions wait to become tasks."
       },
-      "coworker": "Coworker"
+      "coworker": "KaiBot"
     },
     "clientOrg": {
       "title": "Client organisation",
@@ -1866,7 +1866,7 @@
     "findings": "Findings",
     "indexed": "{{count}} passages",
     "knowledge": "Knowledge",
-    "knowledgeDetail": "Documents the Coworker reads, and search",
+    "knowledgeDetail": "Documents KaiBot reads, and search",
     "knowledgeTotals": "{{documents}} documents, {{chunks}} passages, {{waiting}} waiting",
     "live": "Live",
     "loadFailed": "Could not load. Try again.",
@@ -2380,7 +2380,7 @@
       "assigned": "Nothing you assigned is open"
     },
     "suggestion": {
-      "title": "Coworker suggestions",
+      "title": "KaiBot suggestions",
       "from": "From {{meeting}}",
       "state": "Suggested",
       "accept": "Accept",
@@ -2614,7 +2614,7 @@
       "server": "Server {{host}}",
       "automation": "Automation",
       "allow": "Allow automation to read",
-      "allowedOn": "Coworker and automation may read this email.",
+      "allowedOn": "KaiBot and automation may read this email.",
       "allowedOff": "Only you read this email.",
       "byCompany": "Your company's policy lets automation read every mailbox.",
       "disconnect": "Disconnect email",

@@ -146,7 +146,7 @@ const ticket = (id: number, state: string, over: Record<string, unknown> = {}) =
   state,
   waiting_on: state === 'blocked' ? 'requester_question' : 'none',
   requester: 'Ani',
-  agent: 'Coworker',
+  agent: 'KaiBot',
   thread: 'Gudang',
   channel_id: 4,
   card_message_id: 90 + id,

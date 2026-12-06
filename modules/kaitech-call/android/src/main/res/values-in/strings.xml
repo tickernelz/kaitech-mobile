@@ -39,7 +39,7 @@
   <string name="kaitech_message_sticker">Stiker</string>
   <string name="kaitech_message_gif">GIF</string>
   <string name="kaitech_message_mention">Menyebut Anda: %1$s</string>
-  <string name="kaitech_message_agent">%1$s · Coworker</string>
+  <string name="kaitech_message_agent">%1$s · KaiBot</string>
   <string name="kaitech_message_reply">Balas</string>
   <string name="kaitech_message_reply_hint">Pesan</string>
   <string name="kaitech_message_mark_read">Tandai dibaca</string>
