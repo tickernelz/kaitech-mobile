@@ -153,7 +153,7 @@ The iOS sizes need a Release build for `iphoneos` (about 24 minutes on `macos-26
 | `KAITECH_E2E_LOGIN`, `KAITECH_E2E_PASSWORD`, `KAITECH_E2E_WEB_LOGIN`, `KAITECH_E2E_WEB_PASSWORD` | for rows and MoM | test account 0, rows, MoM and chat jobs of `android` and `full` E2E and `rows from release` only |
 | the same four names with `_<k>` appended | for account `k` | test account `k` (see [Test accounts](#test-accounts)) |
 
-Variables: `KAITECH_LINK_HOST`, `KAITECH_DEFAULT_DB` (build time), `KAITECH_E2E_ACCOUNTS`, `KAITECH_E2E_CHANNEL_ID` and `KAITECH_E2E_PEER` (each also with `_<k>` per account), `KAITECH_E2E_CALL_PEER` (account 0's phone user, which the call jobs open), `KAITECH_E2E_PROGRAMME`, `KAITECH_E2E_SEARCH`, `E2E_RUNNER`, `E2E_RUNNER_ROWS`.
+Variables: `KAITECH_LINK_HOST`, `KAITECH_DEFAULT_DB`, `KAISPACE_LINK_HOST` (build time; the last one is optional and defaults to `kaispace.io`), `KAITECH_E2E_ACCOUNTS`, `KAITECH_E2E_CHANNEL_ID` and `KAITECH_E2E_PEER` (each also with `_<k>` per account), `KAITECH_E2E_CALL_PEER` (account 0's phone user, which the call jobs open), `KAITECH_E2E_PROGRAMME`, `KAITECH_E2E_SEARCH`, `E2E_RUNNER`, `E2E_RUNNER_ROWS`.
 
 Secret values never reach the repository, logs, or artifacts. Pull requests from forks run without secrets and need the owner's approval before workflows run. Third-party actions are pinned to a commit SHA. The default workflow token is read-only.
 

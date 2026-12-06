@@ -117,6 +117,7 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Screen name="two-factor" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
           <Stack.Screen name="connect-phone" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
+          <Stack.Screen name="guest" options={{ animation: fade, gestureEnabled: false }} />
         </Stack>
         <DialogLayer root />
         </SafeAreaProvider>
