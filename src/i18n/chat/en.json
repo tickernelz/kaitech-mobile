@@ -1025,7 +1025,8 @@
     "baseTitle": "Paste a table row",
     "baseSearch": "Search rows",
     "baseNone": "No row found",
-    "baseNoTables": "No table is on the phone yet"
+    "baseNoTables": "No table is on the phone yet",
+    "absen": "See attendance status"
   },
   "kaibot": {
     "name": "KaiBot",

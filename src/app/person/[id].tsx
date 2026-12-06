@@ -11,6 +11,7 @@ import { idParam } from '../../features/discovery/params';
 import { chatWith, openChat, personCard, type Presence } from '../../features/people/card';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ActionSheet } from '../../ui/ActionSheet';
+import { useAlive } from '../../ui/useAlive';
 import { Chip, StateView, useErrorText } from '../../ui/Blocks';
 import { DialogLayer } from '../../ui/Dialog';
 import { IconButton } from '../../ui/IconButton';
@@ -35,6 +36,7 @@ export function PersonScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const { active } = useSession();
   const team = useCan('team');
   const errorText = useErrorText();
@@ -57,6 +59,7 @@ export function PersonScreen() {
     setFailed(null);
     try {
       const channel = await (team ? chatWith : openChat)(active, partnerId);
+      if (!alive()) return;
       if (kind === 'call') {
         router.push({ pathname: '/call/[id]', params: { id: String(channel) } });
         void startCall({ channelId: channel, channelName: name });

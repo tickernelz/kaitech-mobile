@@ -53,6 +53,10 @@ import { FormatBar, useMarkup } from './FormatBar';
 import { useBottomInset } from '../../../ui/insets';
 import { hideWhen } from '../../../ui/cover';
 import { useCan } from '../../../auth/useAccess';
+import { router } from 'expo-router';
+import { peek } from '../../../api/resource';
+import { useSession } from '../../../auth/session';
+import { todayPath, type Today } from '../../attendance/api';
 import { useReduceMotion } from '../../../theme/reduceMotion';
 
 type Staged = Outgoing['files'][number];
@@ -124,6 +128,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const [canned, setCanned] = useState<Canned[]>([]);
   const features = useChat((state) => state.features);
   const team = useCan('team');
+  const { active } = useSession();
   const [saving, setSaving] = useState(false);
   const stash = useRef<{ text: string; mentions: Mention[]; parentId: number | null } | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -230,7 +235,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setCursor(from + piece.length);
   };
 
-  const commands = slashCommands(slashKeys({ features, team, editing: !!editing, urgent, canTask: !!taskMessage && !!onTask }), (key) => t(`slash.${key}`));
+  const attendance = team && active ? peek<Today>(active, todayPath) !== undefined : false;
+  const commands = slashCommands(slashKeys({ features, team, editing: !!editing, urgent, canTask: !!taskMessage && !!onTask, attendance }), (key) => t(`slash.${key}`));
   const slashText = commands.length ? slashQuery(text) : null;
   const slashShown = slashText === null ? [] : slashMatches(commands, slashText);
 
@@ -241,6 +247,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     if (item.key === 'task' && taskMessage) onTask?.(taskMessage);
     else if (item.key === 'doc') setExtra('doc');
     else if (item.key === 'base') setExtra('base');
+    else if (item.key === 'absen') router.push('/attendance');
     else if (item.key === 'poll') setExtra('poll');
     else if (item.key === 'location') setExtra('location');
     else if (item.key === 'urgent') setUrgent(true);
