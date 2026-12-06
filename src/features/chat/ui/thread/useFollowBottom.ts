@@ -31,6 +31,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const held = useRef(!startsAtBottom);
   const gliding = useRef(false);
   const frame = useRef(0);
+  const recheck = useRef(0);
   const glide = useRef(false);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chasing = useRef(false);
@@ -86,10 +87,17 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
           settle.current = setTimeout(() => {
             stopGlide();
             setAt(true);
+            if (!dragging.current) endOf(list.current)?.scrollToEnd({ animated: false });
           }, glideSettleMs);
         }
         endOf(list.current)?.scrollToEnd({ animated: smooth });
-        if (!smooth) setAt(true);
+        if (smooth) return;
+        setAt(true);
+        if (recheck.current) cancelAnimationFrame(recheck.current);
+        recheck.current = requestAnimationFrame(() => {
+          recheck.current = 0;
+          if (atBottom.current && !dragging.current && !gliding.current) endOf(list.current)?.scrollToEnd({ animated: false });
+        });
       });
     },
     [endChase, list, reduceMotion, setAt, stopGlide],
@@ -98,6 +106,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   useEffect(
     () => () => {
       if (frame.current) cancelAnimationFrame(frame.current);
+      if (recheck.current) cancelAnimationFrame(recheck.current);
       if (settle.current) clearTimeout(settle.current);
       if (chase.current) clearTimeout(chase.current);
       if (letGo.current) clearTimeout(letGo.current);
