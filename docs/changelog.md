@@ -2,6 +2,12 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## Unreleased
+
+### Fixed
+
+- Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
+
 ## 0.32.0 - 2026-12-06
 
 ### Added
