@@ -6,11 +6,11 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Added
 
-- KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details (ZHA-9405).
+- KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details (#344, ZHA-9405).
 
 ### Known gaps
 
-- The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406.
+- The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).
 
 ## 0.31.0 - 2026-12-05
 
