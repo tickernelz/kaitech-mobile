@@ -78,7 +78,7 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       if (frame.current) return;
       frame.current = requestAnimationFrame(() => {
         frame.current = 0;
-        const smooth = glide.current && !reduceMotion;
+        const smooth = glide.current && !reduceMotion && !dragging.current;
         glide.current = false;
         if (smooth) {
           gliding.current = true;

@@ -158,6 +158,25 @@ describe('following new messages at the bottom of a thread', () => {
     expect(scrollToEnd).not.toHaveBeenCalled();
   });
 
+  it('does not start a glide that would hold the bottom while the finger drags up', async () => {
+    const { arrive, result } = await followAt(now);
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        result().onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await act(async () => {
+      result().onHand();
+    });
+    await arrive('m2', 1000);
+    await scrolled(1700, 3000);
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(result().away).toBe(true);
+  });
+
   it('leaves the bottom when the user scrolls up past the leave distance', async () => {
     const { result } = await followAt(now);
     await act(async () => {
