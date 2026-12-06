@@ -116,8 +116,6 @@ export function RoomScreen() {
   const walker = useWalker({ grid: view.map?.grid ?? null, x: room.x, y: room.y, facing: room.facing, walking: room.walking, onMove: room.move, onStop: room.stop });
   const map = view.map;
   const zones = map?.zones;
-  const { motion } = room;
-  const spotOf = useCallback((id: string, px: number, py: number) => motion.spot(id, px, py), [motion]);
   const onTap = useCallback(
     (worldX: number, worldY: number) => {
       const target = zones ? zoneAt(zones, worldX, worldY) : null;
@@ -151,7 +149,7 @@ export function RoomScreen() {
         <StateView loading testID="kaispace-room" />
       ) : (
         <View style={styles.fill}>
-          <RoomMap map={map} others={others} spotOf={spotOf} self={self} x={room.x} y={room.y} onTap={onTap} label={t('kaispace.room.map')} />
+          <RoomMap map={map} others={others} self={self} x={room.x} y={room.y} onTap={onTap} label={t('kaispace.room.map')} />
           <View style={styles.top} pointerEvents="box-none">
             {view.status === 'reconnecting' ? <Banner tone="warn" icon="wifiOff" text={t('kaispace.room.reconnecting')} testID="kaispace-room-reconnecting" /> : null}
             {view.hold.held ? <HoldCard pending={view.hold.pending} onAsk={() => void room.requestRelease()} onCancel={room.cancelRelease} /> : null}

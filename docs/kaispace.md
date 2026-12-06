@@ -136,10 +136,9 @@ reconnect gives everyone a new socket id. `player:hand_updated`, `player:mic_upd
 
 `room/RoomMap.tsx` draws the tiles once with react-native-svg (one rectangle per run of equal tiles in a row), plus
 furniture footprints and zones with their labels, and never redraws them while people move. The camera follows this
-player with a transform on the UI thread. Each `player:moved` of another person goes straight to that person's
-position on the UI thread (`room/motion.ts`, the same `seq` rule as the reducer) and slides there with a 100 ms linear
-animation, or jumps when Reduce motion is on, without a React render. The room state takes the moves once per second,
-for the people sheet and zone counts; only avatars whose name, colour or hand changed redraw.
+player with a transform on the UI thread. Moves of other people are collected and applied once every 100 ms, so ten
+people walking cost ten screen updates per second, not two hundred; each person then slides there with a 100 ms
+linear animation, or jumps when Reduce motion is on. Only the people whose position or look changed redraw.
 
 ### Controls
 
