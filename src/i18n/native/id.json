@@ -3,8 +3,9 @@
     "CFBundleDisplayName": "Kaitech",
     "NSFaceIDUsageDescription": "Kaitech memakai Face ID untuk membuka aplikasi saat kunci aplikasi aktif.",
     "NSMicrophoneUsageDescription": "Kaitech memakai mikrofon untuk merekam rapat dan pesan suara, serta untuk menelepon.",
-    "NSCameraUsageDescription": "Kaitech memakai kamera untuk foto dan video di pesan, panggilan video, dan memindai kode untuk menghubungkan HP ini.",
-    "NSPhotoLibraryUsageDescription": "Kaitech membuka galeri foto agar foto bisa dikirim di pesan."
+    "NSCameraUsageDescription": "Kaitech memakai kamera untuk foto dan video di pesan, panggilan video, memindai kode untuk menghubungkan HP ini, dan foto wajah saat absen.",
+    "NSPhotoLibraryUsageDescription": "Kaitech membuka galeri foto agar foto bisa dikirim di pesan.",
+    "NSLocationWhenInUseUsageDescription": "Kaitech memakai lokasimu saat kamu mengirim tempat atau membagikan lokasi langsung di chat, dan untuk mengecek bahwa kamu di kantor saat absen."
   },
   "android": {
     "app_name": "Kaitech",

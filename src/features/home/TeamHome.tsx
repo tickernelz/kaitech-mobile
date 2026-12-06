@@ -33,6 +33,7 @@ import { useInbox } from '../notifications/NotificationsScreen';
 import { useTicketPage } from '../tasks/TicketsPane';
 import { approvalHref } from '../approvals/InboxScreen';
 import { useWaitingApprovals } from '../approvals/useApprovals';
+import { AttendanceCard, useAttendanceToday } from '../attendance/AttendanceCard';
 import { homeWaiting, nearDeadlines, type Waiting } from './rows';
 
 const shownPerSection = 3;
@@ -53,6 +54,7 @@ export function TeamHome() {
   const notices = useInbox();
   const recording = useRecording();
   const approvals = useWaitingApprovals();
+  const attendance = useAttendanceToday();
   const approvalLabel = t('approvals.title');
 
   const waiting = useMemo(
@@ -69,7 +71,7 @@ export function TeamHome() {
   const connection = useConnection({ shown: loaded, failed: loaded && (discovery.error !== undefined || activities.error !== undefined), refresh: () => void refresh() });
 
   async function refresh() {
-    await Promise.all([discovery.refresh(), activities.refresh(), agents ? tickets.refresh() : Promise.resolve(), notices.refresh(), approvals.refresh()]);
+    await Promise.all([discovery.refresh(), activities.refresh(), agents ? tickets.refresh() : Promise.resolve(), notices.refresh(), approvals.refresh(), attendance.refresh()]);
   }
 
   const record = () => router.push(recording && recording.account === active?.id ? '/mom/record' : '/mom/new');
@@ -130,6 +132,7 @@ export function TeamHome() {
         showsVerticalScrollIndicator={false}
         testID="home-scroll">
         <ConnectionBanner notice={connection.notice} onRetry={() => void refresh()} parentGap={space.lg} testID="home-connection" />
+        {attendance.data ? <AttendanceCard today={attendance.data} /> : null}
         {!loaded ? (
           failedAll || !connection.online ? (
             <StateView offline={!connection.online} error={discovery.error ?? activities.error} onRetry={() => void refresh()} testID="home" />

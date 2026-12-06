@@ -6,6 +6,7 @@ import { invalidate, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { space } from '../../theme';
 import { Button } from '../../ui/Button';
+import { useAlive } from '../../ui/useAlive';
 import { Check, Row, Section } from '../../ui/List';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
@@ -61,6 +62,7 @@ export function FinalToolScreen(props: Props) {
 
 function useAct(meeting: number) {
   const { active } = useSession();
+  const alive = useAlive();
   const errorText = useErrorText();
   const [busy, setBusy] = useState('');
   const [problem, setProblem] = useState('');
@@ -80,7 +82,7 @@ function useAct(meeting: number) {
       setBusy('');
     }
   };
-  return { busy, problem, run };
+  return { busy, problem, run, alive };
 }
 
 function Frame({ tool, title, problem, footer, children }: { tool: FinalTool; title?: string; problem: string; footer?: ReactNode; children: ReactNode }) {
@@ -310,7 +312,7 @@ function HeaderForm({ view }: { view: FinalView }) {
   const wrong = !!date && !isMoment(date);
   const save = async () => {
     const done = await act.run('save', (account) => setHeader(account, view.documentId, { meetingDate: date.trim(), location, topic, noteTaker, attendees }));
-    if (done) router.back();
+    if (done && act.alive()) router.back();
   };
   const toggle = (id: number) => setAttendees((list) => (list.includes(id) ? list.filter((one) => one !== id) : [...list, id]));
   return (
@@ -363,7 +365,7 @@ function Recipients({ view }: { view: FinalView }) {
   const toggle = (id: number) => setChosen((list) => (list.includes(id) ? list.filter((one) => one !== id) : [...list, id]));
   const save = async () => {
     const done = await act.run('save', (account) => setDistribution(account, view.documentId, chosen));
-    if (done) router.back();
+    if (done && act.alive()) router.back();
   };
   const people = locked ? view.distribution.map((one) => ({ profileId: one.profileId, name: one.name, role: one.role, organization: one.organization })) : view.profiles;
   return (
@@ -410,7 +412,7 @@ function Email({ view }: { view: FinalView }) {
   };
   const save = async () => {
     const done = await act.run('save', (account) => saveEmail(account, view.documentId, subject, body));
-    if (done) router.back();
+    if (done && act.alive()) router.back();
   };
   return (
     <Frame
@@ -450,7 +452,7 @@ function Narrative({ view }: { view: FinalView }) {
   };
   const save = async () => {
     const done = await act.run('save', (account) => saveNarrative(account, view.documentId, text));
-    if (done) router.back();
+    if (done && act.alive()) router.back();
   };
   return (
     <Frame
@@ -514,7 +516,7 @@ function Revoke({ view }: { view: FinalView }) {
   const [reason, setReason] = useState('');
   const revoke = async () => {
     const done = await act.run('revoke', (account) => revokeSignoff(account, view.documentId, reason));
-    if (done) router.back();
+    if (done && act.alive()) router.back();
   };
   return (
     <Frame

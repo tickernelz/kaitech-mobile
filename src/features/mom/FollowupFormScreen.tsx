@@ -6,6 +6,7 @@ import { invalidate, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { space } from '../../theme';
 import { Button } from '../../ui/Button';
+import { useAlive } from '../../ui/useAlive';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
@@ -40,6 +41,7 @@ export function FollowupFormScreen({ id }: { id: number | null }) {
 function Form({ item, owners, meetings }: { item: FollowupItem | null; owners: { id: number; name: string }[]; meetings: { id: number; name: string; date: string }[] }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const alive = useAlive();
   const errorText = useErrorText();
   const { active } = useSession();
   const [name, setName] = useState('');
@@ -65,11 +67,11 @@ function Form({ item, owners, meetings }: { item: FollowupItem | null; owners: {
       if (item) {
         await saveDetails(active, item, { owner, deadline, urgency, topic: topic.trim(), detail: detail.trim() });
         invalidate(`${active.id}:mom.followup`);
-        router.back();
+        if (alive()) router.back();
       } else {
         const created = await raiseFollowup(active, { meeting, name, owner: owner!, deadline, urgency, detail });
         invalidate(`${active.id}:mom.followup`);
-        router.replace({ pathname: '/mom/followup/[id]', params: { id: String(created) } });
+        if (alive()) router.replace({ pathname: '/mom/followup/[id]', params: { id: String(created) } });
       }
     } catch (error) {
       setProblem(errorText(error));

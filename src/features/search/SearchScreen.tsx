@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, TextInput, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
+import { useAlive } from '../../ui/useAlive';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
@@ -26,8 +27,11 @@ import type { Conversation } from '../chat/types';
 import { Avatar } from '../chat/ui/Avatar';
 import { StarredSheet } from '../chat/ui/thread/ListSheets';
 import type { Photo } from '../people/photo';
+import { useCan } from '../../auth/useAccess';
+import { searchFiles, type FileItem } from '../files/api';
+import { tileOf } from '../files/format';
 
-type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people' | 'tasks';
+type Filter = 'all' | 'chat' | 'discovery' | 'mom' | 'people' | 'tasks' | 'files';
 type Face = { name: string; seed: number; icon?: IconName; partnerId?: number; photo?: Photo | null };
 type Hit = { key: string; icon: IconName; tone?: 'danger'; face?: Face; title: string; detail: string; open: () => void };
 
@@ -42,7 +46,7 @@ function faceOf(conversation: Conversation): Face {
   };
 }
 
-const filters: Filter[] = ['all', 'chat', 'people', 'tasks', 'discovery', 'mom'];
+const allFilters: Filter[] = ['all', 'chat', 'people', 'tasks', 'files', 'discovery', 'mom'];
 
 const debounceMs = 300;
 const leadSize = 40;
@@ -55,6 +59,7 @@ export function SearchScreen() {
   const { t: tc } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const { top } = useSafeAreaInsets();
   const lines = useOneLineUntilScaled();
   const { active } = useSession();
@@ -65,6 +70,9 @@ export function SearchScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [hits, setHits] = useState<SearchHits | null>(null);
   const [directory, setDirectory] = useState<DirectoryHits | null>(null);
+  const [fileHits, setFileHits] = useState<{ words: string; files: FileItem[] } | null>(null);
+  const team = useCan('team');
+  const filters = team ? allFilters : allFilters.filter((one) => one !== 'files');
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const words = q.trim();
@@ -96,12 +104,15 @@ export function SearchScreen() {
       } finally {
         if (current) setLoading(false);
       }
+      if (!current || !team) return;
+      const files = await searchFiles(active, words).catch(() => []);
+      if (current) setFileHits({ words, files });
     }, debounceMs);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [active, words]);
+  }, [active, words, team]);
 
   const remember = (programme: number) => {
     if (active && programme) rememberProgramme(active.id, programme);
@@ -109,9 +120,11 @@ export function SearchScreen() {
 
   const shownHits = words ? hits : null;
   const shownPeople = words ? directory : null;
+  const shownFiles = fileHits && fileHits.words === words ? fileHits.files : [];
   const openChannel = async (channel: DirectoryHits['channels'][number]) => {
     if (!active) return;
     if (!channel.member && channel.type === 'channel') await joinChannel(active, channel.id).catch(() => undefined);
+    if (!alive()) return;
     router.navigate({ pathname: '/', params: { channel: String(channel.id) } });
   };
   const sections = shownHits
@@ -163,6 +176,17 @@ export function SearchScreen() {
           })),
         },
         {
+          key: 'files' as const,
+          title: t('search.groups.files'),
+          data: shownFiles.map<Hit>((file) => ({
+            key: `file-${file.id}`,
+            icon: tileOf(file).icon,
+            title: file.name,
+            detail: t(`search.kind.file.${file.space}`),
+            open: () => router.push({ pathname: '/files', params: { q: file.name.slice(0, 64), space: file.space, ...(file.project ? { project: String(file.project.id), projectName: file.project.name } : {}) } }),
+          })),
+        },
+        {
           key: 'discovery' as const,
           title: t('search.groups.discovery'),
           data: shownHits.discovery.map<Hit>((hit) => ({
@@ -208,6 +232,7 @@ export function SearchScreen() {
     discovery: shownHits?.discovery.length ?? 0,
     mom: shownHits?.mom.length ?? 0,
     tasks: shownHits ? taskHits.length : 0,
+    files: shownHits ? shownFiles.length : 0,
   };
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));

@@ -1,10 +1,10 @@
 # shellcheck shell=bash
 hold_server() {
-  [ -n "${E2E_LOGIN:-}" ] || return 0
-  local line='' pipes
+  local login="${E2E_LOGIN:-${E2E_LEASE_LOGIN:-}}" password="${E2E_PASSWORD:-${E2E_LEASE_PASSWORD:-}}" line='' pipes
+  [ -n "$login" ] || return 0
   pipes="$(mktemp -d)"
   mkfifo "$pipes/in" "$pipes/out"
-  node scripts/e2e-lease.mjs "$1" < "$pipes/in" > "$pipes/out" &
+  E2E_LOGIN="$login" E2E_PASSWORD="$password" node scripts/e2e-lease.mjs "$1" < "$pipes/in" > "$pipes/out" &
   lease_pid=$!
   exec 8> "$pipes/in" 9< "$pipes/out"
   rm -rf "$pipes"

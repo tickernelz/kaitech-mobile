@@ -22,9 +22,10 @@ let mockProgrammes: { id: number }[] | undefined = undefined;
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads }));
 let mockMail: { mailboxes: { unread: number }[] } | undefined = undefined;
 let mockApprovals: unknown = undefined;
+let mockContracts: unknown = undefined;
 jest.mock('../src/api/resource', () => ({
   useResource: (path: string | null) => ({
-    data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : undefined,
+    data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : path === 'contracts.list' ? mockContracts : undefined,
     refresh: async () => undefined,
   }),
 }));
@@ -39,7 +40,7 @@ jest.mock('../src/features/home/TeamHome', () => ({ TeamHome: () => {
 } }));
 
 require('../src/i18n');
-const { WorkScreen } = require('../src/features/work/WorkScreen') as typeof import('../src/features/work/WorkScreen');
+const { WorkScreen, tileLabel } = require('../src/features/work/WorkScreen') as typeof import('../src/features/work/WorkScreen');
 const HomeTab = (require('../src/app/(tabs)/home') as { default: () => React.JSX.Element }).default;
 const ActivityRoute = (require('../src/app/activity') as { default: () => React.JSX.Element }).default;
 
@@ -54,6 +55,7 @@ beforeEach(() => {
   mockProgrammes = undefined;
   mockMail = undefined;
   mockApprovals = undefined;
+  mockContracts = undefined;
 });
 
 describe('Kerja hub', () => {
@@ -63,6 +65,14 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/mom');
     await act(async () => fireEvent.press(screen.getByTestId('work-discovery')));
     expect(mockPush).toHaveBeenLastCalledWith('/discovery');
+  });
+
+  test('opens Files, Calendar and Tables', async () => {
+    await render(framed(<WorkScreen />));
+    for (const [key, href] of [['files', '/files'], ['calendar', '/calendar'], ['tables', '/tables']]) {
+      await act(async () => fireEvent.press(screen.getByTestId(`work-${key}`)));
+      expect(mockPush).toHaveBeenLastCalledWith(href);
+    }
   });
 
   test('Record starts a new meeting, or returns to the recording this account is making', async () => {
@@ -124,14 +134,75 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/approvals');
   });
 
+  test('Contracts sits under Attendance once the server answers, counts what waits for a signature, and opens the list', async () => {
+    const view = await render(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-contracts')).toBeNull();
+    mockContracts = { needsAction: [], history: [{ id: 1 }], visibilityNote: '' };
+    await view.rerender(framed(<WorkScreen />));
+    expect(screen.getByTestId('work-contracts').props.accessibilityLabel).toBe('Contracts');
+    mockContracts = { needsAction: [{ id: 2 }], history: [], visibilityNote: '' };
+    await view.rerender(framed(<WorkScreen />));
+    const tile = screen.getByTestId('work-contracts');
+    expect(tile).toHaveTextContent('1', { exact: false });
+    expect(tile.props.accessibilityLabel).toBe('Contracts, 1 to sign');
+    expect(screen.getByText('Attendance')).toBeTruthy();
+    await act(async () => fireEvent.press(tile));
+    expect(mockPush).toHaveBeenLastCalledWith('/contracts');
+  });
+
+  test('KaiSpace sits with meetings for team accounts and opens the lobby', async () => {
+    await render(framed(<WorkScreen />));
+    expect(screen.getByTestId('work-kaispace').props.accessibilityLabel).toBe('KaiSpace');
+    await act(async () => fireEvent.press(screen.getByTestId('work-kaispace')));
+    expect(mockPush).toHaveBeenCalledWith('/kaispace');
+  });
+
+  test('an account without team access does not see KaiSpace', async () => {
+    mockCaps = [];
+    await render(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-kaispace')).toBeNull();
+  });
+
+  test('a chat-only account never asks for contracts', async () => {
+    mockCaps = [];
+    const paths: (string | null)[] = [];
+    const resource = jest.requireMock('../src/api/resource') as { useResource: (path: string | null) => unknown };
+    const spy = jest.spyOn(resource, 'useResource').mockImplementation((path: string | null) => {
+      paths.push(path);
+      return { data: undefined, refresh: async () => undefined };
+    });
+    await render(framed(<WorkScreen />));
+    expect(paths).not.toContain('contracts.list');
+    spy.mockRestore();
+  });
+
   test('every module is a labelled button at least 48 dp tall', async () => {
     mockProgrammes = [{ id: 5 }];
     await render(framed(<WorkScreen />));
-    for (const key of ['record', 'mom', 'recordings', 'email', 'discovery', 'documents']) {
+    for (const key of ['record', 'mom', 'recordings', 'calendar', 'email', 'kaispace', 'files', 'documents', 'tables', 'discovery']) {
       const tile = screen.getByTestId(`work-${key}`);
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();
       expect(StyleSheet.flatten(tile.props.style).minHeight).toBeGreaterThanOrEqual(48);
+    }
+  });
+
+  test('a tile label breaks only between words and, at large font sizes, shrinks back to its normal size instead of splitting a word', async () => {
+    expect(tileLabel('Persetujuan')).toBe('Persetujuan');
+    expect(tileLabel(' Files  and data ')).toBe('Files\nand data');
+    expect(tileLabel('Rapat dan email')).toBe('Rapat\ndan email');
+    mockProgrammes = [{ id: 5 }];
+    mockApprovals = { sources: [{ key: 'leave', label: 'Leave' }], waiting: 3, items: [], next: null };
+    mockContracts = { needsAction: [], history: [], visibilityNote: '' };
+    await render(framed(<WorkScreen />));
+    const labels = screen.getAllByTestId(/^work-.+-label$/);
+    expect(labels.map((label) => label.props.testID)).toEqual(expect.arrayContaining(['work-approvals-label', 'work-contracts-label', 'work-recordings-label', 'work-documents-label']));
+    for (const label of labels) {
+      const lines = String(label.props.children).split('\n');
+      expect(label.props.numberOfLines).toBe(lines.length);
+      expect(lines.length).toBeLessThanOrEqual(2);
+      expect(label.props.adjustsFontSizeToFit).toBe(true);
+      expect(label.props.maxFontSizeMultiplier * label.props.minimumFontScale).toBeLessThanOrEqual(1);
     }
   });
 });

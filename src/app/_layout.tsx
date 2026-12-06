@@ -1,4 +1,5 @@
 import '../i18n';
+import '../features/kaispace/session';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
@@ -89,6 +90,11 @@ export default function RootLayout() {
             <Stack.Screen name="mom" />
             <Stack.Screen name="email" />
             <Stack.Screen name="approvals" />
+            <Stack.Screen name="attendance" />
+            <Stack.Screen name="leave" />
+            <Stack.Screen name="files" />
+            <Stack.Screen name="calendar" />
+            <Stack.Screen name="tables" />
             <Stack.Screen name="search" options={{ animation: fade }} />
             <Stack.Screen name="ticket/[id]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
             <Stack.Screen name="notifications" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />

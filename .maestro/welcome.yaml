@@ -16,8 +16,9 @@ onFlowStart:
     text: "${APP_LANGUAGE === 'id' ? 'Masuk ke Kaitech' : 'Sign in to Kaitech'}"
 - assertVisible:
     id: password-sign-in-email
-- assertVisible:
-    id: password-sign-in-scan
+- scrollUntilVisible:
+    element:
+      id: password-sign-in-scan
 - assertNotVisible:
     text: .*(Chat|Discovery|MoM).*
 - runFlow:

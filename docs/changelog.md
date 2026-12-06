@@ -2,6 +2,63 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.33.0 - 2026-12-06
+
+First published release with the changes of 0.32.0, which was tagged but never published.
+
+### Added
+
+- KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details, drawn with the KaiSpace glyphs (#344, ZHA-9405).
+- Attendance and time off for team accounts whose server runs kaitech_hr: an attendance card at the top of Home, check in and out after a location check against the office radius and a face photo, a correction with a reason when outside the radius or without GPS (withdrawable), attendance history by month, and time off requests with type and remaining days, a substitute checked for clashes, the approvers named before sending, attachments, and a list of my requests that can cancel. `/absen` in the composer opens Attendance (#340, #351, ZHA-9248).
+
+### Changed
+
+- E2E: the email sign-in flows scroll to the QR button, submit, error and fields, which sit below the fold on a landscape phone since #334; v0.32.0's install check failed there (#348, ZHA-9403).
+- E2E: cells that never sign in also hold lab0 against deploys, so a deploy no longer answers their sign-in form with 502 (#349, ZHA-9428).
+- Tests: the flow editor tests wait for each render, so a loaded CI runner no longer fails them at random (#347, ZHA-9414).
+
+### Fixed
+
+- A screen left with Back while it was still waiting for the server no longer opens, replaces or closes another screen when the answer arrives (person, contract signing, email account, flows, MoM, records, search, new table row, attendance and time off) (#340, ZHA-9248).
+- Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
+- Signing out or removing an account deletes everything that account left on the phone, even when the screen that keeps it was never opened since the app started: email drafts and the chosen mailbox, Discovery drafts, the Tasks mode, recent emoji and skin tones, the last emoji panel tab, voice note speed and played marks, voice note drafts, wallpapers picked from the phone and exported tables (#338, ZHA-9381).
+
+### Known gaps
+
+- v0.32.0 was never published (its GitHub Release stayed a draft, run 47597072599), so sign-in with email, two-factor and QR, Approvals, Email, Files, Calendar and Tables, and Contracts reach people for the first time in 0.33.0 (ZHA-9403).
+- None of the six modules (sign-in with email, two-factor and QR; Attendance and time off; Approvals; Email; Files, Calendar and Tables; Contracts) has been tested on an iOS device; iOS has only the unsigned IPA built in CI (ZHA-7277).
+- The face photo check runs on Android only and refuses a frame with almost no person in it; it does not recognise faces, and iOS sends the photo without it. HR and the direct manager review the photos (#340, ZHA-9248).
+- The reference screens still show v0.31.0; they are refreshed from this release's APK on the Mblu 21 (ZHA-9403).
+- The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).
+
+## 0.32.0 - 2026-12-06
+
+Not published: Release run 47597072599 built and checked every asset, but its install check failed on both phone landscape cells (`welcome.yaml` and `sign-in-form.yaml` did not scroll to the sign-in buttons), so its GitHub Release stayed a draft. These changes first ship in 0.33.0.
+
+### Added
+
+- Sign-in with work email and password, a two-factor or backup code with "trust this phone for 30 days", a forgot password sheet, pairing a phone by QR or typed code, and a permissions screen after setup. "Use another server" keeps browser sign-in for other servers, and "Sign in again" falls back to it when a server has no email sign-in (#334, ZHA-9247).
+- Approvals in Work > Attendance: one inbox (Waiting, My requests, Done) and a detail screen that approves, or rejects with a reason. Home's "Waiting for you" lists approvals that wait on the reader first, and the Work tile carries the waiting count (#332, ZHA-9249).
+- Email in Work: connect a mailbox, sync, inbox, thread, write and reply. A retried send never goes out twice, drafts stay on the phone per account, and the Email tile shows the unread count (#335, ZHA-9251).
+- Files, Calendar and Tables in Work: files under Mine, Shared and Team with upload, open, change access and share to a chat; a week strip and agenda with RSVP, new events, and Record on Discovery meetings; tables as list, kanban, calendar week and gallery with a new row form. Search gains a Files filter for team accounts, and `/base` in the composer pastes a table row link (#336, ZHA-9250).
+- Electronic contracts in Work > Attendance > Contracts: read with search, ask for a revision, consent, finger signature and a 6-digit emailed code; the signed result with its audit sheet and PDF (#337, ZHA-9252).
+- KaiSpace glyphs in the in-house icon set, each with line and fill variants: `kaispace`, `room`, `doorLocked`, `zoneMeeting`, `zoneRecord`, `zoneAccess`, `raiseHand`, `teleport`, `joystick` (#343, ZHA-9403).
+
+### Changed
+
+- The Android APK grows by about 7.5 MB (+12.1%, x86_64): the QR scanner of `expo-camera` ships the ML Kit barcode model. Accepted by Zhafron on 5 December 2026 (#334, ZHA-9247).
+- The performance gate's Android JS bundle baseline is 8,818,040 bytes after the contracts screens; main's E2E build had stopped on it since #337 (#342, ZHA-9252).
+
+### Fixed
+
+- A chat thread stays at the bottom through its own scroll to the end, so a new poll, or a vote that makes a row taller, is followed instead of staying under the composer (#341, ZHA-9296).
+
+### Known gaps
+
+- Search with the Files filter: file results arrive after the other results, because parallel requests from one phone retry each other on the server's device row (#336, ZHA-9250).
+- Signing a contract on lab0 stops at the emailed code: lab0 has no outgoing mail server (#337, ZHA-9252).
+- No screen uses the KaiSpace glyphs yet; the KaiSpace screens follow in ZHA-9405 (#343, ZHA-9403).
+
 ## 0.31.0 - 2026-12-05
 
 ### Added

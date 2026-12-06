@@ -1,5 +1,5 @@
 import Storage from 'expo-sqlite/kv-store';
-import { getSession, onAccountForgotten } from '../../../../../auth/session';
+import { getSession } from '../../../../../auth/session';
 import type { StickerShelf } from '../../../composerExtras';
 import { emojiGroups } from '../../../emoji/emoji';
 import type { EmojiCategory } from '../../../emoji/data';
@@ -46,8 +46,6 @@ export function rememberPanelTab(tab: PanelTab) {
   const account = getSession().activeId;
   if (account) Storage.setItemSync(tabKey(account), tab);
 }
-
-onAccountForgotten((account) => Storage.removeItemSync(tabKey(account)));
 
 export function emojiRows(recent: string[]): EmojiRow[] {
   const rows: EmojiRow[] = [];
