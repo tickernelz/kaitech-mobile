@@ -237,12 +237,13 @@ describe('Tugas mode', () => {
     expect(screen.getByTestId('activity-open-7')).toHaveTextContent('Sari', { exact: false });
   });
 
-  test('the three task segments sit in a scrolling strip, so a long label is never squeezed at 360 dp', async () => {
+  test('the three task segments sit in a scrolling strip aligned with the list, so a long label is never squeezed at 360 dp', async () => {
     await show();
     for (const side of ['mine', 'followed', 'assigned']) {
       const segment = screen.getByTestId(`tasks-whose-${side}`);
       expect(StyleSheet.flatten(segment.props.style)).toMatchObject({ flexGrow: 0, flexShrink: 0 });
     }
+    expect(StyleSheet.flatten(screen.getByTestId('tasks-whose').parent?.parent?.props.contentContainerStyle)).toMatchObject({ paddingHorizontal: 0 });
   });
 
   test('I follow lists open tasks others hold on records I follow, with their owner and no done check', async () => {
