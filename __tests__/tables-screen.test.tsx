@@ -52,6 +52,8 @@ jest.mock('../src/api/resource', () => ({
   invalidate: (...args: unknown[]) => mockInvalidate(...args),
 }));
 const mockNotice = jest.fn();
+let mockWindow: 'compact' | 'expanded' = 'compact';
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow, width: mockWindow === 'compact' ? 360 : 1192, height: 800, landscape: mockWindow !== 'compact', short: false }) }));
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 
 const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
@@ -109,6 +111,7 @@ beforeEach(() => {
   for (const mock of [mockPush, mockBack, mockBearer, mockInvalidate, mockUpdate, mockNotice]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPaths.length = 0;
+  mockWindow = 'compact';
 });
 
 describe('table answers', () => {
@@ -151,6 +154,18 @@ describe('table answers', () => {
     expect(api.rowOf(href, 'https://a.test')).toEqual({ table: 12, row: 31 });
     expect(api.rowOf('https://other.test/odoo/action-12/31', 'https://a.test')).toBeNull();
     expect(api.rowOf('https://a.test/odoo/action-12', 'https://a.test')).toBeNull();
+  });
+});
+
+describe('Table on a tablet (figcraft Tablet · Tabel)', () => {
+  it('puts New row beside the view chips instead of a floating button, and it still opens the form', async () => {
+    mockWindow = 'expanded';
+    mockData[api.infoPath(12)] = info();
+    mockData[api.rowsPath(12, {})] = api.rowsFrom({ rows: [rawRow(31)], next_cursor: null, total: 1 });
+    await render(framed(<TableScreen id={12} />));
+    expect(screen.queryByTestId('table-new-surface')).toBeNull();
+    await fireEvent.press(screen.getByTestId('table-new'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/tables/[id]/new', params: { id: '12' } });
   });
 });
 

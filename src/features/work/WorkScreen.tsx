@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth } from '../../layout/windowClass';
+import { readableWidth, useWindowClass } from '../../layout/windowClass';
 import { SearchButton, SettingsButton } from '../../ui/SearchButton';
 import { radius, space, useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
@@ -32,18 +32,18 @@ export function tileLabel(label: string): string {
   return cuts.length ? cuts.reduce((best, pair) => (longest(pair) < longest(best) ? pair : best)).join('\n') : words[0];
 }
 
-function Tile({ module }: { module: Module }) {
+function Tile({ module, wide }: { module: Module; wide: boolean }) {
   const { colors } = useTheme();
   const router = useRouter();
   const fill = module.tone === 'warn' ? colors.warnBand : module.tone === 'ok' ? colors.okBand : colors.select;
   const ink = module.tone === 'warn' ? colors.warnInk : module.tone === 'ok' ? colors.okInk : colors.selectInk;
-  const label = tileLabel(module.label);
+  const label = wide ? module.label : tileLabel(module.label);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
+    <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={wide ? styles.wideTile : styles.tile} testID={`work-${module.key}`}>
       {({ pressed }) => (
         <>
-          <View style={[styles.glyph, { backgroundColor: fill, opacity: pressed ? 0.8 : 1 }]}>
-            <Icon name={module.icon} color={ink} />
+          <View style={[styles.glyph, wide && styles.wideGlyph, { backgroundColor: fill, opacity: pressed ? 0.8 : 1 }]} testID={`work-${module.key}-glyph`}>
+            <Icon name={module.icon} size={wide ? 26 : 24} color={ink} />
             {module.badge ? (
               <View style={[styles.badge, { backgroundColor: colors.danger }]}>
                 <Text variant="label" tone="onDanger">
@@ -61,15 +61,15 @@ function Tile({ module }: { module: Module }) {
   );
 }
 
-function Group({ title, modules }: { title: string; modules: Module[] }) {
+function Group({ title, modules, wide }: { title: string; modules: Module[]; wide: boolean }) {
   return (
-    <View style={styles.group}>
+    <View style={wide ? styles.wideGroup : styles.group}>
       <Text variant="headline" accessibilityRole="header">
         {title}
       </Text>
-      <View style={styles.tiles}>
+      <View style={wide ? styles.wideTiles : styles.tiles}>
         {modules.map((module) => (
-          <Tile key={module.key} module={module} />
+          <Tile key={module.key} module={module} wide={wide} />
         ))}
       </View>
     </View>
@@ -80,6 +80,7 @@ export function WorkScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
+  const wide = useWindowClass().windowClass !== 'compact';
   const recording = useRecording();
   const recordingHere = recording !== null && recording.account === active?.id;
   const uploads = useUploads(active?.id ?? null);
@@ -131,10 +132,10 @@ export function WorkScreen() {
           </>
         }
       />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
-        <Group title={t('work.meetings')} modules={meetings} />
-        {attendance.length ? <Group title={t('work.attendance')} modules={attendance} /> : null}
-        <Group title={t('work.filesAndData')} modules={data} />
+      <ScrollView contentContainerStyle={[wide ? styles.wideContent : styles.content, { paddingBottom: listBottom }]} showsVerticalScrollIndicator={false} testID="work-hub">
+        <Group title={t('work.meetings')} modules={meetings} wide={wide} />
+        {attendance.length ? <Group title={t('work.attendance')} modules={attendance} wide={wide} /> : null}
+        <Group title={t('work.filesAndData')} modules={data} wide={wide} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -149,4 +150,9 @@ const styles = StyleSheet.create({
   glyph: { width: 52, height: 52, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   label: { textAlign: 'center' },
+  wideContent: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xxxl, rowGap: space.xxxl, padding: space.xxl },
+  wideGroup: { gap: space.md },
+  wideTiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  wideTile: { width: 132, minHeight: 86, alignItems: 'center', gap: space.sm },
+  wideGlyph: { width: 60, height: 60 },
 });
