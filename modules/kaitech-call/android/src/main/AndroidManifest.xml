@@ -8,12 +8,18 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
   <application>
     <service
       android:name="io.kaitech.call.CallService"
       android:exported="false"
       android:foregroundServiceType="microphone|camera|mediaPlayback" />
+
+    <service
+      android:name="io.kaitech.call.RoomService"
+      android:exported="false"
+      android:foregroundServiceType="microphone|dataSync" />
 
     <service
       android:name="io.kaitech.call.CallDeclineTask"

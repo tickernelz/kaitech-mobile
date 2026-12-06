@@ -127,11 +127,80 @@ Every ending writes `vm_token` out of the page before the screen changes. Messag
   KaiSpace token (not the lab0 one), the app data is excluded from backups (`allowBackup: false`), and it expires on
   its own.
 
+### Staying in the room in the background (Android)
+
+While the room is open, `RoomService` in `modules/kaitech-call` runs as a foreground service with a silent
+notification ("In <room>", with Leave room), so Android does not freeze the app process when the app goes to the
+background or the screen locks. The page keeps its socket, so the person stays online. Meeting audio in the background
+was not measured (ZHA-9407 measured presence only).
+
+- Chromium freezes a hidden page 60 s after it becomes hidden (the page gets the Page Lifecycle `freeze` event, its
+  timers stop, and its socket stops answering the server's pings), so KaiSpace took the avatar out about 85 s later
+  (its ping interval of 25 s plus ping timeout of 60 s). Measured on the Mblu 21 through DevTools: `freeze` came
+  60.0 s after `visibilitychange` to hidden in two runs, with a Web Lock held or not, and the network, the process
+  freezer and the CPU were not the cause (`netpolicy` effective NONE, renderer `oom_score_adj` 201, a wake lock
+  changed nothing). While the service runs, it therefore tells the KaiSpace WebView (matched by the room's host only)
+  that its window is still visible each time the activity stops (`dispatchWindowVisibilityChanged`, 0.3 s and 1.5 s
+  after `onStop`), so the page stays visible to Chromium and keeps its socket: the same phone answered every ping
+  for 8 minutes with the screen locked. The service holds no wake lock of its own: Chromium held its own partial wake
+  lock (`chromium:PowerSaveBlocker`) for the whole time the room ran in the background.
+- Cost of staying online, measured on the Mblu 21 with the screen locked for 30 minutes per variant, the same room
+  and nobody else in it (`dumpsys batterystats` after a reset, CPU from `/proc/<pid>/stat`, ZHA-9407 review):
+
+  | Variant | Online after 30 min | CPU, app process | CPU, WebView renderer | Frames drawn | Estimated energy |
+  |---|---|---|---|---|---|
+  | Room open, with an extra `kaitech:room` wake lock | yes | 97 s | 77 s | 0 | CPU 1.25 mAh, Wi-Fi 0.38 mAh |
+  | Room open, no wake lock of the app (shipped) | yes | 95 s | 76 s | 0 | CPU 1.26 mAh, Wi-Fi 0.38 mAh, wake lock 6.23 mAh |
+  | App in the background, no room | no room | 0.3 s | none | 0 | 0.01 mAh |
+
+  The extra wake lock changed neither the CPU nor the Wi-Fi energy, because Chromium's own lock was held for the whole
+  30 minutes in both room variants; batterystats charged the awake time to the app's wake locks in the second row
+  only. Staying in the room costs about 9.5% of one CPU core (about 1.2% of the phone's eight) and, by the
+  batterystats model, about 16 mAh an hour, 0.3% of the 4850 mAh battery an hour. The battery level could not show
+  it: the phone stayed on USB power (`dumpsys battery unplug` only hides the charger), and read 47% before and after
+  every variant.
+- The service type follows the microphone. While the page records (the app's own entry in
+  `AudioManager.getActiveRecordingConfigurations`, watched with `registerAudioRecordingCallback`) it runs as
+  `microphone`, which Android allows without a time limit; otherwise as `dataSync`. The type changes only while the app
+  is in front, because Android refuses to start microphone capture for a service from the background. The KaiSpace web
+  client keeps its microphone track after a mute, so a person who turned the microphone on once stays on the
+  `microphone` type until the room ends.
+- A room stays in the background for at most 6 hours at a stretch, counted from the moment the app leaves the screen
+  and reset each time it comes back, on every Android version and service type. This is the limit Android 15 and
+  later put on `dataSync` services (6 hours in 24, reset when the app comes to the front, `onTimeout`); the service
+  applies the same limit itself, so a room on the `microphone` type or on Android 14 and older does not keep the
+  page and its socket running for days. When either limit is reached the service stops and tells the room screen,
+  which closes the page (its socket ends, so the server takes the avatar out at once, as for any disconnect) and shows
+  "You left the room" with Go back in, and a notification "You left <room>" opens the same room when tapped
+  (`RoomIntents`, `RoomRuntime`). Android refuses to start a `dataSync` service once the 6 hours are used up; a
+  room opened then shows the same "You left the room" at once instead of dropping out 85 s after the app goes to the
+  background. For a phone test, `adb shell settings put global kaitech_room_background_limit_ms 60000` shortens the
+  service's own limit (at least 1 s, at most 6 hours); delete the setting afterwards.
+- The notification opens a room only for the account that was in it, and only through the app's own notifications:
+  its intent carries a random token kept in the app's private storage, so another app cannot open a room through
+  the launcher.
+- Two room screens (a notification opened room A over room B) each keep their own claim on the microphone, and the
+  service follows the room in front: closing A stops the service only if it still runs for A, and B starts it again
+  when it comes back into view.
+- Leave room on the notification closes the room as Back does. Swiping the app away from recent apps stops the
+  service (`onTaskRemoved`) and the process with it.
+- The room starts the service only while its screen is open, and stops it when the room ends in any way. The app asks
+  for notifications (Android 13 and later, so the notification can show) and Bluetooth (`BLUETOOTH_CONNECT`, Android
+  12 and later, so the page can use a Bluetooth headset) before the page loads; refusing either still opens the room.
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is not requested: a foreground service is exempt from Doze's network and CPU
+  limits for its own process, and the room stayed online for 30 minutes locked without it.
+
+### One microphone
+
+A KaiSpace room and a lab0 call (Calls) cannot hold the microphone at the same time (`src/features/call/exclusive.ts`).
+Opening a room during a call asks "End the call?"; staying in the call goes back to the lobby without opening the room.
+Starting or answering a call in a room asks "Leave the KaiSpace room?"; leaving closes the page and shows "You left the
+room for a call" with Go back in, and staying keeps the room and does not start the call. Nothing ends without that
+answer.
+
 Known limits of the web client inside the app:
 
-- When the app goes to the background Android pauses the WebView's timers and media, so a meeting's audio and the
-  person's presence stop until the app comes back. The native call screen (Calls) keeps audio in the background; the
-  room does not.
+- iOS has no background service for the room: the page pauses in the background until the app comes back.
 - Screen sharing (`getDisplayMedia`) is not available in an Android WebView.
 - One sample on the Mblu 21 (90 Hz, room Kaispace konten, alone, walking with the joystick, 8 s by
   `requestAnimationFrame` inside the page): 48-51 frames per second, p50 11 ms, p90 55 ms, so walking shows short

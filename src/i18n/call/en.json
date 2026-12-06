@@ -118,5 +118,21 @@
     "headset": "Headset",
     "other": "{{name}}"
   },
-  "outputNone": "No other audio output is connected."
+  "outputNone": "No other audio output is connected.",
+  "switch": {
+    "call": {
+      "title": "End the call?",
+      "body": "A KaiSpace room and a call cannot use the microphone at the same time, so the call ends before you join the room.",
+      "confirm": "End call"
+    },
+    "room": {
+      "title": "Leave the KaiSpace room?",
+      "body": "A call and a KaiSpace room cannot use the microphone at the same time, so you leave the room before the call starts.",
+      "confirm": "Leave room"
+    },
+    "stay": {
+      "call": "Stay in the call",
+      "room": "Stay in the room"
+    }
+  }
 }

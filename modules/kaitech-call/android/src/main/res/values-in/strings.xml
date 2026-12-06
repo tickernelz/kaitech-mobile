@@ -53,4 +53,12 @@
   <plurals name="kaitech_message_chats">
     <item quantity="other">%d chat</item>
   </plurals>
+  <string name="kaitech_room_channel">Room KaiSpace</string>
+  <string name="kaitech_room_channel_description">Menjaga Anda tetap di room KaiSpace selama Kaitech di latar belakang</string>
+  <string name="kaitech_room_title">Di %1$s</string>
+  <string name="kaitech_room_body">Anda tetap online di room selama Kaitech di latar belakang.</string>
+  <string name="kaitech_room_body_mic">Anda tetap online dan mikrofon tetap menyala selama Kaitech di latar belakang.</string>
+  <string name="kaitech_room_leave">Keluar room</string>
+  <string name="kaitech_room_ended_title">Anda keluar dari %1$s</string>
+  <string name="kaitech_room_ended_body">Android hanya mengizinkan 6 jam sehari di latar belakang, jadi Kaitech mengeluarkan Anda dari room. Ketuk untuk masuk lagi.</string>
 </resources>

@@ -1,0 +1,106 @@
+appId: io.kaitech.mobile
+name: Open a KaiSpace room from Kerja and wait until the web client is in it
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- tapOn:
+    id: work-kaispace
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-${ROOM}
+    timeout: 30000
+- tapOn:
+    id: kaispace-room-${ROOM}
+- extendedWaitUntil:
+    visible:
+      text: (Allow|Izinkan)
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: (Allow|Izinkan)
+    commands:
+      - takeScreenshot: kaispace-room-bluetooth
+      - tapOn:
+          text: (Allow|Izinkan)
+- extendedWaitUntil:
+    visible:
+      id: permission-notifications-dialog
+    timeout: 3000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: permission-notifications-dialog
+    commands:
+      - tapOn:
+          id: permission-notifications-dialog-confirm
+      - extendedWaitUntil:
+          visible:
+            text: (Allow|Izinkan)
+          timeout: 5000
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              text: (Allow|Izinkan)
+          commands:
+            - tapOn:
+                text: (Allow|Izinkan)
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-web
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      text: Join Room
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: Join Room
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: Join Room
+      - tapOn:
+          text: Join Room
+- extendedWaitUntil:
+    visible:
+      text: WFH
+    timeout: 15000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: WFH
+    commands:
+      - tapOn:
+          text: WFH
+- extendedWaitUntil:
+    visible:
+      text: (Lewati|Skip)
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        text: (Lewati|Skip)
+    commands:
+      - tapOn:
+          text: (Lewati|Skip)
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-ended
+    timeout: 8000
+    optional: true
+- assertNotVisible:
+    id: kaispace-room-ended
+- takeScreenshot: kaispace-room-open

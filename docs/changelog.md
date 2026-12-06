@@ -2,6 +2,27 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.37.0 - 2026-12-07
+
+### Added
+
+- A KaiSpace room stays open when the app goes to the background or the screen locks: the person stays online. A silent notification "In <room>" shows while it runs, with Leave room. On the Mblu 21 the room stayed online for 30 minutes locked in each measured run and 23 minutes in a longer one; staying in the room costs about 9.5% of one CPU core, about 16 mAh an hour by Android's battery estimate (#367, ZHA-9407).
+- After 6 hours away from the screen, the limit Android 15 sets for this kind of background work, the app leaves the room cleanly (the avatar leaves the map at once), says "You left the room" with Go back in, and a notification opens the same room again when tapped (#367, ZHA-9407).
+- A call and a KaiSpace room ask before taking the microphone from each other: starting or answering a call in a room asks to leave the room, and opening a room during a call asks to end the call; nothing ends without that answer (#367, ZHA-9407).
+
+### Fixed
+
+- Switch camera in a call now turns to the back camera. It used a method the camera track does not have, so the call stayed on the front camera while the button claimed the back one; the phone's camera log shows the front camera, then the back one after the tap (#367, ZHA-9407).
+- A Bluetooth headset can be chosen for a call on Android 12 and later: the app now declares and asks for the Bluetooth permission (#367, ZHA-9407).
+- Opening a starred message from Search on a tablet opens the conversation instead of staying on Search (#339, ZHA-8245).
+
+### Known gaps
+
+- Meeting audio while the app is in the background was not measured; only presence was (#367, ZHA-9407).
+- The room keeps running in the background only on Android; on iOS it still pauses until the app comes back (#367, ZHA-9407).
+- The microphone type of the background service can only be taken while the app is in front, so turning the microphone on for the first time after the app went to the background keeps the room on the time-limited type (#367, ZHA-9407).
+- Screen sharing from the room is still not available inside the app on Android, and walking in the room on the Mblu 21 still draws 48 to 51 frames per second (#364, ZHA-9482).
+
 ## 0.36.1 - 2026-12-06
 
 ### Changed

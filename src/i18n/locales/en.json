@@ -3031,7 +3031,16 @@
         "kicked": "{{name}} removed you from this room.",
         "queue": "Your queue slot in {{name}} has ended.",
         "revoked": "Your guest link was revoked by an admin."
-      }
+      },
+      "switched": {
+        "title": "You left the room for a call",
+        "body": "Go back in when the call is over."
+      },
+      "background": {
+        "title": "You left the room",
+        "body": "Android allows Kaitech 6 hours a day in the background, so you were taken out of the room. Go back in to stay online."
+      },
+      "goBackIn": "Go back in"
     }
   },
   "attendance": {

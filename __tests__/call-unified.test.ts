@@ -228,6 +228,7 @@ jest.mock('../src/features/call/permissions', () => ({
     mockAsked.push('camera');
     return Promise.resolve(mockCamera.grant);
   },
+  ensureBluetooth: () => Promise.resolve(true),
 }));
 
 jest.mock('../src/features/chat/chat', () => ({

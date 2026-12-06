@@ -2,7 +2,9 @@ import { EventEmitter, requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
 export type CallAction = {
-  type: 'incoming' | 'cancel' | 'answer' | 'open' | 'decline' | 'hangup' | 'stopShare' | 'mute' | 'camera' | 'pip';
+  type: 'incoming' | 'cancel' | 'answer' | 'open' | 'decline' | 'hangup' | 'stopShare' | 'mute' | 'camera' | 'pip' | 'room';
+  action?: 'open' | 'leave' | 'timeout';
+  slug?: string;
   active?: boolean;
   channelId?: number;
   callId?: number;
@@ -44,7 +46,12 @@ type NativeCall = {
   messageResult(db: string, uid: number, channelId: number, sendKey: string, ok: boolean): Promise<boolean>;
   openBubbleSettings(db: string, uid: number, channelId: number): Promise<boolean>;
   takeMessageOpen(): Promise<MessageOpen | null>;
+  startRoom(slug: string, name: string, account: string, origin: string): Promise<boolean>;
+  stopRoom(slug: string): Promise<boolean>;
+  takeRoomOpen(): Promise<RoomOpen | null>;
 };
+
+export type RoomOpen = { slug: string; name: string; account: string };
 
 export type MessageOpen = { db: string; uid: number; channelId: number };
 

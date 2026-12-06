@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 const mockPush = jest.fn();
 const mockStarts: unknown[][] = [];
@@ -46,7 +46,7 @@ describe.each(languages)('one way to call (%s)', (language) => {
     const button = screen.getByTestId('call-start');
     expect(button.props.accessibilityLabel).toBe(language === 'en' ? 'Call' : 'Panggil');
     expect(screen.queryByTestId('call-video')).toBeNull();
-    await fireEvent.press(button);
+    await act(async () => fireEvent.press(button));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/call/[id]', params: { id: '5' } });
     expect(mockStarts).toEqual([[{ channelId: 5, channelName: 'Team' }]]);
   });
@@ -80,4 +80,23 @@ it('renders nothing once the ringing stops', async () => {
   mockCall = { ...mockCall, phase: 'idle' };
   await render(createElement(IncomingCall));
   expect(screen.queryByTestId('incoming-call')).toBeNull();
+});
+
+describe('starting a call from a KaiSpace room', () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+    mockStarts.length = 0;
+  });
+
+  it('opens nothing when the person stays in the room', async () => {
+    const { holdLive } = require('../src/features/call/exclusive') as typeof import('../src/features/call/exclusive');
+    const release = holdLive('room', { live: () => true, end: () => Promise.resolve() });
+    const ask = jest.spyOn(require('../src/ui/dialog'), 'confirm').mockResolvedValueOnce(false);
+    await render(createElement(CallButton, { channelId: 5, channelName: 'Team' }));
+    await act(async () => fireEvent.press(screen.getByTestId('call-start')));
+    release();
+    ask.mockRestore();
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockStarts).toEqual([]);
+  });
 });
