@@ -88,7 +88,7 @@ describe('flow editor', () => {
     const next = doc(4);
     next.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
     mockSave.mockResolvedValue(ok(next, [{ index: 0, stepId: 99, linkId: null }]));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(mockSave).toHaveBeenCalled());
@@ -105,7 +105,7 @@ describe('flow editor', () => {
     const next = doc(4);
     next.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
     mockSave.mockResolvedValueOnce(ok(next, [{ index: 0, stepId: 99, linkId: null }]));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(screen.getByTestId('flow-undo')).toBeTruthy());
@@ -122,7 +122,7 @@ describe('flow editor', () => {
     const added = doc(4);
     added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
     mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
@@ -151,7 +151,7 @@ describe('flow editor', () => {
     const edited = doc(4);
     edited.steps[0] = { ...edited.steps[0], text: 'Terima barang' };
     mockSave.mockResolvedValueOnce(ok(edited));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -188,7 +188,7 @@ describe('flow editor', () => {
     };
     mockDocument.mockResolvedValue(linked(3, null));
     mockChoose.mockResolvedValue('ya');
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -220,7 +220,7 @@ describe('flow editor', () => {
     const edited = doc(4);
     edited.steps[0] = { ...edited.steps[0], menuPath: 'Accounting > Invoices' };
     mockSave.mockResolvedValueOnce(ok(edited));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -240,7 +240,7 @@ describe('flow editor', () => {
     edited.steps.push({ ...two.steps[1] });
     edited.steps[0] = { ...edited.steps[0], text: 'Ketik di langkah tujuh' };
     mockSave.mockResolvedValueOnce(ok(edited));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -265,7 +265,7 @@ describe('flow editor', () => {
     second.steps.push({ ...two.steps[1], text: 'Delapan baru' });
     second.steps[0] = { ...first.steps[0] };
     mockSave.mockResolvedValueOnce(ok(second));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -292,7 +292,7 @@ describe('flow editor', () => {
     const added = doc(4);
     added.lanes.push({ id: 'L3', name: 'Treasury PLN Pusat', role: 'Pelanggan', unit: '' });
     mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: null, linkId: null, laneId: 'L3' }]));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lanes')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-lanes'));
     await waitFor(() => expect(screen.getByTestId('flow-lane-add')).toBeTruthy());
@@ -315,7 +315,7 @@ describe('flow editor', () => {
     mockDocument.mockResolvedValue(two);
     mockChoose.mockResolvedValueOnce('L1');
     mockSave.mockResolvedValueOnce(ok(doc(4)));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -332,7 +332,7 @@ describe('flow editor', () => {
     const added = doc(4);
     added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
     mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
@@ -349,7 +349,7 @@ describe('flow editor', () => {
     added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
     mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
     mockChoose.mockResolvedValue('ya');
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(screen.getByTestId('flow-add-link')).toBeTruthy());
@@ -368,7 +368,7 @@ describe('flow editor', () => {
     added.steps.push({ id: 99, no: null, text: '', kind: 'step', system: 'odoo', systemName: '', menuPath: '', explanation: '', laneId: 'L1', links: [] });
     mockSave.mockResolvedValueOnce(ok(added, [{ index: 0, stepId: 99, linkId: null }]));
     mockChoose.mockResolvedValue('next');
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(screen.getByTestId('flow-add-link')).toBeTruthy());
@@ -383,7 +383,7 @@ describe('flow editor', () => {
   it('tells the user when the server keeps another editor version', async () => {
     mockDocument.mockResolvedValue(doc());
     mockSave.mockResolvedValue({ kind: 'conflict', answer: { version: 5, doc: doc(5), conflicts: [{ stepId: 7, field: 'text', mine: 'Terima', theirs: 'Terima barang' }], applied: [] } });
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-add-first')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-add-first'));
     await waitFor(() => expect(screen.getByTestId('flow-conflicts')).toBeTruthy());
@@ -392,7 +392,7 @@ describe('flow editor', () => {
 
   it('refuses to edit a locked flow and shows why', async () => {
     mockDocument.mockResolvedValue(doc(4, 'locked'));
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-empty')).toBeTruthy());
     expect(screen.getByText('This flow is locked')).toBeTruthy();
   });

@@ -208,7 +208,7 @@ beforeEach(() => {
 describe('form spacing on the flow screens', () => {
   it('keeps the step sheet fields at least 12 dp apart and 16 dp from the page edge', async () => {
     mockDocument.mockResolvedValue(doc());
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-editor-mode-list')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
     await waitFor(() => expect(screen.getByTestId('flow-edit-step-7')).toBeTruthy());
@@ -220,7 +220,7 @@ describe('form spacing on the flow screens', () => {
 
   it('keeps the lock sheet fields at least 12 dp apart and 16 dp from the page edge', async () => {
     mockDocument.mockResolvedValue(doc());
-    render(<FlowScreen id={12} />);
+    await render(<FlowScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lock')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-lock'));
     await waitFor(() => expect(screen.getByTestId('flow-signer-name')).toBeTruthy());
@@ -230,7 +230,7 @@ describe('form spacing on the flow screens', () => {
 
   it('keeps the lane sheet padded with its add button clear of the rows', async () => {
     mockDocument.mockResolvedValue(doc());
-    render(<FlowEditorScreen id={12} />);
+    await render(<FlowEditorScreen id={12} />);
     await waitFor(() => expect(screen.getByTestId('flow-lanes')).toBeTruthy());
     fireEvent.press(screen.getByTestId('flow-lanes'));
     await waitFor(() => expect(screen.getByTestId('flow-lane-add')).toBeTruthy());
