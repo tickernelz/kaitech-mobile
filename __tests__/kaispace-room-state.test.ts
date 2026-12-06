@@ -100,15 +100,6 @@ describe('Room state', () => {
     expect(run([{ type: 'connecting' }], view)).toMatchObject({ status: 'connecting', reason: null, by: '' });
   });
 
-  test('a batch of moves applies in order, so a stale packet inside it is still dropped', () => {
-    const view = run(
-      [{ type: 'batch', events: [{ type: 'moved', payload: { id: 'b', x: 210, y: 140, seq: 5 } }, { type: 'moved', payload: { id: 'b', x: 200, y: 140, seq: 4 } }, { type: 'moved', payload: { id: 'b', x: 220, y: 140, seq: 6 } }] }],
-      joinedAs('me', [player('me', at(1), at(1)), player('b', at(6), at(4))]),
-    );
-    expect(view.players.b.x).toBe(220);
-    expect(view.seqs.b).toBe(6);
-  });
-
   test('hand, mic and camera updates land on the right person', () => {
     let view = joinedAs('me', [player('me', at(1), at(1)), player('b', at(6), at(4))]);
     view = run([{ type: 'hand', payload: { id: 'b', handRaised: true } }, { type: 'mic', payload: { id: 'b', micMuted: false } }, { type: 'camera', payload: { id: 'b', cameraOff: false } }, { type: 'toggled', toggle: 'hand', value: true }], view);

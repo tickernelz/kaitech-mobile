@@ -10,7 +10,6 @@ import { exitPoint, record, zoneAt, type Direction, type Zone } from './model';
 import { initialRoom, roomReducer, type RoomEvent, type RoomView, type Toggle } from './state';
 
 export const confirmStopMs = 800;
-export const moveFlushMs = 100;
 
 export function avatarOf(me: unknown, name: string): Record<string, unknown> {
   const config = record(record(record(me)?.user)?.avatarConfig);
@@ -44,8 +43,6 @@ export function useRoom(account: Account | null, slug: string) {
   const zone = useRef<string | null>(null);
   const latest = useRef<RoomView>(view);
   const confirm = useRef<{ timer: ReturnType<typeof setTimeout>; n: number } | null>(null);
-  const pending = useRef<RoomEvent[]>([]);
-  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const facing = useSharedValue<Direction>('down');
@@ -60,23 +57,8 @@ export function useRoom(account: Account | null, slug: string) {
     setAttempt((count) => count + 1);
   }, []);
 
-  const flush = useCallback(() => {
-    if (flushTimer.current) clearTimeout(flushTimer.current);
-    flushTimer.current = null;
-    const events = pending.current;
-    if (events.length === 0) return;
-    pending.current = [];
-    dispatch({ type: 'batch', events });
-  }, []);
-
   const onEvent = useCallback(
     (event: RoomEvent) => {
-      if (event.type === 'moved') {
-        pending.current.push(event);
-        if (!flushTimer.current) flushTimer.current = setTimeout(flush, moveFlushMs);
-        return;
-      }
-      flush();
       if (event.type === 'failed' && event.reason === 'invalid_token' && !renewed.current) {
         renewed.current = true;
         restart(true);
@@ -94,7 +76,7 @@ export function useRoom(account: Account | null, slug: string) {
       }
       dispatch(event);
     },
-    [restart, flush],
+    [restart],
   );
 
   const syncZone = useCallback((px: number, py: number) => {
@@ -159,9 +141,6 @@ export function useRoom(account: Account | null, slug: string) {
       cancelled = true;
       if (confirm.current) clearTimeout(confirm.current.timer);
       confirm.current = null;
-      if (flushTimer.current) clearTimeout(flushTimer.current);
-      flushTimer.current = null;
-      pending.current = [];
       current?.close();
       if (connection.current === current) connection.current = null;
     };

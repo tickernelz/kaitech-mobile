@@ -136,9 +136,25 @@ reconnect gives everyone a new socket id. `player:hand_updated`, `player:mic_upd
 
 `room/RoomMap.tsx` draws the tiles once with react-native-svg (one rectangle per run of equal tiles in a row), plus
 furniture footprints and zones with their labels, and never redraws them while people move. The camera follows this
-player with a transform on the UI thread. Moves of other people are collected and applied once every 100 ms, so ten
-people walking cost ten screen updates per second, not two hundred; each person then slides there with a 100 ms
-linear animation, or jumps when Reduce motion is on. Only the people whose position or look changed redraw.
+player with a transform on the UI thread. Each `player:moved` of another person updates the room state at once, and
+only that person's avatar redraws (`Remote` is memoized on position, name, colour and hand); it slides to the new
+position with a 100 ms linear animation, or jumps when Reduce motion is on.
+
+Measured on the Mblu 21 (90 Hz) in an empty room with four headless walkers, about 62 moves per second reaching the
+phone, 60 s per run, runs interleaved in one session (ZHA-9406 round 3). Janky is the share of frames over the
+phone's frame deadline (`dumpsys gfxinfo`); the budget for the Mblu 21 is 7%.
+
+| Remote movement | Runs | Janky frames, median (range) | CPU of the app process |
+|---|---|---|---|
+| Each move applied at once (shipped) | 2 | 3.5% (1.7-5.3%) | 138% |
+| Same, before the memo and the idle frame gate (6fdc201) | 2 | 2.1% (1.4-2.9%) | 166% |
+| Moves batched every 100 ms | 8 | 10.6% (9.8-10.8%) | 95% |
+| Moves sent straight to UI-thread shared values | 7 | 10.0% (1.9-12.6%) | 105% |
+
+Batching or bypassing React lowers CPU but adds janky frames: the room state then changes in bursts or the UI thread
+runs one timing animation per packet, and either misses the 11 ms deadline more often. The shipped path keeps janky
+frames inside the budget and costs about 140% CPU (out of 800%) while four people walk nearby; standing still in the
+room costs about 5.5% with no frames drawn.
 
 ### Controls
 

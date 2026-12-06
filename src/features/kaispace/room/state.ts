@@ -25,7 +25,6 @@ export type RoomEvent =
   | { type: 'lost' }
   | { type: 'takenOver'; superseded: boolean }
   | { type: 'removed'; reason: Removal; by: string }
-  | { type: 'batch'; events: RoomEvent[] }
   | { type: 'failed'; reason: string }
   | { type: 'walked'; x: number; y: number; direction: Direction }
   | { type: 'toggled'; toggle: Toggle; value: boolean }
@@ -175,7 +174,6 @@ function socketEvent(view: RoomView, event: Extract<RoomEvent, { payload: unknow
 
 export function roomReducer(view: RoomView, event: RoomEvent): RoomView {
   if (event.type === 'connecting') return { ...initialRoom, correction: view.correction };
-  if (event.type === 'batch') return event.events.reduce(roomReducer, view);
   if (endedStatuses.has(view.status)) return view;
   switch (event.type) {
     case 'connected':

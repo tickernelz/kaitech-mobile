@@ -50,7 +50,7 @@ jest.mock('../src/features/kaispace/room/connection', () => ({
 }));
 
 require('../src/i18n');
-const { useRoom, moveFlushMs } = require('../src/features/kaispace/room/useRoom') as typeof import('../src/features/kaispace/room/useRoom');
+const { useRoom } = require('../src/features/kaispace/room/useRoom') as typeof import('../src/features/kaispace/room/useRoom');
 const { showNotice } = require('../src/ui/undo') as { showNotice: jest.Mock };
 
 const account = { id: 'u1_a', name: 'Ana', partnerId: 3, userId: 9, origin: 'https://lab0.test', db: 'lab0' } as never;
@@ -79,16 +79,12 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe('useRoom', () => {
-  test('moves of other people reach the screen in one batch per interval, not one render per packet', async () => {
-    jest.useFakeTimers();
+  test('each move of another person reaches the screen at once and a stale one is dropped', async () => {
     const { hook, link } = await joined([me(at(0), at(0)), { id: 'b', name: 'Budi', x: at(5), y: at(5), direction: 'down' }]);
-    const before = hook.result.current.view;
-    await act(async () => {
-      for (let seq = 1; seq <= 5; seq++) link.dispatch({ type: 'moved', payload: { id: 'b', x: at(5) - seq, y: at(5), seq } });
-    });
-    expect(hook.result.current.view).toBe(before);
-    await act(async () => jest.advanceTimersByTime(moveFlushMs));
-    expect(hook.result.current.view.players.b.x).toBe(at(5) - 5);
+    await act(async () => link.dispatch({ type: 'moved', payload: { id: 'b', x: at(5) - 4, y: at(5), seq: 4 } }));
+    expect(hook.result.current.view.players.b.x).toBe(at(5) - 4);
+    await act(async () => link.dispatch({ type: 'moved', payload: { id: 'b', x: at(5) - 9, y: at(5), seq: 3 } }));
+    expect(hook.result.current.view.players.b.x).toBe(at(5) - 4);
   });
 
   test('another event flushes waiting moves first, so the order of the server stays', async () => {
