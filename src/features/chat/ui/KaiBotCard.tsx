@@ -6,6 +6,7 @@ import { Chip } from '../../../ui/Blocks';
 import { Button } from '../../../ui/Button';
 import { haptic } from '../../../ui/haptic';
 import { Icon } from '../../../ui/icons';
+import { KaiBotAvatar } from '../../../ui/KaiBotAvatar';
 import { Text } from '../../../ui/Text';
 import { onRealtimeNotifications } from '../chat';
 import { createCardStore, type CardStore } from '../coworker';
@@ -77,7 +78,7 @@ export const KaiBotCard = memo(function KaiBotCard({
       <View style={styles.column}>
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} testID={`kaibot-card-${card.id}`}>
           <View style={styles.head}>
-            <Icon name="task" size={18} color={colors.inkSoft} />
+            <KaiBotAvatar size={20} />
             <Text variant="button" style={styles.flex}>
               {t('kaibot.newTask')}
             </Text>

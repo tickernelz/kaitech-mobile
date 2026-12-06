@@ -112,7 +112,7 @@ export function StateView({
   offline?: boolean;
   loading?: boolean;
   error?: unknown;
-  empty?: { title: string; body?: string; icon: IconName };
+  empty?: { title: string; body?: string } & ({ icon: IconName } | { art: ReactNode });
   onRetry?: () => void;
   testID?: string;
 }) {
@@ -152,7 +152,7 @@ export function StateView({
   if (empty) {
     return (
       <Appear key="empty" style={styles.state} testID={testID ? `${testID}-empty` : undefined}>
-        <Icon name={empty.icon} size={48} color={colors.inkFaint} />
+        {'art' in empty ? empty.art : <Icon name={empty.icon} size={48} color={colors.inkFaint} />}
         <Text variant="headline" style={styles.center}>
           {empty.title}
         </Text>

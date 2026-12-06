@@ -11,7 +11,7 @@ import { loadDirectory, openChatWith } from '../../newConversation';
 import { failureText } from '../actions/failure';
 import { Avatar } from '../Avatar';
 import { StateView } from '../../../../ui/Blocks';
-import { KMark } from '../../../../ui/KMark';
+import { KaiBotAvatar } from '../../../../ui/KaiBotAvatar';
 
 export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpen: (id: number) => void }) {
   const { t } = useTranslation('chat');
@@ -65,7 +65,7 @@ export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpe
           android_ripple={{ color: `${colors.ink}1A`, foreground: true }}
           style={styles.row}
           testID={`directory-${person.partnerId}`}>
-          {isBot(person) ? <KMark size={40} /> : <Avatar name={person.name} seed={person.partnerId} partnerId={person.partnerId} size={40} />}
+          {isBot(person) ? <KaiBotAvatar size={40} /> : <Avatar name={person.name} seed={person.partnerId} partnerId={person.partnerId} size={40} />}
           <View style={styles.text}>
             <Text variant="headline" numberOfLines={1}>
               {person.name}

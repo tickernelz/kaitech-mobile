@@ -39,3 +39,9 @@ It needs Inkscape 1.x on `PATH`. The script writes the SVG sources to `assets/br
 `ios.icon` points at the Icon Composer package, which Expo SDK 54 and later copy into the Xcode project; Xcode 26 compiles it into the glass icon for iOS 26 and generates flat images for older iOS. The package has two parts, the background fill and the mark layer, so the system can apply glass, the dark appearance (system dark background, white mark) and the tinted appearance on its own. Light, dark and tinted PNG variants are not needed with the package.
 
 Android keeps showing the old icon on some launchers until the app is reinstalled or the launcher cache is cleared. An icon or splash change reaches users only through a new APK or IPA, never through a JS-only update.
+
+## KaiBot avatar
+
+KaiBot has its own face, Kai, a lilac fox in a purple suit with the Kaitech K on its lapel badge, so it never wears the bare K mark (ZHA-9480). The images live in `assets/kaibot/`: `avatar.png`, a 256 px head-and-shoulders crop on a light #F3F1F6 disc with a lilac ring that reads on both themes, and `mascot.png`, the full 1024 px mascot on a transparent background. At 48 px the badge K is not legible; the purple drop on the forehead and the ears are what identify KaiBot.
+
+`src/ui/KaiBotAvatar.tsx` draws the avatar. It replaces the K mark wherever KaiBot is shown: its rows in the Chat list, the directory, the speaker line of the Discovery KaiBot thread, and the head of a KaiBot action card. The mascot appears only on the empty Discovery KaiBot thread. The K mark stays the app's own mark in the top bar, the tablet rail and sign-in. Message faces and chat info of KaiBot show the photo of its partner on lab0.

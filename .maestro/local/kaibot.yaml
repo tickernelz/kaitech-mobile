@@ -28,7 +28,7 @@ name: Ask KaiBot for a task from the session on the phone (or answer the card al
       id: composer-input
     timeout: 15000
 - assertVisible:
-    id: k-mark
+    id: kaibot-avatar
 - runFlow:
     when:
       notVisible:

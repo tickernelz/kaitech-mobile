@@ -63,7 +63,7 @@ const colors = colorsFor('light');
 const item = (extra: Partial<TranscriptItem>): TranscriptItem => ({ turnId: 1, seq: 1, kind: 'message', author: 'coworker', name: '', body: '', occurredAt: '2026-12-05 02:12:00', ...extra });
 
 describe('Coworker thread as the Coworker frame draws it', () => {
-  it('puts the K mark and time above the turn, a hugging tool-trace pill, and the answer as a full-width card', async () => {
+  it('puts the KaiBot avatar and time above the turn, a hugging tool-trace pill, and the answer as a full-width card', async () => {
     mockTranscript.mockResolvedValue({
       conversation_id: 7,
       title: '',
@@ -83,7 +83,7 @@ describe('Coworker thread as the Coworker frame draws it', () => {
     await render(<CoworkerThread programme={40} />);
     await waitFor(() => expect(screen.getByTestId('coworker-steps')).toBeTruthy());
     expect(screen.getAllByTestId('coworker-speaker')).toHaveLength(1);
-    expect(StyleSheet.flatten(screen.getByTestId('k-mark', { includeHiddenElements: true }).props.style)).toMatchObject({ width: 22, height: 22, borderRadius: 4 });
+    expect(StyleSheet.flatten(screen.getByTestId('kaibot-avatar', { includeHiddenElements: true }).props.style)).toMatchObject({ width: 22, height: 22 });
     expect(StyleSheet.flatten(screen.getByTestId('coworker-steps').props.style)).toMatchObject({ borderRadius: 999, borderColor: colors.line, paddingVertical: 3, paddingHorizontal: 8, gap: 6 });
     expect(screen.getByTestId('coworker-steps').props.hitSlop).toEqual({ top: 11, bottom: 11 });
     expect(screen.getByText('Membaca 8 Evidence · 1 step')).toBeTruthy();

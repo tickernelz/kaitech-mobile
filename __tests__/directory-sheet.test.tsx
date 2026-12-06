@@ -21,7 +21,7 @@ jest.mock('../src/features/chat/newConversation', () => ({ loadDirectory: () => 
 const { DirectorySheet } = require('../src/features/chat/ui/list/DirectorySheet') as typeof import('../src/features/chat/ui/list/DirectorySheet');
 
 describe('DirectorySheet', () => {
-  it('draws the house bot as KaiBot with the K mark, says what it does, and names the role and programme of a person', async () => {
+  it('draws the house bot as KaiBot with its avatar, says what it does, and names the role and programme of a person', async () => {
     mockLoad.mockResolvedValue({
       ok: true,
       value: [
@@ -31,8 +31,8 @@ describe('DirectorySheet', () => {
     });
     await render(<DirectorySheet onClose={() => undefined} onOpen={() => undefined} />);
     await waitFor(() => expect(screen.getByTestId('directory-7')).toHaveTextContent('KaiBotAnswers about your programmes'));
-    expect(within(screen.getByTestId('directory-7')).getByTestId('k-mark', { includeHiddenElements: true })).toBeTruthy();
-    expect(within(screen.getByTestId('directory-8')).queryByTestId('k-mark', { includeHiddenElements: true })).toBeNull();
+    expect(within(screen.getByTestId('directory-7')).getByTestId('kaibot-avatar', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(screen.getByTestId('directory-8')).queryByTestId('kaibot-avatar', { includeHiddenElements: true })).toBeNull();
     expect(screen.getByTestId('directory-8')).toHaveTextContent('KhusnulProgramme lead · Duta Cemerlang');
   });
 });

@@ -155,7 +155,7 @@ describe('KaiBot in the Chat list', () => {
     await show();
     const row = screen.getByTestId('chat-kaibot-open');
     expect(within(row).getByText('KaiBot')).toBeTruthy();
-    expect(within(row).getByTestId('k-mark', hidden)).toBeTruthy();
+    expect(within(row).getByTestId('kaibot-avatar', hidden)).toBeTruthy();
     await fireEvent.press(row);
     expect(mockOpenChat).toHaveBeenCalledWith(77);
     expect(mockOpened).toHaveBeenCalledWith(44);
@@ -202,11 +202,11 @@ describe('KaiBot in the Chat list', () => {
     expect(chipLabels()).toEqual(['All', 'Unread 1', 'Mentions', 'Groups', 'Bots']);
   });
 
-  it('lists the existing KaiBot chat with the K mark instead of the offer', async () => {
+  it('lists the existing KaiBot chat with the KaiBot avatar instead of the offer', async () => {
     seed([conversation(3, { type: 'chat', partnerId: 77, name: 'KaiBot', bot: 'kaibot', agent: true })], on, 77);
     await show();
     expect(screen.queryByTestId('chat-kaibot-open')).toBeNull();
-    expect(within(screen.getByTestId('row-3')).getByTestId('k-mark', hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('row-3')).getByTestId('kaibot-avatar', hidden)).toBeTruthy();
   });
 
   it('shows no KaiBot while the server has it off, has no KaiBot partner, or for people outside the team', async () => {
@@ -333,7 +333,7 @@ describe('KaiBot of the last programme when the server has no KaiBot chat', () =
     const row = screen.getByTestId('chat-coworker-open');
     expect(within(row).getByText('KaiBot')).toBeTruthy();
     expect(within(row).getByText('Waiting for you: 2 decisions')).toBeTruthy();
-    expect(within(row).getByTestId('k-mark', hidden)).toBeTruthy();
+    expect(within(row).getByTestId('kaibot-avatar', hidden)).toBeTruthy();
     await fireEvent.press(row);
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/program/[id]/coworker', params: { id: '5' } });
   });
@@ -353,11 +353,11 @@ describe('KaiBot of the last programme when the server has no KaiBot chat', () =
     expect(screen.queryByTestId('chat-coworker-open')).toBeNull();
   });
 
-  it('draws the K mark for the chat with the house bot and initials for people', async () => {
+  it('draws the KaiBot avatar for the chat with the house bot and initials for people', async () => {
     seed([conversation(1, { type: 'chat', partnerId: 90, name: 'KaiBot' }), conversation(2, { type: 'chat', partnerId: 7, name: 'Budi Santoso' })]);
     await show();
-    expect(within(screen.getByTestId('row-1')).getByTestId('k-mark', hidden)).toBeTruthy();
-    expect(within(screen.getByTestId('row-2')).queryByTestId('k-mark', hidden)).toBeNull();
+    expect(within(screen.getByTestId('row-1')).getByTestId('kaibot-avatar', hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('row-2')).queryByTestId('kaibot-avatar', hidden)).toBeNull();
     expect(within(screen.getByTestId('row-2')).getByText('BS', hidden)).toBeTruthy();
   });
 
