@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Android back inside a project folder of Files returns to the folder list, and only back from the list leaves Files (ZHA-9481 G-1h). Needs a signed-in team account that can read the project named FOLDER.
+name: Android back inside a project folder of Files closes a PDF opened there first, then returns to the folder list, and only back from the list leaves Files (ZHA-9481 G-1h). Needs a signed-in team account that can read the project named FOLDER, which holds the PDF named PDF.
 ---
 - launchApp
 - runFlow:
@@ -23,6 +23,20 @@ name: Android back inside a project folder of Files returns to the folder list, 
       id: files-trail-root
     timeout: 15000
 - takeScreenshot: g1h-1-in-folder
+- tapOn:
+    text: ${PDF}
+- extendedWaitUntil:
+    visible:
+      id: pdf-viewer
+    timeout: 30000
+- takeScreenshot: g1h-2-pdf
+- back
+- extendedWaitUntil:
+    visible:
+      id: files-trail-root
+    timeout: 10000
+- assertNotVisible:
+    id: pdf-viewer
 - back
 - extendedWaitUntil:
     visible:
@@ -32,7 +46,7 @@ name: Android back inside a project folder of Files returns to the folder list, 
     id: files-trail-root
 - assertVisible:
     id: files-space-project
-- takeScreenshot: g1h-2-folder-list
+- takeScreenshot: g1h-3-folder-list
 - back
 - extendedWaitUntil:
     visible:
