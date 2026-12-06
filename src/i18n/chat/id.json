@@ -1031,7 +1031,7 @@
   },
   "kaibot": {
     "name": "KaiBot",
-    "subtitle": "Asisten kerja Kaitim",
+    "subtitle": "Asisten kerja Kaitech",
     "start": "Minta KaiBot menyiapkan tugas",
     "newTask": "Tugas baru",
     "confirm": "Buat tugas",

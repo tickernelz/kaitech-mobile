@@ -140,6 +140,7 @@ export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: 
               options={whose.map((value) => ({ value, label: t(`tasks.whose.${value}`) }))}
               value={side}
               onChange={setSide}
+              inset={space.lg}
               testID="tasks-whose"
             />
             <ConnectionBanner notice={connection.notice} onRetry={() => void shownResource.refresh()} parentGap={space.md} testID="tasks-connection" />

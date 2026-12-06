@@ -2497,7 +2497,7 @@
     "noSubject": "(no subject)",
     "connect": {
       "title": "Connect your email",
-      "body": "This sign-in is separate from your Kaitim account. Enter the address and password of your work email.",
+      "body": "This sign-in is separate from your Kaitech account. Enter the address and password of your work email.",
       "address": "Email address",
       "password": "Email password",
       "showPassword": "Show password",
@@ -2510,7 +2510,7 @@
       "email_invalid": "This email address is not valid.",
       "email_taken": "Another mailbox in your company already uses this address.",
       "password_missing": "Enter your email password.",
-      "email_login_failed": "The email server refused this password. Use your email password, not your Kaitim password.",
+      "email_login_failed": "The email server refused this password. Use your email password, not your Kaitech password.",
       "email_login_cooldown": "Too many failed tries. Try again in a few minutes.",
       "email_login_cooldown_for": "Too many failed tries. Try again in {{minutes}} min.",
       "email_server_unreachable": "The Kaitech email server cannot be reached. Try again shortly.",

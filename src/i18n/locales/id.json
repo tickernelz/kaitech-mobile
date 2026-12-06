@@ -2497,7 +2497,7 @@
     "noSubject": "(tanpa subjek)",
     "connect": {
       "title": "Hubungkan email Anda",
-      "body": "Login ini terpisah dari akun Kaitim. Masukkan alamat dan kata sandi email kerja Anda.",
+      "body": "Login ini terpisah dari akun Kaitech. Masukkan alamat dan kata sandi email kerja Anda.",
       "address": "Alamat email",
       "password": "Kata sandi email",
       "showPassword": "Tampilkan kata sandi",
@@ -2510,7 +2510,7 @@
       "email_invalid": "Alamat email ini tidak valid.",
       "email_taken": "Alamat ini sudah dipakai kotak email lain di perusahaan Anda.",
       "password_missing": "Isi kata sandi email Anda.",
-      "email_login_failed": "Server email menolak kata sandi ini. Pakai kata sandi email Anda, bukan kata sandi Kaitim.",
+      "email_login_failed": "Server email menolak kata sandi ini. Pakai kata sandi email Anda, bukan kata sandi Kaitech.",
       "email_login_cooldown": "Terlalu banyak percobaan gagal. Coba lagi beberapa menit lagi.",
       "email_login_cooldown_for": "Terlalu banyak percobaan gagal. Coba lagi dalam {{minutes}} menit.",
       "email_server_unreachable": "Server email Kaitech tidak bisa dihubungi. Coba lagi sebentar lagi.",

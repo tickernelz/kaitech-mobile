@@ -1031,7 +1031,7 @@
   },
   "kaibot": {
     "name": "KaiBot",
-    "subtitle": "Kaitim work assistant",
+    "subtitle": "Kaitech work assistant",
     "start": "Ask KaiBot to prepare a task",
     "newTask": "New task",
     "confirm": "Create task",
