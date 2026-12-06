@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { BackHandler, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -234,6 +234,29 @@ describe('Files screen', () => {
     expect(screen.getByTestId('files-upload')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('files-trail-root'));
     expect(screen.getByTestId('files-folder-5')).toBeTruthy();
+  });
+
+  it('goes up from a project folder to the folder list on Android back, and leaves Files only from there', async () => {
+    let handlers: (() => boolean)[] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler as () => boolean);
+      return { remove: () => (handlers = handlers.filter((item) => item !== handler)) };
+    });
+    mockData['files.folders.'] = [{ id: 5, name: 'Gudang Contoh', fileCount: 14 }];
+    mockData[api.filesPath('project', 5, '')] = files([rawFile(7, { space: 'project', place: { kind: 'project', id: 5, name: 'Gudang Contoh' } })]);
+    await render(framed(<FilesScreen initialSpace="project" initialFolder={{ id: 5, name: 'Gudang Contoh', fileCount: 0 }} />));
+    expect(screen.getByTestId('files-file-7')).toBeTruthy();
+    let handled = false;
+    await act(async () => {
+      handled = handlers.at(-1)?.() ?? false;
+    });
+    expect(handled).toBe(true);
+    expect(screen.getByTestId('files-folder-5')).toBeTruthy();
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(handlers).toHaveLength(0);
+    await fireEvent.press(screen.getByTestId('files-folder-5'));
+    expect(handlers).toHaveLength(1);
+    jest.restoreAllMocks();
   });
 
   it('opens straight into the project a search result named, with its search', async () => {
