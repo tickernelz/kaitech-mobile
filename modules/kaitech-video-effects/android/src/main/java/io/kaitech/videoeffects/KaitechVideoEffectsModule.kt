@@ -1,5 +1,6 @@
 package io.kaitech.videoeffects
 
+import android.net.Uri
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailabilityLight
 import expo.modules.kotlin.Promise
@@ -38,6 +39,16 @@ class KaitechVideoEffectsModule : Module() {
 
     Function("clearBlur") {
       Segmenter.clear()
+    }
+
+    AsyncFunction("personShare") { uri: String, promise: Promise ->
+      val context = appContext.reactContext
+      val path = Uri.parse(uri).path
+      if (context == null || path == null) {
+        promise.resolve(null)
+        return@AsyncFunction
+      }
+      Segmenter.personShare(context, path) { share -> promise.resolve(share) }
     }
   }
 }

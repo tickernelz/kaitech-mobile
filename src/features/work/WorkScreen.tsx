@@ -19,10 +19,11 @@ import { readProgrammes } from '../discovery/programmes';
 import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
+import { useAttendanceToday } from '../attendance/AttendanceCard';
 import { useCan } from '../../auth/useAccess';
 import { useContractList } from '../contracts/useContracts';
 
-type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
+type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn' | 'ok'; spoken?: string };
 
 export function tileLabel(label: string): string {
   const words = label.trim().split(/\s+/);
@@ -34,8 +35,8 @@ export function tileLabel(label: string): string {
 function Tile({ module }: { module: Module }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const fill = module.tone === 'warn' ? colors.warnBand : colors.select;
-  const ink = module.tone === 'warn' ? colors.warnInk : colors.selectInk;
+  const fill = module.tone === 'warn' ? colors.warnBand : module.tone === 'ok' ? colors.okBand : colors.select;
+  const ink = module.tone === 'warn' ? colors.warnInk : module.tone === 'ok' ? colors.okInk : colors.selectInk;
   const label = tileLabel(module.label);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
@@ -84,6 +85,7 @@ export function WorkScreen() {
   const uploads = useUploads(active?.id ?? null);
   const running = uploads.filter((one) => one.state === 'sending' || one.state === 'queued' || one.state === 'waiting').length + (recordingHere ? 1 : 0);
   const listBottom = useCapsulePadding(space.xxl + useTabBarSpace());
+  const team = useCan('team');
   const email = useResource(mailboxesPath, mailboxes, 60_000, true);
   const unreadEmail = (email.data?.mailboxes ?? []).reduce((sum, one) => sum + one.unread, 0);
   const meetings: Module[] = [
@@ -92,17 +94,26 @@ export function WorkScreen() {
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
     { key: 'calendar', icon: 'calendar', label: t('work.calendar'), href: '/calendar' },
     { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail, spoken: unreadEmail ? t('work.emailUnread', { count: unreadEmail }) : undefined },
+    ...(team ? [{ key: 'kaispace', icon: 'kaispace' as const, label: t('work.kaispace'), href: '/kaispace' as Href }] : []),
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
   const approvals = useWaitingApprovals();
-  const contracts = useContractList(useCan('team'));
+  const hr = useAttendanceToday();
+  const contracts = useContractList(team);
   const signable = contracts.data?.needsAction.length ?? 0;
-  const attendance: Module[] = [
-    ...(approvals.available ? [{ key: 'approvals', icon: 'approval' as const, label: t('work.approvals'), href: '/approvals' as Href, badge: approvals.count, tone: 'warn' as const, spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : []),
-    ...(contracts.data ? [{ key: 'contracts', icon: 'contract' as const, label: t('work.contracts'), href: '/contracts' as Href, badge: signable, tone: signable ? ('warn' as const) : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined }] : []),
-  ];
+  const attendance: Module[] = [];
+  if (hr.data) {
+    attendance.push({ key: 'attendance', icon: 'fingerprint', label: t('work.checkIn'), href: '/attendance', tone: 'ok' });
+    attendance.push({ key: 'leave', icon: 'vacation', label: t('work.leave'), href: '/leave', tone: 'ok' });
+  }
+  if (approvals.available) {
+    attendance.push({ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined });
+  }
+  if (contracts.data) {
+    attendance.push({ key: 'contracts', icon: 'contract', label: t('work.contracts'), href: '/contracts', badge: signable, tone: signable ? 'warn' : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined });
+  }
   const data: Module[] = [
     { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),

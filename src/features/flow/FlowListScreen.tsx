@@ -9,6 +9,7 @@ import { useSession } from '../../auth/session';
 import { useOnline } from '../../api/network';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
+import { useAlive } from '../../ui/useAlive';
 import { Row, Section } from '../../ui/List';
 import { PushHeader } from '../../ui/PushHeader';
 import { Refresh } from '../../ui/Refresh';
@@ -39,6 +40,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
   const [importing, setImporting] = useState(false);
   const pending = useRef<{ signature: string; key: string } | null>(null);
   const router = useRouter();
+  const alive = useAlive();
   const { colors } = useTheme();
   const { active } = useSession();
   const online = useOnline();
@@ -78,7 +80,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
       const answer = await importFrom(active, programme, documents, pending.current.key);
       pending.current = null;
       const first = answer.flows[0];
-      if (first) router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme), flow: String(first.id) } });
+      if (first && alive()) router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme), flow: String(first.id) } });
       else notify(t('flow.importNothing'));
       if (answer.warnings.length) notify(answer.warnings.slice(0, 2).join(' · '));
     } catch (error) {
@@ -98,6 +100,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
     if (!title) return;
     try {
       const doc = await create(active, programme ?? 0, code, title);
+      if (!alive()) return;
       router.replace({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme ?? 0), flow: String(doc.flow.id) } });
     } catch (error) {
       notify(error instanceof ApiError && error.detail ? error.detail : errorText(error));
