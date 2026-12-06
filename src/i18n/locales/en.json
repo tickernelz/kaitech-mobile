@@ -5,7 +5,8 @@
   },
   "language": {
     "en": "English",
-    "id": "Bahasa Indonesia"
+    "id": "Bahasa Indonesia",
+    "switchTo": "Switch to {{language}}"
   },
   "signIn": {
     "title": "Sign in",
@@ -138,7 +139,8 @@
     "lockBody": "Ask for {{method}} after 5 minutes away.",
     "lockEnable": "Turn on",
     "lockLater": "Not now",
-    "lockEnabled": "App lock is on."
+    "lockEnabled": "App lock is on.",
+    "done": "Done"
   },
   "lock": {
     "title": "Kaitech is locked",
@@ -254,7 +256,31 @@
       "attendance_conflict": "Rejecting this would reopen an attendance that already has a later one. HR fixes the times on the web.",
       "reason_missing": "Write a reason.",
       "reason_too_long": "The reason is longer than 500 characters.",
-      "source_invalid": "This type of request isn't available any more."
+      "source_invalid": "This type of request isn't available any more.",
+      "not_allowed": "You don't have the right to do this.",
+      "file_not_found": "This file no longer exists, or you can't open it.",
+      "file_too_large": "This file is too large.",
+      "project_not_found": "This project no longer exists, or you can't open it.",
+      "task_not_found": "This task no longer exists, or you can't open it.",
+      "channel_not_found": "This chat isn't available.",
+      "event_not_found": "This event no longer exists, or you aren't on it.",
+      "table_not_found": "This table isn't on the phone any more.",
+      "row_not_found": "This row no longer exists.",
+      "not_invited": "You aren't on this event's guest list.",
+      "event_refused": "The calendar didn't accept this event. Check the times.",
+      "row_refused": "The table didn't accept this row. Check the fields.",
+      "title_missing": "Write a title first.",
+      "time_invalid": "The end must come after the start.",
+      "partners_invalid": "One of the guests can't be invited.",
+      "required_missing": "Fill in every required field.",
+      "value_invalid": "One of the values isn't valid.",
+      "field_unknown": "A field isn't on this table's form any more. Reopen the table.",
+      "values_invalid": "The row couldn't be read. Try again.",
+      "range_invalid": "These dates can't be shown.",
+      "place_invalid": "This place isn't available.",
+      "cursor_invalid": "The list changed. Pull down to reload.",
+      "file_invalid": "This file isn't available.",
+      "group_invalid": "This group isn't available any more."
     },
     "home": {
       "gates": "{{signed}} of {{total}} gates signed",
@@ -640,7 +666,8 @@
       "discovery": "Discovery",
       "mom": "Meetings",
       "people": "People and channels",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "files": "Files"
     },
     "kind": {
       "programme": "Programme",
@@ -650,7 +677,12 @@
       "minutes": "Minutes",
       "person": "Person",
       "channel": "Channel",
-      "channelJoin": "Channel · join"
+      "channelJoin": "Channel · join",
+      "file": {
+        "mine": "File · mine",
+        "shared": "File · shared with me",
+        "project": "File · team"
+      }
     },
     "ask": "Ask the Coworker: \"{{q}}\"",
     "noneTitle": "No results",
@@ -2260,7 +2292,10 @@
     "contractsWaiting_other": "Contracts, {{count}} to sign",
     "email": "Email",
     "emailUnread_one": "Email, {{count}} unread",
-    "emailUnread_other": "Email, {{count}} unread"
+    "emailUnread_other": "Email, {{count}} unread",
+    "calendar": "Calendar",
+    "files": "Files",
+    "tables": "Tables"
   },
   "reader": {
     "documents": "Documents",
@@ -2660,5 +2695,162 @@
       "too_many_attempts": "Too many wrong codes. Start again.",
       "file_missing": "This file isn't ready yet."
     }
+  },
+  "welcome": {
+    "title": "Welcome to Kaitech",
+    "signIn": "Sign in"
+  },
+  "files": {
+    "title": "Files",
+    "search": "Search files",
+    "closeSearch": "Close search",
+    "space": {
+      "mine": "Mine",
+      "shared": "Shared",
+      "project": "Team"
+    },
+    "root": {
+      "mine": "My files",
+      "shared": "Shared with me",
+      "project": "Team files"
+    },
+    "newest": "Newest",
+    "count_one": "{{count}} file",
+    "count_other": "{{count}} files",
+    "empty": {
+      "mine": "No files of yours yet",
+      "shared": "Nobody has shared a file with you in chat yet",
+      "project": "This project has no files yet"
+    },
+    "emptyBody": "Upload one with the button below.",
+    "noFolders": "No project you can open",
+    "noMatch": "No file matches",
+    "upload": "Upload",
+    "uploading": "Uploading {{name}}…",
+    "uploaded": "{{name}} uploaded",
+    "tooLarge": "This file is too large. The limit is {{size}}.",
+    "loadingMore": "Loading more…",
+    "moreFailed": "Couldn't load more files. Pull down to try again.",
+    "moreFor": "More for {{name}}",
+    "open": "Open",
+    "shareToChat": "Share to a chat",
+    "changeAccess": "Change access",
+    "sendOut": "Send to another app",
+    "cannotOpen": "This phone can't open this file type.",
+    "yesterday": "Yesterday",
+    "accessNote": "Choose where this file lives. Everyone who can open that place can open the file. Only project managers can put files on a project itself; anyone on a task can put them there.",
+    "onlyMe": "Only you",
+    "projects": "Projects",
+    "findProject": "Find a project",
+    "saveAccess": "Save access",
+    "movedMine": "{{name}} is in your files now",
+    "movedProject": "{{name}} moved to {{place}}",
+    "shareTo": "Share to",
+    "findChat": "Find a chat",
+    "noChat": "No chat found",
+    "shareSend": "Share",
+    "shared": "Sent to {{name}}",
+    "noTasks": "No open task in this project",
+    "projectWhole_one": "Whole project · {{count}} file",
+    "projectWhole_other": "Whole project · {{count}} files",
+    "uploadTo": "Upload to",
+    "uploadNote": "Put the file on the project or on one of its tasks. Only project managers can add files to the project itself.",
+    "chooseFile": "Choose a file"
+  },
+  "calendar": {
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "backToToday": "Back to today",
+    "allDay": "All day",
+    "empty": "Nothing on this day",
+    "emptyBody": "Meetings you attend and task deadlines show up here.",
+    "add": "Event",
+    "record": "Record",
+    "recordFor": "Record {{title}}",
+    "joinCall": "Join the call for {{title}}",
+    "taskDue": "Task deadline",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "event": "Event",
+    "organizer": "Organised by {{name}}",
+    "yourAnswer": "Your answer",
+    "saving": "Saving…",
+    "answer": {
+      "accepted": "Going",
+      "tentative": "Maybe",
+      "declined": "Not going",
+      "needsAction": "No answer yet"
+    },
+    "recordMeeting": "Record this meeting",
+    "joinVideo": "Join the video call",
+    "notes": "Notes",
+    "attendees_one": "{{count}} guest",
+    "attendees_other": "{{count}} guests",
+    "newTitle": "New event",
+    "fieldTitle": "Title",
+    "fieldDay": "Day",
+    "fieldStart": "Starts",
+    "fieldStop": "Ends",
+    "fieldLocation": "Location",
+    "fieldPeople": "Guests",
+    "onlyYou": "Only you",
+    "fieldNotes": "Notes",
+    "save": "Save event",
+    "titleMissing": "Write a title first.",
+    "created": "{{title}} added to your calendar",
+    "findPeople": "Find a colleague",
+    "noPeople": "No colleague found",
+    "peopleDone_one": "Done, {{count}} guest",
+    "peopleDone_other": "Done, {{count}} guests"
+  },
+  "tables": {
+    "title": "Tables",
+    "none": "No table on the phone yet",
+    "noneBody": "An admin picks which tables show on the phone on the web.",
+    "subtitle_one": "Table · {{count}} row",
+    "subtitle_other": "Table · {{count}} rows",
+    "search": "Search rows",
+    "closeSearch": "Close search",
+    "filter": "Filter rows",
+    "filterOn": "Filter rows, on",
+    "view": {
+      "list": "List",
+      "kanban": "Kanban",
+      "calendar": "Calendar",
+      "gallery": "Gallery"
+    },
+    "newRow": "New row",
+    "webNote": "Columns and views are changed on the web. On the phone you can read and add rows.",
+    "empty": "No rows yet",
+    "noMatch": "No row matches",
+    "dayEmpty": "No rows on this day",
+    "laneEmpty": "Empty",
+    "loadingMore": "Loading more…",
+    "more": "Show more",
+    "moreFailed": "Couldn't load more rows. Pull down to try again.",
+    "name": "Name",
+    "allRows": "All rows",
+    "noGroup": "Not set",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows",
+    "row": "Row",
+    "emptyValue": "Empty",
+    "editOnWeb": "Changes to this row are made on the web.",
+    "yes": "Yes",
+    "no": "No",
+    "requiredLabel": "{{label}} (required)",
+    "choose": "Choose",
+    "fixFields": "Check the fields marked below.",
+    "problem": {
+      "number": "Write a number."
+    },
+    "saveRow": "Save row",
+    "created": "{{name}} added",
+    "cannotCreate": "You can't add rows to this table",
+    "findOption": "Find {{name}}",
+    "noOptions": "Nothing found",
+    "clear": "Clear",
+    "doneCount_one": "Done, {{count}} chosen",
+    "doneCount_other": "Done, {{count}} chosen"
   }
 }

@@ -82,6 +82,7 @@ export function WorkScreen() {
     { key: 'record', icon: 'mic', label: t('work.record'), href: recordingHere ? '/mom/record' : '/mom/new' },
     { key: 'mom', icon: 'minutes', label: t('work.mom'), href: '/mom' },
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
+    { key: 'calendar', icon: 'calendar', label: t('work.calendar'), href: '/calendar' },
     { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail, spoken: unreadEmail ? t('work.emailUnread', { count: unreadEmail }) : undefined },
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
@@ -95,8 +96,10 @@ export function WorkScreen() {
     ...(contracts.data ? [{ key: 'contracts', icon: 'contract' as const, label: t('work.contracts'), href: '/contracts' as Href, badge: signable, tone: signable ? ('warn' as const) : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined }] : []),
   ];
   const data: Module[] = [
-    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
+    { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
+    { key: 'tables', icon: 'table', label: t('work.tables'), href: '/tables' },
+    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
   ];
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">
