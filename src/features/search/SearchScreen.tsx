@@ -394,7 +394,7 @@ export function SearchScreen() {
           onClose={() => setInStarred(false)}
           onOpen={(message) => {
             setInStarred(false);
-            router.push({ pathname: '/chat/[id]', params: { id: String(message.channelId), message: String(message.id) } });
+            router.navigate({ pathname: '/', params: { channel: String(message.channelId), message: String(message.id) } });
           }}
         />
       ) : null}
