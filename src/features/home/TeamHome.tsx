@@ -2,16 +2,16 @@ import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useConnection } from '../../api/network';
 import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
+import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { SearchButton } from '../../ui/SearchButton';
 import { radius, space, stroke, useTheme } from '../../theme';
-import { TopAppBar } from '../../ui/AppBar';
+import { panelHeadHeight, TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, StateView } from '../../ui/Blocks';
 import { Fab } from '../../ui/Fab';
@@ -23,8 +23,13 @@ import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { useDueLabel } from '../activity/due';
 import type { Activity, Meeting } from '../activity/odoo';
+import type { Conversation } from '../chat/types';
 import { useActivityOverview } from '../activity/useActivityOverview';
 import { useChat } from '../chat/chat';
+import { Avatar } from '../chat/ui/Avatar';
+import { UploadCard } from '../mom/parts';
+import { useUploads } from '../mom/uploads';
+import { longDay } from '../attendance/format';
 import { ticketHref } from '../chat/ui/coworker/Tickets';
 import { briefing } from '../discovery/api';
 import { openConversation, rememberProgramme } from '../discovery/store';
@@ -45,6 +50,7 @@ export function TeamHome() {
   const { active } = useSession();
   const { short, windowClass } = useWindowClass();
   const rail = windowClass !== 'compact';
+  const split = windowClass === 'expanded';
   const tabSpace = useTabBarSpace();
   const listBottom = useCapsulePadding(tabSpace + (short || rail ? space.lg : fabClearance));
   const due = useDueLabel();
@@ -56,6 +62,8 @@ export function TeamHome() {
   const approvals = useWaitingApprovals();
   const attendance = useAttendanceToday();
   const approvalLabel = t('approvals.title');
+  const uploads = useUploads(split ? (active?.id ?? null) : null);
+  const recent = useChat((state) => state.conversations);
 
   const waiting = useMemo(
     () => homeWaiting(approvals.items, approvalLabel, tickets.data?.rows ?? [], discovery.data?.items ?? []),
@@ -114,99 +122,186 @@ export function TeamHome() {
     </View>
   );
 
+  const meetingsGroup = meetings.length ? (
+    <Group testID="home-meetings">
+      {meetings.map((meeting, index) => (
+        <Line
+          key={meeting.id}
+          first={index === 0}
+          icon="calendar"
+          tone="select"
+          title={[time(meeting), meeting.name].filter(Boolean).join(' ')}
+          trailing={
+            <Pressable accessibilityRole="button" accessibilityLabel={t('home.recordMeeting', { name: meeting.name })} onPress={record} hitSlop={4} style={[styles.pill, { backgroundColor: colors.select }]} testID={`home-meeting-record-${meeting.id}`}>
+              <Icon name="mic" size={20} color={colors.selectInk} />
+              <Text variant="button" style={{ color: colors.selectInk }}>
+                {t('home.record')}
+              </Text>
+            </Pressable>
+          }
+          testID={`home-meeting-${meeting.id}`}
+        />
+      ))}
+    </Group>
+  ) : null;
+
+  const side = split ? (
+    <HomeSide
+      meetings={meetingsGroup}
+      uploads={uploads.length ? <UploadCard upload={uploads[0]} /> : null}
+      chats={recent.filter((one) => !one.archived).slice(0, shownPerSection)}
+      onCalendar={() => router.push('/calendar')}
+      onRecordings={() => router.push('/mom/list/recordings')}
+      onChats={() => router.navigate('/')}
+      onChat={(id) => router.navigate({ pathname: '/', params: { channel: String(id) } })}
+    />
+  ) : null;
+
   return (
-    <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-home">
-      <TopAppBar
-        title={t('tabs.home')}
-        actions={
-          <>
-            {short && !rail ? <IconButton icon="mic" label={t('home.record')} onPress={record} testID="home-record" /> : null}
-            <SearchButton />
-            {bell}
-          </>
-        }
-      />
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
-        refreshControl={<Refresh onRefresh={refresh} />}
-        showsVerticalScrollIndicator={false}
-        testID="home-scroll">
-        <ConnectionBanner notice={connection.notice} onRetry={() => void refresh()} parentGap={space.lg} testID="home-connection" />
-        {attendance.data ? <AttendanceCard today={attendance.data} /> : null}
-        {!loaded ? (
-          failedAll || !connection.online ? (
-            <StateView offline={!connection.online} error={discovery.error ?? activities.error} onRetry={() => void refresh()} testID="home" />
+    <SafeAreaView edges={['right']} style={[styles.fill, split && styles.row, { backgroundColor: colors.canvas }]} testID="tab-home">
+      <View style={styles.fill}>
+        <TopAppBar
+          title={t('tabs.home')}
+          subtitle={split && attendance.data ? longDay(attendance.data.date, i18n.language) : undefined}
+          actions={
+            <>
+              {short && !rail ? <IconButton icon="mic" label={t('home.record')} onPress={record} testID="home-record" /> : null}
+              <SearchButton />
+              {bell}
+            </>
+          }
+        />
+        <ScrollView
+          contentContainerStyle={[styles.content, split && styles.wide, { paddingBottom: listBottom }]}
+          refreshControl={<Refresh onRefresh={refresh} />}
+          showsVerticalScrollIndicator={false}
+          testID="home-scroll">
+          <ConnectionBanner notice={connection.notice} onRetry={() => void refresh()} parentGap={space.lg} testID="home-connection" />
+          {attendance.data ? <AttendanceCard today={attendance.data} /> : null}
+          {!loaded ? (
+            failedAll || !connection.online ? (
+              <StateView offline={!connection.online} error={discovery.error ?? activities.error} onRetry={() => void refresh()} testID="home" />
+            ) : (
+              <HomeSkeleton />
+            )
           ) : (
-            <HomeSkeleton />
-          )
-        ) : (
-          <>
-            {meetings.length ? (
-              <Group testID="home-meetings">
-                {meetings.map((meeting, index) => (
-                  <Line
-                    key={meeting.id}
-                    first={index === 0}
-                    icon="calendar"
-                    tone="select"
-                    title={[time(meeting), meeting.name].filter(Boolean).join(' ')}
-                    trailing={
-                      <Pressable accessibilityRole="button" accessibilityLabel={t('home.recordMeeting', { name: meeting.name })} onPress={record} hitSlop={4} style={[styles.pill, { backgroundColor: colors.select }]} testID={`home-meeting-record-${meeting.id}`}>
-                        <Icon name="mic" size={20} color={colors.selectInk} />
-                        <Text variant="button" style={{ color: colors.selectInk }}>
-                          {t('home.record')}
-                        </Text>
-                      </Pressable>
-                    }
-                    testID={`home-meeting-${meeting.id}`}
-                  />
-                ))}
-              </Group>
-            ) : null}
-            <SectionHead title={t('home.waiting')} count={waitingCount} testID="home-waiting-head" />
-            {waiting.length ? (
-              <Group testID="home-waiting">
-                {waiting.slice(0, shownPerSection).map((item, index) => (
-                  <Line
-                    key={item.key}
-                    first={index === 0}
-                    icon={item.kind === 'ticket' ? 'ticket' : item.kind === 'approval' ? 'approval' : item.icon}
-                    tone="warn"
-                    title={item.title}
-                    detail={item.detail}
-                    onPress={() => openWaiting(item)}
-                    testID={`home-waiting-${item.key}`}
-                  />
-                ))}
-              </Group>
-            ) : (
-              <Note text={t('home.waitingNone')} testID="home-waiting-none" />
-            )}
-            {approvals.count > waiting.slice(0, shownPerSection).filter((item) => item.kind === 'approval').length ? (
-              <Link label={t('home.allApprovals')} onPress={() => router.push('/approvals')} testID="home-waiting-approvals" />
-            ) : null}
-            {waiting.length > shownPerSection && agents ? (
-              <Link label={t('home.allTickets')} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tickets' } })} testID="home-waiting-all" />
-            ) : null}
-            <SectionHead
-              title={t('home.deadlines')}
-              action={deadlines.length ? { label: t('home.all'), onPress: () => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } }) } : undefined}
-              testID="home-deadlines-head"
-            />
-            {deadlines.length ? (
-              <Group testID="home-deadlines">
-                {deadlines.slice(0, shownPerSection).map((activity, index) => (
-                  <DeadlineLine key={activity.id} activity={activity} first={index === 0} when={due(activity.deadline, true)} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } })} />
-                ))}
-              </Group>
-            ) : (
-              <Note text={t('home.deadlinesNone')} testID="home-deadlines-none" />
-            )}
-          </>
-        )}
-      </ScrollView>
+            <>
+              {split ? null : meetingsGroup}
+              <SectionHead title={t('home.waiting')} count={waitingCount} testID="home-waiting-head" />
+              {waiting.length ? (
+                <Group testID="home-waiting">
+                  {waiting.slice(0, shownPerSection).map((item, index) => (
+                    <Line
+                      key={item.key}
+                      first={index === 0}
+                      icon={item.kind === 'ticket' ? 'ticket' : item.kind === 'approval' ? 'approval' : item.icon}
+                      tone="warn"
+                      title={item.title}
+                      detail={item.detail}
+                      onPress={() => openWaiting(item)}
+                      testID={`home-waiting-${item.key}`}
+                    />
+                  ))}
+                </Group>
+              ) : (
+                <Note text={t('home.waitingNone')} testID="home-waiting-none" />
+              )}
+              {approvals.count > waiting.slice(0, shownPerSection).filter((item) => item.kind === 'approval').length ? (
+                <Link label={t('home.allApprovals')} onPress={() => router.push('/approvals')} testID="home-waiting-approvals" />
+              ) : null}
+              {waiting.length > shownPerSection && agents ? (
+                <Link label={t('home.allTickets')} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tickets' } })} testID="home-waiting-all" />
+              ) : null}
+              <SectionHead
+                title={t('home.deadlines')}
+                action={deadlines.length ? { label: t('home.all'), onPress: () => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } }) } : undefined}
+                testID="home-deadlines-head"
+              />
+              {deadlines.length ? (
+                <Group testID="home-deadlines">
+                  {deadlines.slice(0, shownPerSection).map((activity, index) => (
+                    <DeadlineLine key={activity.id} activity={activity} first={index === 0} when={due(activity.deadline, true)} onPress={() => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } })} />
+                  ))}
+                </Group>
+              ) : (
+                <Note text={t('home.deadlinesNone')} testID="home-deadlines-none" />
+              )}
+            </>
+          )}
+        </ScrollView>
+      </View>
+      {side}
       {short || rail ? null : <Fab icon="mic" label={t('home.record')} onPress={record} testID="home-record" />}
     </SafeAreaView>
+  );
+}
+
+function HomeSide({
+  meetings,
+  uploads,
+  chats,
+  onCalendar,
+  onRecordings,
+  onChats,
+  onChat,
+}: {
+  meetings: React.ReactNode;
+  uploads: React.ReactNode;
+  chats: Conversation[];
+  onCalendar: () => void;
+  onRecordings: () => void;
+  onChats: () => void;
+  onChat: (id: number) => void;
+}) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { top } = useSafeAreaInsets();
+  const lines = useOneLineUntilScaled();
+  return (
+    <View style={{ width: paneWidth.homeSide }} testID="home-side">
+      <View style={{ paddingTop: top, backgroundColor: colors.spine, borderBottomWidth: stroke.thin, borderColor: colors.line }}>
+        <View style={{ height: panelHeadHeight }} />
+      </View>
+      <ScrollView contentContainerStyle={styles.sideBody} showsVerticalScrollIndicator={false}>
+        <SectionHead title={t('home.agendaToday')} action={{ label: t('home.calendar'), onPress: onCalendar }} testID="home-agenda-head" />
+        {meetings ?? <Note text={t('home.meetingsNone')} testID="home-meetings-none" />}
+        {uploads ? (
+          <>
+            <SectionHead title={t('home.uploads')} action={{ label: t('home.see'), onPress: onRecordings }} testID="home-uploads-head" />
+            {uploads}
+          </>
+        ) : null}
+        <SectionHead title={t('home.recentChats')} action={{ label: t('home.all'), onPress: onChats }} testID="home-chats-head" />
+        {chats.length ? (
+          <Group testID="home-chats">
+            {chats.map((chat, index) => (
+              <Pressable
+                key={chat.id}
+                accessibilityRole="button"
+                accessibilityLabel={[chat.name, chat.last?.text].filter(Boolean).join(', ')}
+                onPress={() => onChat(chat.id)}
+                style={({ pressed }) => [styles.chat, pressed && { backgroundColor: colors.surface2 }]}
+                testID={`home-chat-${chat.id}`}>
+                {index ? <View style={[styles.chatRule, { backgroundColor: colors.line }]} /> : null}
+                <Avatar name={chat.name} seed={chat.id} partnerId={chat.partnerId} photo={chat.photo} size={36} />
+                <View style={styles.text}>
+                  <Text variant="row" numberOfLines={lines}>
+                    {chat.name}
+                  </Text>
+                  {chat.last?.text ? (
+                    <Text variant="footnote" tone="inkSoft" numberOfLines={1}>
+                      {chat.last.text}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
+            ))}
+          </Group>
+        ) : (
+          <Note text={t('home.chatsNone')} testID="home-chats-none" />
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
@@ -393,6 +488,11 @@ function HomeSkeleton() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.md, width: '100%', maxWidth: readableWidth, alignSelf: 'center' },
+  wide: { padding: space.x20, maxWidth: undefined },
+  row: { flexDirection: 'row' },
+  sideBody: { padding: space.x20, gap: space.md },
+  chat: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 },
+  chatRule: { position: 'absolute', top: 0, left: 60, right: 0, height: stroke.thin },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: 2, minHeight: 24 },
   link: { minHeight: 24, justifyContent: 'center' },
   text: { flex: 1, gap: space.xs },

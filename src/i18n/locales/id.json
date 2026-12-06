@@ -2048,7 +2048,14 @@
     "deadlinesNone": "Tidak ada yang jatuh tempo hari ini atau terlambat.",
     "all": "Semua",
     "loading": "Memuat beranda",
-    "allApprovals": "Semua persetujuan"
+    "allApprovals": "Semua persetujuan",
+    "agendaToday": "Agenda hari ini",
+    "calendar": "Kalender",
+    "uploads": "Unggahan",
+    "see": "Lihat",
+    "recentChats": "Chat terbaru",
+    "meetingsNone": "Tidak ada rapat hari ini.",
+    "chatsNone": "Belum ada chat."
   },
   "users": {
     "title": "Pengguna",

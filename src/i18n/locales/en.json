@@ -2048,7 +2048,14 @@
     "deadlinesNone": "Nothing due today or late.",
     "all": "All",
     "loading": "Loading home",
-    "allApprovals": "All approvals"
+    "allApprovals": "All approvals",
+    "agendaToday": "Today's agenda",
+    "calendar": "Calendar",
+    "uploads": "Uploads",
+    "see": "See",
+    "recentChats": "Recent chats",
+    "meetingsNone": "No meetings today.",
+    "chatsNone": "No chats yet."
   },
   "users": {
     "title": "Users",
