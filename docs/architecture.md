@@ -186,7 +186,7 @@ In CI the job `android rows` runs those three flows on phone and tablet, id-ID a
 
 ## Work hub and shared readers (`src/features/work`, `src/features/reader`)
 
-The Work tab is the module hub: bordered group cards, one tile per module (recordings with a live upload count, minutes, documents, Discovery). Modules whose server side does not exist yet are not shown. The document list reads `ck.source.text` records of kind `document` for one programme; the reader shows name, who changed it, the body and a link that opens the record on the web without a token. `TableReader` draws a read-only list view (columns, status pills) and is reused by the Discovery record lists; `DocumentReader` draws one document.
+The Work tab is the module hub: bordered group cards, one tile per module (recordings with a live upload count, minutes, documents, Discovery). Modules whose server side does not exist yet are not shown. A tile label grows with the font size up to 130%, breaks only between words into at most two lines (`tileLabel` in `src/features/work/WorkScreen.tsx`), and shrinks instead of splitting a word (`adjustsFontSizeToFit` down to 75%, which at 130% is the 100% size), so "Persetujuan" stays whole at 130% on a 360 dp screen. The document list reads `ck.source.text` records of kind `document` for one programme; the reader shows name, who changed it, the body and a link that opens the record on the web without a token. `TableReader` draws a read-only list view (columns, status pills) and is reused by the Discovery record lists; `DocumentReader` draws one document.
 
 ## Email (`src/features/email`)
 

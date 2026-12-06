@@ -47,7 +47,7 @@ test('a revealed row starts growing only once its content height is measured', a
   expect(screen.getByTestId('banner')).toBeTruthy();
   expect(mockStarted).toHaveLength(0);
   await act(async () => {
-    fireEvent(screen.getByTestId('banner'), 'layout', { nativeEvent: { layout: { height: 60 } } });
+    await fireEvent(screen.getByTestId('banner'), 'layout', { nativeEvent: { layout: { height: 60 } } });
   });
   expect(mockStarted.map((animation) => animation.toValue)).toEqual([1]);
 });
