@@ -51,6 +51,7 @@ jest.mock('expo-router/ui', () => {
 });
 jest.mock('expo-haptics', () => ({ selectionAsync: () => mockSelection(), performAndroidHapticsAsync: async () => undefined, AndroidHaptics: { Virtual_Key: 'virtual-key' } }));
 jest.mock('react-native-keyboard-controller', () => ({ useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: mockKeyboard, height: 0 }) }));
+jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => null }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useLateActivities: () => mockPending }));
 jest.mock('../src/features/tasks/TicketsPane', () => ({ useWaitingTickets: () => ({ count: mockWaiting, more: mockMore }) }));

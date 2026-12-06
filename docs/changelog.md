@@ -2,6 +2,12 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## Unreleased
+
+### Added
+
+- Tablet layouts for iPad and Android tablets, following the 17 tablet frames of the design: one side rail on both platforms with the K mark, Record, labelled tabs and your avatar, also beside every Work module; in landscape a list beside its detail for Chat, Tasks and tickets, Approvals, Email, Files and MoM; Home with a side column for today's agenda, uploads and recent chats; Attendance with the punch button beside Today and this week; Calendar as a month grid beside the day; contract signing with the clauses beside the signature pad; Work groups side by side; and sign-in and Connect email as a centred card. Turning the tablet keeps the list where it was and opens the chosen item on its own screen in portrait. Phones are unchanged (#353, ZHA-9256).
+
 ## 0.33.0 - 2026-12-06
 
 First published release with the changes of 0.32.0, which was tagged but never published.

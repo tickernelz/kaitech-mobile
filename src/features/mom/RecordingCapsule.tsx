@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { setCapsuleRoom, useThreadOverlap } from '../../layout/capsuleRoom';
 import { railWidth } from '../../layout/NavRail';
+import { railModule } from '../../layout/railContext';
 import { tabBarCover } from '../../layout/tabBar';
 import { routes } from '../../layout/tabs';
 import { useWindowClass } from '../../layout/windowClass';
@@ -57,7 +58,7 @@ export function RecordingCapsule() {
   }, [shown, bottom]);
   useEffect(() => () => setCapsuleRoom({ shown: false }), []);
   if (!shown || !recording) return null;
-  const paddingLeft = insets.left + space.lg + (!compact && tabHrefs.has(pathname) ? railWidth : 0);
+  const paddingLeft = insets.left + space.lg + (!compact && (tabHrefs.has(pathname) || railModule(pathname)) ? railWidth : 0);
   const time = clock(recording.phase === 'recording' ? live.durationMs : recording.durationMs);
   const status = recording.phase === 'paused' ? t('mom.pausedNow', { time }) : t('mom.recordingNow', { time });
   return (

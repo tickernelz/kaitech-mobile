@@ -1,14 +1,16 @@
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useConnection } from '../../api/network';
 import { useResource, type Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
+import { EmptyPane } from '../../layout/EmptyPane';
+import { Panes } from '../../layout/Panes';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
+import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView, useErrorText } from '../../ui/Blocks';
@@ -33,11 +35,12 @@ import { suggestions } from './suggestions';
 export type Whose = 'mine' | 'followed' | 'assigned';
 const whose: Whose[] = ['mine', 'followed', 'assigned'];
 
-export function TasksPane({ mine }: { mine: Resource<Overview> }) {
+export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: ReactNode }) {
   const { t } = useTranslation();
   const tabSpace = useTabBarSpace();
-  const { short } = useWindowClass();
-  const listBottom = useCapsulePadding(tabSpace + (short ? space.lg : fabClearance));
+  const { short, windowClass } = useWindowClass();
+  const split = windowClass === 'expanded';
+  const listBottom = useCapsulePadding(tabSpace + (short || split ? space.lg : fabClearance));
   const router = useRouter();
   const { active } = useSession();
   const errorText = useErrorText();
@@ -46,7 +49,9 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
   const assigned = useAssignedByMe(side === 'assigned');
   const followed = useFollowedByMe(side === 'followed');
   const proposals = useResource(side === 'mine' ? 'tasks.suggestions' : null, suggestions, 60_000, true);
-  const [selected, setSelected] = useState<Activity | null>(null);
+  const [chosen, setChosen] = useState<{ account: string; activity: Activity } | null>(null);
+  const selected = chosen && chosen.account === active?.id ? chosen.activity : null;
+  const setSelected = (activity: Activity | null) => setChosen(activity && active ? { account: active.id, activity } : null);
   const [form, setForm] = useState<ScheduleMode | null>(null);
   const [finishing, setFinishing] = useState<Set<number>>(new Set());
   const others = side === 'followed' ? followed : assigned;
@@ -98,8 +103,30 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
 
   const truncated = side === 'mine' ? !!mine.data?.truncated : (others.data?.length ?? 0) >= overviewLimit;
 
-  return (
+  const detail = (inline: boolean) =>
+    selected ? (
+      <ActivitySheet
+        key={selected.id}
+        inline={inline}
+        activity={selected}
+        onClose={() => setSelected(null)}
+        onChanged={changed}
+        onEdit={() => {
+          setForm({ kind: 'edit', activity: selected });
+          setSelected(null);
+        }}
+        onNext={(next) => {
+          setSelected(null);
+          void refreshBoth();
+          setForm({ kind: 'record', resModel: next.resModel, resId: next.resId, resName: selected.resName, previousTypeId: next.previousTypeId });
+        }}
+        onOpenRecord={() => openRecord(selected.resModel, selected.resId)}
+      />
+    ) : null;
+
+  const list = (
     <>
+      {header}
       <SectionList
         sections={sections}
         keyExtractor={(activity) => String(activity.id)}
@@ -135,6 +162,7 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
             first={index === 0}
             last={index === section.data.length - 1}
             busy={finishing.has(item.id)}
+            selected={split ? selected?.id === item.id : undefined}
             onOpen={() => setSelected(item)}
             onFinish={() => void finish(item)}
             onEdit={() => setForm({ kind: 'edit', activity: item })}
@@ -163,23 +191,13 @@ export function TasksPane({ mine }: { mine: Resource<Overview> }) {
           />
         }
       />
-      {selected ? (
-        <ActivitySheet
-          activity={selected}
-          onClose={() => setSelected(null)}
-          onChanged={changed}
-          onEdit={() => {
-            setForm({ kind: 'edit', activity: selected });
-            setSelected(null);
-          }}
-          onNext={(next) => {
-            setSelected(null);
-            void refreshBoth();
-            setForm({ kind: 'record', resModel: next.resModel, resId: next.resId, resName: selected.resName, previousTypeId: next.previousTypeId });
-          }}
-          onOpenRecord={() => openRecord(selected.resModel, selected.resId)}
-        />
-      ) : null}
+    </>
+  );
+
+  return (
+    <>
+      <Panes list={list} width={paneWidth.tasks} detail={detail(true) ?? <EmptyPane icon="tasks" text={t('tasks.pick')} testID="tasks-pick" />} />
+      {split ? null : detail(false)}
       {form ? <ScheduleSheet mode={form} onClose={() => setForm(null)} onSaved={changed} /> : null}
     </>
   );
@@ -192,6 +210,7 @@ function TaskLine({
   first,
   last,
   busy,
+  selected,
   onOpen,
   onFinish,
   onEdit,
@@ -203,6 +222,7 @@ function TaskLine({
   first: boolean;
   last: boolean;
   busy: boolean;
+  selected?: boolean;
   onOpen: () => void;
   onFinish: () => void;
   onEdit: () => void;
@@ -231,7 +251,7 @@ function TaskLine({
     <View
       style={[
         styles.row,
-        { backgroundColor: colors.surface, borderColor: colors.line },
+        { backgroundColor: selected ? colors.select : colors.surface, borderColor: colors.line },
         first && styles.top,
         last && styles.bottom,
       ]}
@@ -258,6 +278,7 @@ function TaskLine({
         {...bind}
         accessibilityRole="button"
         accessibilityLabel={[title, t(`tasks.state.${activity.state}`), when, detail].filter(Boolean).join(', ')}
+        accessibilityState={selected === undefined ? undefined : { selected }}
         onPress={onOpen}
         style={({ pressed }) => [styles.text, pressed && { opacity: 0.7 }]}
         testID={`activity-open-${activity.id}`}>

@@ -17,6 +17,7 @@ jest.mock('expo-router', () => {
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduce }));
 jest.mock('../src/screens/Gate', () => ({ TeamOnly: ({ children }: { children: ReactNode }) => children }));
 jest.mock('../src/ui/Dialog', () => ({ DialogLayer: () => null }));
+jest.mock('../src/layout/RailFrame', () => ({ RailFrame: ({ children }: { children: ReactNode }) => children }));
 
 const layouts = {
   mom: () => require('../src/app/mom/_layout').default,

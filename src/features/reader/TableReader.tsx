@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { radius, space, stroke, touch, useTheme, type Colors } from '../../theme';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
-import { useOneLineUntilScaled } from '../../layout/windowClass';
+import { useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 
 export type TableTone = 'ok' | 'warn' | 'danger' | 'info' | 'neutral';
 export type TableColumn = { key: string; label: string };
@@ -74,11 +74,12 @@ export function TableReader<T>({
 }) {
   const { colors } = useTheme();
   const lines = useOneLineUntilScaled();
+  const wide = useWindowClass().windowClass !== 'compact';
   const head = (
     <>
       {header}
       {items.length ? (
-        <View style={[styles.head, { backgroundColor: colors.surface2, borderColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={testID ? `${testID}-head` : undefined}>
+        <View style={[styles.head, wide && styles.wideCells, { backgroundColor: colors.surface2, borderColor: colors.line }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={testID ? `${testID}-head` : undefined}>
           {columns.map((column, index) => (
             <Text key={column.key} variant="label" tone="inkSoft" numberOfLines={1} style={styles.cell}>
               {column.label}
@@ -103,7 +104,7 @@ export function TableReader<T>({
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       refreshControl={refreshControl}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={wide ? styles.wideContent : styles.content}
       testID={testID}
       renderItem={({ item, index }) => {
         const cells = cellsOf(item);
@@ -118,6 +119,7 @@ export function TableReader<T>({
             testID={`${rowTestID}-${keyOf(item)}`}
             style={({ pressed }) => [
               styles.row,
+              wide && styles.wideCells,
               { borderColor: colors.line, backgroundColor: pressed ? colors.surface2 : colors.surface },
               last && styles.lastRow,
             ]}>
@@ -136,6 +138,8 @@ export function TableReader<T>({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
+  wideContent: { paddingHorizontal: space.x20, paddingBottom: space.xxl },
+  wideCells: { paddingHorizontal: space.lg },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.x14, paddingVertical: space.x10, borderTopWidth: stroke.thin, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch.min, paddingHorizontal: space.x14, paddingVertical: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin },
   lastRow: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },

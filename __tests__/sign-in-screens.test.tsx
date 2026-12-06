@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismissTo: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 const mockOnboarded = jest.fn();
@@ -60,6 +60,9 @@ jest.mock('../src/auth/session', () => ({
   getSession: () => ({ accounts: [], activeId: 'u7_x', expired: false, onboarded: false }),
 }));
 
+let mockWindow: 'compact' | 'expanded' = 'compact';
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow, width: mockWindow === 'compact' ? 360 : 1280, height: 800, landscape: mockWindow !== 'compact', short: false }) }));
+
 function mockPermissionModule(kind: string) {
   return {
     read: async () => mockPermission[kind],
@@ -115,6 +118,7 @@ beforeEach(() => {
   mockOnboarded.mockReset();
   mockRefreshPush.mockReset();
   password.holdTwoFactor(null);
+  mockWindow = 'compact';
 });
 
 async function signIn(onDone = jest.fn()) {
@@ -175,6 +179,17 @@ describe('password sign-in screen', () => {
     expect(screen.getByTestId('password-sign-in-scan')).toHaveTextContent('Scan a code from lab0');
     await fireEvent.press(screen.getByTestId('password-sign-in-scan'));
     expect(mockRouter.push).toHaveBeenCalledWith('/connect-phone');
+  });
+});
+
+describe('sign-in on a tablet (figcraft Tablet · Masuk)', () => {
+  test('the form sits in a centred 440 dp card on the canvas and still reaches the server', async () => {
+    mockWindow = 'expanded';
+    replies = [{ status: 401, body: { error: 'invalid_grant', error_code: 'credentials_invalid' } }];
+    await signIn();
+    const card = StyleSheet.flatten(screen.getByTestId('password-sign-in-card').props.style);
+    expect(card).toMatchObject({ width: 440, padding: 32, borderRadius: 16 });
+    await waitFor(() => expect(screen.getByTestId('password-sign-in-error')).toHaveTextContent('Wrong email or password.'));
   });
 });
 

@@ -33,12 +33,32 @@ export function tally(days: HistoryDay[]): { present: number; late: number; abse
   };
 }
 
+export function useWithdrawDay(after: () => void) {
+  const { t } = useTranslation();
+  const { active } = useSession();
+  const errorText = useErrorText();
+  return async (day: HistoryDay) => {
+    const pending = day.corrections.find((one) => one.state === 'pending');
+    if (!active || !pending) return;
+    const go = await confirm({ title: t('attendance.withdrawTitle'), body: t('attendance.withdrawBody'), confirm: t('attendance.withdraw'), cancel: t('attendance.keep'), danger: true, testID: 'history-withdraw-dialog' });
+    if (!go) return;
+    try {
+      await withdrawCorrection(active, pending.id);
+      showNotice(t('attendance.withdrawn'));
+    } catch (error) {
+      haptic.error();
+      await inform({ title: t('attendance.withdrawFailed'), body: errorText(error), testID: 'history-withdraw-failed' });
+    } finally {
+      invalidate(`${active.id}:attendance.`);
+      after();
+    }
+  };
+}
+
 export function HistoryScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { colors } = useTheme();
-  const { active } = useSession();
-  const errorText = useErrorText();
   const bottom = useBottomInset(space.lg);
   const today = useResource<Today>(todayPath, readToday, 30_000, true);
   const date = today.data?.date ?? new Date().toISOString().slice(0, 10);
@@ -52,22 +72,7 @@ export function HistoryScreen() {
   const tz = today.data?.tz ?? 'UTC';
   const step = (delta: number) => setShown(({ year, month }) => ({ year: year + Math.floor((month + delta) / 12), month: (month + delta + 12) % 12 }));
 
-  const withdraw = async (day: HistoryDay) => {
-    const pending = day.corrections.find((one) => one.state === 'pending');
-    if (!active || !pending) return;
-    const go = await confirm({ title: t('attendance.withdrawTitle'), body: t('attendance.withdrawBody'), confirm: t('attendance.withdraw'), cancel: t('attendance.keep'), danger: true, testID: 'history-withdraw-dialog' });
-    if (!go) return;
-    try {
-      await withdrawCorrection(active, pending.id);
-      showNotice(t('attendance.withdrawn'));
-    } catch (error) {
-      haptic.error();
-      await inform({ title: t('attendance.withdrawFailed'), body: errorText(error), testID: 'history-withdraw-failed' });
-    } finally {
-      invalidate(`${active.id}:attendance.`);
-      void history.refresh();
-    }
-  };
+  const withdraw = useWithdrawDay(() => void history.refresh());
 
   const head = (
     <View style={styles.head}>
@@ -121,7 +126,7 @@ export function HistoryScreen() {
   );
 }
 
-function DayRow({ day, first, last, tz, onWithdraw }: { day: HistoryDay; first: boolean; last: boolean; tz: string; onWithdraw: () => void }) {
+export function DayRow({ day, first, last, tz, onWithdraw }: { day: HistoryDay; first: boolean; last: boolean; tz: string; onWithdraw: () => void }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { colors } = useTheme();
