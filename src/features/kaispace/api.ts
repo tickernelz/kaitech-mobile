@@ -39,18 +39,8 @@ export async function readLobby(account: Account, interactive = false): Promise<
   return { rooms, canCreate: session.user.accountRole === 'admin' };
 }
 
-export async function readRoom(account: Account, slug: string, interactive = false): Promise<Room> {
-  const room = roomFrom(await kaispaceRequest<unknown>(account, `/api/rooms/${encodeURIComponent(slug)}`, {}, interactive));
-  if (!room) throw new ApiError('server', 200);
-  return room;
-}
-
 export async function createRoom(account: Account, name: string): Promise<Room> {
   const room = roomFrom(await kaispaceRequest<unknown>(account, '/api/rooms', { method: 'POST', body: { name: name.trim().slice(0, roomNameMax) } }, true));
   if (!room) throw new ApiError('server', 200);
   return room;
-}
-
-export function roomPath(slug: string): string {
-  return `kaispace.room.${slug}`;
 }

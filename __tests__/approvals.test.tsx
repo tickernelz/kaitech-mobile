@@ -21,7 +21,9 @@ jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync:
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }), useFocusEffect: () => undefined }));
+let mockWindow: 'compact' | 'expanded' = 'compact';
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow, width: mockWindow === 'compact' ? 360 : 1192, height: 800, landscape: mockWindow !== 'compact', short: false }) }));
 const mockAccount = { id: 'u1_a', name: 'Dewi Lestari', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
 const mockBearer = jest.fn();
@@ -90,6 +92,7 @@ beforeEach(() => {
   for (const mock of [mockPush, mockBack, mockBearer, mockUpdate, mockInvalidate, mockPrompt, mockInform, mockNotice]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPaths.length = 0;
+  mockWindow = 'compact';
 });
 
 describe('approvals api', () => {
@@ -212,6 +215,28 @@ describe('Persetujuan inbox', () => {
     delete mockData['approvals.waiting.purchase'];
     await view.rerender(framed(<InboxScreen key="one-source" />));
     expect(screen.queryByTestId('approvals-filter')).toBeNull();
+  });
+});
+
+describe('Persetujuan on a landscape tablet (figcraft Tablet · Persetujuan)', () => {
+  test('the list sits at 420 dp beside the detail; a row opens in place and a decision returns to the list', async () => {
+    mockWindow = 'expanded';
+    mockData['approvals.waiting.all'] = page([rawItem(4), rawItem(5)]);
+    mockData['approvals.detail.leave.4'] = api.detailFrom(rawDetail());
+    mockBearer.mockResolvedValue(rawDetail({ state: 'approved', actions: { approve: false, reject: false }, decision: { verdict: 'approved', by: 'Dewi Lestari', reason: null, decided_at: null } }));
+    await render(framed(<InboxScreen />));
+    expect(Object.assign({}, ...[screen.getByTestId('pane-list').props.style].flat(3).filter(Boolean)).width).toBe(420);
+    expect(screen.getByTestId('approvals-pick')).toHaveTextContent('Choose a request to read it and decide.');
+    expect(screen.getByTestId('approvals-row-leave-4').props.accessibilityState).toEqual({ selected: false });
+    await fireEvent.press(screen.getByTestId('approvals-row-leave-4'));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(screen.getByTestId('approvals-row-leave-4').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('approval-requester')).toHaveTextContent('Rian Hakim', { exact: false });
+    expect(within(screen.getByTestId('pane-detail')).queryByTestId('header-back')).toBeNull();
+    await fireEvent.press(screen.getByTestId('approval-approve'));
+    expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/approvals/leave/4/approve', { method: 'POST', body: {} });
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(screen.getByTestId('approvals-pick')).toBeTruthy();
   });
 });
 

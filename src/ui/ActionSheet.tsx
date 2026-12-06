@@ -76,6 +76,7 @@ export function ActionSheet({
         <Pressable
           style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]}
           onPress={() => undefined}
+          accessible={false}
           accessibilityViewIsModal
           testID="row-sheet">
           {content}

@@ -52,6 +52,11 @@ jest.mock('../src/api/resource', () => ({
   invalidate: (...args: unknown[]) => mockInvalidate(...args),
 }));
 const mockNotice = jest.fn();
+let mockWindow: 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: 1192, height: 772, landscape: true, short: false } : actual.useWindowClass()) };
+});
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 
 const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
@@ -99,6 +104,7 @@ beforeEach(() => {
   for (const mock of [mockPush, mockBack, mockBearer, mockInvalidate, mockUpdate, mockNotice, mockRemember]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPaths.length = 0;
+  mockWindow = null;
 });
 
 describe('agenda days', () => {
@@ -160,6 +166,39 @@ describe('Calendar screen', () => {
     await fireEvent.press(screen.getByTestId('calendar-next'));
     expect(mockPaths).toContain(api.agendaPath('2026-12-14', '2026-12-20'));
     expect(screen.getByTestId('calendar-today')).toBeTruthy();
+  });
+});
+
+describe('Calendar on a landscape tablet (figcraft Tablet · Kalender)', () => {
+  const grid = api.agendaPath('2026-11-30', '2027-01-10');
+
+  it('asks for the six-week month, marks busy days, and shows the picked day beside it with New event', async () => {
+    mockWindow = 'expanded';
+    mockData[grid] = api.agendaFrom({
+      tz: 'Asia/Jakarta',
+      items: [rawItem('event:1'), rawItem('event:2', { start: '2026-12-21 03:00:00', stop: '2026-12-21 04:00:00', title: 'Natal prep' })],
+    });
+    await render(framed(<CalendarScreen />));
+    expect(mockPaths).toContain(grid);
+    expect(screen.getByTestId('calendar-month-dot-2026-12-07')).toBeTruthy();
+    expect(screen.getByTestId('calendar-month-dot-2026-12-21')).toBeTruthy();
+    expect(screen.queryByTestId('calendar-month-dot-2026-12-08')).toBeNull();
+    expect(screen.getByTestId('calendar-month-2026-12-07').props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByText('Rapat Gap Sales')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('calendar-month-2026-12-21'));
+    expect(screen.getByText('Natal prep')).toBeTruthy();
+    expect(screen.queryByText('Rapat Gap Sales')).toBeNull();
+    await fireEvent.press(screen.getByTestId('calendar-add'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/calendar/new', params: { day: '2026-12-21', zone: 'Asia/Jakarta' } });
+  });
+
+  it('steps a whole month, and an empty day says so', async () => {
+    mockWindow = 'expanded';
+    mockData[grid] = api.agendaFrom({ tz: 'Asia/Jakarta', items: [] });
+    await render(framed(<CalendarScreen />));
+    expect(screen.getByTestId('calendar-empty')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('calendar-next'));
+    expect(mockPaths).toContain(api.agendaPath('2026-12-28', '2027-02-07'));
   });
 });
 

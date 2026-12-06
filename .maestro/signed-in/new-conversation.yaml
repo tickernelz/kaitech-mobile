@@ -47,7 +47,7 @@ onFlowStart:
           id: chat-filter-agent
       - extendedWaitUntil:
           visible:
-            text: (No conversation with the Coworker yet\.|Belum ada percakapan dengan Coworker\.|.+)
+            text: (No conversations with a bot yet\.|Belum ada percakapan dengan bot\.|.+)
           timeout: 10000
 - tapOn:
     id: chat-filter-all

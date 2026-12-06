@@ -27,7 +27,10 @@ type Loaded = { ticket: Ticket } | { gone: true } | { failed: true } | null;
 
 export function TicketScreen() {
   const params = useLocalSearchParams<{ id: string }>();
-  const id = Number(params.id);
+  return <TicketDetail id={Number(params.id)} />;
+}
+
+export function TicketDetail({ id, inline = false }: { id: number; inline?: boolean }) {
   const accountId = useChat((state) => state.accountId);
   const [loaded, setLoaded] = useState<Loaded>(null);
   const [attempt, setAttempt] = useState(0);
@@ -46,17 +49,17 @@ export function TicketScreen() {
   const inset = useBottomInset(space.lg);
   const shell = (children: React.ReactNode) => (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas, paddingBottom: inset }]} testID="ticket-screen">
-      <PushHeader title={t('tickets.one')} fallback="/tasks" />
+      <PushHeader title={t('tickets.one')} back={!inline} fallback="/tasks" />
       {children}
     </SafeAreaView>
   );
   if (!loaded) return shell(<StateView loading testID="ticket-screen" />);
   if ('gone' in loaded) return shell(<StateView empty={{ title: t('tickets.goneTitle'), body: t('tickets.goneBody'), icon: 'lock' }} testID="ticket-gone" />);
   if ('failed' in loaded) return shell(<StateView error={new Error(t('tickets.loadFailed'))} onRetry={() => setAttempt((value) => value + 1)} testID="ticket-failed" />);
-  return <TicketView initial={loaded.ticket} />;
+  return <TicketView initial={loaded.ticket} inline={inline} />;
 }
 
-function TicketView({ initial }: { initial: Ticket }) {
+function TicketView({ initial, inline }: { initial: Ticket; inline: boolean }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
@@ -74,7 +77,7 @@ function TicketView({ initial }: { initial: Ticket }) {
   if (gone) {
     return (
       <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="ticket-screen">
-        <PushHeader title={t('tickets.one')} fallback="/tasks" />
+        <PushHeader title={t('tickets.one')} back={!inline} fallback="/tasks" />
         <StateView empty={{ title: t('tickets.goneTitle'), body: t('tickets.goneBody'), icon: 'lock' }} testID="ticket-gone" />
       </SafeAreaView>
     );
@@ -141,6 +144,7 @@ function TicketView({ initial }: { initial: Ticket }) {
       <KeyboardAvoidingView style={styles.fill} behavior="padding" automaticOffset>
         <PushHeader
           title={ticket.number}
+          back={!inline}
           fallback="/tasks"
           actions={ticket.channelId ? <IconButton icon="chat" label={t('tickets.openInChat')} onPress={openChat} testID="ticket-open-chat" /> : null}
         />

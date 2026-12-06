@@ -10,10 +10,34 @@ jest.mock('@shopify/flash-list', () => {
   const { FlatList } = jest.requireActual('react-native');
   return { FlashList: forwardRef((props: object, ref: unknown) => createElement(FlatList, { ...props, ref })) };
 });
+let mockWindow: 'compact' | 'expanded' = 'compact';
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 
 const colors = colorsFor('light');
 const flat = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID, { includeHiddenElements: true }).props.style);
+
+describe('Tabel on a tablet (figcraft Tablet · Tabel)', () => {
+  afterEach(() => {
+    mockWindow = 'compact';
+  });
+
+  it('pads the table 20 dp from the panel and its cells 16 dp, as the wide frame draws', async () => {
+    mockWindow = 'expanded';
+    await render(
+      <TableReader
+        columns={[{ key: 'asset', label: 'Aset' }]}
+        items={[{ id: 31, asset: 'KT-LP-031' }]}
+        keyOf={(item) => String(item.id)}
+        cellsOf={(item) => ({ cells: [item.asset] })}
+        testID="table"
+      />,
+    );
+    expect(flat('table-head')).toMatchObject({ paddingHorizontal: 16, paddingVertical: 10 });
+    expect(flat('table-row-31')).toMatchObject({ paddingHorizontal: 16, paddingVertical: 12 });
+    expect(StyleSheet.flatten(screen.getByTestId('table').props.contentContainerStyle)).toMatchObject({ paddingHorizontal: 20 });
+  });
+});
 
 describe('Tabel · Baca as the design draws it', () => {
   it('draws one bordered card: a surface2 head, rows with no dividers, a 14/20 semibold first cell and a hugging status pill', async () => {

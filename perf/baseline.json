@@ -37,10 +37,10 @@
       "source": "run 47576129797, SHA 26640a9 (exact bytes from the perf-ios artifact): email, two-factor and QR sign-in screens (ZHA-9247) on top of main 57aa5b5 with the approvals inbox (ZHA-9249); 10417430 at 18128d3 (v0.31.0, run 47566798823); was 9159155 at 5f2a427 from run 45439492001 (ios ipa size of PR #98), merge SHA 5f2a427 (exact bytes from the perf-ios artifact): the iOS bundle no longer carries the 92 @expo/ui/jetpack-compose modules (-137920 bytes on 9297075 at v0.5.0, ZHA-7773); the rest of the growth since e866df1 is shipped features measured release by release: 9100194 at v0.4.1 (run 45223745106), 9257590 at 98f2010 (run 45379483993); was 8123359 at e866df1"
     },
     "android.cold_start_ms": {
-      "value": 1103,
+      "value": 890,
       "maxIncrease": 1,
       "unit": "ms",
-      "source": "median of nine run medians 965-1641 ms (runs 44674990425, 44676341472, 44677721981, 44679536480, 44680932036, 44688815107 attempts 1-4); the largest is 49% above it, the limit doubles that margin"
+      "source": "median of eight run medians 624-1069 ms on five host CPU models, each launch with Settings in front after the emulator CPU is under 20% busy (runs 47612549117, 47612551462, 47612554407, 47612557506, 47612560308, 47612562825, 47612565478, 47612568581, ZHA-9433); the largest is 20% above it. Launched over the app itself right after the flows, 70 runs gave 919-2547 ms and 4 passed the old 2206 ms limit with no app change"
     }
   }
 }

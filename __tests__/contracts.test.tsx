@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -37,6 +38,11 @@ jest.mock('../src/api/resource', () => ({
 const mockInform = jest.fn(async () => undefined);
 jest.mock('../src/ui/dialog', () => ({ ...jest.requireActual('../src/ui/dialog'), inform: (...args: unknown[]) => mockInform(...(args as [])) }));
 const mockNotice = jest.fn();
+let mockWindow: 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: 1192, height: 772, landscape: true, short: false } : actual.useWindowClass()) };
+});
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 const mockOpenPdf = jest.fn();
 jest.mock('../src/features/chat/media/viewer', () => ({ openPdf: (...args: unknown[]) => mockOpenPdf(...args) }));
@@ -110,6 +116,7 @@ beforeEach(() => {
   for (const mock of [mockRouter.push, mockRouter.back, mockRouter.replace, mockRouter.dismissTo, mockBearer, mockUpdate, mockInvalidate, mockInform, mockNotice, mockOpenPdf]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPicture = 'iVBORw0KGgo=';
+  mockWindow = null;
 });
 
 describe('contracts api', () => {
@@ -401,6 +408,25 @@ describe('signing', () => {
     expect(mockInform).toHaveBeenCalled();
     expect(mockInvalidate).toHaveBeenCalledWith('u1_a:contracts.detail.12');
     expect(mockRouter.dismissTo).toHaveBeenLastCalledWith({ pathname: '/contracts/[id]', params: { id: '12' } });
+  });
+});
+
+describe('signing on a landscape tablet (figcraft Tablet · Tanda tangan kontrak)', () => {
+  test('the clauses stay readable beside a 380 dp signing pane that names the signer and the code email', async () => {
+    mockWindow = 'expanded';
+    mockData['contracts.detail.12'] = contract();
+    mockBearer.mockResolvedValueOnce({ challenge: { id: 88, email_masked: 'na***@kaitech.example', expires_at: null, resend_after: null, length: 6 } });
+    await render(framed(<SignScreen id={12} consented />));
+    expect(screen.getByTestId('contract-sign-clause-2')).toHaveTextContent('Disputes are settled by deliberation.', { exact: false });
+    const pane = screen.getByTestId('contract-sign-pane');
+    expect(StyleSheet.flatten(pane.props.style).width).toBe(380);
+    expect(screen.getByTestId('contract-sign-facts')).toHaveTextContent('Nadia Putri', { exact: false });
+    expect(screen.getByTestId('contract-sign-facts')).toHaveTextContent('na***@kaitech.example', { exact: false });
+    expect(screen.getByTestId('contract-sign-consent')).toHaveTextContent('I have read every clause', { exact: false });
+    await act(async () => fireEvent.press(screen.getByTestId('contract-pad')));
+    await act(async () => fireEvent.press(screen.getByTestId('contract-send-code')));
+    expect(mockBearer).toHaveBeenLastCalledWith(mockAccount, '/kaitech_mobile/contracts/12/sign', { method: 'POST', body: { consent: true, signature: 'iVBORw0KGgo=' } });
+    expect(mockRouter.replace).toHaveBeenCalled();
   });
 });
 

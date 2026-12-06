@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View } from 'react-native';
@@ -7,7 +6,11 @@ import { useConnection } from '../../api/network';
 import { useSession } from '../../auth/session';
 import { useLanguage } from '../../i18n';
 import { intlLocale } from '../../i18n/language';
-import { readableWidth, useOneLineUntilScaled } from '../../layout/windowClass';
+import { EmptyPane } from '../../layout/EmptyPane';
+import { Panes } from '../../layout/Panes';
+import { useInRail } from '../../layout/railContext';
+import { useSplit } from '../../layout/split';
+import { paneWidth, readableWidth, useOneLineUntilScaled } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView } from '../../ui/Blocks';
@@ -23,11 +26,21 @@ import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
 import { boxes, readPage, type ApprovalItem, type Box } from './api';
 import { mergeItems, rowView, sectionsOf, whenOf, type ChipText, type When } from './format';
+import { DetailScreen } from './DetailScreen';
 import { useApprovalPage } from './useApprovals';
 
 export function approvalHref(item: { source: string; id: number }) {
   return { pathname: '/approvals/[source]/[id]' as const, params: { source: item.source, id: String(item.id) } };
 }
+
+const keyOf = (item: { source: string; id: number }) => `${item.source}:${item.id}`;
+
+function itemOf(key: string): { source: string; id: number } {
+  const at = key.lastIndexOf(':');
+  return { source: key.slice(0, at), id: Number(key.slice(at + 1)) };
+}
+
+const hrefOf = (key: string) => approvalHref(itemOf(key));
 
 export function useWhenText() {
   const { t } = useTranslation();
@@ -53,8 +66,9 @@ export function useChipText() {
 export function InboxScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const router = useRouter();
   const { active } = useSession();
+  const inRail = useInRail();
+  const split = useSplit(hrefOf);
   const [box, setBox] = useState<Box>('waiting');
   const [source, setSource] = useState<string | null>(null);
   const [filtering, setFiltering] = useState(false);
@@ -101,10 +115,12 @@ export function InboxScreen() {
   const filtered = source !== null;
   const empty = box === 'waiting' && !filtered ? null : { title: t(filtered ? 'approvals.emptyFiltered' : `approvals.empty.${box}`), icon: 'approval' as const };
 
-  return (
-    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="approvals">
+  const chosen = split.selected === null ? null : itemOf(split.selected);
+  const list = (
+    <>
       <PushHeader
         title={t('approvals.title')}
+        back={!inRail}
         actions={
           sources.length > 1 ? (
             <View>
@@ -116,7 +132,7 @@ export function InboxScreen() {
       />
       <SectionList
         sections={sections}
-        keyExtractor={(item) => `${item.source}:${item.id}`}
+        keyExtractor={keyOf}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
         showsVerticalScrollIndicator={false}
@@ -154,7 +170,8 @@ export function InboxScreen() {
               tone={view.tone}
               chip={{ tone: view.chip.tone, label: chipText(view.chip.text) }}
               meta={view.meta.kind === 'when' ? when(view.meta.at) : chipText(view.meta.text)}
-              onOpen={() => router.push(approvalHref(item))}
+              selected={split.split ? split.selected === keyOf(item) : undefined}
+              onOpen={() => split.open(keyOf(item))}
             />
           );
         }}
@@ -177,6 +194,22 @@ export function InboxScreen() {
               onRetry={() => void page.refresh()}
               testID="approvals"
             />
+          )
+        }
+      />
+    </>
+  );
+
+  return (
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="approvals">
+      <Panes
+        list={list}
+        width={paneWidth.approvals}
+        detail={
+          chosen ? (
+            <DetailScreen key={split.selected} source={chosen.source} id={chosen.id} onClose={split.close} />
+          ) : (
+            <EmptyPane icon="approval" text={t('approvals.pick')} testID="approvals-pick" />
           )
         }
       />
@@ -228,6 +261,7 @@ export function ApprovalRow({
   tone,
   chip,
   meta,
+  selected,
   onOpen,
 }: {
   item: ApprovalItem;
@@ -237,6 +271,7 @@ export function ApprovalRow({
   tone: 'warn' | 'neutral';
   chip: { tone: 'neutral' | 'ok' | 'warn' | 'danger'; label: string };
   meta: string;
+  selected?: boolean;
   onOpen: () => void;
 }) {
   const { colors } = useTheme();
@@ -247,10 +282,11 @@ export function ApprovalRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[item.title, chip.label, meta, item.summary].filter(Boolean).join(', ')}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onOpen}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line },
+        { backgroundColor: pressed ? colors.surface2 : selected ? colors.select : colors.surface, borderColor: colors.line },
         first && styles.top,
         last && styles.bottom,
       ]}

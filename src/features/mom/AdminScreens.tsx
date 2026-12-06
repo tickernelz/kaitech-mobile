@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import Animated, { SlideInRight, SlideOutRight } from 'react-native-reanimated';
@@ -67,14 +68,16 @@ export function AdminScreen({ part }: { part: AdminPart }) {
   const [run, setRun] = useState<number | null>(null);
   const closeRun = () => setRun(null);
   const open = run !== null;
-  useEffect(() => {
-    if (!open) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setRun(null);
-      return true;
-    });
-    return () => back.remove();
-  }, [open]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!open) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        setRun(null);
+        return true;
+      });
+      return () => back.remove();
+    }, [open]),
+  );
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={`admin-${part}`}>
       <PushHeader title={t(`mom.admin.${part}.title`)} onBack={open ? closeRun : undefined} />

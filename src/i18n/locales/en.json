@@ -237,7 +237,7 @@
       "programme_invalid": "This programme is no longer available.",
       "programme_not_found": "This programme is no longer available.",
       "request_missing": "Type a question first.",
-      "coworker_retired": "This programme's Coworker is no longer active.",
+      "coworker_retired": "This programme's KaiBot is no longer active.",
       "ask_refused": "This question can't be asked in this conversation.",
       "agree_invalid": "Answer not recorded. Try again.",
       "card_invalid": "This card is no longer available.",
@@ -322,27 +322,27 @@
       "sources": "Documents",
       "questions": "Questions answered",
       "answered": "{{answered}} of {{total}}",
-      "ask": "Ask the Coworker about {{name}}",
-      "askShort": "Ask the Coworker",
+      "ask": "Ask KaiBot about {{name}}",
+      "askShort": "Ask KaiBot",
       "switch": "Programme: {{name}}. Switch programme",
       "noneTitle": "No programme yet",
       "waiting": "Waiting for you",
       "evidenceAndFindings": "Findings and evidence",
-      "conversations": "Coworker conversations",
+      "conversations": "KaiBot conversations",
       "recent": "New findings"
     },
     "thread": {
-      "title": "Coworker",
+      "title": "KaiBot",
       "new": "New conversation",
-      "who": "Coworker · {{time}}",
-      "emptyTitle": "Ask the Coworker about this programme",
+      "who": "KaiBot · {{time}}",
+      "emptyTitle": "Ask KaiBot about this programme",
       "emptyBody": "Answers cite the programme record.",
-      "placeholder": "Ask the Coworker",
+      "placeholder": "Ask KaiBot",
       "send": "Send",
       "sending": "Sending",
-      "failed": "The Coworker couldn't finish. Ask again.",
-      "working": "The Coworker is working",
-      "waitingForYou": "The Coworker is waiting for your answer",
+      "failed": "KaiBot couldn't finish. Ask again.",
+      "working": "KaiBot is working",
+      "waitingForYou": "KaiBot is waiting for your answer",
       "steps_one": "{{count}} step",
       "steps_other": "{{count}} steps",
       "attach": "Attach a file",
@@ -354,7 +354,7 @@
     },
     "block": {
       "sources": "Sources",
-      "draft": "Coworker draft · not a decision",
+      "draft": "KaiBot draft · not a decision",
       "openWeb": "Open on the web",
       "copy": "Copy",
       "copied": "Copied",
@@ -499,7 +499,7 @@
         "reload": "Reading the card again…"
       },
       "problem": {
-        "conflict": "Somebody changed this flow after the Coworker wrote this card, so nothing was applied.",
+        "conflict": "Somebody changed this flow after KaiBot wrote this card, so nothing was applied.",
         "stale_version": "The flow changed after this card was prepared.",
         "flow_locked": "This flow is locked, so it takes no change until an administrator unlocks it.",
         "already_locked": "This flow is already locked.",
@@ -556,7 +556,7 @@
       "shareFailed": "The PDF could not be downloaded. Try again.",
       "lockOnly": "Only {{names}} can lock it: on this card when they are on the team, or on the flow in the Kaitech app.",
       "lockNobody": "Nobody holds the approver role of this flow yet. An Odoo administrator can lock it, or name the approver in the sign-off matrix.",
-      "empty": "This flow has no steps yet. Tell the Coworker what happens first and who does it.",
+      "empty": "This flow has no steps yet. Tell KaiBot what happens first and who does it.",
       "unread": "This flow card could not be read: it was removed, or it belongs to a programme you do not follow.",
       "tryAgain": "Try again",
       "failed": "The server could not be reached, so nothing changed.",
@@ -577,7 +577,7 @@
       "ask": {
         "label": "What should change?",
         "placeholder": "For example: the manager approves before finance pays",
-        "send": "Send to the Coworker",
+        "send": "Send to KaiBot",
         "cancel": "Cancel"
       },
       "decided": {
@@ -597,13 +597,13 @@
     "card": {
       "title": "Decision card",
       "needsYou": "Needs your decision",
-      "confirm": "Confirm what the Coworker understood",
+      "confirm": "Confirm what KaiBot understood",
       "settled": "Decided",
       "withdrawn": "Withdrawn",
       "accepted": "Accepted",
       "held": "Held back",
       "doubtful": "Uncertain",
-      "saidBack": "What the Coworker took from {{name}}",
+      "saidBack": "What KaiBot took from {{name}}",
       "decidedByYou": "Decided by you.",
       "decidedBy": "Decided by {{name}}.",
       "replyHint": "Decide by replying in the conversation.",
@@ -670,7 +670,7 @@
       "delete": "Delete",
       "archivedDone": "Conversation archived",
       "deletedDone": "Conversation deleted",
-      "ask": "Ask the Coworker",
+      "ask": "Ask KaiBot",
       "askShort": "Ask",
       "evidence": "Evidence"
     }
@@ -678,7 +678,7 @@
   "activity": {
     "kind": {
       "card": "Decision card",
-      "coworker_asks": "Coworker question",
+      "coworker_asks": "KaiBot question",
       "answer": "Questions to answer",
       "chase": "Follow-up",
       "agenda": "Agenda",
@@ -704,7 +704,7 @@
     },
     "kind": {
       "programme": "Programme",
-      "conversation": "Coworker conversation",
+      "conversation": "KaiBot conversation",
       "card": "Decision card",
       "recording": "Recording",
       "minutes": "Minutes",
@@ -717,9 +717,9 @@
         "project": "File · team"
       }
     },
-    "ask": "Ask the Coworker: \"{{q}}\"",
+    "ask": "Ask KaiBot: \"{{q}}\"",
     "noneTitle": "No results",
-    "noneBody": "Try other words or ask the Coworker.",
+    "noneBody": "Try other words or ask KaiBot.",
     "hintTitle": "Search everything",
     "seeAll": "All {{count}}",
     "clear": "Clear search"
@@ -855,7 +855,7 @@
         "transcript": "Transcript",
         "final": "Final MoM"
       },
-      "unverified": "Written by the Coworker, not yet checked by a person.",
+      "unverified": "Written by KaiBot, not yet checked by a person.",
       "tapToHear": "Tap an item to hear that part of the recording.",
       "summary": "Summary",
       "decisions": "Decisions and follow-ups",
@@ -948,7 +948,7 @@
       "filedUnder": "Filed under",
       "serves": "Client departments it serves",
       "noClientDepartments": "The client has no departments yet",
-      "ask": "Ask the Coworker"
+      "ask": "Ask KaiBot"
     },
     "remove": {
       "action": "Delete a recording",
@@ -1040,7 +1040,7 @@
       "name": "What has to be done",
       "detail": "Detail",
       "save": "Save",
-      "draftedByCoworker": "Drafted by the Coworker from the minutes"
+      "draftedByCoworker": "Drafted by KaiBot from the minutes"
     },
     "finalTools": {
       "content": {
@@ -1228,7 +1228,7 @@
       "dynamics": "Meeting dynamics",
       "milestones": "Milestone hints ({{count}})",
       "context": "What the model was given",
-      "review": "Review {{count}} waiting items with the Coworker",
+      "review": "Review {{count}} waiting items with KaiBot",
       "reviewText": "Put the knowledge objects of the meeting “{{meeting}}” that still await review on an approval card for me."
     },
     "itemFilters": {
@@ -1401,7 +1401,7 @@
         "approvedWaiting_one": "{{count}} approved solution waits to become a task.",
         "approvedWaiting_other": "{{count}} approved solutions wait to become tasks."
       },
-      "coworker": "Coworker"
+      "coworker": "KaiBot"
     },
     "clientOrg": {
       "title": "Client organisation",
@@ -1866,7 +1866,7 @@
     "findings": "Findings",
     "indexed": "{{count}} passages",
     "knowledge": "Knowledge",
-    "knowledgeDetail": "Documents the Coworker reads, and search",
+    "knowledgeDetail": "Documents KaiBot reads, and search",
     "knowledgeTotals": "{{documents}} documents, {{chunks}} passages, {{waiting}} waiting",
     "live": "Live",
     "loadFailed": "Could not load. Try again.",
@@ -2048,7 +2048,14 @@
     "deadlinesNone": "Nothing due today or late.",
     "all": "All",
     "loading": "Loading home",
-    "allApprovals": "All approvals"
+    "allApprovals": "All approvals",
+    "agendaToday": "Today's agenda",
+    "calendar": "Calendar",
+    "uploads": "Uploads",
+    "see": "See",
+    "recentChats": "Recent chats",
+    "meetingsNone": "No meetings today.",
+    "chatsNone": "No chats yet."
   },
   "users": {
     "title": "Users",
@@ -2373,7 +2380,7 @@
       "assigned": "Nothing you assigned is open"
     },
     "suggestion": {
-      "title": "Coworker suggestions",
+      "title": "KaiBot suggestions",
       "from": "From {{meeting}}",
       "state": "Suggested",
       "accept": "Accept",
@@ -2394,7 +2401,8 @@
     "markDone": "Mark {{name}} done",
     "done": "{{name}} is done",
     "badgeMore_one": "at least {{count}} late or waiting on you",
-    "badgeMore_other": "at least {{count}} late or waiting on you"
+    "badgeMore_other": "at least {{count}} late or waiting on you",
+    "pick": "Choose a task to see it here."
   },
   "notices": {
     "title": "Notifications",
@@ -2481,14 +2489,15 @@
     "alreadyTitle": "Already decided",
     "alreadyBy": "{{name}} decided this request first.",
     "alreadyBody": "Someone decided this request first.",
-    "failedTitle": "Not sent"
+    "failedTitle": "Not sent",
+    "pick": "Choose a request to read it and decide."
   },
   "email": {
     "title": "Email",
     "noSubject": "(no subject)",
     "connect": {
       "title": "Connect your email",
-      "body": "This sign-in is separate from your Kaitim account. Enter the address and password of your work email.",
+      "body": "This sign-in is separate from your Kaitech account. Enter the address and password of your work email.",
       "address": "Email address",
       "password": "Email password",
       "showPassword": "Show password",
@@ -2501,7 +2510,7 @@
       "email_invalid": "This email address is not valid.",
       "email_taken": "Another mailbox in your company already uses this address.",
       "password_missing": "Enter your email password.",
-      "email_login_failed": "The email server refused this password. Use your email password, not your Kaitim password.",
+      "email_login_failed": "The email server refused this password. Use your email password, not your Kaitech password.",
       "email_login_cooldown": "Too many failed tries. Try again in a few minutes.",
       "email_login_cooldown_for": "Too many failed tries. Try again in {{minutes}} min.",
       "email_server_unreachable": "The Kaitech email server cannot be reached. Try again shortly.",
@@ -2540,7 +2549,8 @@
         "sent": "No sent email yet"
       },
       "unread": "Unread",
-      "hasAttachment": "has attachments"
+      "hasAttachment": "has attachments",
+      "pickThread": "Choose an email to read it here."
     },
     "filter": {
       "all": "All",
@@ -2604,7 +2614,7 @@
       "server": "Server {{host}}",
       "automation": "Automation",
       "allow": "Allow automation to read",
-      "allowedOn": "Coworker and automation may read this email.",
+      "allowedOn": "KaiBot and automation may read this email.",
       "allowedOff": "Only you read this email.",
       "byCompany": "Your company's policy lets automation read every mailbox.",
       "disconnect": "Disconnect email",
@@ -2730,7 +2740,8 @@
       "code_used": "This code was already used.",
       "too_many_attempts": "Too many wrong codes. Start again.",
       "file_missing": "This file isn't ready yet."
-    }
+    },
+    "signer": "Name"
   },
   "welcome": {
     "title": "Welcome to Kaitech",
@@ -2791,7 +2802,15 @@
     "projectWhole_other": "Whole project · {{count}} files",
     "uploadTo": "Upload to",
     "uploadNote": "Put the file on the project or on one of its tasks. Only project managers can add files to the project itself.",
-    "chooseFile": "Choose a file"
+    "chooseFile": "Choose a file",
+    "preview": "Preview",
+    "pick": "Choose a file to see it here.",
+    "openFile": "Open {{name}}",
+    "fact": {
+      "size": "Size",
+      "place": "Location",
+      "by": "Uploaded by"
+    }
   },
   "calendar": {
     "previousWeek": "Previous week",
@@ -2837,7 +2856,10 @@
     "findPeople": "Find a colleague",
     "noPeople": "No colleague found",
     "peopleDone_one": "Done, {{count}} guest",
-    "peopleDone_other": "Done, {{count}} guests"
+    "peopleDone_other": "Done, {{count}} guests",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "newAgenda": "New event"
   },
   "tables": {
     "title": "Tables",
@@ -2920,6 +2942,96 @@
       "seat_limit": "KaiSpace has no free seat for a new account. Ask your admin.",
       "email_taken": "Your email already belongs to another KaiSpace workspace. Ask your admin.",
       "account_linked": "Your KaiSpace account is already linked to another lab0 account. Ask your admin."
+    },
+    "room": {
+      "joystick": "Joystick. Drag to walk.",
+      "map": "Room map. Tap a zone to go there.",
+      "people_one": "{{count}} person here",
+      "people_other": "{{count}} people here",
+      "peopleTitle": "People and zones",
+      "zonesTitle": "Zones",
+      "zonePeople_one": "{{count}} person",
+      "zonePeople_other": "{{count}} people",
+      "unnamedZone": "Unnamed zone",
+      "noZone": "Not in a zone",
+      "inZone": "In {{zone}}",
+      "you": "{{name}} (you)",
+      "someone": "Someone",
+      "admin": "An admin",
+      "raiseHand": "Raise hand",
+      "lowerHand": "Lower hand",
+      "micOn": "Turn mic on",
+      "micOff": "Turn mic off",
+      "cameraOn": "Turn camera on",
+      "cameraOff": "Turn camera off",
+      "handState": "Hand raised",
+      "micOffState": "Mic off",
+      "cameraOffState": "Camera off",
+      "handAlert": "{{name}} raised a hand",
+      "meetingHere": "Meeting running here",
+      "recordingHere": "Being recorded",
+      "recordingRoom": "Recording in {{zone}}",
+      "reconnecting": "Connection lost. Reconnecting…",
+      "back": "Back to rooms",
+      "hold": {
+        "title": "You are in the access area",
+        "body": "An admin has to let you into the room.",
+        "waiting": "Waiting for an admin to answer.",
+        "ask": "Ask to enter",
+        "cancel": "Cancel request"
+      },
+      "releaseAsked": "Request sent to the admins.",
+      "releaseAllowed": "{{name}} let you in.",
+      "releaseRefused": "{{name}} kept you in the access area.",
+      "refused": {
+        "blocked": "No free spot in that zone. It may be locked.",
+        "zone_not_found": "That zone is gone.",
+        "not_in_room": "You are not in the room yet.",
+        "not_connected": "Not connected to KaiSpace right now.",
+        "timeout": "KaiSpace did not answer. Try again.",
+        "not_held": "You are no longer held in the access area.",
+        "no_admin": "No admin is online to let you in.",
+        "error": "KaiSpace refused this. Try again."
+      },
+      "zoneDenied": {
+        "locked": "That zone is locked.",
+        "member_only": "That zone is for members only.",
+        "zone_full": "That zone is full.",
+        "restricted": "That zone is restricted.",
+        "queue": "That zone has a queue. Join it from the web.",
+        "sealed_in": "You cannot leave this zone right now."
+      },
+      "denied": {
+        "title": "You cannot join this room",
+        "room-full": "This room is full. Try again later.",
+        "not-found": "This room is gone, or you cannot open it.",
+        "subscription-inactive": "This KaiSpace workspace has no active plan. Ask your admin.",
+        "needs-request": "This room needs an invitation. Ask the room owner.",
+        "pending": "Your request to join is waiting for the room owner.",
+        "rejected": "The room owner declined your request.",
+        "guest-room-mismatch": "This invitation is for another room.",
+        "error": "Could not join this room. Try again."
+      },
+      "takenOver": {
+        "title": "KaiSpace is open somewhere else",
+        "body": "Your account joined KaiSpace from another phone or browser, so you left this room here.",
+        "useHere": "Use KaiSpace here"
+      },
+      "failed": {
+        "timeout": "The room did not open in time. Try again.",
+        "refused": "KaiSpace refused the connection. Try again.",
+        "invalid_token": "KaiSpace signed you out. Try again to sign in.",
+        "unknown": "Could not open the room. Try again."
+      },
+      "zoneEnded": "Your time in {{zone}} has ended.",
+      "pulled": "{{name}} moved you here.",
+      "forceMuted": "{{name}} turned your mic off.",
+      "removed": {
+        "title": "You left this room",
+        "kicked": "{{name}} removed you from this room.",
+        "queue": "Your queue slot in {{name}} has ended.",
+        "revoked": "Your guest link was revoked by an admin."
+      }
     }
   },
   "attendance": {
@@ -3066,7 +3178,10 @@
       "failedTitle": "Attendance not recorded",
       "cameraOff": "Camera access is needed for the face photo.",
       "allowCamera": "Allow camera"
-    }
+    },
+    "todayTitle": "Today",
+    "thisWeek": "This week",
+    "historyLink": "History"
   },
   "leave": {
     "title": "Ask for time off",

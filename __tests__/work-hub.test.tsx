@@ -29,6 +29,8 @@ jest.mock('../src/api/resource', () => ({
     refresh: async () => undefined,
   }),
 }));
+let mockWindow: 'compact' | 'expanded' = 'compact';
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow, width: mockWindow === 'compact' ? 360 : 1192, height: 800, landscape: mockWindow !== 'compact', short: false }) }));
 jest.mock('../src/features/discovery/store', () => ({ useLastProgramme: () => 5 }));
 jest.mock('../src/features/client/ClientHome', () => ({ ClientHome: () => {
   const { Text } = require('react-native');
@@ -48,6 +50,7 @@ const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top:
 const framed = (element: React.ReactNode) => <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>;
 
 beforeEach(() => {
+  mockWindow = 'compact';
   mockPush.mockClear();
   mockRecording = null;
   mockCaps = ['team'];
@@ -56,6 +59,20 @@ beforeEach(() => {
   mockMail = undefined;
   mockApprovals = undefined;
   mockContracts = undefined;
+});
+
+describe('Kerja on a tablet (figcraft Tablet · Kerja)', () => {
+  test('groups sit side by side, each tile 132 dp with a 60 dp glyph and its label on one line, still opening its module', async () => {
+    mockWindow = 'expanded';
+    mockApprovals = { sources: [{ key: 'leave', label: 'Leave' }], waiting: 0, items: [], next: null };
+    await render(framed(<WorkScreen />));
+    expect(StyleSheet.flatten(screen.getByTestId('work-hub').props.contentContainerStyle)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', padding: 32 });
+    expect(StyleSheet.flatten(screen.getByTestId('work-approvals').props.style)).toMatchObject({ width: 132 });
+    expect(StyleSheet.flatten(screen.getByTestId('work-approvals-glyph').props.style)).toMatchObject({ width: 60, height: 60 });
+    expect(screen.getByTestId('work-approvals-label').props.numberOfLines).toBe(1);
+    await fireEvent.press(screen.getByTestId('work-files'));
+    expect(mockPush).toHaveBeenLastCalledWith('/files');
+  });
 });
 
 describe('Kerja hub', () => {

@@ -64,14 +64,14 @@ const raw = {
   summary: 'Tinjau alur PO',
   state: 'blocked',
   requester: 'Ani',
-  agent: 'Coworker',
+  agent: 'KaiBot',
   programme: 'Gudang Contoh',
   channel_id: 4,
   card_message_id: 90,
   opened_at: '2026-12-04 05:00:00',
   thread: 'Gudang',
   member: true,
-  checkpoints: [{ id: 1, seq: 1, kind: 'progress', body: 'Membaca PO', actor: 'Coworker', at: '2026-12-04 05:01:00' }],
+  checkpoints: [{ id: 1, seq: 1, kind: 'progress', body: 'Membaca PO', actor: 'KaiBot', at: '2026-12-04 05:01:00' }],
   questions: [{ id: 11, question: 'Proses mana dulu?', recommendation: 'Pembelian', options: [{ id: 1, label: 'Pembelian', recommended: true }, { id: 2, label: 'Penjualan' }], state: 'open' }],
   answerers: ['Ani'],
   can_decide: true,
@@ -98,7 +98,7 @@ test('shows the ticket as a full screen: title, status in words, who and where i
   expect(screen.getByText('Review pembelian')).toBeTruthy();
   expect(screen.getByTestId('ticket-state-blocked')).toHaveTextContent('Waiting for a decision');
   const facts = screen.getByTestId('ticket-facts');
-  for (const shown of ['Ani', 'Coworker', 'Gudang', 'Gudang Contoh']) expect(facts).toHaveTextContent(shown, { exact: false });
+  for (const shown of ['Ani', 'KaiBot', 'Gudang', 'Gudang Contoh']) expect(facts).toHaveTextContent(shown, { exact: false });
   expect(screen.getByTestId('ticket-step-1')).toHaveTextContent('Membaca PO', { exact: false });
   await fireEvent.press(screen.getByTestId('ticket-linked-3'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/ticket/[id]', params: { id: '3' } });

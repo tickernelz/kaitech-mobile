@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Flow card in the Coworker chat - a proposed change applied, then undone
+name: Flow card in KaiBot chat - a proposed change applied, then undone
 tags:
   - local
 onFlowStart:

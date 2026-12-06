@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { BackHandler, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -28,9 +29,11 @@ jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync:
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 const mockAccount = { id: 'u9_a', name: 'Dewi Lestari', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
-jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
+jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockActive ?? mockAccount }) }));
+let mockActive: { id: string } | null = null;
 const mockBearer = jest.fn();
 const mockBearerFile = jest.fn();
 const mockRpc = jest.fn();
@@ -54,6 +57,11 @@ jest.mock('../src/api/resource', () => ({
   invalidate: (...args: unknown[]) => mockInvalidate(...args),
 }));
 const mockNotice = jest.fn();
+let mockWindow: 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: 1192, height: 772, landscape: true, short: false } : actual.useWindowClass()) };
+});
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 
 const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
@@ -113,12 +121,15 @@ const rawFile = (id: number, over: Record<string, unknown> = {}) => ({
 const files = (rows: unknown[], next: string | null = null) => api.pageFrom({ files: rows, next_cursor: next });
 
 beforeEach(() => {
+  screenFocus.focused = true;
   for (const mock of [mockPush, mockBack, mockBearer, mockBearerFile, mockRpc, mockInvalidate, mockUpdate, mockNotice, mockPick]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPaths.length = 0;
   mockLimit.value = null;
   mockFiles.copied = [];
   mockFiles.deleted = [];
+  mockWindow = null;
+  mockActive = null;
 });
 
 describe('file answers', () => {
@@ -169,6 +180,38 @@ describe('file answers', () => {
   });
 });
 
+describe('Files on a landscape tablet (figcraft Tablet · Berkas)', () => {
+  it('lists at 460 dp, shows a picked file beside the list, and uploads from the header', async () => {
+    mockWindow = 'expanded';
+    mockData[api.filesPath('mine', null, '')] = files([rawFile(1), rawFile(2, { name: 'Selisih.xlsx', size: 880_640, place: { kind: 'project', id: 4, name: 'Gudang Contoh' } })]);
+    await render(framed(<FilesScreen />));
+    expect(StyleSheet.flatten(screen.getByTestId('pane-list').props.style).width).toBe(460);
+    expect(screen.getByTestId('files-pick')).toHaveTextContent('Choose a file to see it here.');
+    expect(screen.getByTestId('files-upload').props.accessibilityRole).toBe('button');
+    expect(screen.queryByTestId('files-upload-surface')).toBeNull();
+    await fireEvent.press(screen.getByTestId('files-file-2'));
+    expect(mockBearerFile).not.toHaveBeenCalled();
+    expect(screen.getByTestId('files-file-2').props.accessibilityState.selected).toBe(true);
+    const facts = screen.getByTestId('files-pane-facts');
+    expect(facts).toHaveTextContent('Gudang Contoh', { exact: false });
+    expect(facts).toHaveTextContent('Dewi Lestari', { exact: false });
+    await fireEvent.press(screen.getByTestId('files-pane-share'));
+    expect(screen.getByText('Share to')).toBeTruthy();
+  });
+
+  it('switching to an account whose list holds the same file id shows no pane for the file picked under the other account', async () => {
+    mockWindow = 'expanded';
+    mockData[api.filesPath('mine', null, '')] = files([rawFile(2)]);
+    const view = await render(framed(<FilesScreen />));
+    await fireEvent.press(screen.getByTestId('files-file-2'));
+    expect(screen.getByTestId('files-pane')).toBeTruthy();
+    mockActive = { ...mockAccount, id: 'u2_b' };
+    await view.rerender(framed(<FilesScreen />));
+    expect(screen.queryByTestId('files-pane')).toBeNull();
+    expect(screen.getByTestId('files-pick')).toBeTruthy();
+  });
+});
+
 describe('Files screen', () => {
   it('lists my files and opens the row menu', async () => {
     mockData[api.filesPath('mine', null, '')] = files([rawFile(1), rawFile(2, { name: 'Selisih.xlsx', mimetype: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })]);
@@ -193,6 +236,53 @@ describe('Files screen', () => {
     expect(screen.getByTestId('files-upload')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('files-trail-root'));
     expect(screen.getByTestId('files-folder-5')).toBeTruthy();
+  });
+
+  it('goes up from a project folder to the folder list on Android back, and leaves Files only from there', async () => {
+    let handlers: (() => boolean)[] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler as () => boolean);
+      return { remove: () => (handlers = handlers.filter((item) => item !== handler)) };
+    });
+    mockData['files.folders.'] = [{ id: 5, name: 'Gudang Contoh', fileCount: 14 }];
+    mockData[api.filesPath('project', 5, '')] = files([rawFile(7, { space: 'project', place: { kind: 'project', id: 5, name: 'Gudang Contoh' } })]);
+    await render(framed(<FilesScreen initialSpace="project" initialFolder={{ id: 5, name: 'Gudang Contoh', fileCount: 0 }} />));
+    expect(screen.getByTestId('files-file-7')).toBeTruthy();
+    let handled = false;
+    await act(async () => {
+      handled = handlers.at(-1)?.() ?? false;
+    });
+    expect(handled).toBe(true);
+    expect(screen.getByTestId('files-folder-5')).toBeTruthy();
+    expect(mockBack).not.toHaveBeenCalled();
+    expect(handlers).toHaveLength(0);
+    await fireEvent.press(screen.getByTestId('files-folder-5'));
+    expect(handlers).toHaveLength(1);
+    jest.restoreAllMocks();
+  });
+
+  it('leaves Android back to the screen pushed over a project folder, such as the PDF viewer', async () => {
+    const navigator = jest.fn(() => true);
+    let handlers: (() => boolean)[] = [navigator];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler as () => boolean);
+      return { remove: () => (handlers = handlers.filter((item) => item !== handler)) };
+    });
+    mockData[api.filesPath('project', 5, '')] = files([rawFile(7, { space: 'project', place: { kind: 'project', id: 5, name: 'Gudang Contoh' } })]);
+    const element = () => <FilesScreen initialSpace="project" initialFolder={{ id: 5, name: 'Gudang Contoh', fileCount: 0 }} />;
+    const view = await render(framed(element()));
+    expect(handlers).toHaveLength(2);
+    screenFocus.focused = false;
+    await view.rerender(framed(element()));
+    await act(async () => {
+      handlers.at(-1)?.();
+    });
+    expect(navigator).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('files-file-7')).toBeTruthy();
+    screenFocus.focused = true;
+    await view.rerender(framed(element()));
+    expect(handlers).toHaveLength(2);
+    jest.restoreAllMocks();
   });
 
   it('opens straight into the project a search result named, with its search', async () => {

@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { AccessibilityInfo, BackHandler, Platform, StyleSheet, View } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import '../src/i18n';
+import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
 
 const mockSend = jest.fn(async () => 'key');
 const mockSendFeel = jest.fn();
@@ -281,6 +282,38 @@ describe('adaptive composer', () => {
       expect(focus).toHaveBeenCalledTimes(1);
       expect(focus).toHaveBeenCalledWith(expect.objectContaining({ props: expect.objectContaining({ testID: 'composer-attach' }) }), 'focus');
       expect(focusedWhileVisible).toEqual([true]);
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
+  it('leaves Back to a screen pushed over the chat while the emoji panel is open, such as chat info', async () => {
+    let handlers: (() => boolean)[] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler as () => boolean);
+      return { remove: () => (handlers = handlers.filter((item) => item !== handler)) };
+    });
+    const listeners: Record<string, () => void> = {};
+    let focused = true;
+    const navigation = {
+      isFocused: () => focused,
+      addListener: (event: string, listener: () => void) => {
+        listeners[event] = listener;
+        return () => delete listeners[event];
+      },
+    };
+    try {
+      await render(createElement(NavigationContext.Provider, { value: navigation as never }, createElement(Composer, { accountId: 'a', channelId: 12, messages: [], onSent: jest.fn() })));
+      await openPanel();
+      expect(visible('composer-panel-clip')).toBe(true);
+      expect(handlers).toHaveLength(1);
+      focused = false;
+      await act(async () => listeners.blur());
+      expect(handlers).toHaveLength(0);
+      expect(visible('composer-panel-clip')).toBe(true);
+      focused = true;
+      await act(async () => listeners.focus());
+      expect(handlers).toHaveLength(1);
     } finally {
       jest.restoreAllMocks();
     }

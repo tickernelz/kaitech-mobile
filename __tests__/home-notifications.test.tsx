@@ -34,7 +34,16 @@ jest.mock('../src/auth/session', () => ({
 }));
 let mockRecording: { account: string } | null = null;
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecording }));
-jest.mock('../src/features/chat/chat', () => ({ useChat: (pick: (state: object) => unknown) => pick({ features: { on: ['agents'] }, accountId: 'u1_a', online: true }), chatClient: () => null }));
+let mockConversations: object[] = [];
+let mockFeatures: object = { on: ['agents'], coworkerPartnerId: null, kaibotPartnerId: null };
+let mockUploads: { key: string; title: string }[] = [];
+jest.mock('../src/features/chat/chat', () => ({ useChat: (pick: (state: object) => unknown) => pick({ features: mockFeatures, accountId: 'u1_a', online: true, conversations: mockConversations }), chatClient: () => null }));
+jest.mock('../src/features/chat/ui/Avatar', () => ({ Avatar: () => null }));
+jest.mock('../src/features/mom/uploads', () => ({ useUploads: (account: string | null) => (account ? mockUploads : []) }));
+jest.mock('../src/features/mom/parts', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { UploadCard: ({ upload }: { upload: { title: string } }) => <Text testID="upload-card">{upload.title}</Text> };
+});
 const mockRefresh = jest.fn(async () => undefined);
 const mockUpdate = jest.fn();
 const mockData: Record<string, unknown> = {};
@@ -56,6 +65,11 @@ jest.mock('../src/features/notifications/inbox', () => ({
 const mockNotice = jest.fn();
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
 
+let mockWindow: 'compact' | 'medium' | 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: mockWindow === 'compact' ? 411 : 800, height: 1280, landscape: false, short: false } : actual.useWindowClass()) };
+});
 require('../src/i18n');
 const { TeamHome } = require('../src/features/home/TeamHome') as typeof import('../src/features/home/TeamHome');
 const { NotificationsScreen } = require('../src/features/notifications/NotificationsScreen') as typeof import('../src/features/notifications/NotificationsScreen');
@@ -80,6 +94,10 @@ const ticketRow = (id: number) => rowFrom({ id, number: `TK-${id}`, name: `Ticke
 beforeEach(() => {
   for (const mock of [mockPush, mockNavigate, mockOpenURL, mockRefresh, mockUpdate, mockMarkRead, mockMarkAll, mockInbox, mockNotice]) mock.mockReset();
   mockRefresh.mockImplementation(async () => undefined);
+  mockWindow = null;
+  mockConversations = [];
+  mockFeatures = { on: ['agents'], coworkerPartnerId: null, kaibotPartnerId: null };
+  mockUploads = [];
   for (const key of Object.keys(mockData)) delete mockData[key];
   for (const key of Object.keys(mockErrors)) delete mockErrors[key];
   mockRecording = null;
@@ -118,6 +136,52 @@ describe('Beranda', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/approvals');
   });
 
+  test('a landscape tablet puts the agenda, uploads and recent chats in a 420 dp column beside the main list', async () => {
+    mockWindow = 'expanded';
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [{ id: 5, name: 'Rapat Gap Sales', start: '2026-12-06 03:00:00', allDay: false }], truncated: false };
+    mockConversations = [
+      { id: 7, name: 'Tim Discovery', partnerId: null, photo: null, archived: null, last: { text: 'Stok selisih aku cek sore ini' } },
+      { id: 8, name: 'Arsip lama', partnerId: null, photo: null, archived: true, last: null },
+    ];
+    mockUploads = [{ key: 'u1', title: 'rapat-gudang.m4a' }];
+    await render(framed(<TeamHome />));
+    const side = screen.getByTestId('home-side');
+    expect(StyleSheet.flatten(side.props.style).width).toBe(420);
+    expect(within(side).getByTestId('home-meetings')).toBeTruthy();
+    expect(within(side).getByTestId('upload-card')).toHaveTextContent('rapat-gudang.m4a');
+    expect(within(side).getByTestId('home-chat-7')).toHaveTextContent('Stok selisih aku cek sore ini', { exact: false });
+    expect(within(side).queryByTestId('home-chat-8')).toBeNull();
+    await fireEvent.press(within(side).getByTestId('home-chat-7'));
+    expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/', params: { channel: '7' } });
+    await fireEvent.press(within(side).getByTestId('home-agenda-head-action'));
+    expect(mockPush).toHaveBeenLastCalledWith('/calendar');
+  });
+
+  test.each([
+    ['leave out', ['agents', 'kaibot'], false],
+    ['keep', ['agents'], true],
+  ])('recent chats %s the house bot chat when the server features are %j', async (_, on, houseShown) => {
+    mockWindow = 'expanded';
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockConversations = [
+      { id: 7, type: 'chat', name: 'KaiBot', partnerId: 90, photo: null, archived: null, last: { text: 'Siap' } },
+      { id: 9, type: 'chat', name: 'KaiBot', partnerId: 77, photo: null, archived: null, last: { text: 'Tugas siap' } },
+    ];
+    mockFeatures = { on, coworkerPartnerId: 90, kaibotPartnerId: 77 };
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-chat-9')).toBeTruthy();
+    expect(!!screen.queryByTestId('home-chat-7')).toBe(houseShown);
+  });
+
+  test('without meetings or chats the tablet column says so', async () => {
+    mockWindow = 'expanded';
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-meetings-none')).toBeTruthy();
+    expect(screen.getByTestId('home-chats-none')).toBeTruthy();
+    expect(screen.queryByTestId('home-uploads-head')).toBeNull();
+  });
+
   test('every waiting approval shown on Beranda leaves no extra link', async () => {
     mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
     mockData['approvals.waiting.all'] = approvalPage([4], 1);
@@ -128,6 +192,7 @@ describe('Beranda', () => {
 
   test('Record starts a new meeting, or returns to the recording this account is making', async () => {
     mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockWindow = 'compact';
     const view = await render(framed(<TeamHome />));
     await fireEvent.press(screen.getByTestId('home-record'));
     expect(mockPush).toHaveBeenLastCalledWith('/mom/new');
@@ -135,6 +200,9 @@ describe('Beranda', () => {
     await view.rerender(framed(<TeamHome />));
     await fireEvent.press(screen.getByTestId('home-record'));
     expect(mockPush).toHaveBeenLastCalledWith('/mom/record');
+    mockWindow = 'medium';
+    await view.rerender(framed(<TeamHome />));
+    expect(screen.queryByTestId('home-record')).toBeNull();
   });
 
   test('nothing waiting and nothing due says so; no dead placeholder for attendance', async () => {
@@ -252,6 +320,7 @@ describe('Notifikasi', () => {
 
   test('draws the Notifikasi frame: spine bar that owns the status bar inset with a settings gear, an All chip without a count, and tiles tinted by kind', async () => {
     mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'ck.engagement'), notice(3, 'mail.activity')], more: false };
+    mockWindow = 'compact';
     const view = await render(framed(<NotificationsScreen />));
     const box = measureRendered(view.toJSON(), frame.width);
     expect(box['notifications-bar'].height).toBe(56);

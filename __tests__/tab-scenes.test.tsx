@@ -1,9 +1,10 @@
 import { act, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 let mockAccess = { role: null, capabilities: ['team'] };
+let mockReduce = true;
 const mockPrefetch = jest.fn();
 
 jest.mock('react-native-reanimated', () => {
@@ -27,23 +28,13 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 jest.mock('expo-router', () => ({ router: { prefetch: (href: string) => mockPrefetch(href) } }));
-jest.mock('expo-router/ui', () => {
-  const { View: Plain } = require('react-native');
-  return {
-    defaultTabsSlotRender: (descriptor: { route: { key: string }; render: () => ReactNode }, options: { isFocused: boolean; loaded: boolean }) =>
-      !options.loaded && !options.isFocused ? null : (
-        <Plain key={descriptor.route.key} testID={`screen-${descriptor.route.key}`} style={{ display: options.isFocused ? 'flex' : 'none' }}>
-          {descriptor.render()}
-        </Plain>
-      ),
-  };
-});
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('../src/auth/useAccess', () => ({ useAccess: () => mockAccess }));
-jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
+jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => mockReduce }));
 
 require('../src/i18n');
 const { useTabScenes } = require('../src/layout/TabScenes') as typeof import('../src/layout/TabScenes');
+const { duration } = require('../src/theme/motion') as typeof import('../src/theme/motion');
 
 const rendered = jest.fn();
 
@@ -86,6 +77,7 @@ async function idle(moments: number) {
 beforeEach(() => {
   jest.useFakeTimers();
   mockAccess = { role: null, capabilities: ['team'] };
+  mockReduce = true;
   rendered.mockClear();
   mockPrefetch.mockClear();
   (global as { requestIdleCallback?: unknown }).requestIdleCallback = (callback: () => void) => setTimeout(callback, 1);
@@ -135,7 +127,36 @@ test('after launch the team tabs mount hidden, one per idle moment, without a pl
   expect(Object.keys(renders()).sort()).toEqual(['home', 'index', 'tasks', 'work']);
   expect(mockPrefetch.mock.calls).toEqual([['/home'], ['/'], ['/tasks'], ['/work']]);
   expect(screen.queryByTestId('tab-placeholder')).toBeNull();
-  expect(screen.getByTestId('screen-work', { includeHiddenElements: true }).props.style).toEqual({ display: 'none' });
+  expect(StyleSheet.flatten(screen.getByTestId('screen-work', { includeHiddenElements: true }).props.style).display).toBe('none');
+});
+
+const sceneStyle = (key: string) => StyleSheet.flatten(screen.getByTestId(`screen-${key}`, { includeHiddenElements: true }).props.style);
+
+test('the tab left behind stays drawn under the one fading in until the fade ends, so no frame shows the bare canvas', async () => {
+  mockReduce = false;
+  const routes = [route('index'), route('tasks')];
+  const view = await render(frame(<Slot routes={routes} focused="tasks" loaded={['index', 'tasks']} />));
+  await view.rerender(frame(<Slot routes={routes} focused="index" loaded={['index', 'tasks']} />));
+  expect(sceneStyle('tasks')).toMatchObject({ display: 'flex', zIndex: 0 });
+  expect(sceneStyle('index')).toMatchObject({ display: 'flex', zIndex: 1 });
+  expect(screen.getByTestId('screen-tasks', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
+  await act(async () => {
+    jest.advanceTimersByTime(duration.slow - 1);
+  });
+  expect(sceneStyle('tasks').display).toBe('flex');
+  await act(async () => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(sceneStyle('tasks').display).toBe('none');
+  expect(sceneStyle('index')).toMatchObject({ display: 'flex', zIndex: 1 });
+});
+
+test('with Reduce Motion the tab left behind hides at once', async () => {
+  const routes = [route('index'), route('tasks')];
+  const view = await render(frame(<Slot routes={routes} focused="tasks" loaded={['index', 'tasks']} />));
+  await view.rerender(frame(<Slot routes={routes} focused="index" loaded={['index', 'tasks']} />));
+  expect(sceneStyle('tasks').display).toBe('none');
+  expect(sceneStyle('index').display).toBe('flex');
 });
 
 test('a client account mounts only its own tabs in the background', async () => {

@@ -2,6 +2,73 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.36.1 - 2026-12-06
+
+### Changed
+
+- Opening a KaiSpace room from the lobby now shows the KaiSpace web client itself inside the app, so the room looks and works exactly like kaispace.io: its map, touch joystick, zones, people, raise hand, chat, meetings, microphone and camera. The app signs the page in with the account already on the phone; leaving, a session taken over by another phone or browser, being removed by an admin and a room that no longer exists end with the same screens as before, and Android back closes an open panel before it leaves the room. Links to other sites open in the browser. The app's own drawing of the room stays in the app as a fallback (#364, ZHA-9482).
+
+### Fixed
+
+- Switching tabs no longer shows one frame of the bare background without the top bar: the tab you leave stays drawn under the one fading in until the fade ends. With Reduce Motion the switch is instant as before. Warm switches on the Mblu 21 draw the same share of janky frames, with the 90th percentile frame about 5 ms longer while both tabs are drawn (#363, ZHA-9481).
+- Android back in chat info closes the instructions editor, its history and the Coworker name editor first instead of the whole screen, and asks before throwing away unsaved instructions (#363, ZHA-9481).
+- Android back inside a project folder in Files returns to the folder list; Files closes only from the list (#363, ZHA-9481).
+- A screen opened over another one takes Android back for itself: a PDF opened from a Files folder, a call answered over chat info, the permissions step after setup, and a chat opened over a MoM import run or the emoji panel or the attach sheet no longer need a second back (#363, ZHA-9481).
+
+### Known gaps
+
+- The reference screens are unchanged; this release changes behaviour, not how any screen looks (#363, ZHA-9481). The Room is drawn by KaiSpace and has no reference picture yet (#364, ZHA-9482).
+- When the app goes to the background, the room's microphone, meeting audio and presence pause until the app comes back (#364, ZHA-9482).
+- Screen sharing from the room is not available inside the app on Android (#364, ZHA-9482).
+- Walking in the room on the Mblu 21 draws 48 to 51 frames per second with short stalls; Simplify in the room menu gives a steady 30 (#364, ZHA-9482).
+
+## 0.36.0 - 2026-12-06
+
+### Added
+
+- The KaiSpace Room is live: opening a room from the lobby shows the room map with everyone in it, a joystick to walk (with the same walls and speed as the web), tap a zone or pick it in the people sheet to teleport there with the server's rules, raise and lower a hand, and the mic and camera flags others see. The people sheet lists everyone with their zone and mic and camera state, then the zones. Each room visit has its own KaiSpace connection that reconnects on a network drop; a refused join, a session opened on another phone or browser, being removed by an admin, an ended queue slot and a revoked guest link each end the room with a clear message. A guest held in an access area can ask an admin to enter (#357, ZHA-9406).
+
+### Known gaps
+
+- Mic and camera only set the flags the web shows; zone meeting audio and video come with ZHA-9407. Room chat is not in the app (#357, ZHA-9406).
+- When the server refuses a move into a wall it does not tell the phone, so the phone can show its avatar a little past where the server keeps it until the next accepted move (#357, ZHA-9406).
+- With four people walking nearby the room uses about 132% CPU of 800% with 5.6% janky frames on the Mblu 21, against 172% and 1.7% for the first version of the Room screen; the numbers are in docs/kaispace.md (#357, ZHA-9406).
+- The reference screens are unchanged; the Room is a new screen and has no reference picture yet (#357, ZHA-9406).
+
+## 0.35.0 - 2026-12-06
+
+### Changed
+
+- The lab0 assistant is called KaiBot everywhere in the app, in English and Indonesian: the Discovery ask bar and thread, chat info bot settings, tickets, the work bar, search, meetings, task suggestions, the email automation note and Android message notifications (#360, ZHA-9467).
+- Chat shows one KaiBot, as the design draws it. On a server with KaiBot, the KaiBot chat (or the row that starts it) is the only bot entry: the Programme assistant row and a direct chat with the former house bot leave the Chat list, its Unread and Mentions counts, the Chat tab badge and Home's recent chats; that chat still opens from its notification, Search and Archived, and the Programme assistant stays on Home and the Programme screens. On a server without KaiBot the Programme assistant row is named KaiBot. New conversation lists one KaiBot as well (#360, ZHA-9467).
+- The Tugas segments (Mine, I follow, I assigned) size to their labels, so "Saya tugaskan" is no longer cut at 360 dp; the email connection texts and the KaiBot subtitle say Kaitech instead of Kaitim (#359, ZHA-9465).
+
+### Fixed
+
+- A new message or location sent at the bottom of a chat no longer ends up under the composer on Android: the scroll to the end is sent again once the taller list is drawn (#355, ZHA-9296).
+- VoiceOver reaches the footer buttons of every sheet on iOS, such as Send link in the forgot-password sheet (#350, ZHA-9429).
+
+### Known gaps
+
+- Names the server sends (the bot's chat name and message author) say Coworker until the lab0 rename (ZHA-9468) is installed (#360, ZHA-9467).
+- KaiBot was checked on the Mblu 21 and by unit tests and CI; not on an iPhone (#360, ZHA-9467).
+
+## 0.34.0 - 2026-12-06
+
+### Added
+
+- Tablet layouts for iPad and Android tablets, following the 17 tablet frames of the design: one side rail on both platforms with the K mark, Record, labelled tabs and your avatar, also beside every Work module; in landscape a list beside its detail for Chat, Tasks and tickets, Approvals, Email, Files and MoM; Home with a side column for today's agenda, uploads and recent chats; Attendance with the punch button beside Today and this week; Calendar as a month grid beside the day; contract signing with the clauses beside the signature pad; Work groups side by side; and sign-in and Connect email as a centred card. Turning the tablet keeps the list where it was and opens the chosen item on its own screen in portrait. Phones are unchanged (#353, ZHA-9256).
+
+### Changed
+
+- E2E: the Android cold start gate launches every sample from Settings after the emulator settles, so the same build no longer reads 1001 to 2687 ms; the baseline is 890 ms and the limit 1780 ms. No app code changed (#354, ZHA-9433).
+
+### Known gaps
+
+- The tablet layouts were checked on the Mblu 21 at 1280x800 and 800x1280 (screen size and density set with adb) and by unit tests; there is no physical tablet, and iOS tablets are checked by the shared code, unit tests and CI only, not on an iPad (#353, ZHA-9256).
+- Some panel header actions in the design have no server support yet and are left out: archive and delete in Email, share on a task. The Files preview shows size, location and uploader; who it is shared with and its public link are not available from the server (#353, ZHA-9256).
+- A portrait tablet keeps one column beside the rail; the design draws only Home for portrait (#353, ZHA-9256).
+
 ## 0.33.0 - 2026-12-06
 
 First published release with the changes of 0.32.0, which was tagged but never published.
@@ -21,6 +88,7 @@ First published release with the changes of 0.32.0, which was tagged but never p
 
 - A screen left with Back while it was still waiting for the server no longer opens, replaces or closes another screen when the answer arrives (person, contract signing, email account, flows, MoM, records, search, new table row, attendance and time off) (#340, ZHA-9248).
 - Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
+- VoiceOver reaches the buttons at the bottom of a sheet, such as Send link in Reset your password; before, the whole sheet read as one element (#350, ZHA-9429).
 - Signing out or removing an account deletes everything that account left on the phone, even when the screen that keeps it was never opened since the app started: email drafts and the chosen mailbox, Discovery drafts, the Tasks mode, recent emoji and skin tones, the last emoji panel tab, voice note speed and played marks, voice note drafts, wallpapers picked from the phone and exported tables (#338, ZHA-9381).
 
 ### Known gaps

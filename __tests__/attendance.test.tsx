@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -27,6 +28,11 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: mockBack, canGoBack: () => true, replace: jest.fn() }),
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }));
+let mockWindow: 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: 1192, height: 772, landscape: true, short: false } : actual.useWindowClass()) };
+});
 const mockAccount = { id: 'u1_a', name: 'Rian Hakim', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
 const mockBearer = jest.fn();
@@ -153,6 +159,7 @@ beforeEach(() => {
   for (const key of Object.keys(mockData)) delete mockData[key];
   store.spendCheck();
   store.markRecorded(null);
+  mockWindow = null;
   void i18n.changeLanguage('en');
 });
 
@@ -308,6 +315,33 @@ describe('Absen screen', () => {
     expect(screen.getByText('Menteng office · 38 m')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('attendance-done'));
     expect(mockNavigate).toHaveBeenCalledWith('/home');
+  });
+});
+
+describe('Absen on a landscape tablet (figcraft Tablet · Absen)', () => {
+  test('the punch sits in a 520 dp pane; Hari ini lists the facts and this week from the server, with History one tap away', async () => {
+    mockWindow = 'expanded';
+    mockFix.mockResolvedValue({ kind: 'denied' });
+    mockData[api.todayPath] = api.todayFrom(rawToday({ week: [{ date: '2026-12-01', status: 'present' }, { date: '2026-12-07', status: 'upcoming' }] }));
+    mockData[api.historyPath('2026-12-01', '2026-12-07')] = api.historyFrom({ days: [{ date: '2026-12-01', status: 'late', attendances: [attendance({ check_in: '2026-12-01 01:47:00', check_out: '2026-12-01 10:32:00' })], corrections: [] }] });
+    await render(framed(<AttendanceScreen />));
+    const pane = screen.getByTestId('attendance-punch-pane');
+    expect(StyleSheet.flatten(pane.props.style).width).toBe(520);
+    expect(StyleSheet.flatten(screen.getByTestId('attendance-ring').props.style).width).toBe(236);
+    expect(screen.getByTestId('attendance-shift')).toHaveTextContent('Morning shift', { exact: false });
+    expect(screen.getByTestId('history-day-2026-12-01')).toHaveTextContent('Late', { exact: false });
+    expect(screen.queryByTestId('attendance-week')).toBeNull();
+    fireEvent.press(screen.getByTestId('attendance-week-history'));
+    expect(mockPush).toHaveBeenCalledWith('/attendance/history');
+  });
+
+  test('an empty week from the server shows no rows and no error', async () => {
+    mockWindow = 'expanded';
+    mockFix.mockResolvedValue({ kind: 'denied' });
+    mockData[api.todayPath] = api.todayFrom(rawToday());
+    mockData[api.historyPath('2026-12-07', '2026-12-07')] = [];
+    await render(framed(<AttendanceScreen />));
+    expect(screen.getByTestId('attendance-week-days').children).toHaveLength(0);
   });
 });
 

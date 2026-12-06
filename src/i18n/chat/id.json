@@ -38,10 +38,9 @@
       "agent": "Belum ada percakapan dengan bot."
     },
     "loading": "Memuat percakapan…",
-    "coworkerRow": "Coworker · {{name}}",
-    "coworkerAsk": "Tanya Coworker tentang program ini",
-    "coworkerWaiting_one": "Menunggu Anda: {{count}} keputusan",
-    "coworkerWaiting_other": "Menunggu Anda: {{count}} keputusan"
+    "kaibotAsk": "Tanya soal {{name}}",
+    "kaibotWaiting_one": "Menunggu Anda: {{count}} keputusan",
+    "kaibotWaiting_other": "Menunggu Anda: {{count}} keputusan"
   },
   "errors": {
     "network": "Server tidak bisa dihubungi. Menampilkan data tersimpan.",
@@ -149,8 +148,8 @@
     "uploadingPercent": "{{name}} · {{percent}}%",
     "tooBig_one": "{{names}} melebihi batas {{limit}}.",
     "tooBig_other": "{{names}} melebihi batas {{limit}}.",
-    "tooMuch_one": "{{names}} membuat pesan melebihi batas {{limit}} untuk Coworker. Kirim terpisah.",
-    "tooMuch_other": "{{names}} membuat pesan melebihi batas {{limit}} untuk Coworker. Kirim terpisah.",
+    "tooMuch_one": "{{names}} membuat pesan melebihi batas {{limit}} untuk KaiBot. Kirim terpisah.",
+    "tooMuch_other": "{{names}} membuat pesan melebihi batas {{limit}} untuk KaiBot. Kirim terpisah.",
     "format": {
       "bold": "Tebal",
       "italic": "Miring",
@@ -477,10 +476,10 @@
     "urgentNone": "Jatah pesan mendesak hari ini sudah habis"
   },
   "work": {
-    "title": "Pekerjaan Coworker",
+    "title": "Pekerjaan KaiBot",
     "none": "Tidak ada yang sedang berjalan.",
-    "many_one": "{{count}} tugas Coworker berjalan",
-    "many_other": "{{count}} tugas Coworker berjalan",
+    "many_one": "{{count}} tugas KaiBot berjalan",
+    "many_other": "{{count}} tugas KaiBot berjalan",
     "step": "{{agent}}: {{step}}",
     "state": {
       "queued": "{{agent}} menunggu giliran",
@@ -519,7 +518,7 @@
     "programme": "Program"
   },
   "threadActionsWork": {
-    "label": "Pekerjaan Coworker"
+    "label": "Pekerjaan KaiBot"
   },
   "newChat": {
     "title": "Percakapan baru",
@@ -744,7 +743,7 @@
       "cancelled": "Dibatalkan"
     },
     "askedBy": "Diminta {{requester}} · {{agent}}",
-    "working": "Sekarang: Coworker sedang bekerja",
+    "working": "Sekarang: KaiBot sedang bekerja",
     "waitsFor": "{{number}} menunggu {{people}}",
     "recommended": "Disarankan",
     "chose": "{{person}} memilih: {{option}}",
@@ -807,7 +806,8 @@
       "mine": "Anda belum punya tiket",
       "threads": "Belum ada tiket di percakapan Anda"
     },
-    "emptyBody": "Coworker membuka tiket untuk pekerjaan panjang seperti implementasi, issue, atau pengecekan, dan kartu persetujuan menunggu di tiket. Chat kecil tidak membuat tiket."
+    "emptyBody": "KaiBot membuka tiket untuk pekerjaan panjang seperti implementasi, issue, atau pengecekan, dan kartu persetujuan menunggu di tiket. Chat kecil tidak membuat tiket.",
+    "pick": "Pilih tiket untuk melihatnya di sini."
   },
   "directory": {
     "title": "Percakapan baru",
@@ -850,7 +850,7 @@
     "searchMembers": "Cari nama atau email",
     "addMembers": "Tambah anggota",
     "noMatch": "Tidak ada yang cocok dengan “{{search}}”.",
-    "coworker": "Coworker",
+    "coworker": "KaiBot",
     "you": "Anda",
     "showMore": "Tampilkan {{count}} lagi dari {{total}}",
     "action": {
@@ -865,17 +865,17 @@
     "removeTitle": "Keluarkan {{name}}?",
     "removeBody": "{{name}} tidak lagi melihat pesan baru di sini. Anda bisa menambahkannya lagi nanti.",
     "removed": "{{name}} sudah dikeluarkan.",
-    "instructions": "Instruksi Coworker",
+    "instructions": "Instruksi KaiBot",
     "noInstructions": "Belum ada instruksi tambahan",
-    "noInstructionsBody": "Coworker memakai instruksi bawaannya di sini. Tambahkan aturan khusus percakapan ini, misalnya bahasa jawaban atau hal yang harus dicek dulu.",
+    "noInstructionsBody": "KaiBot memakai instruksi bawaannya di sini. Tambahkan aturan khusus percakapan ini, misalnya bahasa jawaban atau hal yang harus dicek dulu.",
     "write": "Tulis instruksi",
     "history": "Riwayat",
     "whoDirect": "Anda berdua bisa mengubahnya.",
     "whoGroup": "Pemilik dan admin bisa mengubahnya. Semua orang di sini bisa membacanya.",
     "changedBy": "Diubah {{name}} · {{date}}",
     "restoredBy": "Dipulihkan {{name}} · {{date}}",
-    "byCoworker": "Ditulis Coworker · {{date}}",
-    "byCoworkerFor": "Ditulis Coworker untuk {{name}} · {{date}}",
+    "byCoworker": "Ditulis KaiBot · {{date}}",
+    "byCoworkerFor": "Ditulis KaiBot untuk {{name}} · {{date}}",
     "conversation": "Percakapan",
     "notifications": "Notifikasi",
     "mutedNow": "Dibisukan",
@@ -895,7 +895,7 @@
     "leaveThread": "Keluar dari thread",
     "leaveTitle": "Keluar dari {{name}}?",
     "save": "Simpan",
-    "editorHint": "Coworker membaca teks ini setiap menjawab di {{name}}. Tulis aturan khusus percakapan ini, bukan data rahasia.",
+    "editorHint": "KaiBot membaca teks ini setiap menjawab di {{name}}. Tulis aturan khusus percakapan ini, bukan data rahasia.",
     "counter": "{{count}} / {{max}}",
     "tooLong": "Persingkat menjadi {{max}} karakter agar bisa disimpan.",
     "clearHint": "Kosongkan lalu simpan untuk menghapusnya. Versi sebelumnya tetap ada di riwayat.",
@@ -910,8 +910,8 @@
     "current": "Aktif",
     "older": "Tampilkan versi lebih lama",
     "noneText": "Tanpa instruksi",
-    "revCoworker": "Coworker",
-    "revCoworkerFor": "Coworker, atas permintaan {{name}}",
+    "revCoworker": "KaiBot",
+    "revCoworkerFor": "KaiBot, atas permintaan {{name}}",
     "revRestored": "{{name}} memulihkan versi sebelumnya",
     "revCleared": "{{name}} mengosongkan instruksi",
     "leaveHeirBody": "Anda pemilik terakhir. Setelah Anda keluar, {{name}} menjadi pemilik.",
@@ -922,7 +922,7 @@
     "heirBody": "{{name}} menjadi pemilik, lalu Anda keluar.",
     "heirConfirm": "Serahkan dan keluar",
     "cw": {
-      "title": "Coworker di chat ini",
+      "title": "KaiBot di chat ini",
       "name": "Nama di chat ini",
       "modeRow": "Kapan membalas",
       "callersRow": "Siapa boleh memanggil",
@@ -948,14 +948,14 @@
         "mute": "Bisu",
         "instructions": "Instruksi"
       },
-      "modeTitle": "Kapan Coworker membalas",
-      "modeBody": "Saat ini: {{value}}. Dengan Setiap pesan, Coworker membaca semua pesan dan hanya bicara bila jelas membantu; pesan beruntun dijawab sekali.",
-      "callersTitle": "Siapa boleh memanggil Coworker",
+      "modeTitle": "Kapan KaiBot membalas",
+      "modeBody": "Saat ini: {{value}}. Dengan Setiap pesan, KaiBot membaca semua pesan dan hanya bicara bila jelas membantu; pesan beruntun dijawab sekali.",
+      "callersTitle": "Siapa boleh memanggil KaiBot",
       "now": "Saat ini: {{value}}.",
-      "muteTitle": "Bisukan Coworker",
-      "muteBody": "Saat ini: {{value}}. Setelah waktunya habis, Coworker membalas seperti sebelumnya.",
+      "muteTitle": "Bisukan KaiBot",
+      "muteBody": "Saat ini: {{value}}. Setelah waktunya habis, KaiBot membalas seperti sebelumnya.",
       "switchOn": "Nyalakan lagi",
-      "backOn": "Coworker membalas lagi di sini.",
+      "backOn": "KaiBot membalas lagi di sini.",
       "dismiss": "Tutup",
       "notMuted": "Tidak dibisukan",
       "mutedUntilOn": "Dibisukan sampai dinyalakan lagi",
@@ -963,7 +963,7 @@
       "untilOn": "sampai dinyalakan lagi",
       "byDefault": "bawaan",
       "by": "Terakhir diubah {{name}}",
-      "byCoworkerFor": "Terakhir diubah Coworker untuk {{name}}",
+      "byCoworkerFor": "Terakhir diubah KaiBot untuk {{name}}",
       "setIn": "Diatur di {{name}}",
       "defaults": "Belum pernah diubah di sini: memakai nilai bawaan",
       "who": "Pemilik dan admin bisa mengubahnya.",
@@ -975,14 +975,14 @@
       "resetTitle": "Kembalikan ke bawaan?",
       "follow": "Ikuti lagi",
       "followTitle": "Ikuti {{name}} lagi?",
-      "resetBody": "Cara Coworker membalas, namanya di sini, siapa yang boleh memanggil, dan bisu kembali ke bawaan. Instruksi tetap.",
+      "resetBody": "Cara KaiBot membalas, namanya di sini, siapa yang boleh memanggil, dan bisu kembali ke bawaan. Instruksi tetap.",
       "changedTo": "Diubah ke {{value}}",
       "undo": "Urungkan",
       "earlier": "nilai sebelumnya",
       "notSaved": "Belum tersimpan; nilai sebelumnya tetap berlaku. {{reason}}",
-      "historyTitle": "Riwayat Coworker",
+      "historyTitle": "Riwayat KaiBot",
       "change": "{{setting}}: {{before}} → {{after}}",
-      "nameHint": "{{count}} / {{max}} · kosongkan untuk memakai Coworker",
+      "nameHint": "{{count}} / {{max}} · kosongkan untuk memakai KaiBot",
       "nameTooLong": "Persingkat menjadi {{max}} karakter agar bisa disimpan."
     },
     "media": "Media",
@@ -1030,7 +1030,7 @@
   },
   "kaibot": {
     "name": "KaiBot",
-    "subtitle": "Asisten kerja Kaitim",
+    "subtitle": "Asisten kerja Kaitech",
     "start": "Minta KaiBot menyiapkan tugas",
     "newTask": "Tugas baru",
     "confirm": "Buat tugas",

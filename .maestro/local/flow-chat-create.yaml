@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Flow card in the Coworker chat - the Coworker proposes a new flow and Apply creates it
+name: Flow card in KaiBot chat - KaiBot proposes a new flow and Apply creates it
 tags:
   - local
 onFlowStart:

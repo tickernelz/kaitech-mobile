@@ -7,9 +7,10 @@ import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
-import { useOneLineUntilScaled } from '../../layout/windowClass';
+import { useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
+import { Button } from '../../ui/Button';
 import { ChipRow, FilterChip } from '../../ui/Chips';
 import { Fab } from '../../ui/Fab';
 import { fabClearance } from '../../ui/fabSpace';
@@ -45,6 +46,8 @@ export function TableScreen({ id, focusRow }: { id: number; focusRow?: number | 
   const [group, setGroup] = useState<string | null>(null);
   const [filtering, setFiltering] = useState(false);
   const [open, setOpen] = useState<Row | null>(null);
+  const wide = useWindowClass().windowClass !== 'compact';
+  const addRow = () => router.push({ pathname: '/tables/[id]/new', params: { id: String(id) } });
 
   useEffect(() => {
     const timer = setTimeout(() => setQ(typed.trim()), settleMs);
@@ -57,12 +60,19 @@ export function TableScreen({ id, focusRow }: { id: number; focusRow?: number | 
 
   const header = table ? (
     <View style={styles.head}>
-      {views.length > 1 ? (
-        <ChipRow role="tablist" testID="table-views">
-          {views.map((one) => (
-            <FilterChip key={one} label={t(`tables.view.${one}`)} selected={one === shownView} onPress={() => setView(one)} testID={`table-view-${one}`} />
-          ))}
-        </ChipRow>
+      {views.length > 1 || (wide && table.canCreate) ? (
+        <View style={styles.viewRow}>
+          <View style={styles.flex}>
+            {views.length > 1 ? (
+              <ChipRow role="tablist" testID="table-views">
+                {views.map((one) => (
+                  <FilterChip key={one} label={t(`tables.view.${one}`)} selected={one === shownView} onPress={() => setView(one)} testID={`table-view-${one}`} />
+                ))}
+              </ChipRow>
+          ) : null}
+        </View>
+        {wide && table.canCreate ? <Button icon="add" height={40} label={t('tables.newRow')} onPress={addRow} testID="table-new" /> : null}
+      </View>
       ) : null}
       {searching ? <SearchField label={t('tables.search')} value={typed} onChangeText={setTyped} returnKeyType="search" autoCorrect={false} autoFocus testID="table-search" /> : null}
     </View>
@@ -106,7 +116,7 @@ export function TableScreen({ id, focusRow }: { id: number; focusRow?: number | 
       ) : (
         <ListView table={table} q={q} group={group} header={header} onOpen={setOpen} focusRow={focusRow ?? null} />
       )}
-      {table?.canCreate ? <Fab icon="add" label={t('tables.newRow')} onPress={() => router.push({ pathname: '/tables/[id]/new', params: { id: String(id) } })} testID="table-new" /> : null}
+      {table?.canCreate && !wide ? <Fab icon="add" label={t('tables.newRow')} onPress={addRow} testID="table-new" /> : null}
       {open && table ? <RowSheet table={table} row={open} onClose={() => setOpen(null)} /> : null}
       {filtering && table ? <GroupSheet table={table} value={group} onPick={(next) => { setGroup(next); setFiltering(false); }} onClose={() => setFiltering(false)} /> : null}
     </SafeAreaView>
@@ -436,6 +446,7 @@ function GroupSheet({ table, value, onPick, onClose }: { table: TableInfo; value
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
+  viewRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   center: { textAlign: 'center' },
   head: { gap: space.md, paddingTop: space.lg, paddingBottom: space.md },
   pad: { paddingHorizontal: space.lg },

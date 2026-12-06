@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Discovery buttons reach the server - pause and resume the proactive Coworker, snooze it, RAID accept refused without evidence with the server's reason, reject a RAID entry, add a note to a department
+name: Discovery buttons reach the server - pause and resume the proactive KaiBot, snooze it, RAID accept refused without evidence with the server's reason, reject a RAID entry, add a note to a department
 tags:
   - signed-in
 onFlowStart:
