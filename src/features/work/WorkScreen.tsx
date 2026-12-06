@@ -19,6 +19,8 @@ import { readProgrammes } from '../discovery/programmes';
 import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
+import { useCan } from '../../auth/useAccess';
+import { useContractList } from '../contracts/useContracts';
 
 type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
 
@@ -87,7 +89,12 @@ export function WorkScreen() {
   const last = useLastProgramme(active?.id ?? null);
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
   const approvals = useWaitingApprovals();
-  const attendance: Module[] = approvals.available ? [{ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : [];
+  const contracts = useContractList(useCan('team'));
+  const signable = contracts.data?.needsAction.length ?? 0;
+  const attendance: Module[] = [
+    ...(approvals.available ? [{ key: 'approvals', icon: 'approval' as const, label: t('work.approvals'), href: '/approvals' as Href, badge: approvals.count, tone: 'warn' as const, spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : []),
+    ...(contracts.data ? [{ key: 'contracts', icon: 'contract' as const, label: t('work.contracts'), href: '/contracts' as Href, badge: signable, tone: signable ? ('warn' as const) : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined }] : []),
+  ];
   const data: Module[] = [
     { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
