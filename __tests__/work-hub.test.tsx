@@ -142,6 +142,19 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/contracts');
   });
 
+  test('KaiSpace sits with meetings for team accounts and opens the lobby', async () => {
+    await render(framed(<WorkScreen />));
+    expect(screen.getByTestId('work-kaispace').props.accessibilityLabel).toBe('KaiSpace');
+    await act(async () => fireEvent.press(screen.getByTestId('work-kaispace')));
+    expect(mockPush).toHaveBeenCalledWith('/kaispace');
+  });
+
+  test('an account without team access does not see KaiSpace', async () => {
+    mockCaps = [];
+    await render(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-kaispace')).toBeNull();
+  });
+
   test('a chat-only account never asks for contracts', async () => {
     mockCaps = [];
     const paths: (string | null)[] = [];
@@ -158,7 +171,7 @@ describe('Kerja hub', () => {
   test('every module is a labelled button at least 48 dp tall', async () => {
     mockProgrammes = [{ id: 5 }];
     await render(framed(<WorkScreen />));
-    for (const key of ['record', 'mom', 'recordings', 'email', 'discovery', 'documents']) {
+    for (const key of ['record', 'mom', 'recordings', 'email', 'kaispace', 'discovery', 'documents']) {
       const tile = screen.getByTestId(`work-${key}`);
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();

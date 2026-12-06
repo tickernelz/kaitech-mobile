@@ -2260,7 +2260,8 @@
     "contractsWaiting_other": "Contracts, {{count}} to sign",
     "email": "Email",
     "emailUnread_one": "Email, {{count}} unread",
-    "emailUnread_other": "Email, {{count}} unread"
+    "emailUnread_other": "Email, {{count}} unread",
+    "kaispace": "KaiSpace"
   },
   "reader": {
     "documents": "Documents",
@@ -2659,6 +2660,34 @@
       "code_used": "This code was already used.",
       "too_many_attempts": "Too many wrong codes. Start again.",
       "file_missing": "This file isn't ready yet."
+    }
+  },
+  "kaispace": {
+    "title": "KaiSpace",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "online_one": "{{count}} online of {{max}}",
+    "online_other": "{{count}} online of {{max}}",
+    "owner": "Made by {{name}}",
+    "quickJoin": "Quick join",
+    "create": "Create room",
+    "createTitle": "New room",
+    "roomName": "Room name",
+    "retry": "Try again",
+    "emptyTitle": "No rooms yet",
+    "emptyBody": "A room shows up here once an admin creates one.",
+    "emptyBodyCreate": "Create the first room for your team.",
+    "errors": {
+      "account_not_team": "KaiSpace is for team accounts only.",
+      "kaispace_not_configured": "KaiSpace is not set up on this server yet. Ask your admin.",
+      "account_inactive": "Your KaiSpace account is turned off. Ask your admin.",
+      "invalid_ticket": "Could not sign in to KaiSpace. Try again.",
+      "ticket_replayed": "Could not sign in to KaiSpace. Try again.",
+      "kaispace_superseded": "KaiSpace is open on another device. Try again to use it here.",
+      "kaispace_signed_out": "KaiSpace signed you out. Try again to sign in.",
+      "forbidden": "Only KaiSpace admins can do this.",
+      "not_found": "This room is gone, or you cannot open it.",
+      "rate_limited": "Too many tries. Wait a moment and try again."
     }
   }
 }

@@ -2260,7 +2260,8 @@
     "contractsWaiting_other": "Kontrak, {{count}} perlu ditandatangani",
     "email": "Email",
     "emailUnread_one": "Email, {{count}} belum dibaca",
-    "emailUnread_other": "Email, {{count}} belum dibaca"
+    "emailUnread_other": "Email, {{count}} belum dibaca",
+    "kaispace": "KaiSpace"
   },
   "reader": {
     "documents": "Dokumen",
@@ -2659,6 +2660,34 @@
       "code_used": "Kode ini sudah dipakai.",
       "too_many_attempts": "Terlalu banyak kode salah. Mulai lagi.",
       "file_missing": "Berkas ini belum siap."
+    }
+  },
+  "kaispace": {
+    "title": "KaiSpace",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} room",
+    "online_one": "{{count}} online dari {{max}}",
+    "online_other": "{{count}} online dari {{max}}",
+    "owner": "Dibuat oleh {{name}}",
+    "quickJoin": "Gabung cepat",
+    "create": "Buat room",
+    "createTitle": "Room baru",
+    "roomName": "Nama room",
+    "retry": "Coba lagi",
+    "emptyTitle": "Belum ada room",
+    "emptyBody": "Room muncul di sini setelah admin membuatnya.",
+    "emptyBodyCreate": "Buat room pertama untuk tim Anda.",
+    "errors": {
+      "account_not_team": "KaiSpace hanya untuk akun tim.",
+      "kaispace_not_configured": "KaiSpace belum disiapkan di server ini. Hubungi admin.",
+      "account_inactive": "Akun KaiSpace Anda dinonaktifkan. Hubungi admin.",
+      "invalid_ticket": "Gagal masuk ke KaiSpace. Coba lagi.",
+      "ticket_replayed": "Gagal masuk ke KaiSpace. Coba lagi.",
+      "kaispace_superseded": "KaiSpace sedang dibuka di perangkat lain. Coba lagi untuk memakainya di sini.",
+      "kaispace_signed_out": "Anda keluar dari KaiSpace. Coba lagi untuk masuk.",
+      "forbidden": "Hanya admin KaiSpace yang bisa melakukan ini.",
+      "not_found": "Room ini sudah tidak ada, atau tidak bisa Anda buka.",
+      "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
     }
   }
 }

@@ -18,6 +18,7 @@
 | [CI](ci.md) | workflows, artifacts, fast path and cache, performance gate, release steps, GitHub secrets |
 | [E2E](e2e.md) | Maestro flows, device matrix, screenshots, tablet configuration gate, signed-in flows |
 | [Calls](calls.md) | LiveKit calls, ringing, trying a call from this machine |
+| [KaiSpace](kaispace.md) | signing in to KaiSpace with the lab0 account, token storage and renewal, the lobby and room screens |
 | [Architecture](architecture.md) | server client, Discovery, Chat, row actions |
 
 All documentation is written in English and lives in this folder; the repo [README](../README.md) is only a summary. A change to a feature or its behaviour updates the matching page in the same PR.
