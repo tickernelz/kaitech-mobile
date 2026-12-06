@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'rea
 import { useTranslation } from 'react-i18next';
 import { BackHandler, Linking, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView, type WebViewMessageEvent, type WebViewNavigation } from 'react-native-webview';
+import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { getSession, useSession } from '../../auth/session';
 import { space, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
@@ -141,8 +142,8 @@ export function RoomWebScreen() {
 
   const baseUrl = session?.baseUrl ?? '';
   const onNavigate = useCallback(
-    (request: WebViewNavigation) => {
-      if (staysInRoom(request.url, baseUrl)) return true;
+    (request: ShouldStartLoadRequest) => {
+      if (request.isTopFrame === false || staysInRoom(request.url, baseUrl)) return true;
       if (opensOutside(request.url)) void Linking.openURL(request.url).catch(() => undefined);
       return false;
     },

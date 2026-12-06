@@ -7,7 +7,7 @@ type WebProps = {
   source: { uri: string };
   injectedJavaScriptBeforeContentLoaded: string;
   onMessage: (event: { nativeEvent: { data: string } }) => void;
-  onShouldStartLoadWithRequest: (request: { url: string }) => boolean;
+  onShouldStartLoadWithRequest: (request: { url: string; isTopFrame?: boolean }) => boolean;
   onOpenWindow: (event: { nativeEvent: { targetUrl: string } }) => void;
   onLoadEnd: () => void;
 };
@@ -179,6 +179,8 @@ describe('KaiSpace room in the web client', () => {
     expect(mockWeb.props!.onShouldStartLoadWithRequest({ url: 'https://kaispace.example/@kaitech?join=main-office&embed=mobile' })).toBe(true);
     expect(mockWeb.props!.onShouldStartLoadWithRequest({ url: 'https://docs.example/manual' })).toBe(false);
     expect(opened).toHaveBeenCalledWith('https://docs.example/manual');
+    expect(mockWeb.props!.onShouldStartLoadWithRequest({ url: 'https://www.youtube.com/embed/x', isTopFrame: false })).toBe(true);
+    expect(opened).toHaveBeenCalledTimes(1);
     mockWeb.props!.onOpenWindow({ nativeEvent: { targetUrl: 'https://meet.example/abc' } });
     expect(opened).toHaveBeenLastCalledWith('https://meet.example/abc');
     mockWeb.props!.onOpenWindow({ nativeEvent: { targetUrl: 'javascript:alert(1)' } });

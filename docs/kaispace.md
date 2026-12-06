@@ -111,8 +111,10 @@ Every ending writes `vm_token` out of the page before the screen changes. Messag
 - Back button: before `ready` it closes the screen. After `ready` the app calls `window.kaispaceEmbed.back()`: an
   open panel closes first, otherwise the person leaves the room and the page answers `left`. The iOS swipe-back
   gesture is off on this screen, because it would leave the room without the page knowing.
-- Navigation: only the KaiSpace origin loads in the WebView; any other `http(s)`, `mailto:` or `tel:` link, and any
-  `target=_blank` window (a Lark meeting link, a help page), opens in the system browser.
+- Navigation: only the KaiSpace origin loads as the page; any other `http(s)`, `mailto:` or `tel:` link, and any
+  `target=_blank` window (a Lark meeting link, a help page), opens in the system browser. Frames inside the page (the
+  YouTube screen, the music bot) load where they are: iOS asks about every frame, Android only about the page, and
+  the token is written to the page's frame only.
 - Camera and microphone: the page asks with `getUserMedia`. Android shows the system permission dialog for the app
   (`CAMERA`, `RECORD_AUDIO` are already declared) and the WebView grants the page what the app holds, for the
   KaiSpace host only (`mediaCapturePermissionGrantType` `grantIfSameHostElsePrompt`; iOS uses the same usage texts as
@@ -120,6 +122,10 @@ Every ending writes `vm_token` out of the page before the screen changes. Messag
 - Media plays without a tap (`mediaPlaybackRequiresUserAction={false}`), so a meeting's audio starts as soon as the
   page joins it.
 - Cookies stay in the page's own WebView store; the app's session cookies are not shared with it.
+- The token stays in the WebView's own storage only until the room ends: every ending writes it out before the screen
+  changes. If the app is killed inside a room the token stays there until the next room overwrites it; it is a
+  KaiSpace token (not the lab0 one), the app data is excluded from backups (`allowBackup: false`), and it expires on
+  its own.
 
 Known limits of the web client inside the app:
 
