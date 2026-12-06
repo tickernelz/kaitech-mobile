@@ -1020,7 +1020,12 @@
     "poll": "Buat polling",
     "location": "Kirim lokasi",
     "urgent": "Kirim sebagai mendesak",
-    "quick": "Balasan cepat"
+    "quick": "Balasan cepat",
+    "base": "Tempel baris Tabel",
+    "baseTitle": "Tempel baris Tabel",
+    "baseSearch": "Cari baris",
+    "baseNone": "Baris tidak ditemukan",
+    "baseNoTables": "Belum ada tabel di HP"
   },
   "kaibot": {
     "name": "KaiBot",

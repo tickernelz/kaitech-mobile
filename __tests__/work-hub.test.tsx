@@ -67,6 +67,14 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/discovery');
   });
 
+  test('opens Files, Calendar and Tables', async () => {
+    await render(framed(<WorkScreen />));
+    for (const [key, href] of [['files', '/files'], ['calendar', '/calendar'], ['tables', '/tables']]) {
+      await act(async () => fireEvent.press(screen.getByTestId(`work-${key}`)));
+      expect(mockPush).toHaveBeenLastCalledWith(href);
+    }
+  });
+
   test('Record starts a new meeting, or returns to the recording this account is making', async () => {
     const view = await render(framed(<WorkScreen />));
     await act(async () => fireEvent.press(screen.getByTestId('work-record')));
@@ -158,7 +166,7 @@ describe('Kerja hub', () => {
   test('every module is a labelled button at least 48 dp tall', async () => {
     mockProgrammes = [{ id: 5 }];
     await render(framed(<WorkScreen />));
-    for (const key of ['record', 'mom', 'recordings', 'email', 'discovery', 'documents']) {
+    for (const key of ['record', 'mom', 'recordings', 'calendar', 'email', 'files', 'documents', 'tables', 'discovery']) {
       const tile = screen.getByTestId(`work-${key}`);
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();

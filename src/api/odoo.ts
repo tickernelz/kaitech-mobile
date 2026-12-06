@@ -105,7 +105,7 @@ export async function bearerUpload<T>(account: Account, path: string, body: unkn
   return answer as T;
 }
 
-export async function bearerFile<T>(account: Account, path: string, uri: string, mimeType: string): Promise<T> {
+export async function bearerFile<T>(account: Account, path: string, uri: string, mimeType: string, parameters?: Record<string, string>): Promise<T> {
   const token = await tokenOf(account);
   const file = new File(uri);
   if (!file.exists) throw new ApiError('file_missing', 400);
@@ -118,6 +118,7 @@ export async function bearerFile<T>(account: Account, path: string, uri: string,
       uploadType: UploadType.MULTIPART,
       fieldName: 'file',
       mimeType,
+      ...(parameters ? { parameters } : {}),
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...(account.db ? { 'X-Odoo-Database': account.db } : {}) },
       signal: controller.signal,
     });
