@@ -2942,6 +2942,87 @@
       "seat_limit": "KaiSpace tidak punya kursi kosong untuk akun baru. Hubungi admin.",
       "email_taken": "Email Anda sudah dipakai di workspace KaiSpace lain. Hubungi admin.",
       "account_linked": "Akun KaiSpace Anda sudah tertaut ke akun lab0 lain. Hubungi admin."
+    },
+    "room": {
+      "joystick": "Joystick. Geser untuk berjalan.",
+      "map": "Peta room. Ketuk zona untuk pindah ke sana.",
+      "people_one": "{{count}} orang di sini",
+      "people_other": "{{count}} orang di sini",
+      "peopleTitle": "Orang dan zona",
+      "zonesTitle": "Zona",
+      "zonePeople_one": "{{count}} orang",
+      "zonePeople_other": "{{count}} orang",
+      "unnamedZone": "Zona tanpa nama",
+      "noZone": "Tidak di zona mana pun",
+      "inZone": "Di {{zone}}",
+      "you": "{{name}} (Anda)",
+      "someone": "Seseorang",
+      "admin": "Admin",
+      "raiseHand": "Angkat tangan",
+      "lowerHand": "Turunkan tangan",
+      "micOn": "Nyalakan mikrofon",
+      "micOff": "Matikan mikrofon",
+      "cameraOn": "Nyalakan kamera",
+      "cameraOff": "Matikan kamera",
+      "handState": "Angkat tangan",
+      "micOffState": "Mikrofon mati",
+      "cameraOffState": "Kamera mati",
+      "handAlert": "{{name}} mengangkat tangan",
+      "meetingHere": "Meeting sedang berjalan di sini",
+      "recordingHere": "Sedang direkam",
+      "recordingRoom": "Perekaman di {{zone}}",
+      "reconnecting": "Koneksi terputus. Menyambung ulang…",
+      "back": "Kembali ke daftar room",
+      "hold": {
+        "title": "Anda berada di area akses",
+        "body": "Admin perlu mengizinkan Anda masuk ke room.",
+        "waiting": "Menunggu jawaban admin.",
+        "ask": "Minta masuk",
+        "cancel": "Batalkan permintaan"
+      },
+      "releaseAsked": "Permintaan terkirim ke admin.",
+      "releaseAllowed": "{{name}} mengizinkan Anda masuk.",
+      "releaseRefused": "{{name}} menahan Anda di area akses.",
+      "refused": {
+        "blocked": "Tidak ada tempat kosong di zona itu. Mungkin zonanya terkunci.",
+        "zone_not_found": "Zona itu sudah tidak ada.",
+        "not_in_room": "Anda belum masuk ke room.",
+        "not_connected": "Sedang tidak tersambung ke KaiSpace.",
+        "timeout": "KaiSpace tidak menjawab. Coba lagi.",
+        "not_held": "Anda sudah tidak ditahan di area akses.",
+        "no_admin": "Tidak ada admin online yang bisa mengizinkan Anda masuk.",
+        "error": "KaiSpace menolak permintaan ini. Coba lagi."
+      },
+      "zoneDenied": {
+        "locked": "Zona itu terkunci.",
+        "member_only": "Zona itu khusus anggota.",
+        "zone_full": "Zona itu penuh.",
+        "restricted": "Zona itu dibatasi.",
+        "queue": "Zona itu memakai antrean. Ikuti antreannya dari web.",
+        "sealed_in": "Anda belum bisa keluar dari zona ini."
+      },
+      "denied": {
+        "title": "Anda tidak bisa masuk ke room ini",
+        "room-full": "Room ini penuh. Coba lagi nanti.",
+        "not-found": "Room ini sudah tidak ada, atau Anda tidak bisa membukanya.",
+        "subscription-inactive": "Workspace KaiSpace ini tidak punya paket aktif. Tanyakan ke admin.",
+        "needs-request": "Room ini butuh undangan. Tanyakan ke pemilik room.",
+        "pending": "Permintaan masuk Anda masih menunggu pemilik room.",
+        "rejected": "Pemilik room menolak permintaan Anda.",
+        "guest-room-mismatch": "Undangan ini untuk room lain.",
+        "error": "Tidak bisa masuk ke room ini. Coba lagi."
+      },
+      "takenOver": {
+        "title": "KaiSpace terbuka di tempat lain",
+        "body": "Akun Anda masuk ke KaiSpace dari HP atau browser lain, jadi Anda keluar dari room ini di sini.",
+        "useHere": "Pakai KaiSpace di sini"
+      },
+      "failed": {
+        "timeout": "Room tidak terbuka tepat waktu. Coba lagi.",
+        "refused": "KaiSpace menolak sambungan. Coba lagi.",
+        "invalid_token": "KaiSpace mengeluarkan Anda. Coba lagi untuk masuk.",
+        "unknown": "Room tidak bisa dibuka. Coba lagi."
+      }
     }
   },
   "attendance": {

@@ -77,6 +77,65 @@ at the next sign-in anywhere.
 
 ## Room
 
-`src/features/kaispace/RoomScreen.tsx`, route `/kaispace/[slug]`, reads `GET /api/rooms/:slug`: the room's name, who
-made it and how many people are online out of its capacity, refreshed every 20 seconds while on screen. A room that is
-gone or belongs to another workspace answers `404` and the screen says so.
+`src/features/kaispace/RoomScreen.tsx`, route `/kaispace/[slug]`, is the live room: the map, everyone in it, a
+joystick, teleport to a zone, raise hand and the mic and camera flags. The code lives in `src/features/kaispace/room/`.
+
+### Connection
+
+`room/connection.ts` opens one Socket.IO connection per visit to a room (`forceNew`, websocket only), with the
+KaiSpace token in the handshake, so it never shares a socket with anything else in the app. On every connect it sends
+`room:join` (slug, display name, the avatar from `GET /api/auth/me`, user id), the same four arguments the web client
+sends. Leaving the screen sends `room:leave` and closes the socket.
+
+| Situation | What happens |
+|---|---|
+| Network drop | Socket.IO reconnects on its own and the app joins again; the map stays under a Reconnecting banner. A server that closes the socket itself (a restart) is reconnected by the app. |
+| No `room:state` 25 seconds after joining | The room fails with Try again. |
+| `room:join_denied` | The reason is shown (`room-full`, `not-found`, `needs-request`, `pending`, `rejected`, `subscription-inactive`) and the socket stops; Try again only where it can help. |
+| `session:taken_over` | The same KaiSpace account joined from another phone or browser. The socket stops without reconnecting (reconnecting would take the room back and start a ping-pong) and the screen says so, with Back to rooms and Use KaiSpace here. |
+| Handshake refused with `SESSION_SUPERSEDED` | A newer sign-in elsewhere replaced this token. Same screen. Use KaiSpace here first joins with the token it has; only if the server refuses it again does it ask lab0 for a new ticket, because a new KaiSpace session signs the other device out. |
+| Handshake refused with `INVALID_TOKEN` | One new ticket and exchange, then the join again; a second refusal is shown. |
+
+### State and ordering
+
+`room/state.ts` is a reducer over the socket events. `room:state` replaces the player list and the map. Moves for a
+person not in the list (before `room:state`, or after `player:left`) are dropped. Each `player:moved` carries the
+mover's `seq`; a packet whose `seq` is not above the last one seen for that person is dropped, the rule of the web
+client and `server/src/socket/movementSequence.ts`. Sequence memory starts over with each `room:state`, because a
+reconnect gives everyone a new socket id. `player:hand_updated`, `player:mic_updated`, `player:camera_updated`,
+`access:hold_state`, `recording:active_changed` and `meeting:started`/`meeting:ended` update the same state.
+
+### Walking and teleport
+
+- The joystick drives a frame callback on the UI thread (`room/useWalker.ts`): 184 px per second like the web client,
+  collision against wall, desk, chair and blocked tiles and the impassable and wall areas (the tile rules of
+  `shared/tileCollision.ts`), sliding along a wall. A player the server placed inside a wall can walk out.
+- `player:move` goes out at most every 50 ms with a rising `seq` as a volatile packet, and `player:stop` when the
+  joystick is released, the same as the web client. The server echoes an accepted stop to everyone; it drops a refused
+  move or stop silently, so when no echo arrives within 800 ms the app sends `player:teleport_to` with its position,
+  which the server either accepts or answers with the position it holds (`server/src/socket/movementHandler.ts`).
+  `player:stopped` and `player:teleported` for this player move the avatar to the server's position.
+- Tapping a zone on the map, or a zone in the people sheet, sends `player:teleport_to_zone`. The server picks the
+  landing tile with its own rules (locked doors, locked zones, access areas) and answers `{ ok, reason }`; a refusal or
+  no answer in 3 seconds is shown as a short notice.
+- Walking or teleporting into or out of a zone sends `zone:enter`/`zone:exit`, as the web client's zone watcher does;
+  after a reconnect the zone is sent again. `zone:locked_denied` is shown as a notice.
+
+### Map
+
+`room/RoomMap.tsx` draws the tiles once with react-native-svg (one rectangle per run of equal tiles in a row), plus
+furniture footprints and zones with their labels, and never redraws them while people move. The camera follows this
+player with a transform on the UI thread. Other people move with a 100 ms linear animation between packets, or jump
+when Reduce motion is on.
+
+### Controls
+
+- Raise hand sends `player:hand`; others see a hand badge on the avatar and in the people sheet, and people near a
+  raised hand get `player:hand_alert`, shown as a notice.
+- Mic and camera send `player:mic` and `player:camera`, the flags the web client shows on the avatar and in its member
+  list. Audio and video for zone meetings come with the meeting task (ZHA-9407).
+- A guest held in an access area sees a card with Ask to enter (`access:release_request`, answered within 5 seconds)
+  and Cancel request; the admin's decision comes back as `access:release_decided`.
+- The people sheet lists the zones with how many people are in each (tap to teleport) and everyone in the room, this
+  player first and raised hands next, with their zone and mic and camera state.
+- Room chat (direct messages and channels) is not part of the app.

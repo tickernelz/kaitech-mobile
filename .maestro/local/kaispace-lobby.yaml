@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: KaiSpace from Kerja on a phone signed in to a team account whose lab0 server issues KaiSpace tickets - the lobby lists the rooms with who is online, a room opens with its details
+name: KaiSpace from Kerja on a phone signed in to a team account whose lab0 server issues KaiSpace tickets - the lobby lists the rooms with who is online, a room opens its map
 ---
 - launchApp
 - extendedWaitUntil:
@@ -25,8 +25,8 @@ name: KaiSpace from Kerja on a phone signed in to a team account whose lab0 serv
     index: 0
 - extendedWaitUntil:
     visible:
-      id: kaispace-room-online
-    timeout: 20000
+      id: kaispace-map
+    timeout: 30000
 - takeScreenshot: kaispace-room
 - back
 - extendedWaitUntil:
