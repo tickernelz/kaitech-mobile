@@ -14,7 +14,7 @@ export const superseded = 'SESSION_SUPERSEDED';
 export const renewBeforeMs = 5 * 60_000;
 
 const secure = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
-const exchangeCodes = new Set(['invalid_ticket', 'ticket_replayed', 'account_inactive']);
+const exchangeCodes = new Set(['invalid_ticket', 'ticket_replayed', 'account_inactive', 'seat_limit', 'email_taken', 'account_linked', 'email_invalid']);
 const held = new Map<string, KaiSession>();
 const signingIn = new Map<string, Promise<KaiSession>>();
 const generations = new Map<string, number>();
@@ -101,6 +101,7 @@ export function kaispaceRefused(status: number, body: Raw | null): ApiError {
   const named = text(body?.code) || text(body?.error_code) || text(body?.error);
   if (exchangeCodes.has(named)) return new ApiError(named, status);
   if (named === superseded) return new ApiError('kaispace_superseded', status);
+  if (named === 'lab0_not_configured') return new ApiError('kaispace_not_configured', status);
   if (status === 401) return new ApiError('kaispace_signed_out', status);
   if (status === 403) return new ApiError('forbidden', status);
   if (status === 404) return new ApiError('not_found', status);

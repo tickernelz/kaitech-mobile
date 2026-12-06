@@ -4,8 +4,13 @@ import { errorKey } from '../../ui/Blocks';
 
 export const kaispaceCodes = [
   'team_only',
+  'login_not_email',
   'kaispace_not_configured',
   'account_inactive',
+  'seat_limit',
+  'email_taken',
+  'account_linked',
+  'email_invalid',
   'invalid_ticket',
   'ticket_replayed',
   'kaispace_superseded',
@@ -15,7 +20,16 @@ export const kaispaceCodes = [
   'rate_limited',
 ] as const;
 
-export const blockingCodes = new Set<string>(['team_only', 'kaispace_not_configured', 'account_inactive']);
+export const blockingCodes = new Set<string>([
+  'team_only',
+  'login_not_email',
+  'kaispace_not_configured',
+  'account_inactive',
+  'seat_limit',
+  'email_taken',
+  'account_linked',
+  'email_invalid',
+]);
 
 const known = new Set<string>(kaispaceCodes);
 

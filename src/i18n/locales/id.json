@@ -2879,7 +2879,12 @@
       "kaispace_signed_out": "Anda keluar dari KaiSpace. Coba lagi untuk masuk.",
       "forbidden": "Hanya admin KaiSpace yang bisa melakukan ini.",
       "not_found": "Room ini sudah tidak ada, atau tidak bisa Anda buka.",
-      "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
+      "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "login_not_email": "Login lab0 Anda bukan alamat email, jadi KaiSpace tidak bisa mencocokkannya. Hubungi admin.",
+      "email_invalid": "Login lab0 Anda bukan alamat email, jadi KaiSpace tidak bisa mencocokkannya. Hubungi admin.",
+      "seat_limit": "KaiSpace tidak punya kursi kosong untuk akun baru. Hubungi admin.",
+      "email_taken": "Email Anda sudah dipakai di workspace KaiSpace lain. Hubungi admin.",
+      "account_linked": "Akun KaiSpace Anda sudah tertaut ke akun lab0 lain. Hubungi admin."
     }
   }
 }

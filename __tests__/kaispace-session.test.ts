@@ -110,6 +110,7 @@ describe('signing in to KaiSpace once', () => {
   test.each([
     ['a client account', { status: 403, body: { error: 'Team only', error_code: 'team_only' } }, 'team_only'],
     ['a server without KaiSpace', { status: 503, body: { error: 'Not configured', error_code: 'kaispace_not_configured' } }, 'kaispace_not_configured'],
+    ['a login that is not an email', { status: 409, body: { error: 'Not an email', error_code: 'login_not_email' } }, 'login_not_email'],
   ])('lab0 refusing the ticket for %s stops before KaiSpace', async (_name, refusal, code) => {
     const ana = await account();
     answers = { [ticketUrl]: [refusal as Answer] };
@@ -126,6 +127,11 @@ describe('signing in to KaiSpace once', () => {
     [{ status: 401, body: { error: 'Ticket rejected' } }, 'invalid_ticket'],
     [{ status: 403, body: { code: 'account_inactive' } }, 'account_inactive'],
     [{ status: 403, body: {} }, 'account_inactive'],
+    [{ status: 403, body: { error: 'No seat', code: 'seat_limit' } }, 'seat_limit'],
+    [{ status: 409, body: { error: 'Other workspace', code: 'email_taken' } }, 'email_taken'],
+    [{ status: 409, body: { error: 'Linked', code: 'account_linked' } }, 'account_linked'],
+    [{ status: 422, body: { error: 'Not an email', code: 'email_invalid' } }, 'email_invalid'],
+    [{ status: 503, body: { error: 'Not configured', code: 'lab0_not_configured' } }, 'kaispace_not_configured'],
   ])('KaiSpace refusing the ticket (%j) names the reason and keeps no token', async (refusal, code) => {
     const ana = await account();
     answers = { [ticketUrl]: [ticket()], [exchangeUrl]: [refusal as Answer] };

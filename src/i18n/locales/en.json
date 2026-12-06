@@ -2879,7 +2879,12 @@
       "kaispace_signed_out": "KaiSpace signed you out. Try again to sign in.",
       "forbidden": "Only KaiSpace admins can do this.",
       "not_found": "This room is gone, or you cannot open it.",
-      "rate_limited": "Too many tries. Wait a moment and try again."
+      "rate_limited": "Too many tries. Wait a moment and try again.",
+      "login_not_email": "Your lab0 sign-in is not an email address, so KaiSpace cannot match it. Ask your admin.",
+      "email_invalid": "Your lab0 sign-in is not an email address, so KaiSpace cannot match it. Ask your admin.",
+      "seat_limit": "KaiSpace has no free seat for a new account. Ask your admin.",
+      "email_taken": "Your email already belongs to another KaiSpace workspace. Ask your admin.",
+      "account_linked": "Your KaiSpace account is already linked to another lab0 account. Ask your admin."
     }
   }
 }

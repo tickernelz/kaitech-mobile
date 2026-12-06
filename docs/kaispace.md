@@ -19,9 +19,17 @@ The code lives in `src/features/kaispace/session.ts`.
 |---|---|---|
 | lab0 `403 team_only` | `team_only` | KaiSpace is for team accounts only, no retry |
 | lab0 `503 kaispace_not_configured` | `kaispace_not_configured` | KaiSpace is not set up on this server, no retry |
+| lab0 `409 login_not_email` | `login_not_email` | the lab0 login is not an email address, so KaiSpace cannot match it; no retry |
 | lab0 `401` | `sessionEnded` | the lab0 account is marked expired and its KaiSpace token is dropped |
 | KaiSpace `401 invalid_ticket` or `ticket_replayed` | same | could not sign in, with Try again |
 | KaiSpace `403 account_inactive` | `account_inactive` | the KaiSpace account is turned off, no retry; the token is dropped |
+| KaiSpace `403 seat_limit` | `seat_limit` | no free seat for a new KaiSpace account, no retry |
+| KaiSpace `409 email_taken` or `account_linked` | same | the email is in another workspace, or the KaiSpace account is linked to another lab0 user; no retry |
+| KaiSpace `422 email_invalid` | `email_invalid` | same text as `login_not_email`, no retry |
+| KaiSpace `503 lab0_not_configured` | `kaispace_not_configured` | KaiSpace is not set up, no retry |
+
+The server side of the exchange is documented in the KaiSpace repository (`docs/lab0-sso.md`) and in lab0
+(`docs/kaitech_mobile-kaispace.md`).
 
 Two screens asking at the same time share one ticket, because a ticket can be used only once.
 

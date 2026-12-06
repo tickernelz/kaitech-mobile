@@ -132,6 +132,8 @@ describe('KaiSpace lobby', () => {
     ['kaispace_not_configured', 503, 'KaiSpace is not set up on this server yet. Ask your admin.'],
     ['account_inactive', 403, 'Your KaiSpace account is turned off. Ask your admin.'],
     ['team_only', 403, 'KaiSpace is for team accounts only.'],
+    ['seat_limit', 403, 'KaiSpace has no free seat for a new account. Ask your admin.'],
+    ['login_not_email', 409, 'Your lab0 sign-in is not an email address, so KaiSpace cannot match it. Ask your admin.'],
   ])('%s explains itself and offers no pointless retry', async (code, status, text) => {
     mockState = { [lobbyPath]: { error: new ApiError(code, status) } };
     await render(framed(<LobbyScreen />));
