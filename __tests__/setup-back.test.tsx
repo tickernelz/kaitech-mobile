@@ -32,7 +32,8 @@ jest.mock('react-native-keyboard-controller', () => {
   return { KeyboardAwareScrollView: ScrollView, KeyboardAvoidingView: View, KeyboardStickyView: View, useKeyboardState: (pick: (state: { isVisible: boolean; height: number }) => unknown) => pick({ isVisible: false, height: 0 }) };
 });
 jest.mock('../src/auth/session', () => ({ markOnboarded: () => mockOnboarded() }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => ({ push: mockPush }) }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 jest.mock('../src/lock/lock', () => ({
   useLock: () => ({ enabled: false }),
   setLockEnabled: () => new Promise<boolean>((resolve) => (mockLock = { resolve })),
@@ -43,6 +44,7 @@ jest.mock('../src/screens/LanguageChoices', () => ({ LanguageChoices: () => null
 let backHandlers: (() => boolean)[];
 
 beforeEach(() => {
+  screenFocus.focused = true;
   mockOnboarded.mockClear();
   mockPush.mockClear();
   mockLock = null;
@@ -74,6 +76,16 @@ describe('setup back', () => {
     expect(screen.getByTestId('setup-next')).toBeTruthy();
     expect(backHandlers).toHaveLength(0);
     expect(mockOnboarded).not.toHaveBeenCalled();
+  });
+
+  it('leaves Android back to the permissions screen pushed over the lock step', async () => {
+    const view = await render(<Setup />);
+    await fireEvent.press(screen.getByTestId('setup-next'));
+    expect(backHandlers).toHaveLength(1);
+    screenFocus.focused = false;
+    await view.rerender(<Setup />);
+    expect(backHandlers).toHaveLength(0);
+    expect(screen.getByTestId('setup-lock-enable')).toBeTruthy();
   });
 
   it('holds the lock step while the lock prompt is open', async () => {

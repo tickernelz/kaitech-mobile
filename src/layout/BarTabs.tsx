@@ -29,7 +29,7 @@ export function BarTabs() {
           ))}
         </TabList>
         {rail ? <NavRail /> : null}
-        <TabSlot style={styles.fill} renderFn={render} />
+        <TabSlot style={styles.slot} renderFn={render} detachInactiveScreens={false} />
         {rail ? null : <NavBar />}
       </Tabs>
     </TabBarSpace>
@@ -38,6 +38,7 @@ export function BarTabs() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  slot: { flex: 1, isolation: 'isolate' },
   row: { flexDirection: 'row' },
   hidden: { display: 'none' },
 });

@@ -1,6 +1,7 @@
 import { createElement, createRef, useState, type ComponentRef, type RefObject } from 'react';
 import { AccessibilityInfo, BackHandler, Dimensions, Keyboard, Platform, StyleSheet, View } from 'react-native';
 import { act, render, screen, within } from '@testing-library/react-native';
+import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
 import { AttachSheet } from '../src/features/chat/ui/composer/AttachSheet';
 import { Behind } from '../src/ui/cover';
 import { space } from '../src/theme';
@@ -67,6 +68,23 @@ function Thread({ anchor, returnFocus, startOpen = true }: { anchor: Anchor; ret
 const behindHidden = () => screen.getByTestId('behind', { includeHiddenElements: true }).props.importantForAccessibility;
 
 describe('attach sheet on Android', () => {
+  it('leaves Back to a screen pushed over the chat, such as an answered call', async () => {
+    let focused = true;
+    let blurred = () => undefined as void;
+    const navigation = {
+      isFocused: () => focused,
+      addListener: (event: string, listener: () => void) => {
+        if (event === 'blur') blurred = listener;
+        return () => undefined;
+      },
+    };
+    await render(createElement(NavigationContext.Provider, { value: navigation as never }, sheet(true)));
+    expect(backHandlers).toHaveLength(1);
+    focused = false;
+    await act(async () => blurred());
+    expect(backHandlers).toHaveLength(0);
+  });
+
   it('draws nothing until it is first opened', async () => {
     await render(sheet(false));
     expect(screen.queryByTestId('attach-layer')).toBeNull();

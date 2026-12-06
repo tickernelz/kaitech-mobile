@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight } from 'react-native-reanimated';
@@ -31,16 +31,18 @@ export default function Setup() {
   );
   const exit = useMotion(index > 0 ? SlideOutRight.duration(duration.slow).easing(easing.exit) : SlideOutLeft.duration(duration.slow).easing(easing.exit));
   const previous = index > 0 ? steps[index - 1] : null;
-  useEffect(() => {
-    if (!previous) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (busy) return true;
-      setReturned(true);
-      setStep(previous);
-      return true;
-    });
-    return () => back.remove();
-  }, [busy, previous]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!previous) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (busy) return true;
+        setReturned(true);
+        setStep(previous);
+        return true;
+      });
+      return () => back.remove();
+    }, [busy, previous]),
+  );
   const fadeIn = useMotion(FadeIn);
   const fadeOut = useMotion(FadeOut);
 

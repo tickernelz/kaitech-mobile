@@ -6,6 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Pressable } from '../../../ui/Pressable';
 import { KeyboardController, useKeyboardState, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { useWindowClass } from '../../../layout/windowClass';
+import { useScreenFocused } from '../../../layout/screenFocus';
 import { radius, space, stroke, useTheme } from '../../../theme';
 import { duration, easing, spring, useMotion } from '../../../theme/motion';
 import { haptic } from '../../../ui/haptic';
@@ -112,6 +113,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
   const [urgent, setUrgent] = useState(false);
   const [extra, setExtra] = useState<'later' | 'poll' | 'location' | 'doc' | 'base' | null>(null);
   const [panel, setPanel] = useState(false);
+  const screenFocused = useScreenFocused();
   const [panelKept, setPanelKept] = useState(false);
   const [searching, setSearching] = useState(false);
   const [panelHeight, setPanelHeight] = useState(() => halfPanelHeight(0));
@@ -464,13 +466,13 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     setPanel(false);
   }, [keyboardVisible, open, panel]);
   useEffect(() => {
-    if (!panel) return;
+    if (!panel || !screenFocused) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       closePanel();
       return true;
     });
     return () => back.remove();
-  }, [closePanel, panel]);
+  }, [closePanel, panel, screenFocused]);
   const panelStyle = useAnimatedStyle(() => ({
     height: open.get() * ((searching ? grown.get() : Math.max(0, grown.get() + keyboard.height.get())) + space.sm),
   }));
