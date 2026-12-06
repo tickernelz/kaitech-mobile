@@ -7,14 +7,17 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 ### Added
 
 - KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details, drawn with the KaiSpace glyphs (#344, ZHA-9405).
+- Attendance and time off for team accounts whose server runs kaitech_hr: an attendance card at the top of Home, check in and out after a location check against the office radius and a face photo, a correction with a reason when outside the radius or without GPS (withdrawable), attendance history by month, and time off requests with type and remaining days, a substitute checked for clashes, the approvers named before sending, attachments, and a list of my requests that can cancel. `/absen` in the composer opens Attendance (#340, ZHA-9248).
 
 ### Fixed
 
+- A screen left with Back while it was still waiting for the server no longer opens, replaces or closes another screen when the answer arrives (person, contract signing, email account, flows, MoM, records, search, new table row, attendance and time off) (#340, ZHA-9248).
 - Work tab tiles no longer split a word at large font sizes ("Persetujua/n" at 130%): a label breaks only between words, at most two lines, and shrinks back toward its normal size when a word does not fit (#345, ZHA-9414).
 - Signing out or removing an account deletes everything that account left on the phone, even when the screen that keeps it was never opened since the app started: email drafts and the chosen mailbox, Discovery drafts, the Tasks mode, recent emoji and skin tones, the last emoji panel tab, voice note speed and played marks, voice note drafts, wallpapers picked from the phone and exported tables (#338, ZHA-9381).
 
 ### Known gaps
 
+- The face photo check runs on Android only and refuses a frame with almost no person in it; it does not recognise faces, and iOS sends the photo without it. HR and the direct manager review the photos (#340, ZHA-9248).
 - The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).
 
 ## 0.32.0 - 2026-12-06
