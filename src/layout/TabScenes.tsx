@@ -119,8 +119,8 @@ export function useTabScenes(): SlotRender {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  screen: { flex: 1, height: '100%' },
-  focused: { zIndex: 1, display: 'flex', flexShrink: 0, flexGrow: 1 },
-  leaving: { ...StyleSheet.absoluteFill, zIndex: 0, display: 'flex' },
-  hidden: { zIndex: -1, display: 'none', flexShrink: 1, flexGrow: 0 },
+  screen: StyleSheet.absoluteFill,
+  focused: { zIndex: 1, display: 'flex' },
+  leaving: { zIndex: 0, display: 'flex' },
+  hidden: { zIndex: 0, display: 'none' },
 });

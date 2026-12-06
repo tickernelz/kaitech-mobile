@@ -137,7 +137,7 @@ test('the tab left behind stays drawn under the one fading in until the fade end
   const routes = [route('index'), route('tasks')];
   const view = await render(frame(<Slot routes={routes} focused="tasks" loaded={['index', 'tasks']} />));
   await view.rerender(frame(<Slot routes={routes} focused="index" loaded={['index', 'tasks']} />));
-  expect(sceneStyle('tasks')).toMatchObject({ display: 'flex', position: 'absolute', zIndex: 0 });
+  expect(sceneStyle('tasks')).toMatchObject({ display: 'flex', zIndex: 0 });
   expect(sceneStyle('index')).toMatchObject({ display: 'flex', zIndex: 1 });
   expect(screen.getByTestId('screen-tasks', { includeHiddenElements: true }).props.pointerEvents).toBe('none');
   await act(async () => {
