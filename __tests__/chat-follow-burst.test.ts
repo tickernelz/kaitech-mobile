@@ -77,11 +77,14 @@ describe('following new messages at the bottom of a thread', () => {
     await hook.rerender({ newest: 'm2' });
     await act(async () => {
       hook.result.current.onContentSize();
-      jest.advanceTimersByTime(100);
+      jest.advanceTimersByTime(800);
     });
     scrollToEnd.mockClear();
     await scrolled(2200, 3250);
-    expect(scrollToEnd).toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
     expect(hook.result.current.away).toBe(false);
   });
 
@@ -103,8 +106,11 @@ describe('following new messages at the bottom of a thread', () => {
     await scrolled(1100, 3000);
     scrollToEnd.mockClear();
     await scrolled(2200, 3250);
+    await act(async () => {
+      jest.advanceTimersByTime(100);
+    });
     expect(hook.result.current.away).toBe(false);
-    expect(scrollToEnd).toHaveBeenCalled();
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
   });
 
   it('keeps gliding to the end when the list grows during the glide', async () => {
