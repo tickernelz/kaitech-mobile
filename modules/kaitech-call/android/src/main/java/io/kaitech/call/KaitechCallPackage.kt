@@ -43,8 +43,9 @@ class CallActivityListener(activity: Activity?) : ReactActivityLifecycleListener
   }
 
   override fun onNewIntent(intent: Intent): Boolean {
-    if (RoomIntents.isOpen(intent)) {
-      owner.get()?.intent = intent
+    val holder = owner.get()
+    if (holder != null && RoomIntents.isOpen(holder, intent)) {
+      holder.intent = intent
       CallBridge.send(mapOf("type" to "room", "action" to "open"))
       return false
     }

@@ -11,7 +11,7 @@ export function RoomRuntime({ account }: { account: Account | null }) {
     if (!account) return;
     const take = async () => {
       const open = await takeRoomOpen();
-      if (!open?.slug || (open.account && open.account !== account.id)) return;
+      if (!open?.slug || open.account !== account.id) return;
       router.navigate(roomHref(open.slug, open.name || undefined));
       reopenRoom(open.slug);
     };

@@ -47,7 +47,7 @@ type NativeCall = {
   openBubbleSettings(db: string, uid: number, channelId: number): Promise<boolean>;
   takeMessageOpen(): Promise<MessageOpen | null>;
   startRoom(slug: string, name: string, account: string, origin: string): Promise<boolean>;
-  stopRoom(): Promise<boolean>;
+  stopRoom(slug: string): Promise<boolean>;
   takeRoomOpen(): Promise<RoomOpen | null>;
 };
 

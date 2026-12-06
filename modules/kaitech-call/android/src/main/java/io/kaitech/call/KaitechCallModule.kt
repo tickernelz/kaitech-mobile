@@ -161,8 +161,8 @@ class KaitechCallModule : Module() {
       true
     }
 
-    AsyncFunction("stopRoom") {
-      RoomService.stop(requireContext())
+    AsyncFunction("stopRoom") { slug: String ->
+      RoomService.stop(requireContext(), slug)
       true
     }
 

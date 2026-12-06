@@ -1,8 +1,7 @@
 appId: io.kaitech.mobile
 name: A lab0 call and a KaiSpace room share one microphone, and Switch camera turns the call to the back camera; starts from the session on the phone with a group chat CHANNEL of that account and a KaiSpace room ROOM
 ---
-- launchApp:
-    stopApp: false
+- launchApp
 - extendedWaitUntil:
     visible:
       id: tab-button-chat

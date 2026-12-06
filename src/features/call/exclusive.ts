@@ -7,12 +7,15 @@ export type LiveHolder = { live: () => boolean; end: () => Promise<void> };
 
 export type SwitchAsk = (wanted: LiveKind, holding: LiveKind) => Promise<boolean>;
 
-const holders = new Map<LiveKind, LiveHolder>();
+type Held = { kind: LiveKind; holder: LiveHolder };
+
+const holders = new Set<Held>();
 
 export function holdLive(kind: LiveKind, holder: LiveHolder): () => void {
-  holders.set(kind, holder);
+  const held = { kind, holder };
+  holders.add(held);
   return () => {
-    if (holders.get(kind) === holder) holders.delete(kind);
+    holders.delete(held);
   };
 }
 
@@ -29,9 +32,11 @@ export function askToSwitch(wanted: LiveKind, holding: LiveKind): Promise<boolea
 }
 
 export async function claimLive(kind: LiveKind, ask: SwitchAsk = askToSwitch): Promise<boolean> {
-  for (const [holding, holder] of [...holders]) {
-    if (holding === kind || !holder.live()) continue;
+  const others = [...holders].filter((held) => held.kind !== kind && held.holder.live());
+  for (const holding of new Set(others.map((held) => held.kind))) {
     if (!(await ask(kind, holding))) return false;
+  }
+  for (const { holder } of others) {
     if (!holder.live()) continue;
     await holder.end();
     if (holder.live()) return false;

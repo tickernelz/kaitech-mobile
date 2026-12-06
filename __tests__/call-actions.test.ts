@@ -485,3 +485,33 @@ describe('one microphone between a call and a KaiSpace room', () => {
     expect(call.callState().facing).toBe('user');
   });
 });
+
+describe('two KaiSpace room screens and a call', () => {
+  beforeEach(() => {
+    jest.resetModules();
+    mockConfirm.mockReset();
+  });
+
+  it('closing one room screen keeps the other one asking before a call takes the microphone', async () => {
+    const { claimLive, holdLive } = require('../src/features/call/exclusive');
+    const first = { live: () => true, end: jest.fn(() => Promise.resolve()) };
+    holdLive('room', first);
+    const releaseSecond = holdLive('room', { live: () => true, end: () => Promise.resolve() });
+    releaseSecond();
+    mockConfirm.mockResolvedValueOnce(false);
+    await expect(claimLive('call')).resolves.toBe(false);
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    expect(first.end).not.toHaveBeenCalled();
+  });
+
+  it('asks once and ends every open room when the person agrees', async () => {
+    const { claimLive, holdLive } = require('../src/features/call/exclusive');
+    const open = [true, true];
+    holdLive('room', { live: () => open[0], end: async () => void (open[0] = false) });
+    holdLive('room', { live: () => open[1], end: async () => void (open[1] = false) });
+    mockConfirm.mockResolvedValueOnce(true);
+    await expect(claimLive('call')).resolves.toBe(true);
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    expect(open).toEqual([false, false]);
+  });
+});

@@ -150,10 +150,23 @@ online, and a meeting keeps its audio both ways.
   is in front, because Android refuses to start microphone capture for a service from the background. The KaiSpace web
   client keeps its microphone track after a mute, so a person who turned the microphone on once stays on the
   `microphone` type until the room ends.
-- Android 15 and later give `dataSync` services 6 hours in 24 hours, reset each time the app comes to the front. When
-  the time runs out `onTimeout` stops the service and tells the room screen, which closes the page (its socket ends, so
-  the server takes the avatar out at once, as for any disconnect) and shows "You left the room" with Go back in. A
-  notification "You left <room>" opens the same room when tapped (`RoomIntents`, `RoomRuntime`).
+- A room stays in the background for at most 6 hours at a stretch, counted from the moment the app leaves the screen
+  and reset each time it comes back, on every Android version and service type. This is the limit Android 15 and
+  later put on `dataSync` services (6 hours in 24, reset when the app comes to the front, `onTimeout`); the service
+  applies the same limit itself, so a room on the `microphone` type or on Android 14 and older does not keep the
+  page and its socket running for days. When either limit is reached the service stops and tells the room screen,
+  which closes the page (its socket ends, so the server takes the avatar out at once, as for any disconnect) and shows
+  "You left the room" with Go back in, and a notification "You left <room>" opens the same room when tapped
+  (`RoomIntents`, `RoomRuntime`). Android refuses to start a `dataSync` service once the 6 hours are used up; a
+  room opened then shows the same "You left the room" at once instead of dropping out 85 s after the app goes to the
+  background. For a phone test, `adb shell settings put global kaitech_room_background_limit_ms 60000` shortens the
+  service's own limit (at least 1 s, at most 6 hours); delete the setting afterwards.
+- The notification opens a room only for the account that was in it, and only through the app's own notifications:
+  its intent carries a random token kept in the app's private storage, so another app cannot open a room through
+  the launcher.
+- Two room screens (a notification opened room A over room B) each keep their own claim on the microphone, and the
+  service follows the room in front: closing A stops the service only if it still runs for A, and B starts it again
+  when it comes back into view.
 - Leave room on the notification closes the room as Back does. Swiping the app away from recent apps stops the
   service (`onTaskRemoved`) and the process with it.
 - The room starts the service only while its screen is open, and stops it when the room ends in any way. The app asks

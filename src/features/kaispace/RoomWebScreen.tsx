@@ -14,7 +14,7 @@ import { ensureBluetooth, ensureNotifications } from '../call/permissions';
 import { kaispaceError } from './errors';
 import { kaispaceSession, type KaiSession } from './session';
 import { backScript, embedEvent, opensOutside, roomUrl, signInScript, signOutScript, staysInRoom, type EmbedEvent } from './web/embed';
-import { holdRoomPresence, onReopenRoom, onRoomAction } from './web/presence';
+import { onReopenRoom, onRoomAction, startRoomPresence, stopRoomPresence } from './web/presence';
 
 type Ended =
   | { kind: 'takenOver'; renew: boolean }
@@ -129,12 +129,17 @@ export function RoomWebScreen() {
       live: () => !over.current,
       end: async () => end({ kind: 'switched' }),
     });
-    const stopPresence = holdRoomPresence(slug, name, accountId, session.baseUrl);
     return () => {
       release();
-      stopPresence();
+      stopRoomPresence(slug);
     };
-  }, [session, accountId, slug, name, end]);
+  }, [session, accountId, slug, end]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (session && accountId) startRoomPresence(slug, name, accountId, session.baseUrl);
+    }, [session, accountId, slug, name]),
+  );
 
   useEffect(
     () =>

@@ -21,6 +21,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -28,19 +29,25 @@ import android.webkit.WebView
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import java.util.UUID
 
 class RoomService : Service() {
   private var type = 0
   private var watching = false
   private var awake: PowerManager.WakeLock? = null
   private var observing = false
+  private val limit = Runnable { end() }
   private val lifecycle = object : Application.ActivityLifecycleCallbacks {
     override fun onActivityStopped(activity: Activity) {
+      main.removeCallbacks(limit)
+      main.postDelayed(limit, backgroundLimitMs(this@RoomService))
       val decor = activity.window?.decorView ?: return
       for (delay in REVEAL_DELAYS) decor.postDelayed({ reveal(decor) }, delay)
     }
     override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
-    override fun onActivityStarted(activity: Activity) = Unit
+    override fun onActivityStarted(activity: Activity) {
+      main.removeCallbacks(limit)
+    }
     override fun onActivityResumed(activity: Activity) = Unit
     override fun onActivityPaused(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
@@ -125,7 +132,7 @@ class RoomService : Service() {
       type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) wanted else -1
     } catch (error: RuntimeException) {
       Log.w(TAG, "room service refused", error)
-      if (type == 0) finish()
+      if (type == 0) end(notify = false)
     }
   }
 
@@ -135,11 +142,15 @@ class RoomService : Service() {
   }
 
   override fun onTimeout(startId: Int, fgsType: Int) {
+    end()
+  }
+
+  private fun end(notify: Boolean = true) {
     val room = current
     finish()
     if (room == null) return
     CallBridge.send(mapOf("type" to "room", "action" to "timeout", "slug" to room.slug))
-    timedOut(this, room)
+    if (notify) timedOut(this, room)
   }
 
   override fun onTaskRemoved(rootIntent: Intent?) {
@@ -149,6 +160,7 @@ class RoomService : Service() {
 
   private fun finish() {
     current = null
+    main.removeCallbacks(limit)
     if (observing) {
       application.unregisterActivityLifecycleCallbacks(lifecycle)
       observing = false
@@ -187,6 +199,27 @@ class RoomService : Service() {
     const val EXTRA_ACCOUNT = "kaitech.room.account"
     const val EXTRA_ORIGIN = "kaitech.room.origin"
     private val REVEAL_DELAYS = longArrayOf(300, 1500)
+    const val BACKGROUND_LIMIT_MS = 6L * 60 * 60 * 1000
+    private const val LIMIT_SETTING = "kaitech_room_background_limit_ms"
+    private const val PREFS = "kaitech_room"
+    private const val TOKEN = "open_token"
+    private const val SCHEME = "kaitech-room"
+
+    fun backgroundLimitMs(context: Context): Long =
+      Settings.Global.getLong(context.contentResolver, LIMIT_SETTING, BACKGROUND_LIMIT_MS).coerceIn(1_000L, BACKGROUND_LIMIT_MS)
+
+    fun openToken(context: Context): String {
+      val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      prefs.getString(TOKEN, null)?.let { return it }
+      val token = UUID.randomUUID().toString()
+      prefs.edit().putString(TOKEN, token).apply()
+      return token
+    }
+
+    fun opens(context: Context, intent: Intent?): Boolean {
+      val data = intent?.data ?: return false
+      return data.scheme == SCHEME && data.schemeSpecificPart == openToken(context)
+    }
 
     @Volatile
     var current: Room? = null
@@ -222,6 +255,11 @@ class RoomService : Service() {
       NotificationManagerCompat.from(context).cancel(ONGOING_ID)
     }
 
+    fun stop(context: Context, slug: String) {
+      if (current?.slug != slug) return
+      stop(context)
+    }
+
     fun ensureChannel(context: Context) {
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
       val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -243,6 +281,7 @@ class RoomService : Service() {
     fun openIntent(context: Context, room: Room): Intent {
       val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent()
       intent.action = ACTION_OPEN
+      intent.data = Uri.fromParts(SCHEME, openToken(context), null)
       intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
       intent.putExtra(EXTRA_SLUG, room.slug).putExtra(EXTRA_NAME, room.name).putExtra(EXTRA_ACCOUNT, room.account)
       return intent

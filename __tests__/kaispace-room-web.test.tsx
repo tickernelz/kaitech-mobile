@@ -51,7 +51,7 @@ const mockAccount = { id: 'u1_a' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }), getSession: () => ({ accounts: [mockAccount] }) }));
 const mockSession = jest.fn();
 jest.mock('../src/features/kaispace/session', () => ({ kaispaceSession: (...args: unknown[]) => mockSession(...args) }));
-const mockNative = { startRoom: jest.fn((..._: unknown[]) => Promise.resolve(true)), stopRoom: jest.fn(() => Promise.resolve(true)) };
+const mockNative = { startRoom: jest.fn((..._: unknown[]) => Promise.resolve(true)), stopRoom: jest.fn((_: string) => Promise.resolve(true)), takeRoomOpen: jest.fn(() => Promise.resolve(null as null | { slug: string; name: string; account: string })) };
 const mockActions = new Set<(action: object) => void>();
 jest.mock('../src/features/call/native', () => ({
   callNative: () => mockNative,
@@ -254,6 +254,7 @@ describe('KaiSpace room in the background', () => {
     await say({ type: 'left' });
     await act(async () => view.unmount());
     expect(mockNative.stopRoom).toHaveBeenCalledTimes(1);
+    expect(mockNative.stopRoom).toHaveBeenCalledWith('main-office');
   });
 
   test('the Android background limit takes the person out of the room and offers to go back in', async () => {
@@ -329,5 +330,26 @@ describe('KaiSpace room and a lab0 call share one microphone', () => {
     expect(screen.getByText('You left the room for a call')).toBeTruthy();
     expect(mockNative.stopRoom).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('kaispace-room-rejoin')).toBeTruthy();
+  });
+});
+
+describe('KaiSpace room opened from a notification', () => {
+  const { RoomRuntime } = require('../src/features/kaispace/RoomRuntime') as typeof import('../src/features/kaispace/RoomRuntime');
+  const mockNavigate = jest.fn();
+
+  beforeEach(() => {
+    mockNavigate.mockClear();
+    (mockRouter as unknown as { navigate: jest.Mock }).navigate = mockNavigate;
+  });
+
+  test.each([
+    ['the account that left the room', 'u1_a', 1],
+    ['no account', '', 0],
+    ['another account', 'u2_b', 0],
+  ])('opens the room only for %s', async (_, account, opened) => {
+    mockNative.takeRoomOpen.mockResolvedValueOnce({ slug: 'main-office', name: 'Main office', account });
+    await render(<RoomRuntime account={mockAccount as never} />);
+    await act(async () => undefined);
+    expect(mockNavigate).toHaveBeenCalledTimes(opened);
   });
 });
