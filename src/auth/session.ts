@@ -3,6 +3,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 import { resetLock } from '../lock/lock';
 import { sameAccess, type Access } from './access';
+import { forgetAccountData } from './accountData';
 import { checkSession, revokeDevice, type Account, type Grant } from './oauth';
 
 export type SessionState = {
@@ -148,6 +149,7 @@ async function forget(id: string) {
   const account = state.accounts.find((candidate) => candidate.id === id);
   if (account) await SecureStore.deleteItemAsync(trustKey(account.origin, account.login), secure).catch(() => undefined);
   forgetListeners.forEach((listener) => listener(id));
+  forgetAccountData(id);
   const remaining = state.accounts.filter((account) => account.id !== id);
   set({
     accounts: remaining,
