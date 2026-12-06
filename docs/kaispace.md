@@ -130,9 +130,9 @@ Every ending writes `vm_token` out of the page before the screen changes. Messag
 ### Staying in the room in the background (Android)
 
 While the room is open, `RoomService` in `modules/kaitech-call` runs as a foreground service with a silent
-notification ("In <room>", with Leave room), so Android neither freezes the app process nor cuts the WebView's
-microphone when the app goes to the background or the screen locks. The page keeps its socket, so the person stays
-online, and a meeting keeps its audio both ways.
+notification ("In <room>", with Leave room), so Android does not freeze the app process when the app goes to the
+background or the screen locks. The page keeps its socket, so the person stays online. Meeting audio in the background
+was not measured (ZHA-9407 measured presence only).
 
 - Chromium freezes a hidden page 60 s after it becomes hidden (the page gets the Page Lifecycle `freeze` event, its
   timers stop, and its socket stops answering the server's pings), so KaiSpace took the avatar out about 85 s later
