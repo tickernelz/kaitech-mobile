@@ -142,8 +142,23 @@ online, and a meeting keeps its audio both ways.
   changed nothing). While the service runs, it therefore tells the KaiSpace WebView (matched by the room's host only)
   that its window is still visible each time the activity stops (`dispatchWindowVisibilityChanged`, 0.3 s and 1.5 s
   after `onStop`), so the page stays visible to Chromium and keeps its socket: the same phone answered every ping
-  for 8 minutes with the screen locked. The service also holds a partial wake lock (`kaitech:room`) so the CPU keeps
-  serving the socket with the screen off.
+  for 8 minutes with the screen locked. The service holds no wake lock of its own: Chromium held its own partial wake
+  lock (`chromium:PowerSaveBlocker`) for the whole time the room ran in the background.
+- Cost of staying online, measured on the Mblu 21 with the screen locked for 30 minutes per variant, the same room
+  and nobody else in it (`dumpsys batterystats` after a reset, CPU from `/proc/<pid>/stat`, ZHA-9407 review):
+
+  | Variant | Online after 30 min | CPU, app process | CPU, WebView renderer | Frames drawn | Estimated energy |
+  |---|---|---|---|---|---|
+  | Room open, with an extra `kaitech:room` wake lock | yes | 97 s | 77 s | 0 | CPU 1.25 mAh, Wi-Fi 0.38 mAh |
+  | Room open, no wake lock of the app (shipped) | yes | 95 s | 76 s | 0 | CPU 1.26 mAh, Wi-Fi 0.38 mAh, wake lock 6.23 mAh |
+  | App in the background, no room | no room | 0.3 s | none | 0 | 0.01 mAh |
+
+  The extra wake lock changed neither the CPU nor the Wi-Fi energy, because Chromium's own lock was held for the whole
+  30 minutes in both room variants; batterystats charged the awake time to the app's wake locks in the second row
+  only. Staying in the room costs about 9.5% of one CPU core (about 1.2% of the phone's eight) and, by the
+  batterystats model, about 16 mAh an hour, 0.3% of the 4850 mAh battery an hour. The battery level could not show
+  it: the phone stayed on USB power (`dumpsys battery unplug` only hides the charger), and read 47% before and after
+  every variant.
 - The service type follows the microphone. While the page records (the app's own entry in
   `AudioManager.getActiveRecordingConfigurations`, watched with `registerAudioRecordingCallback`) it runs as
   `microphone`, which Android allows without a time limit; otherwise as `dataSync`. The type changes only while the app
@@ -173,7 +188,7 @@ online, and a meeting keeps its audio both ways.
   for notifications (Android 13 and later, so the notification can show) and Bluetooth (`BLUETOOTH_CONNECT`, Android
   12 and later, so the page can use a Bluetooth headset) before the page loads; refusing either still opens the room.
 - `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` is not requested: a foreground service is exempt from Doze's network and CPU
-  limits for its own process.
+  limits for its own process, and the room stayed online for 30 minutes locked without it.
 
 ### One microphone
 

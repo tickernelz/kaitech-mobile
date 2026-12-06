@@ -20,7 +20,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.View
@@ -34,7 +33,6 @@ import java.util.UUID
 class RoomService : Service() {
   private var type = 0
   private var watching = false
-  private var awake: PowerManager.WakeLock? = null
   private var observing = false
   private val limit = Runnable { end() }
   private val lifecycle = object : Application.ActivityLifecycleCallbacks {
@@ -76,7 +74,6 @@ class RoomService : Service() {
         watch()
         observe()
         show()
-        if (type != 0) keepAwake()
       }
       ACTION_REFRESH -> if (current != null) show() else finish()
       else -> finish()
@@ -104,14 +101,6 @@ class RoomService : Service() {
     }
     if (view !is ViewGroup) return
     for (index in 0 until view.childCount) reveal(view.getChildAt(index))
-  }
-
-  private fun keepAwake() {
-    if (awake?.isHeld == true) return
-    awake = getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_TAG)?.apply {
-      setReferenceCounted(false)
-      acquire()
-    }
   }
 
   private fun capturing(): Boolean {
@@ -165,8 +154,6 @@ class RoomService : Service() {
       application.unregisterActivityLifecycleCallbacks(lifecycle)
       observing = false
     }
-    awake?.let { if (it.isHeld) it.release() }
-    awake = null
     if (watching) {
       getSystemService(AudioManager::class.java)?.unregisterAudioRecordingCallback(recordings)
       watching = false
@@ -186,7 +173,6 @@ class RoomService : Service() {
 
   companion object {
     private const val TAG = "KaitechRoom"
-    private const val WAKE_TAG = "kaitech:room"
     const val CHANNEL = "kaitech_room"
     const val ONGOING_ID = 7301
     const val ENDED_ID = 7302
