@@ -36,8 +36,9 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 const mockForgotten = new Set<(id: string) => void>();
+let mockActiveId = 'u1_a';
 jest.mock('../src/auth/session', () => ({
-  useSession: () => ({ active: { id: 'u1_a', name: 'Budi Santoso', partnerId: 3, userId: 9, origin: 'https://a.test' } }),
+  useSession: () => ({ active: { id: mockActiveId, name: 'Budi Santoso', partnerId: 3, userId: 9, origin: 'https://a.test' } }),
   accountKnown: () => true,
   onAccountForgotten: (listener: (id: string) => void) => {
     mockForgotten.add(listener);
@@ -175,6 +176,7 @@ beforeEach(() => {
   mockAccountId = 'u1_a';
   mockWindow.short = false;
   mockWindow.split = false;
+  mockActiveId = 'u1_a';
   mockMine = { activities: [], groups: [], meetings: [], truncated: false };
   mockAssigned = undefined;
   mockFollowed = undefined;
@@ -295,6 +297,19 @@ describe('Tugas on a landscape tablet (figcraft Tablet · Tugas)', () => {
     expect(screen.queryByTestId('activity-sheet')).toBeNull();
     expect(selected('activity-open-1')).toBe(true);
     expect(selected('activity-open-2')).toBe(false);
+  });
+
+  test('switching account drops the task picked under the other account instead of acting on it with the new one', async () => {
+    mockWindow.split = true;
+    mockMine = { activities: [activity(1, 'today')], groups: [], meetings: [], truncated: false };
+    const view = await show();
+    await act(async () => fireEvent.press(screen.getByTestId('activity-open-1')));
+    expect(screen.getByTestId('activity-panel')).toHaveTextContent('1');
+    mockActiveId = 'u2_b';
+    await view.rerender(<SafeAreaProvider initialMetrics={{ frame, insets }}><TasksScreen /></SafeAreaProvider>);
+    expect(screen.queryByTestId('activity-panel')).toBeNull();
+    expect(screen.getByTestId('tasks-pick')).toBeTruthy();
+    expect(selected('activity-open-1')).toBe(false);
   });
 
   test('a phone keeps the task in a sheet', async () => {

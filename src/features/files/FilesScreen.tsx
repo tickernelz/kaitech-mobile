@@ -96,7 +96,11 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
   const canUpload = area === 'mine' || (area === 'project' && folder !== null);
   const split = useWindowClass().windowClass === 'expanded';
   const inRail = useInRail();
-  const [picked, setPicked] = useState<FileItem | null>(null);
+  const [chosen, setChosen] = useState<{ account: string; file: FileItem } | null>(null);
+  const picked = chosen && chosen.account === active?.id ? chosen.file : null;
+  const setPicked = (file: FileItem) => {
+    if (active) setChosen({ account: active.id, file });
+  };
   const listBottom = useBottomInset(canUpload && !split ? fabClearance : space.xxl);
   const listKey = filesPath(area, project, q);
   const page = useResource(atFolders ? null : listKey, (account) => readFiles(account, area, { project, q }));

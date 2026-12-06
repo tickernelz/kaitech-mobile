@@ -38,6 +38,7 @@ jest.mock('react-native-reanimated', () => {
 });
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('../src/layout/NavRail', () => ({ NavRail: () => null, railWidth: 88 }));
+jest.mock('../src/features/chat/selection', () => ({ useSelectedChannel: () => null }));
 jest.mock('../src/layout/windowClass', () => ({
   compactHeight: 480,
   largeFontScale: 1.5,

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Panes } from '../../../layout/Panes';
+import { useScreenFocused } from '../../../layout/split';
 import { paneWidth, useWindowClass } from '../../../layout/windowClass';
 import { space, useTheme } from '../../../theme';
 import { Text } from '../../../ui/Text';
@@ -58,12 +59,16 @@ export function ChatHome({ archive = false }: { archive?: boolean }) {
     router.setParams({ channel: undefined, message: undefined });
   }, [params.channel, params.message, open, router]);
 
+  const focused = useScreenFocused();
   const wasExpanded = useRef(expanded);
   useEffect(() => {
-    const current = selectedChannel();
-    if (!archive && wasExpanded.current && !expanded && current) router.push({ pathname: '/chat/[id]', params: { id: String(current) } });
+    const narrowed = wasExpanded.current && !expanded;
     wasExpanded.current = expanded;
-  }, [archive, expanded, router]);
+    const current = selectedChannel();
+    if (archive || !narrowed || !current || !focused.current) return;
+    selectChannel(null);
+    router.push({ pathname: '/chat/[id]', params: { id: String(current) } });
+  }, [archive, expanded, router, focused]);
 
   const detail = selected ? (
     <ThreadView key={selected} channelId={selected} twoPane focusMessage={focusedMessage()} onOpenChannel={(id) => selectChannel(id)} onBack={() => selectChannel(null)} />

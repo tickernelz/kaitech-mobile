@@ -5,8 +5,9 @@ import { BackHandler, Text } from 'react-native';
 const mockPush = jest.fn();
 let mockWindow: 'compact' | 'medium' | 'expanded' = 'expanded';
 let mockAccount = 'u1_a';
+let mockScreenFocused = true;
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(() => (mockScreenFocused ? effect() : undefined), [effect]) }));
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: { id: mockAccount } }) }));
 jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow }) }));
 jest.mock('../src/ui/cover', () => ({ useCovered: () => false, hideWhen: () => 'auto' }));
@@ -30,6 +31,7 @@ beforeEach(() => {
   mockPush.mockClear();
   mockWindow = 'expanded';
   mockAccount = 'u1_a';
+  mockScreenFocused = true;
   mounts = 0;
 });
 
@@ -72,6 +74,29 @@ describe('useSplit', () => {
     await rerender({});
     expect(mockPush).toHaveBeenCalledWith(href(7));
     expect(result.current.selected).toBeNull();
+    mockWindow = 'expanded';
+    await rerender({});
+    expect(result.current.selected).toBeNull();
+  });
+
+  test('turning the tablet back and forth pushes the chosen detail once, not once per turn', async () => {
+    const { result, rerender } = await renderHook(() => useSplit(href));
+    await act(async () => result.current.open(7));
+    for (const window of ['medium', 'expanded', 'medium', 'expanded', 'medium'] as const) {
+      mockWindow = window;
+      await rerender({});
+    }
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith(href(7));
+  });
+
+  test('a screen covered by another one keeps its choice and pushes nothing when the tablet turns', async () => {
+    mockScreenFocused = false;
+    const { result, rerender } = await renderHook(() => useSplit(href));
+    await act(async () => result.current.open(7));
+    mockWindow = 'medium';
+    await rerender({});
+    expect(mockPush).not.toHaveBeenCalled();
     mockWindow = 'expanded';
     await rerender({});
     expect(result.current.selected).toBe(7);

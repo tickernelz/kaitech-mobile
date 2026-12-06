@@ -49,7 +49,9 @@ export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: 
   const assigned = useAssignedByMe(side === 'assigned');
   const followed = useFollowedByMe(side === 'followed');
   const proposals = useResource(side === 'mine' ? 'tasks.suggestions' : null, suggestions, 60_000, true);
-  const [selected, setSelected] = useState<Activity | null>(null);
+  const [chosen, setChosen] = useState<{ account: string; activity: Activity } | null>(null);
+  const selected = chosen && chosen.account === active?.id ? chosen.activity : null;
+  const setSelected = (activity: Activity | null) => setChosen(activity && active ? { account: active.id, activity } : null);
   const [form, setForm] = useState<ScheduleMode | null>(null);
   const [finishing, setFinishing] = useState<Set<number>>(new Set());
   const others = side === 'followed' ? followed : assigned;

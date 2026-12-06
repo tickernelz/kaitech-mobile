@@ -1,14 +1,28 @@
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { BackHandler } from 'react-native';
 import { useSession } from '../auth/session';
 import { useWindowClass } from './windowClass';
+
+export function useScreenFocused(): RefObject<boolean> {
+  const focused = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      return () => {
+        focused.current = false;
+      };
+    }, []),
+  );
+  return focused;
+}
 
 export function useSplit<K extends string | number>(href: (key: K) => Href) {
   const router = useRouter();
   const { windowClass } = useWindowClass();
   const split = windowClass === 'expanded';
   const account = useSession().active?.id ?? null;
+  const focused = useScreenFocused();
   const [chosen, setChosen] = useState<{ account: string | null; key: K } | null>(null);
   const selected = chosen && chosen.account === account ? chosen.key : null;
   const route = useRef(href);
@@ -27,9 +41,12 @@ export function useSplit<K extends string | number>(href: (key: K) => Href) {
 
   const wasSplit = useRef(split);
   useEffect(() => {
-    if (wasSplit.current && !split && selected !== null) router.push(route.current(selected));
+    const narrowed = wasSplit.current && !split;
     wasSplit.current = split;
-  }, [split, selected, router]);
+    if (!narrowed || selected === null || !focused.current) return;
+    setChosen(null);
+    router.push(route.current(selected));
+  }, [split, selected, router, focused]);
 
   useFocusEffect(
     useCallback(() => {

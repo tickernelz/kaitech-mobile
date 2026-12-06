@@ -31,7 +31,8 @@ const mockPush = jest.fn();
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
 const mockAccount = { id: 'u9_a', name: 'Dewi Lestari', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
-jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }) }));
+jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockActive ?? mockAccount }) }));
+let mockActive: { id: string } | null = null;
 const mockBearer = jest.fn();
 const mockBearerFile = jest.fn();
 const mockRpc = jest.fn();
@@ -126,6 +127,7 @@ beforeEach(() => {
   mockFiles.copied = [];
   mockFiles.deleted = [];
   mockWindow = null;
+  mockActive = null;
 });
 
 describe('file answers', () => {
@@ -193,6 +195,18 @@ describe('Files on a landscape tablet (figcraft Tablet · Berkas)', () => {
     expect(facts).toHaveTextContent('Dewi Lestari', { exact: false });
     await fireEvent.press(screen.getByTestId('files-pane-share'));
     expect(screen.getByText('Share to')).toBeTruthy();
+  });
+
+  it('switching to an account whose list holds the same file id shows no pane for the file picked under the other account', async () => {
+    mockWindow = 'expanded';
+    mockData[api.filesPath('mine', null, '')] = files([rawFile(2)]);
+    const view = await render(framed(<FilesScreen />));
+    await fireEvent.press(screen.getByTestId('files-file-2'));
+    expect(screen.getByTestId('files-pane')).toBeTruthy();
+    mockActive = { ...mockAccount, id: 'u2_b' };
+    await view.rerender(framed(<FilesScreen />));
+    expect(screen.queryByTestId('files-pane')).toBeNull();
+    expect(screen.getByTestId('files-pick')).toBeTruthy();
   });
 });
 
