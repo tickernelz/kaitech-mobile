@@ -10,6 +10,7 @@ import { Icon, type IconName } from '../../../../ui/icons';
 import { useBottomInset } from '../../../../ui/insets';
 import { useLargeText } from '../../../../layout/windowClass';
 import { useCoverWhile } from '../../../../ui/cover';
+import { useScreenFocused } from '../../../../layout/screenFocus';
 import { Overlay } from '../../../../ui/Overlay';
 import { Pressable } from '../../../../ui/Pressable';
 import { SheetHandle, SheetItem, sheetTop } from '../../../../ui/Sheet';
@@ -49,6 +50,7 @@ export function AttachSheet({
   const [mounted, setMounted] = useState(visible);
   const shown = useSharedValue(0);
   const close = useRef(onClose);
+  const screenFocused = useScreenFocused();
   const layer = useRef<ComponentRef<typeof View>>(null);
   const [drop, setDrop] = useState(0);
   const reachWindowBottom = () => layer.current?.measureInWindow((_x, y, _width, layerHeight) => setDrop((current) => Math.max(0, Math.round(current + height - (y + layerHeight)))));
@@ -67,12 +69,15 @@ export function AttachSheet({
   useEffect(() => {
     if (!inWindow || !visible) return;
     Keyboard.dismiss();
+  }, [inWindow, visible]);
+  useEffect(() => {
+    if (!inWindow || !visible || !screenFocused) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       close.current();
       return true;
     });
     return () => back.remove();
-  }, [inWindow, visible]);
+  }, [inWindow, visible, screenFocused]);
   useEffect(() => {
     if (visible) {
       shown.set(reduce ? withTiming(1, { duration: duration.quick }) : withTiming(1, { duration: duration.hero, easing: easing.expo }));

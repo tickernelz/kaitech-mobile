@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -848,13 +848,15 @@ function NameEditor({ channelId, settings, onClose, onSaved }: { channelId: numb
   const [error, setError] = useState<string | null>(null);
   const length = draft.trim().length;
   const tooLong = length > settings.nameLimit;
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
-      return true;
-    });
-    return () => back.remove();
-  }, [onClose]);
+  useFocusEffect(
+    useCallback(() => {
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        onClose();
+        return true;
+      });
+      return () => back.remove();
+    }, [onClose]),
+  );
   const save = async () => {
     setBusy(true);
     setError(null);
@@ -908,13 +910,15 @@ function InstructionsEditor({ channelId, chatName, info, onClose, onSaved }: { c
     const go = await confirm({ title: t('info.discardTitle'), body: t('info.discardBody'), cancel: t('info.keepEditing'), confirm: t('info.discard'), danger: true, testID: 'chat-info-discard' });
     if (go) onClose();
   }, [same, onClose, t]);
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      void close();
-      return true;
-    });
-    return () => back.remove();
-  }, [close]);
+  useFocusEffect(
+    useCallback(() => {
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        void close();
+        return true;
+      });
+      return () => back.remove();
+    }, [close]),
+  );
   const save = async () => {
     setBusy(true);
     setError(null);
@@ -966,13 +970,15 @@ function HistoryPanel({ channelId, info, setting, canRestore, time, onClose, onR
   const [busy, setBusy] = useState(true);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [current, setCurrent] = useState(setting === 'instructions' ? info.instructions.revisionId : null);
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
-      return true;
-    });
-    return () => back.remove();
-  }, [onClose]);
+  useFocusEffect(
+    useCallback(() => {
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        onClose();
+        return true;
+      });
+      return () => back.remove();
+    }, [onClose]),
+  );
   const load = useCallback(
     (offset: number) =>
       fetchRevisions(channelId, offset, setting).then((page) => {

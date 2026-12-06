@@ -2,7 +2,8 @@ import { FlashList } from '@shopify/flash-list';
 import { randomUUID } from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
-import { useEffect, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -82,14 +83,16 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
   const sendOut = useSendOut();
 
   useEffect(sweepUploads, []);
-  useEffect(() => {
-    if (!folder) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setFolder(null);
-      return true;
-    });
-    return () => back.remove();
-  }, [folder]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!folder) return;
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        setFolder(null);
+        return true;
+      });
+      return () => back.remove();
+    }, [folder]),
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {

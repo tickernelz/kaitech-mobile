@@ -4,7 +4,8 @@ import { BackHandler } from 'react-native';
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args) }));
 jest.mock('react-native-reanimated', () => {
@@ -65,6 +66,7 @@ const { ChatInfoScreen } = require('../src/features/chat/ui/info/ChatInfoScreen'
 let backHandlers: (() => boolean)[];
 
 beforeEach(() => {
+  screenFocus.focused = true;
   mockConfirm.mockReset();
   backHandlers = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
@@ -134,6 +136,25 @@ describe('Android back inside chat info', () => {
     expect(await pressBack()).toBe(true);
     expect(screen.queryByTestId('chat-info-name-editor')).toBeNull();
     expect(screen.getByTestId('chat-info')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('leaves Android back to a screen pushed over a panel, such as an answered call', async () => {
+    const onClose = jest.fn();
+    const element = () => <ChatInfoScreen channelId={7} twoPane={false} onClose={onClose} />;
+    const view = await render(element());
+    await fireEvent.press(await screen.findByTestId('chat-info-tab-settings'));
+    await fireEvent.press(screen.getByTestId('chat-info-instructions-edit'));
+    await fireEvent.changeText(screen.getByTestId('chat-info-editor-input'), 'Answer in English.');
+    expect(backHandlers).toHaveLength(1);
+    screenFocus.focused = false;
+    await view.rerender(element());
+    expect(backHandlers).toHaveLength(0);
+    screenFocus.focused = true;
+    await view.rerender(element());
+    expect(backHandlers).toHaveLength(1);
+    expect(screen.getByTestId('chat-info-editor-input').props.value).toBe('Answer in English.');
+    expect(mockConfirm).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 

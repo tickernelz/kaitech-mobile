@@ -29,7 +29,8 @@ jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync:
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => ({ push: mockPush, navigate: jest.fn(), back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
+const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 const mockAccount = { id: 'u9_a', name: 'Dewi Lestari', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockActive ?? mockAccount }) }));
 let mockActive: { id: string } | null = null;
@@ -120,6 +121,7 @@ const rawFile = (id: number, over: Record<string, unknown> = {}) => ({
 const files = (rows: unknown[], next: string | null = null) => api.pageFrom({ files: rows, next_cursor: next });
 
 beforeEach(() => {
+  screenFocus.focused = true;
   for (const mock of [mockPush, mockBack, mockBearer, mockBearerFile, mockRpc, mockInvalidate, mockUpdate, mockNotice, mockPick]) mock.mockReset();
   for (const key of Object.keys(mockData)) delete mockData[key];
   mockPaths.length = 0;
@@ -256,6 +258,30 @@ describe('Files screen', () => {
     expect(handlers).toHaveLength(0);
     await fireEvent.press(screen.getByTestId('files-folder-5'));
     expect(handlers).toHaveLength(1);
+    jest.restoreAllMocks();
+  });
+
+  it('leaves Android back to the screen pushed over a project folder, such as the PDF viewer', async () => {
+    const navigator = jest.fn(() => true);
+    let handlers: (() => boolean)[] = [navigator];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      handlers.push(handler as () => boolean);
+      return { remove: () => (handlers = handlers.filter((item) => item !== handler)) };
+    });
+    mockData[api.filesPath('project', 5, '')] = files([rawFile(7, { space: 'project', place: { kind: 'project', id: 5, name: 'Gudang Contoh' } })]);
+    const element = () => <FilesScreen initialSpace="project" initialFolder={{ id: 5, name: 'Gudang Contoh', fileCount: 0 }} />;
+    const view = await render(framed(element()));
+    expect(handlers).toHaveLength(2);
+    screenFocus.focused = false;
+    await view.rerender(framed(element()));
+    await act(async () => {
+      handlers.at(-1)?.();
+    });
+    expect(navigator).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('files-file-7')).toBeTruthy();
+    screenFocus.focused = true;
+    await view.rerender(framed(element()));
+    expect(handlers).toHaveLength(2);
     jest.restoreAllMocks();
   });
 
