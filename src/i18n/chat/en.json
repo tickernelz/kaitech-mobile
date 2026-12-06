@@ -1020,7 +1020,12 @@
     "poll": "Start a poll",
     "location": "Share a location",
     "urgent": "Send as urgent",
-    "quick": "Quick replies"
+    "quick": "Quick replies",
+    "base": "Paste a table row",
+    "baseTitle": "Paste a table row",
+    "baseSearch": "Search rows",
+    "baseNone": "No row found",
+    "baseNoTables": "No table is on the phone yet"
   },
   "kaibot": {
     "name": "KaiBot",

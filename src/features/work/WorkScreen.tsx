@@ -19,6 +19,8 @@ import { readProgrammes } from '../discovery/programmes';
 import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
+import { useCan } from '../../auth/useAccess';
+import { useContractList } from '../contracts/useContracts';
 
 type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
 
@@ -80,16 +82,24 @@ export function WorkScreen() {
     { key: 'record', icon: 'mic', label: t('work.record'), href: recordingHere ? '/mom/record' : '/mom/new' },
     { key: 'mom', icon: 'minutes', label: t('work.mom'), href: '/mom' },
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
+    { key: 'calendar', icon: 'calendar', label: t('work.calendar'), href: '/calendar' },
     { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail, spoken: unreadEmail ? t('work.emailUnread', { count: unreadEmail }) : undefined },
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
   const approvals = useWaitingApprovals();
-  const attendance: Module[] = approvals.available ? [{ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : [];
+  const contracts = useContractList(useCan('team'));
+  const signable = contracts.data?.needsAction.length ?? 0;
+  const attendance: Module[] = [
+    ...(approvals.available ? [{ key: 'approvals', icon: 'approval' as const, label: t('work.approvals'), href: '/approvals' as Href, badge: approvals.count, tone: 'warn' as const, spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : []),
+    ...(contracts.data ? [{ key: 'contracts', icon: 'contract' as const, label: t('work.contracts'), href: '/contracts' as Href, badge: signable, tone: signable ? ('warn' as const) : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined }] : []),
+  ];
   const data: Module[] = [
-    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
+    { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
+    { key: 'tables', icon: 'table', label: t('work.tables'), href: '/tables' },
+    { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
   ];
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-work">

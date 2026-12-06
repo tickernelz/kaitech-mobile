@@ -89,6 +89,9 @@ export default function RootLayout() {
             <Stack.Screen name="mom" />
             <Stack.Screen name="email" />
             <Stack.Screen name="approvals" />
+            <Stack.Screen name="files" />
+            <Stack.Screen name="calendar" />
+            <Stack.Screen name="tables" />
             <Stack.Screen name="search" options={{ animation: fade }} />
             <Stack.Screen name="ticket/[id]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
             <Stack.Screen name="notifications" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
@@ -98,14 +101,18 @@ export default function RootLayout() {
           </Stack.Protected>
           <Stack.Protected guard={signedIn && !session.onboarded} redirectTo={home}>
             <Stack.Screen name="setup" options={{ animation: fade }} />
+            <Stack.Screen name="permissions" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
           </Stack.Protected>
           <Stack.Protected guard={hasAccount && session.expired} redirectTo={home}>
             <Stack.Screen name="expired" options={{ animation: fade }} />
+            <Stack.Screen name="expired-sign-in" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
           </Stack.Protected>
           <Stack.Protected guard={!hasAccount} redirectTo={home}>
             <Stack.Screen name="welcome" options={{ animation: fade }} />
             <Stack.Screen name="sign-in" />
           </Stack.Protected>
+          <Stack.Screen name="two-factor" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
+          <Stack.Screen name="connect-phone" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
         </Stack>
         <DialogLayer root />
         </SafeAreaProvider>

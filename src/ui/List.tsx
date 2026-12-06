@@ -71,14 +71,14 @@ export function Row({
   );
 }
 
-function Lines({ title, detail, tone = 'ink' }: { title: string; detail?: string; tone?: 'ink' | 'dangerInk' | 'link' }) {
+function Lines({ title, detail, tone = 'ink', detailVariant = 'footnote' }: { title: string; detail?: string; tone?: 'ink' | 'dangerInk' | 'link'; detailVariant?: 'footnote' | 'callout' }) {
   return (
     <View style={styles.rowText}>
       <Text variant="row" tone={tone}>
         {title}
       </Text>
       {detail ? (
-        <Text variant="footnote" tone="inkSoft">
+        <Text variant={detailVariant} tone="inkSoft">
           {detail}
         </Text>
       ) : null}
@@ -104,9 +104,11 @@ export function ToggleRow({
   value,
   onChange,
   disabled,
+  detailVariant,
   testID,
 }: {
   leading?: ReactNode;
+  detailVariant?: 'footnote' | 'callout';
   title: string;
   detail?: string;
   value: boolean;
@@ -127,7 +129,7 @@ export function ToggleRow({
       testID={testID}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}>
       {leading}
-      <Lines title={title} detail={detail} />
+      <Lines title={title} detail={detail} detailVariant={detailVariant} />
       <Switch value={value} disabled={disabled} testID={testID ? `${testID}-switch` : undefined} />
     </Pressable>
   );

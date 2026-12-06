@@ -22,9 +22,10 @@ let mockProgrammes: { id: number }[] | undefined = undefined;
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads }));
 let mockMail: { mailboxes: { unread: number }[] } | undefined = undefined;
 let mockApprovals: unknown = undefined;
+let mockContracts: unknown = undefined;
 jest.mock('../src/api/resource', () => ({
   useResource: (path: string | null) => ({
-    data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : undefined,
+    data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : path === 'contracts.list' ? mockContracts : undefined,
     refresh: async () => undefined,
   }),
 }));
@@ -54,6 +55,7 @@ beforeEach(() => {
   mockProgrammes = undefined;
   mockMail = undefined;
   mockApprovals = undefined;
+  mockContracts = undefined;
 });
 
 describe('Kerja hub', () => {
@@ -63,6 +65,14 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/mom');
     await act(async () => fireEvent.press(screen.getByTestId('work-discovery')));
     expect(mockPush).toHaveBeenLastCalledWith('/discovery');
+  });
+
+  test('opens Files, Calendar and Tables', async () => {
+    await render(framed(<WorkScreen />));
+    for (const [key, href] of [['files', '/files'], ['calendar', '/calendar'], ['tables', '/tables']]) {
+      await act(async () => fireEvent.press(screen.getByTestId(`work-${key}`)));
+      expect(mockPush).toHaveBeenLastCalledWith(href);
+    }
   });
 
   test('Record starts a new meeting, or returns to the recording this account is making', async () => {
@@ -124,10 +134,39 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/approvals');
   });
 
+  test('Contracts sits under Attendance once the server answers, counts what waits for a signature, and opens the list', async () => {
+    const view = await render(framed(<WorkScreen />));
+    expect(screen.queryByTestId('work-contracts')).toBeNull();
+    mockContracts = { needsAction: [], history: [{ id: 1 }], visibilityNote: '' };
+    await view.rerender(framed(<WorkScreen />));
+    expect(screen.getByTestId('work-contracts').props.accessibilityLabel).toBe('Contracts');
+    mockContracts = { needsAction: [{ id: 2 }], history: [], visibilityNote: '' };
+    await view.rerender(framed(<WorkScreen />));
+    const tile = screen.getByTestId('work-contracts');
+    expect(tile).toHaveTextContent('1', { exact: false });
+    expect(tile.props.accessibilityLabel).toBe('Contracts, 1 to sign');
+    expect(screen.getByText('Attendance')).toBeTruthy();
+    await act(async () => fireEvent.press(tile));
+    expect(mockPush).toHaveBeenLastCalledWith('/contracts');
+  });
+
+  test('a chat-only account never asks for contracts', async () => {
+    mockCaps = [];
+    const paths: (string | null)[] = [];
+    const resource = jest.requireMock('../src/api/resource') as { useResource: (path: string | null) => unknown };
+    const spy = jest.spyOn(resource, 'useResource').mockImplementation((path: string | null) => {
+      paths.push(path);
+      return { data: undefined, refresh: async () => undefined };
+    });
+    await render(framed(<WorkScreen />));
+    expect(paths).not.toContain('contracts.list');
+    spy.mockRestore();
+  });
+
   test('every module is a labelled button at least 48 dp tall', async () => {
     mockProgrammes = [{ id: 5 }];
     await render(framed(<WorkScreen />));
-    for (const key of ['record', 'mom', 'recordings', 'email', 'discovery', 'documents']) {
+    for (const key of ['record', 'mom', 'recordings', 'calendar', 'email', 'files', 'documents', 'tables', 'discovery']) {
       const tile = screen.getByTestId(`work-${key}`);
       expect(tile.props.accessibilityRole).toBe('button');
       expect(tile.props.accessibilityLabel).toBeTruthy();

@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Sign-in opens the default server without fields and checks another server before the browser
+name: Email sign-in keeps the person on the screen after a wrong password and sends a reset link
 tags:
   - sign-in
 onFlowStart:
@@ -9,208 +9,52 @@ onFlowStart:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: welcome-sign-in
+      id: password-sign-in-email
     timeout: 30000
-- assertNotVisible:
-    id: sign-in-server
+- tapOn:
+    id: password-sign-in-submit
+- assertVisible:
+    id: password-sign-in-error
+    text: "${APP_LANGUAGE === 'id' ? 'Ketik email kerja Anda.' : 'Type your work email.'}"
+- tapOn:
+    id: password-sign-in-email
+- inputText: nobody@kaitech.invalid
+- tapOn:
+    id: password-sign-in-password
+- inputText: not-the-password
 - runFlow:
     when:
       platform: Android
     commands:
-      - retry:
-          maxRetries: 2
-          commands:
-            - runFlow:
-                when:
-                  visible:
-                    id: com.android.chrome:id/close_button
-                commands:
-                  - tapOn:
-                      id: com.android.chrome:id/close_button
-            - tapOn:
-                id: welcome-sign-in
-            - extendedWaitUntil:
-                visible:
-                  text: .*lab0\.kaitech\.io.*
-                timeout: 60000
-      - assertNotVisible:
-          id: sign-in-server
-      - runFlow:
-          file: shared/screenshot.yaml
-          env:
-            SCREEN: sign-in-default-browser
-      - tapOn:
-          id: com.android.chrome:id/close_button
-      - extendedWaitUntil:
-          visible:
-            id: welcome-error
-            text: "${APP_LANGUAGE === 'id' ? 'Masuk dibatalkan.' : 'Sign-in was cancelled.'}"
-          timeout: 30000
-- retry:
-    maxRetries: 2
-    commands:
-      - tapOn:
-          id: welcome-other-server
-      - extendedWaitUntil:
-          visible:
-            id: sign-in-server
-          timeout: 10000
+      - hideKeyboard
+- tapOn:
+    id: password-sign-in-submit
+- extendedWaitUntil:
+    visible:
+      id: password-sign-in-error
+      text: "${APP_LANGUAGE === 'id' ? 'Email atau kata sandi salah.' : 'Wrong email or password.'}"
+    timeout: 30000
 - runFlow:
     file: shared/screenshot.yaml
     env:
-      SCREEN: sign-in
-- scrollUntilVisible:
-    element:
-      id: sign-in-continue
+      SCREEN: sign-in-wrong-password
 - tapOn:
-    id: sign-in-continue
-- assertVisible:
-    id: sign-in-server-error
-    text: "${APP_LANGUAGE === 'id' ? 'Masukkan alamat server.' : 'Enter your server address.'}"
+    id: password-sign-in-forgot
+- extendedWaitUntil:
+    visible:
+      id: forgot-password-send
+    timeout: 10000
 - tapOn:
-    id: sign-in-server
-- inputText: http://erp.example.com
-- runFlow:
-    when:
-      platform: Android
-      true: ${ORIENTATION === 'portrait' || DEVICE_SIZE === 'tablet'}
-    commands:
-      - extendedWaitUntil:
-          visible:
-            id: '(com\.google\.android|com\.android)\.inputmethod\.latin:id/.+'
-          timeout: 10000
-          optional: true
-      - runFlow:
-          file: shared/screenshot.yaml
-          env:
-            SCREEN: sign-in-keyboard
-      - tapOn:
-          id: sign-in-continue
-      - extendedWaitUntil:
-          visible:
-            id: sign-in-server-error
-            text: "${APP_LANGUAGE === 'id' ? 'Server harus memakai koneksi aman .https..' : 'The server must use a secure connection .https..'}"
-          timeout: 10000
-      - tapOn:
-          id: sign-in-server
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - runFlow: shared/next-field.yaml
-      - pressKey: Enter
-      - extendedWaitUntil:
-          visible:
-            id: sign-in-server-error
-            text: "${APP_LANGUAGE === 'id' ? 'Server harus memakai koneksi aman .https..' : 'The server must use a secure connection .https..'}"
-          timeout: 10000
-      - assertNotVisible:
-          id: sign-in-database
-          focused: true
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - runFlow:
-          file: shared/screenshot.yaml
-          env:
-            SCREEN: sign-in-keyboard
-      - runFlow: shared/dismiss-keyboard.yaml
-- runFlow:
-    when:
-      true: ${ORIENTATION === 'portrait' && (DEVICE_SIZE === 'phone' || maestro.platform === 'ios')}
-    commands:
-      - setOrientation: LANDSCAPE_LEFT
-      - assertVisible:
-          id: sign-in-server
-          text: http://erp.example.com
-      - setOrientation: PORTRAIT
-- runFlow:
-    when:
-      true: ${ORIENTATION === 'landscape' && (DEVICE_SIZE === 'phone' || maestro.platform === 'ios')}
-    commands:
-      - setOrientation: PORTRAIT
-      - assertVisible:
-          id: sign-in-server
-          text: http://erp.example.com
-      - setOrientation: LANDSCAPE_LEFT
-- assertVisible:
-    id: sign-in-server
-    text: http://erp.example.com
-- scrollUntilVisible:
-    element:
-      id: sign-in-continue
-- tapOn:
-    id: sign-in-continue
-- assertVisible:
-    id: sign-in-server-error
-    text: "${APP_LANGUAGE === 'id' ? 'Server harus memakai koneksi aman .https..' : 'The server must use a secure connection .https..'}"
+    id: forgot-password-send
+- extendedWaitUntil:
+    visible:
+      id: forgot-password-sent
+    timeout: 30000
 - runFlow:
     file: shared/screenshot.yaml
     env:
-      SCREEN: sign-in-error
-- retry:
-    maxRetries: 2
-    commands:
-      - tapOn:
-          id: sign-in-server
-      - eraseText: 40
-      - inputText: erp.example.com
-      - runFlow:
-          when:
-            platform: iOS
-          commands:
-            - assertVisible:
-                id: sign-in-server
-                text: ^erp\.example\.com$
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - runFlow: shared/next-field.yaml
-      - inputText: erp main
-      - pressKey: Enter
-      - extendedWaitUntil:
-          visible:
-            id: sign-in-database-error
-          timeout: 10000
-      - assertNotVisible:
-          id: sign-in-database
-          focused: true
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - runFlow: shared/dismiss-keyboard.yaml
-      - tapOn:
-          id: sign-in-database
-      - inputText: erp main
-      - runFlow: shared/dismiss-keyboard.yaml
-- scrollUntilVisible:
-    element:
-      id: sign-in-continue
+      SCREEN: sign-in-reset-sent
 - tapOn:
-    id: sign-in-continue
+    id: forgot-password-done
 - assertVisible:
-    id: sign-in-database-error
-    text: "${APP_LANGUAGE === 'id' ? 'Nama basis data belum benar.' : 'That doesn.t look like a database name.'}"
-- runFlow:
-    file: shared/screenshot.yaml
-    env:
-      SCREEN: sign-in-database-error
-- scrollUntilVisible:
-    element:
-      id: sign-in-use-default
-- tapOn:
-    id: sign-in-use-default
-- assertVisible:
-    id: sign-in-default
-- assertNotVisible:
-    id: sign-in-server
-- scrollUntilVisible:
-    element:
-      id: sign-in-back
-- tapOn:
-    id: sign-in-back
-- assertVisible:
-    id: welcome-title
+    id: password-sign-in-title

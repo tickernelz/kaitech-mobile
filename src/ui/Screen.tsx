@@ -17,6 +17,7 @@ export function Screen({
   edges = ['top', 'bottom'],
   testID,
   contentStyle,
+  background = 'canvas',
 }: {
   children: ReactNode;
   header?: ReactNode;
@@ -25,6 +26,7 @@ export function Screen({
   edges?: Edge[];
   testID?: string;
   contentStyle?: ViewStyle;
+  background?: 'canvas' | 'surface';
 }) {
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
@@ -45,7 +47,7 @@ export function Screen({
     <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
   );
   return (
-    <SafeAreaView edges={header ? edges.filter((edge) => edge !== 'top') : edges} style={[styles.fill, { backgroundColor: colors.canvas }]} testID={testID}>
+    <SafeAreaView edges={header ? edges.filter((edge) => edge !== 'top') : edges} style={[styles.fill, { backgroundColor: colors[background] }]} testID={testID}>
       <KeyboardAvoidingView style={styles.fill} behavior="padding" automaticOffset>
         {header}
         {body}
