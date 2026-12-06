@@ -224,6 +224,21 @@ describe('Absen screen', () => {
     expect(mockBearer).toHaveBeenCalledTimes(1);
   });
 
+  test('leaving Absen while the location is checked does not open the camera afterwards', async () => {
+    mockData[api.todayPath] = api.todayFrom(rawToday());
+    mockFix.mockResolvedValueOnce({ kind: 'denied' }).mockResolvedValueOnce({ kind: 'fix', position });
+    let answer: (value: unknown) => void = () => undefined;
+    mockBearer.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await render(framed(<AttendanceScreen />));
+    await screen.findByText('Location not checked yet');
+    await fireEvent.press(screen.getByTestId('attendance-punch'));
+    await waitFor(() => expect(mockBearer).toHaveBeenCalledTimes(1));
+    screen.unmount();
+    answer(located());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
   test('outside the radius shows the distance and sends a correction with the reason and position', async () => {
     mockData[api.todayPath] = api.todayFrom(rawToday());
     mockFix.mockResolvedValue({ kind: 'fix', position });
@@ -299,13 +314,13 @@ describe('Absen screen', () => {
 describe('Face photo', () => {
   const hold = () => store.holdCheck({ account: mockAccount.id, token: 'signed.token', direction: 'in', site: { id: 1, name: 'Menteng office' }, distance: 38, until: Date.now() + 60_000 });
 
-  test('a photo without a person is not sent and the file is deleted', async () => {
+  test('a frame with almost no person is not sent and the file is deleted', async () => {
     hold();
     mockTake.mockResolvedValue({ uri: 'file:///cache/raw.jpg', width: 3000, height: 4000 });
     mockShare.mockResolvedValue(0.01);
     await render(framed(<FaceCameraScreen />));
     await fireEvent.press(screen.getByTestId('attendance-photo-take'));
-    expect(await screen.findByText('No face found. Place your face inside the outline and take it again.')).toBeTruthy();
+    expect(await screen.findByText('No person in the photo. Place your face inside the outline and take it again.')).toBeTruthy();
     expect(mockForm).not.toHaveBeenCalled();
     expect(mockForget).toHaveBeenCalledWith('file:///cache/raw.jpg');
     expect(mockForget).toHaveBeenCalledWith('file:///cache/small.jpg');
@@ -320,6 +335,23 @@ describe('Face photo', () => {
     await fireEvent.press(screen.getByTestId('attendance-photo-take'));
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
     expect(mockForm).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/attendance/punch', { check_token: 'signed.token', direction: 'in' }, [{ field: 'photo', file: { uri: 'file:///cache/small.jpg', name: 'face.jpg', type: 'image/jpeg', size: 120_000 } }]);
+    expect(store.pendingCheck(mockAccount.id)).toBeNull();
+    expect(mockForget).toHaveBeenCalledWith('file:///cache/small.jpg');
+  });
+
+  test('a punch that lands after the camera was closed does not pop another screen', async () => {
+    hold();
+    mockTake.mockResolvedValue({ uri: 'file:///cache/raw.jpg', width: 300, height: 400 });
+    mockShare.mockResolvedValue(0.4);
+    let answer: (value: unknown) => void = () => undefined;
+    mockForm.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await render(framed(<FaceCameraScreen />));
+    await fireEvent.press(screen.getByTestId('attendance-photo-take'));
+    await waitFor(() => expect(mockForm).toHaveBeenCalledTimes(1));
+    screen.unmount();
+    answer({ attendance: attendance(), state: 'checked_in', next: 'out' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mockBack).not.toHaveBeenCalled();
     expect(store.pendingCheck(mockAccount.id)).toBeNull();
     expect(mockForget).toHaveBeenCalledWith('file:///cache/small.jpg');
   });

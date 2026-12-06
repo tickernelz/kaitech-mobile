@@ -16,6 +16,7 @@ import { IconButton } from '../../ui/IconButton';
 import { useBottomInset } from '../../ui/insets';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
+import { useAlive } from '../../ui/useAlive';
 import { punch } from './api';
 import { forget, leastPersonShare, personShare, shrink } from './face';
 import { markRecorded, pendingCheck, spendCheck } from './store';
@@ -28,6 +29,7 @@ export function FaceCameraScreen() {
   const { colors } = useTheme();
   const { active } = useSession();
   const router = useRouter();
+  const alive = useAlive();
   const errorText = useErrorText();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
@@ -56,7 +58,7 @@ export function FaceCameraScreen() {
   const expired = async () => {
     spendCheck();
     await inform({ title: t('attendance.photo.expiredTitle'), body: t('attendance.photo.expiredBody'), testID: 'attendance-photo-expired' });
-    leave();
+    if (alive()) leave();
   };
 
   const drop = (uri: string | null) => {
@@ -98,14 +100,15 @@ export function FaceCameraScreen() {
       haptic.send();
       markRecorded({ account: active.id, attendance: done.attendance, direction: check.direction });
       invalidate(`${active.id}:attendance.`);
-      leave();
+      if (alive()) leave();
     } catch (error) {
       haptic.error();
       if (error instanceof ApiError && expiredCodes.has(error.code)) {
-        await expired();
+        if (alive()) await expired();
+        else spendCheck();
         return;
       }
-      await inform({ title: t('attendance.photo.failedTitle'), body: errorText(error), testID: 'attendance-photo-failed' });
+      if (alive()) await inform({ title: t('attendance.photo.failedTitle'), body: errorText(error), testID: 'attendance-photo-failed' });
     } finally {
       drop(raw);
       drop(small);

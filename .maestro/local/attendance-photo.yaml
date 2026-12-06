@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Attendance inside the office radius on a phone signed in to a team account with an employee - Absen opens the face camera, a photo without a face is refused on the phone and nothing is sent (needs an office around the phone; Android checks the photo with the selfie segmenter)
+name: Attendance inside the office radius on a phone signed in to a team account with an employee - Absen opens the face camera, a photo of an empty wall is refused on the phone and nothing is sent (needs an office around the phone; Android checks the photo with the selfie segmenter)
 ---
 - launchApp
 - extendedWaitUntil:
@@ -47,7 +47,7 @@ name: Attendance inside the office radius on a phone signed in to a team account
     id: attendance-photo-take
 - extendedWaitUntil:
     visible:
-      text: .*(No face found|Wajah tidak terlihat).*
+      text: .*(No person in the photo|Tidak ada orang di foto).*
     timeout: 30000
 - takeScreenshot: attendance-no-face
 - tapOn:

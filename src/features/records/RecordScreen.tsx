@@ -8,6 +8,7 @@ import { useSession } from '../../auth/session';
 import { useFormatters } from '../../i18n';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Button } from '../../ui/Button';
+import { useAlive } from '../../ui/useAlive';
 import { IconButton } from '../../ui/IconButton';
 import { Row, Section } from '../../ui/List';
 import { Text } from '../../ui/Text';
@@ -85,6 +86,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const account = useSession().active;
   const fail = useFailureAlert();
   const format = useFormat();
@@ -247,7 +249,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
     try {
       await unlinkRecord(account, model, id);
       recordsChanged();
-      router.back();
+      if (alive()) router.back();
     } catch (failure) {
       fail(failure);
     }
@@ -421,7 +423,7 @@ export function RecordScreen({ programme, model, rid, stashKey }: { programme: n
                 {shownButtons.map((button, index) => (
                   <Button key={button.key} kind={index === 0 ? 'primary' : 'secondary'} label={button.string} busy={busy === button.key} disabled={busy !== null} onPress={() => void press(button)} testID={`button-${button.name}`} />
                 ))}
-                {!shownButtons.length ? <Button label={t('records.save')} onPress={() => void save().then(() => router.back()).catch(fail)} testID="record-save" /> : null}
+                {!shownButtons.length ? <Button label={t('records.save')} onPress={() => void save().then(() => (alive() ? router.back() : undefined)).catch(fail)} testID="record-save" /> : null}
               </>
             ) : (
               <>

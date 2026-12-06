@@ -6,6 +6,7 @@ import { invalidate } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { space } from '../../theme';
 import { Button } from '../../ui/Button';
+import { useAlive } from '../../ui/useAlive';
 import { Check, Divider, Row } from '../../ui/List';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
@@ -19,6 +20,7 @@ import { useFinal } from './FinalPanel';
 export function SignScreen({ programme, meeting }: { programme: number; meeting: number }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const alive = useAlive();
   const errorText = useErrorText();
   const { active } = useSession();
   const final = useFinal(programme, meeting);
@@ -39,7 +41,7 @@ export function SignScreen({ programme, meeting }: { programme: number; meeting:
     try {
       await signOff(active, view.documentId, person.profileId, role.trim());
       invalidate(`${active.id}:mom.`);
-      router.back();
+      if (alive()) router.back();
     } catch (error) {
       setFailure(error);
     } finally {

@@ -26,6 +26,7 @@ import { useServerNow } from './clock';
 import { CorrectionSheet } from './CorrectionSheet';
 import { band, clockAt, clockOf, dayMark, distance, longDay, shiftClock, weekday } from './format';
 import { ActionBar, DataRow, Group, InfoNote, RoundMark, rowStyles, TileRow } from './parts';
+import { warmFaceCheck } from './face';
 import { readFix } from './position';
 import { holdCheck, markRecorded, pendingCheck, useRecorded, type Recorded } from './store';
 
@@ -56,8 +57,18 @@ export function AttendanceScreen() {
   const errorText = useErrorText();
   const data = today.data;
   const checked = useRef(false);
+  const shown = useRef(false);
 
   useEffect(() => () => markRecorded(null), []);
+
+  useFocusEffect(
+    useCallback(() => {
+      shown.current = true;
+      return () => {
+        shown.current = false;
+      };
+    }, []),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -81,7 +92,10 @@ export function AttendanceScreen() {
       }
       try {
         const located = await locate(account, fix.position);
-        if (located.token) holdCheck({ account: account.id, token: located.token, direction: located.direction, site: located.site, distance: located.distance, until: Date.now() + located.expiresIn * 1000 - tokenMarginMs });
+        if (located.token) {
+          holdCheck({ account: account.id, token: located.token, direction: located.direction, site: located.site, distance: located.distance, until: Date.now() + located.expiresIn * 1000 - tokenMarginMs });
+          warmFaceCheck();
+        }
         const next: Spot = { kind: 'located', located, position: fix.position };
         setSpot(next);
         return next;
@@ -109,6 +123,7 @@ export function AttendanceScreen() {
     try {
       const reusable = spot.kind === 'located' && spot.located.verdict === 'inside' && spot.located.direction === data.next && pendingCheck(active.id);
       const found = reusable ? spot : await check(active, true);
+      if (!shown.current) return;
       if (found.kind === 'located' && found.located.verdict === 'inside' && found.located.direction === data.next && pendingCheck(active.id)) {
         router.push('/attendance/photo');
         return;

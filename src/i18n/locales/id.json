@@ -3026,7 +3026,7 @@
       "hint": "Posisikan wajah di dalam garis",
       "privacy": "Foto dan lokasi hanya untuk HR dan atasan langsung",
       "take": "Ambil foto",
-      "noFace": "Wajah tidak terlihat. Posisikan wajah di dalam garis lalu ambil lagi.",
+      "noFace": "Tidak ada orang di foto. Posisikan wajah di dalam garis lalu ambil lagi.",
       "expiredTitle": "Waktu habis",
       "expiredBody": "Cek lokasi sudah kedaluwarsa. Ulangi absen.",
       "failedTitle": "Absen belum tercatat",

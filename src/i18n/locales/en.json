@@ -3026,7 +3026,7 @@
       "hint": "Place your face inside the outline",
       "privacy": "Photo and location are only for HR and your direct manager",
       "take": "Take the photo",
-      "noFace": "No face found. Place your face inside the outline and take it again.",
+      "noFace": "No person in the photo. Place your face inside the outline and take it again.",
       "expiredTitle": "Time ran out",
       "expiredBody": "The location check expired. Record attendance again.",
       "failedTitle": "Attendance not recorded",

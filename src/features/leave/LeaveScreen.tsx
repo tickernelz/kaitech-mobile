@@ -20,6 +20,7 @@ import { Pressable } from '../../ui/Pressable';
 import { PushHeader } from '../../ui/PushHeader';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
+import { useAlive } from '../../ui/useAlive';
 import { showNotice } from '../../ui/undo';
 import { DateGrid } from '../activity/DateGrid';
 import { Sheet } from '../../ui/Sheet';
@@ -80,6 +81,7 @@ export function LeaveScreen() {
   const { colors } = useTheme();
   const { active } = useSession();
   const router = useRouter();
+  const alive = useAlive();
   const errorText = useErrorText();
   const types = useResource<LeaveType[]>(typesPath, readTypes, 60_000);
   const [typeId, setTypeId] = useState<number | null>(null);
@@ -178,7 +180,7 @@ export function LeaveScreen() {
       files.forEach((file) => forget(file.uri));
       invalidate(`${active.id}:leave.`);
       showNotice(t('leave.sent'));
-      router.replace('/leave/requests');
+      if (alive()) router.replace('/leave/requests');
     } catch (error) {
       haptic.error();
       if (error instanceof ApiError && error.status === 409 && !['key_conflict', 'key_busy', 'leave_refused'].includes(error.code)) {

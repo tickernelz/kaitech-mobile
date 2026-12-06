@@ -23,8 +23,9 @@ jest.mock('expo-crypto', () => ({ randomUUID: () => 'key-0000-0000-0000-0001' })
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: mockBack, canGoBack: () => true, replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: mockBack, canGoBack: () => true, replace: mockReplace }),
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }));
 const mockAccount = { id: 'u1_a', name: 'Rian Hakim', partnerId: 3, userId: 9, origin: 'https://a.test', db: 'lab0' };
@@ -90,7 +91,7 @@ const thisMonth = new Date().toISOString().slice(0, 8);
 const day = (n: number) => `${thisMonth}${String(n).padStart(2, '0')}`;
 
 beforeEach(() => {
-  for (const mock of [mockPush, mockBack, mockNavigate, mockBearer, mockForm, mockInvalidate, mockInform, mockConfirm, mockNotice]) mock.mockReset();
+  for (const mock of [mockPush, mockBack, mockNavigate, mockReplace, mockBearer, mockForm, mockInvalidate, mockInform, mockConfirm, mockNotice]) mock.mockReset();
   mockConfirm.mockResolvedValue(true);
   for (const key of Object.keys(mockData)) delete mockData[key];
   void i18n.changeLanguage('en');
@@ -184,6 +185,31 @@ describe('Time off request', () => {
     await waitFor(() => expect(mockNotice).toHaveBeenCalledWith('Time off request sent'));
     expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/leave', { method: 'POST', body: { key: 'key-0000-0000-0000-0001', type_id: '3', date_from: day(15), date_to: day(16), substitute_id: '21', reason: 'Taking my parents to the doctor' } });
     expect(mockInvalidate).toHaveBeenCalledWith('u1_a:leave.');
+    expect(mockReplace).toHaveBeenCalledWith('/leave/requests');
+  });
+
+  test('a request that is accepted after the form was left does not replace the screen the person is on', async () => {
+    mockData[api.typesPath] = api.typesFrom({ types: [annual] });
+    let answer: (value: unknown) => void = () => undefined;
+    mockBearer.mockImplementation(async (_account: unknown, path: string) => {
+      if (path === '/kaitech_mobile/leave/substitutes') return { people: [sari] };
+      if (path === '/kaitech_mobile/leave/preview') return { days: 1, remaining_days_after: 7, approvers: [], problems: [] };
+      if (path === '/kaitech_mobile/leave') return new Promise((resolve) => (answer = resolve));
+      throw new Error(path);
+    });
+    await render(framed(<LeaveScreen />));
+    await fireEvent.press(screen.getByTestId('leave-from'));
+    await fireEvent.press(screen.getByTestId(`leave-date-grid-${day(15)}`));
+    await fireEvent.press(screen.getByTestId('leave-substitute'));
+    await fireEvent.press(await screen.findByTestId('leave-substitute-21'));
+    await fireEvent.changeText(screen.getByTestId('leave-reason'), 'Family');
+    await screen.findByTestId('leave-note');
+    await fireEvent.press(screen.getByTestId('leave-send'));
+    await waitFor(() => expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/leave', expect.anything()));
+    screen.unmount();
+    answer({ leave: leave(), replayed: false });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
   test('a clash the server finds on send shows on the dates', async () => {
