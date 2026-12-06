@@ -31,12 +31,14 @@ let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn(), navigate: jest.fn(), setParams: mockSetParams }),
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: () => undefined,
 }));
 jest.mock('expo-linking', () => ({ openURL: jest.fn() }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 const mockForgotten = new Set<(id: string) => void>();
+let mockActiveId = 'u1_a';
 jest.mock('../src/auth/session', () => ({
-  useSession: () => ({ active: { id: 'u1_a', name: 'Budi Santoso', partnerId: 3, userId: 9, origin: 'https://a.test' } }),
+  useSession: () => ({ active: { id: mockActiveId, name: 'Budi Santoso', partnerId: 3, userId: 9, origin: 'https://a.test' } }),
   accountKnown: () => true,
   onAccountForgotten: (listener: (id: string) => void) => {
     mockForgotten.add(listener);
@@ -45,7 +47,10 @@ jest.mock('../src/auth/session', () => ({
 }));
 jest.mock('../src/ui/RowActions', () => ({ RowActions: ({ children }: { children: (bind: object) => unknown }) => children({}) }));
 jest.mock('../src/features/activity/ScheduleSheet', () => ({ ScheduleSheet: () => null }));
-jest.mock('../src/features/activity/ActivitySheet', () => ({ ActivitySheet: () => null }));
+jest.mock('../src/features/activity/ActivitySheet', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { ActivitySheet: ({ inline, activity }: { inline?: boolean; activity: { id: number } }) => <Text testID={inline ? 'activity-panel' : 'activity-sheet'}>{String(activity.id)}</Text> };
+});
 const mockAccept = jest.fn(async () => true);
 const mockDrop = jest.fn(async () => true);
 jest.mock('../src/features/tasks/suggestions', () => ({
@@ -118,10 +123,10 @@ jest.mock('../src/features/chat/tickets', () => ({
 }));
 const mockNotice = jest.fn();
 jest.mock('../src/ui/undo', () => ({ ...jest.requireActual('../src/ui/undo'), showNotice: (label: string) => mockNotice(label) }));
-const mockWindow = { short: false };
+const mockWindow: { short: boolean; split: boolean } = { short: false, split: false };
 jest.mock('../src/layout/windowClass', () => ({
   ...jest.requireActual('../src/layout/windowClass'),
-  useWindowClass: () => ({ windowClass: 'compact', width: 360, height: mockWindow.short ? 360 : 800, landscape: mockWindow.short, short: mockWindow.short }),
+  useWindowClass: () => ({ windowClass: mockWindow.split ? 'expanded' : 'compact', width: mockWindow.split ? 1192 : 360, height: mockWindow.short ? 360 : 800, landscape: mockWindow.short, short: mockWindow.short }),
 }));
 
 require('../src/i18n');
@@ -170,6 +175,8 @@ beforeEach(() => {
   mockAgents = true;
   mockAccountId = 'u1_a';
   mockWindow.short = false;
+  mockWindow.split = false;
+  mockActiveId = 'u1_a';
   mockMine = { activities: [], groups: [], meetings: [], truncated: false };
   mockAssigned = undefined;
   mockFollowed = undefined;
@@ -273,6 +280,57 @@ describe('Tugas mode', () => {
     mockWindow.short = true;
     await view.rerender(<SafeAreaProvider initialMetrics={{ frame, insets }}><TasksScreen /></SafeAreaProvider>);
     expect(within(screen.getByTestId('app-bar')).getByTestId('activities-add-todo')).toBeTruthy();
+  });
+});
+
+describe('Tugas on a landscape tablet (figcraft Tablet · Tugas)', () => {
+  test('tasks list at 440 dp with the bar inside it; a task opens beside the list, and New task sits in the bar', async () => {
+    mockWindow.split = true;
+    mockMine = { activities: [activity(1, 'today'), activity(2, 'planned')], groups: [], meetings: [], truncated: false };
+    await show();
+    const list = screen.getByTestId('pane-list');
+    expect(StyleSheet.flatten(list.props.style).width).toBe(440);
+    expect(within(list).getByTestId('activities-add-todo')).toBeTruthy();
+    expect(screen.getByTestId('tasks-pick')).toHaveTextContent('Choose a task to see it here.');
+    await act(async () => fireEvent.press(screen.getByTestId('activity-open-1')));
+    expect(screen.getByTestId('activity-panel')).toHaveTextContent('1');
+    expect(screen.queryByTestId('activity-sheet')).toBeNull();
+    expect(selected('activity-open-1')).toBe(true);
+    expect(selected('activity-open-2')).toBe(false);
+  });
+
+  test('switching account drops the task picked under the other account instead of acting on it with the new one', async () => {
+    mockWindow.split = true;
+    mockMine = { activities: [activity(1, 'today')], groups: [], meetings: [], truncated: false };
+    const view = await show();
+    await act(async () => fireEvent.press(screen.getByTestId('activity-open-1')));
+    expect(screen.getByTestId('activity-panel')).toHaveTextContent('1');
+    mockActiveId = 'u2_b';
+    await view.rerender(<SafeAreaProvider initialMetrics={{ frame, insets }}><TasksScreen /></SafeAreaProvider>);
+    expect(screen.queryByTestId('activity-panel')).toBeNull();
+    expect(screen.getByTestId('tasks-pick')).toBeTruthy();
+    expect(selected('activity-open-1')).toBe(false);
+  });
+
+  test('a phone keeps the task in a sheet', async () => {
+    mockMine = { activities: [activity(1, 'today')], groups: [], meetings: [], truncated: false };
+    await show();
+    await act(async () => fireEvent.press(screen.getByTestId('activity-open-1')));
+    expect(screen.getByTestId('activity-sheet')).toBeTruthy();
+    expect(screen.queryByTestId('activity-panel')).toBeNull();
+  });
+
+  test('a ticket opens in place instead of pushing its screen', async () => {
+    mockWindow.split = true;
+    mockKv.set('tasks.mode.u1_a', 'tickets');
+    mockPages.waiting = { rows: rows([ticket(1, 'blocked')]), next: null };
+    mockRead.mockReturnValue(new Promise(() => undefined));
+    await show();
+    expect(screen.getByTestId('tickets-pick')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId('tickets-row-1')));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(within(screen.getByTestId('pane-detail')).getByTestId('ticket-screen')).toBeTruthy();
+    expect(selected('tickets-row-1')).toBe(true);
   });
 });
 

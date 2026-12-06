@@ -2,12 +2,36 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## Unreleased
+## 0.34.0 - 2026-12-06
+
+### Added
+
+- Tablet layouts for iPad and Android tablets, following the 17 tablet frames of the design: one side rail on both platforms with the K mark, Record, labelled tabs and your avatar, also beside every Work module; in landscape a list beside its detail for Chat, Tasks and tickets, Approvals, Email, Files and MoM; Home with a side column for today's agenda, uploads and recent chats; Attendance with the punch button beside Today and this week; Calendar as a month grid beside the day; contract signing with the clauses beside the signature pad; Work groups side by side; and sign-in and Connect email as a centred card. Turning the tablet keeps the list where it was and opens the chosen item on its own screen in portrait. Phones are unchanged (#353, ZHA-9256).
+
+### Changed
+
+- E2E: the Android cold start gate launches every sample from Settings after the emulator settles, so the same build no longer reads 1001 to 2687 ms; the baseline is 890 ms and the limit 1780 ms. No app code changed (#354, ZHA-9433).
+
+### Known gaps
+
+- The tablet layouts were checked on the Mblu 21 at 1280x800 and 800x1280 (screen size and density set with adb) and by unit tests; there is no physical tablet, and iOS tablets are checked by the shared code, unit tests and CI only, not on an iPad (#353, ZHA-9256).
+- Some panel header actions in the design have no server support yet and are left out: archive and delete in Email, share on a task. The Files preview shows size, location and uploader; who it is shared with and its public link are not available from the server (#353, ZHA-9256).
+- A portrait tablet keeps one column beside the rail; the design draws only Home for portrait (#353, ZHA-9256).
+
+## 0.33.0 - 2026-12-06
+
+First published release with the changes of 0.32.0, which was tagged but never published.
 
 ### Added
 
 - KaiSpace in the Work tab for team accounts: one sign-in through the lab0 account, the lobby with every room and who is online now (refreshed every 20 seconds while on screen), quick join, creating a room for KaiSpace admins, and the room's details, drawn with the KaiSpace glyphs (#344, ZHA-9405).
-- Attendance and time off for team accounts whose server runs kaitech_hr: an attendance card at the top of Home, check in and out after a location check against the office radius and a face photo, a correction with a reason when outside the radius or without GPS (withdrawable), attendance history by month, and time off requests with type and remaining days, a substitute checked for clashes, the approvers named before sending, attachments, and a list of my requests that can cancel. `/absen` in the composer opens Attendance (#340, ZHA-9248).
+- Attendance and time off for team accounts whose server runs kaitech_hr: an attendance card at the top of Home, check in and out after a location check against the office radius and a face photo, a correction with a reason when outside the radius or without GPS (withdrawable), attendance history by month, and time off requests with type and remaining days, a substitute checked for clashes, the approvers named before sending, attachments, and a list of my requests that can cancel. `/absen` in the composer opens Attendance (#340, #351, ZHA-9248).
+
+### Changed
+
+- E2E: the email sign-in flows scroll to the QR button, submit, error and fields, which sit below the fold on a landscape phone since #334; v0.32.0's install check failed there (#348, ZHA-9403).
+- E2E: cells that never sign in also hold lab0 against deploys, so a deploy no longer answers their sign-in form with 502 (#349, ZHA-9428).
+- Tests: the flow editor tests wait for each render, so a loaded CI runner no longer fails them at random (#347, ZHA-9414).
 
 ### Fixed
 
@@ -18,10 +42,15 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Known gaps
 
+- v0.32.0 was never published (its GitHub Release stayed a draft, run 47597072599), so sign-in with email, two-factor and QR, Approvals, Email, Files, Calendar and Tables, and Contracts reach people for the first time in 0.33.0 (ZHA-9403).
+- None of the six modules (sign-in with email, two-factor and QR; Attendance and time off; Approvals; Email; Files, Calendar and Tables; Contracts) has been tested on an iOS device; iOS has only the unsigned IPA built in CI (ZHA-7277).
 - The face photo check runs on Android only and refuses a frame with almost no person in it; it does not recognise faces, and iOS sends the photo without it. HR and the direct manager review the photos (#340, ZHA-9248).
+- The reference screens still show v0.31.0; they are refreshed from this release's APK on the Mblu 21 (ZHA-9403).
 - The room screen shows the room's details only; walking the 2D room, zones and meetings come with ZHA-9406 (#344, ZHA-9405).
 
 ## 0.32.0 - 2026-12-06
+
+Not published: Release run 47597072599 built and checked every asset, but its install check failed on both phone landscape cells (`welcome.yaml` and `sign-in-form.yaml` did not scroll to the sign-in buttons), so its GitHub Release stayed a draft. These changes first ship in 0.33.0.
 
 ### Added
 
@@ -46,7 +75,6 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 - Search with the Files filter: file results arrive after the other results, because parallel requests from one phone retry each other on the server's device row (#336, ZHA-9250).
 - Signing a contract on lab0 stops at the emailed code: lab0 has no outgoing mail server (#337, ZHA-9252).
 - No screen uses the KaiSpace glyphs yet; the KaiSpace screens follow in ZHA-9405 (#343, ZHA-9403).
-- The reference screens still show v0.31.0; they are refreshed from this release's APK on the Mblu 21 (ZHA-9403).
 
 ## 0.31.0 - 2026-12-05
 

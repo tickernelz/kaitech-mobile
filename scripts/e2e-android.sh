@@ -562,11 +562,23 @@ if [ "${COLD_START_RUNS:-0}" -gt 0 ]; then
   for pkg in dev.devicelab.driver.android.test dev.devicelab.driver.android dev.mobile.maestro.test dev.mobile.maestro; do
     adb shell am force-stop "$pkg"
   done
-  echo "load before cold start: $(adb shell cat /proc/loadavg | cut -d' ' -f1-3)" | tee -a "$out/display.txt"
+  echo "load before cold start: $(adb shell cat /proc/loadavg | cut -d' ' -f1-3), host CPU:$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)" | tee -a "$out/display.txt"
   adb shell am start -W -S -n "$activity" > /dev/null
   sleep 5
+  waited=0
+  while :; do
+    a="$(adb shell head -1 /proc/stat | tr -d '\r')"
+    sleep 5
+    b="$(adb shell head -1 /proc/stat | tr -d '\r')"
+    waited=$((waited + 5))
+    busy="$(awk -v a="$a" -v b="$b" 'BEGIN { split(a, x); split(b, y); t = 0; for (i = 2; i <= 9; i++) t += y[i] - x[i]; idle = y[5] - x[5] + y[6] - x[6]; printf "%d", 100 * (t - idle) / t }')"
+    [ "$busy" -lt 20 ] || [ "$waited" -ge 120 ] && break
+  done
+  echo "emulator CPU ${busy}% busy after waiting ${waited} s" | tee -a "$out/display.txt"
   starts=()
   for _ in $(seq 1 "$COLD_START_RUNS"); do
+    adb shell am start -W -n com.android.settings/.Settings > /dev/null
+    sleep 3
     total="$(adb shell am start -W -S -n "$activity" | tr -d '\r' | sed -n 's/^TotalTime: //p')"
     [ -n "$total" ] || { echo "am start -W printed no TotalTime" >&2; status=1; break; }
     starts+=("$total")

@@ -26,6 +26,7 @@ export function GroupRow({
   onPress,
   more,
   spoken,
+  selected,
   testID,
 }: {
   first: boolean;
@@ -36,16 +37,18 @@ export function GroupRow({
   onPress?: () => void;
   more?: { label: string; onPress: () => void };
   spoken?: string;
+  selected?: boolean;
   testID?: string;
 }) {
   const { colors } = useTheme();
   const lines = useOneLineUntilScaled();
   return (
-    <View style={[styles.frame, { backgroundColor: colors.surface, borderColor: colors.line }, first && styles.top, last && styles.bottom]} testID={testID ? `${testID}-frame` : undefined}>
+    <View style={[styles.frame, { backgroundColor: selected ? colors.select : colors.surface, borderColor: colors.line }, first && styles.top, last && styles.bottom]} testID={testID ? `${testID}-frame` : undefined}>
       {first ? null : <View style={[styles.rule, { backgroundColor: colors.line }]} />}
       <Pressable
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={spoken ?? [title, meta].filter(Boolean).join(', ')}
+        accessibilityState={selected === undefined ? undefined : { selected }}
         disabled={!onPress}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }, first && styles.topInner, last && styles.bottomInner]}

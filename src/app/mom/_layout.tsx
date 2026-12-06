@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { RailFrame } from '../../layout/RailFrame';
 import { useStackOptions } from '../../layout/stackOptions';
 import { TeamOnly } from '../../screens/Gate';
 
@@ -6,6 +7,7 @@ export default function MomLayout() {
   const stackOptions = useStackOptions();
   return (
     <TeamOnly>
+      <RailFrame tab="work">
     <Stack screenOptions={stackOptions}>
       <Stack.Screen name="[meeting]" />
       <Stack.Screen name="new" />
@@ -29,6 +31,7 @@ export default function MomLayout() {
       <Stack.Screen name="followup/edit" options={{ presentation: 'modal' }} />
       <Stack.Screen name="followup/new" options={{ presentation: 'modal' }} />
     </Stack>
+      </RailFrame>
     </TeamOnly>
   );
 }

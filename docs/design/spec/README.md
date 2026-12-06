@@ -20,6 +20,7 @@ Each frame is its layer tree, top to bottom in drawing order, one line per layer
 ## Pages
 
 - [System](system.md): type scale, components, colour tokens.
+- [Tablet](tablet.md): Tablet · Masuk, Tablet · Beranda, Tablet · Chat, Tablet · Tugas, Tablet · Kerja, Tablet · Hubungkan email, Tablet · Email, Tablet · Rekaman dan MoM, Tablet · Tanda tangan kontrak, Tablet · Absen, Tablet · Persetujuan, Tablet · Berkas, Tablet · Kalender, Tablet · Tabel, Tablet tegak · Beranda, Tablet · Chat, Tablet · Email.
 - [Masuk](masuk.md): Masuk, Masuk · Salah sandi, Masuk · Kode verifikasi, Masuk · Lupa kata sandi, Hubungkan HP, Izin awal.
 - [Beranda](beranda.md): Beranda, Beranda · Memuat, Beranda · Luring, Notifikasi, Cari.
 - [Chat](chat.md): Chat · Daftar, Chat · Grup, Chat · Perintah, Chat · Aksi pesan, Coworker, KaiBot · Konfirmasi.
@@ -34,7 +35,7 @@ Each frame is its layer tree, top to bottom in drawing order, one line per layer
 - [Kontrak](kontrak.md): Kontrak · Daftar, Kontrak · Detail, Kontrak · Baca, Kontrak · Minta revisi, Kontrak · Persetujuan, Kontrak · Tanda tangan, Kontrak · Kode OTP, Kontrak · Kode salah, Kontrak · Selesai, Kontrak · Akan berakhir, Persetujuan · Kontrak.
 - [Lainnya](lainnya.md): Setelan, Luar app · Notifikasi.
 
-Dark mode: the page "Layar · Teduh Gelap" redraws 12 of these frames with the Teduh Gelap mode; each frame above names its dark twin. Tablet and desktop frames are indexed in [screens.md](../screens.md).
+Dark mode: the page "Layar · Teduh Gelap" redraws 12 of these frames with the Teduh Gelap mode; each frame above names its dark twin. Desktop frames are indexed in [screens.md](../screens.md).
 
 ## Colour variables
 

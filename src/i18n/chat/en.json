@@ -807,7 +807,8 @@
       "mine": "You have no tickets",
       "threads": "No tickets in your conversations"
     },
-    "emptyBody": "The Coworker opens a ticket for long work such as an implementation, an issue or a check, and an approval card waits in one. Small chats do not open a ticket."
+    "emptyBody": "The Coworker opens a ticket for long work such as an implementation, an issue or a check, and an approval card waits in one. Small chats do not open a ticket.",
+    "pick": "Choose a ticket to see it here."
   },
   "directory": {
     "title": "New conversation",

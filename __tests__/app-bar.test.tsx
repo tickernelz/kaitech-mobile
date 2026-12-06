@@ -17,7 +17,7 @@ jest.mock('react-native-reanimated', () => {
     withSpring: (value: unknown) => value,
   };
 });
-jest.mock('../src/features/tasks/TasksPane', () => ({ TasksPane: () => null }));
+jest.mock('../src/features/tasks/TasksPane', () => ({ TasksPane: ({ header }: { header: unknown }) => header }));
 jest.mock('../src/features/chat/chat', () => ({ ...jest.requireActual('../src/features/chat/chat'), useChat: (pick: (state: { features: { on: string[] } }) => unknown) => pick({ features: { on: [] } }) }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn(), setParams: jest.fn() }), useLocalSearchParams: () => ({}), useFocusEffect: () => undefined }));
@@ -38,6 +38,8 @@ jest.mock('../src/api/resource', () => ({
 }));
 jest.mock('../src/features/activity/useActivityOverview', () => ({ useActivityOverview: () => ({ data: null, loading: true, error: undefined, refresh: jest.fn() }) }));
 jest.mock('../src/features/discovery/api', () => ({ briefing: jest.fn() }));
+let mockWindow: 'compact' | 'expanded' = 'compact';
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow, width: mockWindow === 'compact' ? 390 : 1192, height: 844, landscape: mockWindow !== 'compact', short: false }) }));
 
 require('../src/i18n');
 const i18n = require('../src/i18n').default as typeof import('../src/i18n').default;
@@ -108,6 +110,36 @@ describe('top app bar', () => {
     );
     expect(style('app-bar-surface').paddingTop).toBe(insets.top);
     expect(screen.getByTestId('tab-home').props.edges.top).toBe('off');
+  });
+});
+
+describe('tablet panel head (figcraft Kepala panel)', () => {
+  afterEach(() => {
+    mockWindow = 'compact';
+  });
+
+  test('beside the rail a tab bar drops the K mark, stands 64 dp with the 19/26 title, and ends on a line', async () => {
+    mockWindow = 'expanded';
+    await render(
+      <SafeAreaProvider initialMetrics={{ frame, insets }}>
+        <TopAppBar title="Beranda" />
+      </SafeAreaProvider>,
+    );
+    expect(screen.queryByTestId('k-mark', { includeHiddenElements: true })).toBeNull();
+    expect(style('app-bar')).toMatchObject({ height: 64, paddingLeft: 20, paddingRight: 8 });
+    expect(style('app-bar-surface').borderBottomWidth).toBeGreaterThan(0);
+    expect(style('app-bar-title')).toMatchObject({ fontSize: 19, lineHeight: 26 });
+  });
+
+  test('a pushed header beside the rail is 64 dp with the 19/26 title', async () => {
+    mockWindow = 'expanded';
+    await render(
+      <SafeAreaProvider initialMetrics={{ frame, insets }}>
+        <PushHeader title="Persetujuan" back={false} testID="panel-head" />
+      </SafeAreaProvider>,
+    );
+    expect(style('panel-head').minHeight).toBe(64);
+    expect(StyleSheet.flatten(screen.getByText('Persetujuan').props.style)).toMatchObject({ fontSize: 19, lineHeight: 26 });
   });
 });
 

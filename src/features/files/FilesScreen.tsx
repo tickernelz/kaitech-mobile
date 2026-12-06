@@ -11,7 +11,10 @@ import { invalidate, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useLanguage } from '../../i18n';
 import { intlLocale } from '../../i18n/language';
-import { readableWidth } from '../../layout/windowClass';
+import { EmptyPane } from '../../layout/EmptyPane';
+import { Panes } from '../../layout/Panes';
+import { useInRail } from '../../layout/railContext';
+import { paneWidth, readableWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, useTheme } from '../../theme';
 import { ActionSheet, type SheetAction } from '../../ui/ActionSheet';
 import { ConnectionBanner } from '../../ui/Banner';
@@ -34,6 +37,7 @@ import { useUploadLimit } from '../chat/limits';
 import { PlaceSheet } from './AccessSheet';
 import { filesPath, readFiles, readFolders, spaces, uploadFile, type FileItem, type Folder, type Place, type Space } from './api';
 import { folderTile, sizeText, tileOf } from './format';
+import { FilePane } from './FilePane';
 import { useFileMeta, useOpenFile, useSendOut } from './hooks';
 import { ShareSheet } from './ShareSheet';
 
@@ -90,7 +94,14 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
   const atFolders = area === 'project' && folder === null;
   const project = area === 'project' ? (folder?.id ?? null) : null;
   const canUpload = area === 'mine' || (area === 'project' && folder !== null);
-  const listBottom = useBottomInset(canUpload ? fabClearance : space.xxl);
+  const split = useWindowClass().windowClass === 'expanded';
+  const inRail = useInRail();
+  const [chosen, setChosen] = useState<{ account: string; file: FileItem } | null>(null);
+  const picked = chosen && chosen.account === active?.id ? chosen.file : null;
+  const setPicked = (file: FileItem) => {
+    if (active) setChosen({ account: active.id, file });
+  };
+  const listBottom = useBottomInset(canUpload && !split ? fabClearance : space.xxl);
   const listKey = filesPath(area, project, q);
   const page = useResource(atFolders ? null : listKey, (account) => readFiles(account, area, { project, q }));
   const folders = useResource(atFolders ? `files.folders.${q}` : null, (account) => readFolders(account, q), 60_000);
@@ -190,25 +201,31 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
 
   const emptyTitle = atFolders ? t('files.noFolders') : q ? t('files.noMatch') : t(`files.empty.${area}`);
 
-  return (
-    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="files">
+  const shownPick = split && picked && entries.some((entry) => entry.kind === 'file' && entry.file.id === picked.id) ? picked : null;
+  const list = (
+    <>
       <PushHeader
         title={folder ? folder.name : t('files.title')}
+        back={!!folder || !inRail}
         onBack={folder ? () => setFolder(null) : undefined}
         actions={
-          <IconButton
-            icon={searching ? 'close' : 'search'}
-            label={searching ? t('files.closeSearch') : t('files.search')}
-            onPress={() => {
-              if (searching) setTyped('');
-              setSearching(!searching);
-            }}
-            testID="files-search-toggle"
-          />
+          <>
+            <IconButton
+              icon={searching ? 'close' : 'search'}
+              label={searching ? t('files.closeSearch') : t('files.search')}
+              onPress={() => {
+                if (searching) setTyped('');
+                setSearching(!searching);
+              }}
+              testID="files-search-toggle"
+            />
+            {split && canUpload ? <IconButton icon="upload" label={t('files.upload')} onPress={startUpload} testID="files-upload" /> : null}
+          </>
         }
       />
       <FlashList
         data={entries}
+        extraData={shownPick?.id}
         keyExtractor={(entry) => (entry.kind === 'folder' ? `folder-${entry.folder.id}` : `file-${entry.file.id}`)}
         contentContainerStyle={{ ...styles.list, paddingBottom: listBottom }}
         keyboardShouldPersistTaps="handled"
@@ -260,7 +277,8 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
               lead={<TileGlyph tile={tileOf(file)} />}
               title={file.name}
               meta={[area === 'shared' ? file.createdBy?.name : '', meta(file)].filter(Boolean).join(' · ')}
-              onPress={() => void open(file)}
+              selected={split ? shownPick?.id === file.id : undefined}
+              onPress={() => (split ? setPicked(file) : void open(file))}
               more={{ label: t('files.moreFor', { name: file.name }), onPress: () => setMenu(file) }}
               testID={`files-file-${file.id}`}
             />
@@ -284,7 +302,23 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
           />
         }
       />
-      {canUpload ? <Fab icon="upload" label={t('files.upload')} onPress={startUpload} testID="files-upload" /> : null}
+    </>
+  );
+
+  return (
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="files">
+      <Panes
+        list={list}
+        width={paneWidth.files}
+        detail={
+          shownPick ? (
+            <FilePane key={shownPick.id} file={shownPick} onOpen={() => void open(shownPick)} onShare={() => setSharing(shownPick)} onSend={() => void sendOut(shownPick)} />
+          ) : (
+            <EmptyPane icon="file" text={t('files.pick')} testID="files-pick" />
+          )
+        }
+      />
+      {canUpload && !split ? <Fab icon="upload" label={t('files.upload')} onPress={startUpload} testID="files-upload" /> : null}
       {menu ? <ActionSheet title={menu.name} subtitle={meta(menu)} actions={actions(menu)} onClose={() => setMenu(null)} /> : null}
       {moving ? <PlaceSheet file={moving} onClose={() => setMoving(null)} onMoved={moved} /> : null}
       {placing && folder ? <PlaceSheet project={folder} onClose={() => setPlacing(false)} onUploadTo={(place) => void upload(place)} /> : null}

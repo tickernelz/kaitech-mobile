@@ -25,7 +25,8 @@ export function TasksScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { short } = useWindowClass();
+  const { short, windowClass } = useWindowClass();
+  const split = windowClass === 'expanded';
   const { active } = useSession();
   const params = useLocalSearchParams<{ mode?: string }>();
   const agents = useChat((state) => state.features.on.includes('agents'));
@@ -63,20 +64,22 @@ export function TasksScreen() {
       })}
     </View>
   ) : undefined;
+  const header = (
+    <TopAppBar
+      title={t('tabs.tasks')}
+      switcher={switcher}
+      actions={
+        <>
+          {(short || split) && mode === 'tasks' ? <IconButton icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
+          <SearchButton />
+        </>
+      }
+    />
+  );
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-tasks">
-      <TopAppBar
-        title={t('tabs.tasks')}
-        switcher={switcher}
-        actions={
-          <>
-            {short && mode === 'tasks' ? <IconButton icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
-            <SearchButton />
-          </>
-        }
-      />
-      {mode === 'tickets' ? <TicketsPane /> : <TasksPane mine={mine} />}
-      {short || mode !== 'tasks' ? null : <Fab icon="add" label={t('tasks.new')} onPress={add} testID="activities-add-todo" />}
+      {mode === 'tickets' ? <TicketsPane header={header} /> : <TasksPane mine={mine} header={header} />}
+      {short || split || mode !== 'tasks' ? null : <Fab icon="add" label={t('tasks.new')} onPress={add} testID="activities-add-todo" />}
       {adding ? (
         <ScheduleSheet
           mode={{ kind: 'todo' }}

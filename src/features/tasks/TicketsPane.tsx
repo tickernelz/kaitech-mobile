@@ -1,5 +1,4 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useConnection } from '../../api/network';
@@ -7,8 +6,11 @@ import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useCan } from '../../auth/useAccess';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
+import { EmptyPane } from '../../layout/EmptyPane';
+import { Panes } from '../../layout/Panes';
+import { useSplit } from '../../layout/split';
 import { useTabBarSpace } from '../../layout/tabBar';
-import { readableWidth } from '../../layout/windowClass';
+import { paneWidth, readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Segmented, StateView } from '../../ui/Blocks';
@@ -25,6 +27,7 @@ import { utc } from '../chat/odoo';
 import { onTicketNotice, readTicket, rowOf, ticketPage, type Scope, type TicketPage, type TicketRow } from '../chat/tickets';
 import { StateChip, ticketHref } from '../chat/ui/coworker/Tickets';
 import { useChatFormat } from '../chat/ui/format';
+import { TicketDetail } from '../chat/TicketScreen';
 import { choicesOf, dropRow, mergeRows, noFilter, patchRow, sectionOrder, ticketSections, type StateFilter, type TicketFilter } from './ticketRows';
 
 export type Segment = Exclude<Scope, 'all'>;
@@ -49,10 +52,10 @@ export function keepInScope(scope: Segment, rows: TicketRow[], row: TicketRow): 
   return scope === 'waiting' && row.state !== 'blocked' ? dropRow(rows, row.id) : patchRow(rows, row);
 }
 
-export function TicketsPane() {
+export function TicketsPane({ header }: { header: ReactNode }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
-  const router = useRouter();
+  const split = useSplit(ticketHref);
   const { active } = useSession();
   const accountId = useChat((state) => state.accountId);
   const tabSpace = useTabBarSpace();
@@ -128,8 +131,9 @@ export function TicketsPane() {
   const threads = useMemo(() => choicesOf(rows, 'thread'), [rows]);
   const agents = useMemo(() => choicesOf(rows, 'agent'), [rows]);
 
-  return (
+  const list = (
     <>
+      {header}
       <SectionList
         sections={sections}
         keyExtractor={(row) => String(row.id)}
@@ -176,7 +180,14 @@ export function TicketsPane() {
           </View>
         )}
         renderItem={({ item, index, section }) => (
-          <TicketLine row={item} first={index === 0} last={index === section.data.length - 1} when={listTime(utc(item.updatedAt))} onOpen={() => router.push(ticketHref(item.id))} />
+          <TicketLine
+            row={item}
+            first={index === 0}
+            last={index === section.data.length - 1}
+            when={listTime(utc(item.updatedAt))}
+            selected={split.split ? split.selected === item.id : undefined}
+            onOpen={() => split.open(item.id)}
+          />
         )}
         ListFooterComponent={
           loadingMore ? (
@@ -199,6 +210,16 @@ export function TicketsPane() {
             testID="tickets"
           />
         }
+      />
+    </>
+  );
+
+  return (
+    <>
+      <Panes
+        list={list}
+        width={paneWidth.tasks}
+        detail={split.selected === null ? <EmptyPane icon="ticket" text={t('tickets.pick')} testID="tickets-pick" /> : <TicketDetail key={split.selected} id={split.selected} inline />}
       />
       {filtering ? (
         <Sheet title={t('tickets.filter')} onClose={() => setFiltering(false)} testID="tickets-filter-sheet">
@@ -252,7 +273,7 @@ export function TicketsPane() {
   );
 }
 
-function TicketLine({ row, first, last, when, onOpen }: { row: TicketRow; first: boolean; last: boolean; when: string; onOpen: () => void }) {
+function TicketLine({ row, first, last, when, selected, onOpen }: { row: TicketRow; first: boolean; last: boolean; when: string; selected?: boolean; onOpen: () => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const who = [row.requester, row.thread].filter(Boolean).join(' · ');
@@ -260,10 +281,11 @@ function TicketLine({ row, first, last, when, onOpen }: { row: TicketRow; first:
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[row.number, row.name, t(`tickets.state.${row.state}`), who, row.last, when].filter(Boolean).join(', ')}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onOpen}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? colors.surface2 : colors.surface, borderColor: colors.line },
+        { backgroundColor: pressed ? colors.surface2 : selected ? colors.select : colors.surface, borderColor: colors.line },
         first && styles.top,
         last && styles.bottom,
         !first && styles.joined,
