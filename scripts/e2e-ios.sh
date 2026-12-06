@@ -114,14 +114,16 @@ for orientation in $orientations; do
     recorder=$!
     sleep 2
 
+    failed=0
     if ! run_flows; then
       if grep -q IOSDriverTimeoutException "$dir/maestro-console.log"; then
         log "$cell: iOS driver not ready in time, retrying once"
         mv "$dir/maestro-console.log" "$dir/maestro-console-attempt1.log"
-        run_flows || status=1
+        run_flows || failed=1
       else
-        status=1
+        failed=1
       fi
+      [ "$failed" = 0 ] || status=1
       maestro --device "$udid" hierarchy 2> /dev/null | node scripts/screen-text.mjs > "$dir/screen-at-failure.txt" || true
     fi
 
@@ -129,6 +131,10 @@ for orientation in $orientations; do
     wait "$recorder" || true
 
     find "$dir/maestro" -path '*/takeScreenshot/*.png' -exec cp {} "$dir/screenshots/" \;
+    if [ "$failed" = 1 ]; then
+      find "$dir/maestro" -name device-simulator.log -exec grep -ahE 'installcoordinationd|installd|lsd|launchd_sim|SpringBoard|io\.kaitech\.mobile' {} + \
+        | grep -aviE 'token|cookie|session|password|authorization|secret' | tail -n 4000 > "$dir/simulator-failure.txt" || true
+    fi
     find "$dir/maestro" -name device-simulator.log -delete
     log "$cell: done"
     node scripts/check-screenshots.mjs "$dir/screenshots" "$size" "$orientation" "$language" || status=1

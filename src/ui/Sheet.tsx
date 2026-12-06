@@ -60,6 +60,7 @@ export function Sheet({
         <Pressable
           style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]}
           onPress={() => undefined}
+          accessible={false}
           accessibilityViewIsModal
           testID={testID}>
           <SheetHandle testID={testID ? `${testID}-handle` : undefined} />
