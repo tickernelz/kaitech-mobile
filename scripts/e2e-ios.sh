@@ -95,11 +95,23 @@ set_language() {
   plutil -replace AppleLocale -string "$2" "$prefs"
 }
 
+warm_network() {
+  local host="${KAITECH_LINK_HOST:-}"
+  host="${host#*://}"
+  host="${host%%/*}"
+  [ -n "$host" ] || return 0
+  log "network warm-up: open https://$host/web/login in Safari"
+  xcrun simctl openurl "$udid" "https://$host/web/login" || true
+  sleep 20
+  xcrun simctl terminate "$udid" com.apple.mobilesafari 2> /dev/null || true
+}
+
 status=0
 set_language "$language" "${locale/-/_}"
 boot
 xcrun simctl install "$udid" "$app"
 log "installed"
+warm_network
 
 hold_server "${GITHUB_RUN_ID:-local} ios $size-$locale"
 for orientation in $orientations; do
@@ -132,8 +144,12 @@ for orientation in $orientations; do
 
     find "$dir/maestro" -path '*/takeScreenshot/*.png' -exec cp {} "$dir/screenshots/" \;
     if [ "$failed" = 1 ]; then
-      find "$dir/maestro" -name device-simulator.log -exec grep -ahE 'installcoordinationd|installd|lsd|launchd_sim|SpringBoard|io\.kaitech\.mobile' {} + \
-        | grep -aviE 'token|cookie|session|password|authorization|secret' | tail -n 4000 > "$dir/simulator-failure.txt" || true
+      grep -lE 'onCommandFinished: .* FAILED' "$dir"/maestro/*/*/logs/maestro.log 2> /dev/null | while read -r flow_log; do
+        flow_dir="$(dirname "$(dirname "$flow_log")")"
+        echo "== $(basename "$flow_dir")"
+        find "$flow_dir" -name device-simulator.log -exec grep -ahE 'installcoordinationd|installd|lsd|launchd_sim|SpringBoard|io\.kaitech\.mobile|Kaitech\[|CFNetwork|libnetwork|mDNSResponder|trustd|nsurlsessiond' {} + \
+          | grep -aviE 'token|cookie|session|password|authorization|secret' | tail -n 3000
+      done > "$dir/simulator-failure.txt" || true
     fi
     find "$dir/maestro" -name device-simulator.log -delete
     log "$cell: done"
