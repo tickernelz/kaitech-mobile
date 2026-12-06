@@ -2733,7 +2733,8 @@
       "code_used": "Kode ini sudah dipakai.",
       "too_many_attempts": "Terlalu banyak kode salah. Mulai lagi.",
       "file_missing": "Berkas ini belum siap."
-    }
+    },
+    "signer": "Nama"
   },
   "welcome": {
     "title": "Selamat datang di Kaitech",

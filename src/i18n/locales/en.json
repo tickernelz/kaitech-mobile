@@ -2733,7 +2733,8 @@
       "code_used": "This code was already used.",
       "too_many_attempts": "Too many wrong codes. Start again.",
       "file_missing": "This file isn't ready yet."
-    }
+    },
+    "signer": "Name"
   },
   "welcome": {
     "title": "Welcome to Kaitech",
