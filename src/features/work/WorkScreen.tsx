@@ -19,14 +19,15 @@ import { readProgrammes } from '../discovery/programmes';
 import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
+import { useAttendanceToday } from '../attendance/AttendanceCard';
 
-type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
+type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn' | 'ok'; spoken?: string };
 
 function Tile({ module }: { module: Module }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const fill = module.tone === 'warn' ? colors.warnBand : colors.select;
-  const ink = module.tone === 'warn' ? colors.warnInk : colors.selectInk;
+  const fill = module.tone === 'warn' ? colors.warnBand : module.tone === 'ok' ? colors.okBand : colors.select;
+  const ink = module.tone === 'warn' ? colors.warnInk : module.tone === 'ok' ? colors.okInk : colors.selectInk;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
       {({ pressed }) => (
@@ -86,7 +87,15 @@ export function WorkScreen() {
   const last = useLastProgramme(active?.id ?? null);
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
   const approvals = useWaitingApprovals();
-  const attendance: Module[] = approvals.available ? [{ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : [];
+  const hr = useAttendanceToday();
+  const attendance: Module[] = [];
+  if (hr.data) {
+    attendance.push({ key: 'attendance', icon: 'fingerprint', label: t('work.checkIn'), href: '/attendance', tone: 'ok' });
+    attendance.push({ key: 'leave', icon: 'vacation', label: t('work.leave'), href: '/leave', tone: 'ok' });
+  }
+  if (approvals.available) {
+    attendance.push({ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined });
+  }
   const data: Module[] = [
     { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),

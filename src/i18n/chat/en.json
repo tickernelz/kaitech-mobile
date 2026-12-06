@@ -1020,7 +1020,8 @@
     "poll": "Start a poll",
     "location": "Share a location",
     "urgent": "Send as urgent",
-    "quick": "Quick replies"
+    "quick": "Quick replies",
+    "absen": "See attendance status"
   },
   "kaibot": {
     "name": "KaiBot",

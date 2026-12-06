@@ -1020,7 +1020,8 @@
     "poll": "Buat polling",
     "location": "Kirim lokasi",
     "urgent": "Kirim sebagai mendesak",
-    "quick": "Balasan cepat"
+    "quick": "Balasan cepat",
+    "absen": "Lihat status absen"
   },
   "kaibot": {
     "name": "KaiBot",

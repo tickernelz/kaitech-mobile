@@ -105,6 +105,20 @@ export async function bearerUpload<T>(account: Account, path: string, body: unkn
   return answer as T;
 }
 
+export type FormFile = { uri: string; name: string; type: string; size?: number };
+
+export async function bearerForm<T>(account: Account, path: string, fields: Record<string, string>, files: { field: string; file: FormFile }[]): Promise<T> {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(fields)) form.append(name, value);
+  for (const { field, file } of files) form.append(field, { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+  const sent = headers(account.db, await tokenOf(account));
+  delete sent['Content-Type'];
+  const bytes = files.reduce((sum, one) => sum + (one.file.size ?? 0), 0);
+  const { status, body } = await call(`${account.origin}${path}`, { method: 'POST', credentials: 'omit', headers: sent, body: form }, uploadDeadlineMs(bytes));
+  if (status < 200 || status >= 300) refused(account, status, body);
+  return body as T;
+}
+
 export async function bearerFile<T>(account: Account, path: string, uri: string, mimeType: string): Promise<T> {
   const token = await tokenOf(account);
   const file = new File(uri);

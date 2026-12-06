@@ -17,5 +17,9 @@ public final class KaitechVideoEffectsModule: Module {
     AsyncFunction("prepareBlur") {
       true
     }
+
+    AsyncFunction("personShare") { (_: String) -> Double? in
+      nil
+    }
   }
 }
