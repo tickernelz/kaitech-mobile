@@ -506,10 +506,16 @@ onFlowComplete:
           id: thread-back
 - extendedWaitUntil:
     visible:
-      id: chat-starred-open
+      id: chat-list
     timeout: 30000
 - tapOn:
-    id: chat-starred-open
+    id: open-search
+- extendedWaitUntil:
+    visible:
+      id: search-starred-open
+    timeout: 30000
+- tapOn:
+    id: search-starred-open
 - extendedWaitUntil:
     visible:
       id: found-.*
