@@ -2,6 +2,33 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.32.0 - 2026-12-06
+
+### Added
+
+- Sign-in with work email and password, a two-factor or backup code with "trust this phone for 30 days", a forgot password sheet, pairing a phone by QR or typed code, and a permissions screen after setup. "Use another server" keeps browser sign-in for other servers, and "Sign in again" falls back to it when a server has no email sign-in (#334, ZHA-9247).
+- Approvals in Work > Attendance: one inbox (Waiting, My requests, Done) and a detail screen that approves, or rejects with a reason. Home's "Waiting for you" lists approvals that wait on the reader first, and the Work tile carries the waiting count (#332, ZHA-9249).
+- Email in Work: connect a mailbox, sync, inbox, thread, write and reply. A retried send never goes out twice, drafts stay on the phone per account, and the Email tile shows the unread count (#335, ZHA-9251).
+- Files, Calendar and Tables in Work: files under Mine, Shared and Team with upload, open, change access and share to a chat; a week strip and agenda with RSVP, new events, and Record on Discovery meetings; tables as list, kanban, calendar week and gallery with a new row form. Search gains a Files filter for team accounts, and `/base` in the composer pastes a table row link (#336, ZHA-9250).
+- Electronic contracts in Work > Attendance > Contracts: read with search, ask for a revision, consent, finger signature and a 6-digit emailed code; the signed result with its audit sheet and PDF (#337, ZHA-9252).
+- KaiSpace glyphs in the in-house icon set, each with line and fill variants: `kaispace`, `room`, `doorLocked`, `zoneMeeting`, `zoneRecord`, `zoneAccess`, `raiseHand`, `teleport`, `joystick` (#343, ZHA-9403).
+
+### Changed
+
+- The Android APK grows by about 7.5 MB (+12.1%, x86_64): the QR scanner of `expo-camera` ships the ML Kit barcode model. Accepted by Zhafron on 5 December 2026 (#334, ZHA-9247).
+- The performance gate's Android JS bundle baseline is 8,818,040 bytes after the contracts screens; main's E2E build had stopped on it since #337 (#342, ZHA-9252).
+
+### Fixed
+
+- A chat thread stays at the bottom through its own scroll to the end, so a new poll, or a vote that makes a row taller, is followed instead of staying under the composer (#341, ZHA-9296).
+
+### Known gaps
+
+- Search with the Files filter: file results arrive after the other results, because parallel requests from one phone retry each other on the server's device row (#336, ZHA-9250).
+- Signing a contract on lab0 stops at the emailed code: lab0 has no outgoing mail server (#337, ZHA-9252).
+- No screen uses the KaiSpace glyphs yet; the KaiSpace screens follow in ZHA-9405 (#343, ZHA-9403).
+- The reference screens still show v0.31.0; they are refreshed from this release's APK on the Mblu 21 (ZHA-9403).
+
 ## 0.31.0 - 2026-12-05
 
 ### Added
