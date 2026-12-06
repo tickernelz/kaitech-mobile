@@ -1,11 +1,15 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { useEffect } from 'react';
+import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Access } from '../src/auth/access';
 
 const mockPush = jest.fn();
+const mockDismissTo = jest.fn();
 let mockSession: { active: { id: string; name: string; access: Access } | null } = { active: null };
 let mockRecording: { account: string } | null = null;
 let mockFocused = 'index';
+let mockWindow: 'compact' | 'medium' | 'expanded' = 'expanded';
 
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
@@ -22,15 +26,17 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, dismissTo: mockDismissTo }) }));
 jest.mock('expo-router/ui', () => ({ useTabTrigger: ({ name }: { name: string }) => ({ trigger: { isFocused: name === mockFocused }, switchTab: jest.fn() }) }));
 jest.mock('../src/auth/session', () => ({ useSession: () => mockSession }));
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecording }));
 jest.mock('../src/layout/useTabCounts', () => ({ useTabCounts: () => ({ home: { count: 0, more: false }, chat: { count: 4, more: false }, tasks: { count: 0, more: false }, work: { count: 0, more: false } }) }));
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
+jest.mock('../src/layout/windowClass', () => ({ ...jest.requireActual('../src/layout/windowClass'), useWindowClass: () => ({ windowClass: mockWindow }) }));
 
 require('../src/i18n');
 const { NavRail, railWidth } = require('../src/layout/NavRail') as typeof import('../src/layout/NavRail');
+const { RailFrame } = require('../src/layout/RailFrame') as typeof import('../src/layout/RailFrame');
 
 const team: Access = { role: 'internal', capabilities: ['team'] };
 const client: Access = { role: 'external', capabilities: ['client.home'] };
@@ -48,8 +54,10 @@ function rail() {
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockDismissTo.mockClear();
   mockRecording = null;
   mockFocused = 'index';
+  mockWindow = 'expanded';
   mockSession = { active: { id: 'u1_a', name: 'Dewi Lestari', access: team } };
 });
 
@@ -86,6 +94,47 @@ describe('tablet navigation rail (figcraft Rail navigasi)', () => {
     await render(rail());
     expect(screen.queryByTestId('rail-record')).toBeNull();
     expect(screen.getAllByRole('tab').map((tab) => tab.props.testID)).toEqual(['tab-button-home', 'tab-button-chat']);
+  });
+
+  test('on a Kerja module screen the rail marks Kerja and a tab returns to that tab', async () => {
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <NavRail tab="work" />
+      </SafeAreaProvider>,
+    );
+    expect(screen.getByTestId('tab-button-work').props.accessibilityState.selected).toBe(true);
+    expect(screen.getByTestId('tab-button-chat').props.accessibilityState.selected).toBe(false);
+    await act(async () => fireEvent.press(screen.getByTestId('tab-button-chat')));
+    expect(mockDismissTo).toHaveBeenLastCalledWith('/');
+    await act(async () => fireEvent.press(screen.getByTestId('tab-button-tasks')));
+    expect(mockDismissTo).toHaveBeenLastCalledWith('/tasks');
+  });
+
+  test('a Kerja module gets the rail beside its stack on tablets only, and rotating never remounts the stack', async () => {
+    let mounts = 0;
+    function Stack() {
+      useEffect(() => {
+        mounts += 1;
+      }, []);
+      return <Text>stack</Text>;
+    }
+    const tree = () => (
+      <SafeAreaProvider initialMetrics={metrics}>
+        <RailFrame tab="work">
+          <Stack />
+        </RailFrame>
+      </SafeAreaProvider>
+    );
+    mockWindow = 'compact';
+    const view = await render(tree());
+    expect(screen.queryByTestId('navigation-rail')).toBeNull();
+    mockWindow = 'medium';
+    await view.rerender(tree());
+    expect(screen.getByTestId('tab-button-work').props.accessibilityState.selected).toBe(true);
+    mockWindow = 'compact';
+    await view.rerender(tree());
+    expect(screen.queryByTestId('navigation-rail')).toBeNull();
+    expect(mounts).toBe(1);
   });
 
   test('the rail is 88 dp plus the side inset and clears the status bar and the gesture area', async () => {

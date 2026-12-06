@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { EmailThread, Mailbox, ThreadPage } from '../src/features/email/api';
 
@@ -62,6 +62,11 @@ jest.mock('../src/auth/session', () => {
   return { useSession: () => ({ active: { ...account } }), getSession: () => ({ accounts: [account] }), onAccountForgotten: () => undefined };
 });
 jest.mock('../src/auth/useAccess', () => ({ useCan: () => true }));
+let mockWindow: 'expanded' | null = null;
+jest.mock('../src/layout/windowClass', () => {
+  const actual = jest.requireActual('../src/layout/windowClass');
+  return { ...actual, useWindowClass: () => (mockWindow ? { windowClass: mockWindow, width: 1192, height: 772, landscape: true, short: false } : actual.useWindowClass()) };
+});
 jest.mock('../src/api/resource', () => ({
   useResource: (path: string | null) => {
     if (path) mockAsked.push(path);
@@ -151,6 +156,7 @@ beforeEach(() => {
   mockRouter.replace.mockClear();
   mockRouter.back.mockClear();
   mockConfirm = true;
+  mockWindow = null;
 });
 
 describe('Email · Hubungkan', () => {
@@ -243,6 +249,39 @@ describe('Email · Kotak masuk', () => {
     await fireEvent.press(screen.getByTestId('email-reconnect'));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/email/connect', params: { email: 'dewi@kaitech.example' } });
     expect(screen.queryByTestId('email-write')).toBeNull();
+  });
+});
+
+describe('Email on a landscape tablet (figcraft Tablet · Email)', () => {
+  it('connects from a centred 460 dp card with its button inside, as figcraft Tablet · Hubungkan email', async () => {
+    mockWindow = 'expanded';
+    mockData.set('email.mailboxes', { mailboxes: [], max_attachment_bytes: 10 });
+    await render(framed(<EmailHome />));
+    const form = screen.getByTestId('email-connect-form');
+    const style = Object.assign({}, ...[form.props.style].flat(3).filter(Boolean));
+    expect(style).toMatchObject({ width: 460, padding: 28, borderRadius: 16 });
+    expect(within(form).getByTestId('email-connect-submit')).toBeTruthy();
+    expect(screen.getAllByTestId('email-connect-submit')).toHaveLength(1);
+  });
+
+  it('lists at 420 dp beside the reading pane, opens a thread in place, and writes from the header instead of a floating button', async () => {
+    mockWindow = 'expanded';
+    mockData.set('email.mailboxes', { mailboxes: [mailbox()], max_attachment_bytes: 10 });
+    mockData.set('email.threads.12.all.', page);
+    mockData.set('email.thread.88', thread());
+    await render(framed(<EmailHome />));
+    expect(Object.assign({}, ...[screen.getByTestId('pane-list').props.style].flat(3).filter(Boolean)).width).toBe(420);
+    expect(screen.getByTestId('email-pick-thread')).toHaveTextContent('Choose an email to read it here.');
+    expect(screen.getByTestId('email-write').props.accessibilityRole).toBe('button');
+    expect(screen.queryByTestId('email-write-surface')).toBeNull();
+    await fireEvent.press(screen.getByTestId('email-thread-88'));
+    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(screen.getByTestId('email-thread-88').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('email-message-body-301')).toHaveTextContent('Please confirm Tuesday.');
+    await fireEvent.press(screen.getByTestId('email-reply'));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/email/compose', params: { mode: 'reply', message: '301' } });
+    await fireEvent.press(screen.getByTestId('email-write'));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: '/email/compose', params: { mode: 'new', mailbox: '12' } });
   });
 });
 

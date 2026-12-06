@@ -18,14 +18,23 @@ import { KMark } from '../ui/KMark';
 import { Pressable } from '../ui/Pressable';
 import { Text } from '../ui/Text';
 import { TabBadge } from './TabBadge';
-import { badgeText, tabIcons, tabSpoken, tabsFor, type TabCount, type TabName } from './tabs';
+import { badgeText, routes, tabIcons, tabSpoken, tabsFor, type TabCount, type TabName } from './tabs';
 import { useTab } from './useTab';
 import { useTabCounts } from './useTabCounts';
 
-function RailItem({ name, count }: { name: TabName; count: TabCount }) {
+function TabItem({ name, count }: { name: TabName; count: TabCount }) {
+  const { focused, open } = useTab(name);
+  return <RailItem name={name} count={count} focused={focused} open={open} />;
+}
+
+function StackItem({ name, count, tab }: { name: TabName; count: TabCount; tab: TabName }) {
+  const router = useRouter();
+  return <RailItem name={name} count={count} focused={name === tab} open={() => router.dismissTo(routes[name].href)} />;
+}
+
+function RailItem({ name, count, focused, open }: { name: TabName; count: TabCount; focused: boolean; open: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { focused, open } = useTab(name);
   const reduceMotion = useReduceMotion();
   const shown = useSharedValue(focused ? 1 : 0);
   useEffect(() => {
@@ -97,7 +106,7 @@ function AccountButton() {
   );
 }
 
-export function NavRail() {
+export function NavRail({ tab }: { tab?: TabName }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const covered = useCovered();
@@ -117,9 +126,7 @@ export function NavRail() {
       {team ? <RecordButton /> : null}
       <View style={styles.gap} />
       <View accessibilityRole="tablist" style={styles.tabs}>
-        {tabsFor(access).map((name) => (
-          <RailItem key={name} name={name} count={counts[name]} />
-        ))}
+        {tabsFor(access).map((name) => (tab ? <StackItem key={name} name={name} count={counts[name]} tab={tab} /> : <TabItem key={name} name={name} count={counts[name]} />))}
       </View>
       <View style={styles.fill} />
       <AccountButton />

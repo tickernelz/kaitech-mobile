@@ -187,6 +187,16 @@ describe('RecordingCapsule', () => {
     expect(style.paddingLeft).toBe(104);
   });
 
+  it.each(['medium', 'expanded'] as const)('clears the rail on %s Kerja module screens, which carry the rail too', async (windowClass) => {
+    mockWindowClass = windowClass;
+    mockPathname = '/approvals';
+    await render(<RecordingCapsule />);
+    expect(wrapStyle().paddingLeft).toBe(104);
+    mockPathname = '/call/9';
+    await render(<RecordingCapsule />);
+    expect(wrapStyle().paddingLeft).toBe(16);
+  });
+
   it.each(['compact', 'medium', 'expanded'] as const)('rises above the call pill on %s call screens', async (windowClass) => {
     mockWindowClass = windowClass;
     mockPathname = '/call/9';

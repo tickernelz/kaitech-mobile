@@ -7,7 +7,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
 import { useFormatters } from '../../i18n';
+import { EmptyPane } from '../../layout/EmptyPane';
+import { Panes } from '../../layout/Panes';
+import { useInRail } from '../../layout/railContext';
+import { useSplit } from '../../layout/split';
 import { useTabBarSpace } from '../../layout/tabBar';
+import { paneWidth } from '../../layout/windowClass';
 import { radius, space, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
@@ -30,6 +35,9 @@ import { filters, mailbox as readMailbox, mailboxes as readMailboxes, mailboxesP
 import { ConnectScreen } from './ConnectScreen';
 import { serverName, useEmailErrorText } from './parts';
 import { chooseMailbox, chosenMailbox } from './store';
+import { ThreadScreen } from './ThreadScreen';
+
+const threadHref = (id: number) => ({ pathname: '/email/thread/[id]' as const, params: { id: String(id) } });
 
 const settleMs = 300;
 
@@ -49,11 +57,12 @@ export function EmailHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
+  const inRail = useInRail();
   const list = useResource<Mailboxes>(mailboxesPath, readMailboxes, 30_000, true);
   if (!list.data) {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={[styles.fill, { backgroundColor: colors.canvas }]}>
-        <PushHeader title={t('email.title')} fallback="/work" />
+        <PushHeader title={t('email.title')} back={!inRail} fallback="/work" />
         <StateView loading={!list.error} error={list.error} onRetry={() => void list.refresh()} testID="email-home" />
       </SafeAreaView>
     );
@@ -69,6 +78,8 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const { colors } = useTheme();
   const router = useRouter();
   const { active } = useSession();
+  const inRail = useInRail();
+  const split = useSplit(threadHref);
   const errorText = useEmailErrorText();
   const { number } = useFormatters();
   const [filter, setFilter] = useState<Filter>('all');
@@ -80,7 +91,7 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const [fetchingMore, setFetchingMore] = useState(false);
   const [syncFailed, setSyncFailed] = useState<unknown>(null);
   const tabSpace = useTabBarSpace();
-  const bottom = useBottomInset(fabClearance + tabSpace);
+  const bottom = useBottomInset((split.split ? 0 : fabClearance) + tabSpace);
   const syncing = mailbox.sync.state === 'syncing';
 
   useEffect(() => {
@@ -168,9 +179,9 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
         );
         setExtra((current) => ({ path: current.path, rows: current.rows.map((row) => (row.id === thread.id ? { ...row, unread: 0 } : row)) }));
       }
-      router.push({ pathname: '/email/thread/[id]', params: { id: String(thread.id) } });
+      split.open(thread.id);
     },
-    [active, pagePath, router],
+    [active, pagePath, split],
   );
 
   const closeSearch = () => {
@@ -184,11 +195,14 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const unread = first?.counts.unread ?? mailbox.unread;
   const emptyTitle = search ? t('email.inbox.noMatch') : t(`email.inbox.empty.${filter}`);
 
-  return (
-    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="email-inbox">
+  const writable = mailbox.role !== 'read';
+  const write = () => router.push({ pathname: '/email/compose', params: { mode: 'new', mailbox: String(mailbox.id) } });
+  const inbox = (
+    <>
       <PushHeader
         title={t('email.title')}
         subtitle={mailbox.email}
+        back={!inRail}
         fallback="/work"
         onTitlePress={all.length > 1 ? () => setPicking(true) : undefined}
         titleHint={all.length > 1 ? t('email.inbox.switchHint') : undefined}
@@ -196,6 +210,7 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
         actions={
           <>
             <IconButton icon="search" label={t('email.inbox.search')} onPress={() => (searching ? closeSearch() : setSearching(true))} testID="email-search" />
+            {split.split && writable ? <IconButton icon="edit" label={t('email.compose.write')} onPress={write} testID="email-write" /> : null}
             <IconButton icon="settings" label={t('email.account.title')} onPress={() => router.push({ pathname: '/email/account/[id]', params: { id: String(mailbox.id) } })} testID="email-settings" />
           </>
         }
@@ -241,7 +256,8 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
         <FlashList
           data={shown}
           keyExtractor={(row) => String(row.id)}
-          renderItem={({ item }) => <ThreadRow thread={item} onOpen={open} />}
+          renderItem={({ item }) => <ThreadRow thread={item} selected={split.split ? split.selected === item.id : undefined} onOpen={open} />}
+          extraData={split.selected}
           contentContainerStyle={{ paddingBottom: bottom }}
           keyboardShouldPersistTaps="handled"
           onEndReached={() => void loadMore()}
@@ -257,9 +273,17 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
           testID="email-list"
         />
       </View>
-      {mailbox.role !== 'read' ? (
-        <Fab icon="edit" label={t('email.compose.write')} onPress={() => router.push({ pathname: '/email/compose', params: { mode: 'new', mailbox: String(mailbox.id) } })} testID="email-write" />
-      ) : null}
+    </>
+  );
+
+  return (
+    <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="email-inbox">
+      <Panes
+        list={inbox}
+        width={paneWidth.email}
+        detail={split.selected === null ? <EmptyPane icon="mail" text={t('email.inbox.pickThread')} testID="email-pick-thread" /> : <ThreadScreen key={split.selected} id={split.selected} inline />}
+      />
+      {writable && !split.split ? <Fab icon="edit" label={t('email.compose.write')} onPress={write} testID="email-write" /> : null}
       {picking ? (
         <ChoiceSheet
           title={t('email.inbox.pick')}
@@ -313,7 +337,7 @@ function SyncBand({ mailbox, origin }: { mailbox: Mailbox; origin: string }) {
   );
 }
 
-const ThreadRow = memo(function ThreadRow({ thread, onOpen }: { thread: ThreadLine; onOpen: (thread: ThreadLine) => void }) {
+const ThreadRow = memo(function ThreadRow({ thread, selected, onOpen }: { thread: ThreadLine; selected?: boolean; onOpen: (thread: ThreadLine) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { listTime } = useChatFormat();
@@ -326,9 +350,10 @@ const ThreadRow = memo(function ThreadRow({ thread, onOpen }: { thread: ThreadLi
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       android_ripple={{ color: colors.select }}
       onPress={() => onOpen(thread)}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
+      style={({ pressed }) => [styles.row, selected && { backgroundColor: colors.select }, pressed && { backgroundColor: colors.surface2 }]}
       testID={`email-thread-${thread.id}`}>
       <Avatar name={thread.partner?.name || thread.from} seed={seedOf(thread)} partnerId={thread.partner?.id ?? null} size={40} />
       <View style={styles.lines}>

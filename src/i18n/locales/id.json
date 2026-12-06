@@ -2481,7 +2481,8 @@
     "alreadyTitle": "Sudah diputuskan",
     "alreadyBy": "{{name}} sudah memutuskan pengajuan ini lebih dulu.",
     "alreadyBody": "Pengajuan ini sudah diputuskan lebih dulu.",
-    "failedTitle": "Belum terkirim"
+    "failedTitle": "Belum terkirim",
+    "pick": "Pilih pengajuan untuk membaca dan memutuskannya."
   },
   "email": {
     "title": "Email",
@@ -2540,7 +2541,8 @@
         "sent": "Belum ada email terkirim"
       },
       "unread": "Belum dibaca",
-      "hasAttachment": "ada lampiran"
+      "hasAttachment": "ada lampiran",
+      "pickThread": "Pilih email untuk membacanya di sini."
     },
     "filter": {
       "all": "Semua",

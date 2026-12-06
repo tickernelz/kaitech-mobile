@@ -45,7 +45,7 @@ function seedOf(text: string): number {
   return seed;
 }
 
-export function ThreadScreen({ id }: { id: number }) {
+export function ThreadScreen({ id, inline = false }: { id: number; inline?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -75,7 +75,7 @@ export function ThreadScreen({ id }: { id: number }) {
 
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="email-thread">
-      <PushHeader title={t('email.title')} fallback="/email" />
+      <PushHeader title={t('email.title')} back={!inline} fallback="/email" />
       {!data ? (
         <StateView loading={!shown.error} error={shown.error} onRetry={() => void shown.refresh()} testID="email-thread" />
       ) : (

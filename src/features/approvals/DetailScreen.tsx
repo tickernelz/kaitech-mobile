@@ -26,7 +26,7 @@ import { settle } from './useApprovals';
 
 const reasonCodes = new Set(['reason_missing', 'reason_too_long']);
 
-export function DetailScreen({ source, id }: { source: string; id: number }) {
+export function DetailScreen({ source, id, onClose }: { source: string; id: number; onClose?: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { active } = useSession();
@@ -68,7 +68,8 @@ export function DetailScreen({ source, id }: { source: string; id: number }) {
       if (verdict === 'approve') haptic.send();
       else haptic.reject();
       showNotice(t(verdict === 'approve' ? 'approvals.approvedNotice' : 'approvals.rejectedNotice', { title: approval.title }));
-      if (router.canGoBack()) router.back();
+      if (onClose) onClose();
+      else if (router.canGoBack()) router.back();
     } catch (error) {
       haptic.error();
       await inform({ title: t('approvals.failedTitle'), body: errorText(error), testID: 'approvals-failed' });
@@ -80,7 +81,7 @@ export function DetailScreen({ source, id }: { source: string; id: number }) {
 
   return (
     <SafeAreaView edges={['left', 'right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="approval-detail">
-      <PushHeader title={title} fallback="/approvals" />
+      <PushHeader title={title} back={!onClose} fallback="/approvals" />
       {approval ? (
         <>
           <ScrollView contentContainerStyle={[styles.content, { paddingBottom: acting ? space.lg : bottom + space.lg }]} refreshControl={<Refresh onRefresh={detail.refresh} />} showsVerticalScrollIndicator={false}>
