@@ -1,0 +1,60 @@
+appId: io.kaitech.mobile
+name: Attendance outside the office radius on a phone signed in to a team account with an employee - the Beranda card opens Absen, the check lands outside the radius (or without a position), a correction goes to the manager with a reason and note, and is taken back (records and withdraws one lab0 attendance)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-home
+    timeout: 30000
+- tapOn:
+    id: tab-button-home
+- extendedWaitUntil:
+    visible:
+      id: home-attendance
+    timeout: 30000
+- tapOn:
+    id: home-attendance-punch
+- extendedWaitUntil:
+    visible:
+      id: attendance-punch
+    timeout: 20000
+- tapOn:
+    id: attendance-punch
+- runFlow:
+    when:
+      visible:
+        id: permission-location-dialog
+    commands:
+      - tapOn:
+          id: permission-location-dialog-confirm
+- extendedWaitUntil:
+    visible:
+      id: attendance-ask-correction
+    timeout: 60000
+- takeScreenshot: attendance-outside
+- tapOn:
+    id: attendance-ask-correction
+- tapOn:
+    id: attendance-correction-reason
+- tapOn:
+    id: attendance-reason-client
+- tapOn:
+    id: attendance-correction-note
+- inputText: ${NOTE}
+- hideKeyboard
+- takeScreenshot: attendance-correction-sheet
+- tapOn:
+    id: attendance-correction-send
+- extendedWaitUntil:
+    visible:
+      id: attendance-correction-.*
+    timeout: 20000
+- takeScreenshot: attendance-correction-pending
+- tapOn:
+    id: attendance-correction-.*
+- tapOn:
+    id: attendance-withdraw-dialog-confirm
+- extendedWaitUntil:
+    notVisible:
+      id: attendance-correction-.*
+    timeout: 20000

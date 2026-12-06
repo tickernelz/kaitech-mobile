@@ -8,6 +8,7 @@ import { useSession } from '../../auth/session';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Chip, StateView } from '../../ui/Blocks';
+import { useAlive } from '../../ui/useAlive';
 import { confirm } from '../../ui/dialog';
 import { haptic } from '../../ui/haptic';
 import { Divider, Row, ToggleRow } from '../../ui/List';
@@ -24,6 +25,7 @@ export function AccountScreen({ id }: { id?: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const { active } = useSession();
   const errorText = useEmailErrorText();
   const { listTime } = useChatFormat();
@@ -69,6 +71,7 @@ export function AccountScreen({ id }: { id?: number }) {
       await disconnect(active, mailbox.id);
       update<Mailboxes>(key, (current) => ({ max_attachment_bytes: current?.max_attachment_bytes ?? 0, mailboxes: (current?.mailboxes ?? []).filter((one) => one.id !== mailbox.id) }));
       invalidate(`${active.id}:email.`);
+      if (!alive()) return;
       if (router.canGoBack()) router.back();
       else router.replace('/email');
     } catch (error) {

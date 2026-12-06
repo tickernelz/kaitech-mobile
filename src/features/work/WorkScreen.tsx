@@ -19,10 +19,11 @@ import { readProgrammes } from '../discovery/programmes';
 import { mailboxes, mailboxesPath } from '../email/api';
 import { useLastProgramme } from '../discovery/store';
 import { useWaitingApprovals } from '../approvals/useApprovals';
+import { useAttendanceToday } from '../attendance/AttendanceCard';
 import { useCan } from '../../auth/useAccess';
 import { useContractList } from '../contracts/useContracts';
 
-type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn'; spoken?: string };
+type Module = { key: string; icon: IconName; label: string; href: Href; badge?: number; tone?: 'warn' | 'ok'; spoken?: string };
 
 export function tileLabel(label: string): string {
   const words = label.trim().split(/\s+/);
@@ -34,8 +35,8 @@ export function tileLabel(label: string): string {
 function Tile({ module }: { module: Module }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const fill = module.tone === 'warn' ? colors.warnBand : colors.select;
-  const ink = module.tone === 'warn' ? colors.warnInk : colors.selectInk;
+  const fill = module.tone === 'warn' ? colors.warnBand : module.tone === 'ok' ? colors.okBand : colors.select;
+  const ink = module.tone === 'warn' ? colors.warnInk : module.tone === 'ok' ? colors.okInk : colors.selectInk;
   const label = tileLabel(module.label);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={module.spoken ?? module.label} onPress={() => router.push(module.href)} style={styles.tile} testID={`work-${module.key}`}>
@@ -99,12 +100,20 @@ export function WorkScreen() {
   const last = useLastProgramme(active?.id ?? null);
   const programme = (programmes.data ?? []).find((row) => row.id === last)?.id ?? programmes.data?.[0]?.id ?? null;
   const approvals = useWaitingApprovals();
+  const hr = useAttendanceToday();
   const contracts = useContractList(team);
   const signable = contracts.data?.needsAction.length ?? 0;
-  const attendance: Module[] = [
-    ...(approvals.available ? [{ key: 'approvals', icon: 'approval' as const, label: t('work.approvals'), href: '/approvals' as Href, badge: approvals.count, tone: 'warn' as const, spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined }] : []),
-    ...(contracts.data ? [{ key: 'contracts', icon: 'contract' as const, label: t('work.contracts'), href: '/contracts' as Href, badge: signable, tone: signable ? ('warn' as const) : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined }] : []),
-  ];
+  const attendance: Module[] = [];
+  if (hr.data) {
+    attendance.push({ key: 'attendance', icon: 'fingerprint', label: t('work.checkIn'), href: '/attendance', tone: 'ok' });
+    attendance.push({ key: 'leave', icon: 'vacation', label: t('work.leave'), href: '/leave', tone: 'ok' });
+  }
+  if (approvals.available) {
+    attendance.push({ key: 'approvals', icon: 'approval', label: t('work.approvals'), href: '/approvals', badge: approvals.count, tone: 'warn', spoken: approvals.count ? t('work.approvalsWaiting', { count: approvals.count }) : undefined });
+  }
+  if (contracts.data) {
+    attendance.push({ key: 'contracts', icon: 'contract', label: t('work.contracts'), href: '/contracts', badge: signable, tone: signable ? 'warn' : undefined, spoken: signable ? t('work.contractsWaiting', { count: signable }) : undefined });
+  }
   const data: Module[] = [
     { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),

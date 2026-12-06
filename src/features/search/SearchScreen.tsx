@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, TextInput, View } from 'react-native';
 import { Pressable } from '../../ui/Pressable';
+import { useAlive } from '../../ui/useAlive';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { useCapsulePadding } from '../../layout/capsuleRoom';
@@ -58,6 +59,7 @@ export function SearchScreen() {
   const { t: tc } = useTranslation('chat');
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const { top } = useSafeAreaInsets();
   const lines = useOneLineUntilScaled();
   const { active } = useSession();
@@ -122,6 +124,7 @@ export function SearchScreen() {
   const openChannel = async (channel: DirectoryHits['channels'][number]) => {
     if (!active) return;
     if (!channel.member && channel.type === 'channel') await joinChannel(active, channel.id).catch(() => undefined);
+    if (!alive()) return;
     router.navigate({ pathname: '/', params: { channel: String(channel.id) } });
   };
   const sections = shownHits

@@ -9,6 +9,7 @@ import { useSession } from '../../auth/session';
 import { readableWidth } from '../../layout/windowClass';
 import { space, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
+import { useAlive } from '../../ui/useAlive';
 import { Button } from '../../ui/Button';
 import { inform } from '../../ui/dialog';
 import { haptic } from '../../ui/haptic';
@@ -37,6 +38,7 @@ export function SignScreen({ id, consented }: { id: number; consented: boolean }
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const { active } = useSession();
   const contract = useContract(id);
   const pad = useRef<SignaturePadHandle>(null);
@@ -58,6 +60,7 @@ export function SignScreen({ id, consented }: { id: number; consented: boolean }
       const picture = await pad.current?.picture();
       if (!picture || base64Bytes(picture) > maxSignatureBytes) throw new ApiError('signature_invalid', 400);
       const challenge = await startSigning(active, id, picture);
+      if (!alive()) return;
       haptic.tick();
       router.replace(codeHref(id, challenge));
     } catch (error) {

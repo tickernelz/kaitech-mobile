@@ -13,6 +13,7 @@ import { intlLocale } from '../../i18n/language';
 import { readableWidth } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { StateView, useErrorText } from '../../ui/Blocks';
+import { useAlive } from '../../ui/useAlive';
 import { Button } from '../../ui/Button';
 import { ChipChoices } from '../../ui/Chips';
 import { Icon } from '../../ui/icons';
@@ -39,6 +40,7 @@ export function NewRowScreen({ id }: { id: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
+  const alive = useAlive();
   const { active } = useSession();
   const { language } = useLanguage();
   const locale = intlLocale(language);
@@ -90,7 +92,7 @@ export function NewRowScreen({ id }: { id: number }) {
       invalidate(`${active.id}:tables.groups.${table.id}`);
       invalidate(`${active.id}:${infoPath(table.id)}`);
       showNotice(t('tables.created', { name: row.displayName }));
-      router.back();
+      if (alive()) router.back();
     } catch (error) {
       const field = error instanceof ApiError && typeof error.body?.field === 'string' ? error.body.field : null;
       if (field && table.form.some((column) => column.name === field)) setServerField({ field, text: errorText(error) });
