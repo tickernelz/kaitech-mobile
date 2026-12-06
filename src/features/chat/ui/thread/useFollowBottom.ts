@@ -30,6 +30,8 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
   const frame = useRef(0);
   const glide = useRef(false);
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const chasing = useRef(false);
+  const chase = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastNewest = useRef(newest);
   const lastArrival = useRef<number | null>(null);
   const [away, setAway] = useState(!startsAtBottom);
@@ -54,8 +56,17 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
     settle.current = null;
   }, []);
 
+  const endChase = useCallback(() => {
+    chasing.current = false;
+    if (chase.current) clearTimeout(chase.current);
+    chase.current = null;
+  }, []);
+
   const follow = useCallback(
     (animated: boolean) => {
+      chasing.current = true;
+      if (chase.current) clearTimeout(chase.current);
+      chase.current = setTimeout(endChase, glideSettleMs);
       glide.current ||= animated;
       if (frame.current) return;
       frame.current = requestAnimationFrame(() => {
@@ -74,13 +85,14 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
         if (!smooth) setAt(true);
       });
     },
-    [list, reduceMotion, setAt, stopGlide],
+    [endChase, list, reduceMotion, setAt, stopGlide],
   );
 
   useEffect(
     () => () => {
       if (frame.current) cancelAnimationFrame(frame.current);
       if (settle.current) clearTimeout(settle.current);
+      if (chase.current) clearTimeout(chase.current);
     },
     [],
   );
@@ -93,7 +105,8 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       const beforeY = lastY.current;
       lastY.current = contentOffset.y;
       lastHeight.current = contentSize.height;
-      const onlyGrew = beforeHeight !== null && contentSize.height > beforeHeight && contentOffset.y >= beforeY;
+      const grew = beforeHeight !== null && contentSize.height > beforeHeight;
+      const onlyGrew = grew && contentOffset.y >= beforeY;
       const isFar = gap > layoutMeasurement.height;
       if (isFar !== farNow.current) {
         farNow.current = isFar;
@@ -102,8 +115,14 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       if (gliding.current) {
         if (gap <= 1) {
           stopGlide();
+          endChase();
           setAt(true);
-        }
+        } else if (grew) follow(true);
+        return;
+      }
+      if (chasing.current) {
+        if (gap <= 1) endChase();
+        else if (grew) follow(false);
         return;
       }
       if (onlyGrew && atBottom.current) {
@@ -114,15 +133,16 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
       held.current = place.held;
       setAt(place.at);
     },
-    [follow, setAt, stopGlide],
+    [endChase, follow, setAt, stopGlide],
   );
 
   const onHand = useCallback(() => {
+    endChase();
     held.current = false;
     if (!gliding.current) return;
     stopGlide();
     setAway(!atBottom.current);
-  }, [stopGlide]);
+  }, [endChase, stopGlide]);
 
   const onContentSize = useCallback(() => {
     const grew = newest !== lastNewest.current;
@@ -153,9 +173,10 @@ export function useFollowBottom<T>(channelId: number, list: RefObject<FlashListR
 
   const leave = useCallback(() => {
     stopGlide();
+    endChase();
     held.current = true;
     setAt(false);
-  }, [setAt, stopGlide]);
+  }, [endChase, setAt, stopGlide]);
 
   const jump = useCallback(() => {
     held.current = false;

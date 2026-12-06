@@ -85,6 +85,45 @@ describe('following new messages at the bottom of a thread', () => {
     expect(hook.result.current.away).toBe(false);
   });
 
+  it('stays at the bottom through the scroll events of its own scroll to the end and follows the row that grew meanwhile', async () => {
+    const scrollToEnd = jest.fn();
+    const list = { current: { getNativeScrollRef: () => ({ scrollToEnd }) } } as never;
+    const hook = await renderHook(({ newest }: { newest: string }) => useFollowBottom(12, list, newest, true, true), { initialProps: { newest: 'm1' } });
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        hook.result.current.onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await hook.rerender({ newest: 'm2' });
+    await act(async () => {
+      hook.result.current.onContentSize();
+      jest.advanceTimersByTime(20);
+    });
+    scrollToEnd.mockClear();
+    await scrolled(1100, 3000);
+    await scrolled(2200, 3250);
+    expect(hook.result.current.away).toBe(false);
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps gliding to the end when the list grows during the glide', async () => {
+    const { scrollToEnd, result } = await followAt(now);
+    const scrolled = (y: number, height: number) =>
+      act(async () => {
+        result().onScroll({ nativeEvent: { contentOffset: { y }, contentSize: { height }, layoutMeasurement: { height: 800 } } } as never);
+        jest.advanceTimersByTime(20);
+      });
+    await scrolled(2200, 3000);
+    await act(async () => {
+      result().jump();
+      jest.advanceTimersByTime(20);
+    });
+    scrollToEnd.mockClear();
+    await scrolled(2200, 3250);
+    expect(scrollToEnd.mock.calls).toEqual([[{ animated: true }]]);
+  });
+
   it('leaves the bottom when the user scrolls up past the leave distance', async () => {
     const { result } = await followAt(now);
     await act(async () => {
