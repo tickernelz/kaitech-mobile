@@ -140,7 +140,7 @@ Every job that touches a cache writes a table to its run summary: each cache wit
 | `android.apk_x86_64_bytes`, `android.js_bundle_bytes` | E2E `android apk x86_64` |
 | `android.apk_universal_bytes`, `android.apk_arm64-v8a_bytes` | Release `android apk …` |
 | `ios.ipa_bytes`, `ios.js_bundle_bytes` | Release `ios ipa (unsigned)`, E2E `ios ipa size` |
-| `android.cold_start_ms` | E2E phone portrait `en-US` (median of 5 `am start -W -S`) |
+| `android.cold_start_ms` | E2E phone portrait `en-US` (median of 5 `am start -W -S`, each launched with Settings in front) |
 
 The iOS sizes need a Release build for `iphoneos` (about 24 minutes on `macos-26`), so `CI` never measures them. The E2E `ios ipa size` job builds it on a pull request that changes a size input (`package.json`, `package-lock.json`, `app.json`, `app.config.ts`, `fingerprint.config.js`, `metro.config.js`, `babel.config.js`, `assets/`, `plugins/`, `modules/`, `patches/`, `perf/`, the gate, the `build-ios-ipa` action or `e2e.yml`) or carries the label `measure-ios`, on a `full` dispatch, and every night on `main`; the `plan` job fails when it cannot list the pull request's files, so an unreadable list never skips the measurement. A pull request that grows the JS bundle without touching those files is caught that night; label it `measure-ios` to see its size before the merge. Before this job the IPA was measured only by `Release`, so the 1.65 MB that `@expo/ui` added to the iOS binary in pull request #50 surfaced only when the v0.5.0 tag stopped at +15.1% (ZHA-7773).
 
