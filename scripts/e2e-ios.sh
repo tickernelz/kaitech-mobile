@@ -102,6 +102,13 @@ warm_network() {
   [ -n "$host" ] || return 0
   log "network warm-up: open https://$host/web/login in Safari"
   xcrun simctl openurl "$udid" "https://$host/web/login" || true
+  local waited=0
+  until xcrun simctl spawn "$udid" launchctl list 2> /dev/null | grep -q com.apple.mobilesafari; do
+    [ "$waited" -lt 300 ] || break
+    sleep 5
+    waited=$((waited + 5))
+  done
+  log "network warm-up: Safari running after ${waited}s"
   sleep 20
   xcrun simctl terminate "$udid" com.apple.mobilesafari 2> /dev/null || true
 }
