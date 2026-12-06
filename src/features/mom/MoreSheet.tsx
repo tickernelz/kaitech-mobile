@@ -55,6 +55,7 @@ export function MoreSheet({
             { backgroundColor: colors.surface, paddingBottom: typing ? space.sm : bottomInset },
           ]}
           onPress={() => undefined}
+          accessible={false}
           accessibilityViewIsModal
           testID={testID}>
           <SheetHandle testID={`${testID}-handle`} />
