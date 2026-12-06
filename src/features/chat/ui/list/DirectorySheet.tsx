@@ -6,7 +6,7 @@ import { Button } from '../../../../ui/Button';
 import { Sheet } from '../../../../ui/Sheet';
 import { Text } from '../../../../ui/Text';
 import { Pressable } from '../../../../ui/Pressable';
-import type { DirectoryPerson } from '../../directory';
+import { isBot, type DirectoryPerson } from '../../directory';
 import { loadDirectory, openChatWith } from '../../newConversation';
 import { failureText } from '../actions/failure';
 import { Avatar } from '../Avatar';
@@ -65,7 +65,7 @@ export function DirectorySheet({ onClose, onOpen }: { onClose: () => void; onOpe
           android_ripple={{ color: `${colors.ink}1A`, foreground: true }}
           style={styles.row}
           testID={`directory-${person.partnerId}`}>
-          {person.role === 'KaiBot' ? <KMark size={40} /> : <Avatar name={person.name} seed={person.partnerId} partnerId={person.partnerId} size={40} />}
+          {isBot(person) ? <KMark size={40} /> : <Avatar name={person.name} seed={person.partnerId} partnerId={person.partnerId} size={40} />}
           <View style={styles.text}>
             <Text variant="headline" numberOfLines={1}>
               {person.name}

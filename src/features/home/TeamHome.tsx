@@ -26,6 +26,7 @@ import type { Activity, Meeting } from '../activity/odoo';
 import type { Conversation } from '../chat/types';
 import { useActivityOverview } from '../activity/useActivityOverview';
 import { useChat } from '../chat/chat';
+import { listed } from '../chat/listFilters';
 import { Avatar } from '../chat/ui/Avatar';
 import { UploadCard } from '../mom/parts';
 import { useUploads } from '../mom/uploads';
@@ -63,7 +64,9 @@ export function TeamHome() {
   const attendance = useAttendanceToday();
   const approvalLabel = t('approvals.title');
   const uploads = useUploads(split ? (active?.id ?? null) : null);
-  const recent = useChat((state) => state.conversations);
+  const conversations = useChat((state) => state.conversations);
+  const features = useChat((state) => state.features);
+  const recent = useMemo(() => listed(conversations, features), [conversations, features]);
 
   const waiting = useMemo(
     () => homeWaiting(approvals.items, approvalLabel, tickets.data?.rows ?? [], discovery.data?.items ?? []),

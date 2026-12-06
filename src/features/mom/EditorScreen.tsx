@@ -298,7 +298,7 @@ function SegmentSheet({ segment, view, editable, onPlay, onClose }: { segment: E
     <Overlay visible transparent animationType="fade" onRequestClose={page === 'menu' ? onClose : () => setPage('menu')} supportedOrientations={['portrait', 'landscape']}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('mom.menu.close')}>
-          <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="segment-sheet">
+          <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessible={false} accessibilityViewIsModal testID="segment-sheet">
             <SheetHandle testID="segment-sheet-handle" />
             <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
               <Text variant="footnote" tone="inkSoft">

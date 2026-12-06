@@ -286,7 +286,7 @@ function EditSheet({ editing, data, client, onClose }: { editing: NonNullable<Ed
     <Overlay visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Pressable style={[styles.scrim, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('mom.menu.close')}>
-          <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessibilityViewIsModal testID="client-org-edit">
+          <Pressable style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: bottomInset }]} onPress={() => undefined} accessible={false} accessibilityViewIsModal testID="client-org-edit">
             <SheetHandle testID="client-org-edit-handle" />
             <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
               <SheetHead title={t(`mom.clientOrg.${editing.kind}${editing.item ? 'Edit' : 'New'}`)} onClose={onClose} closeTestID="client-org-edit-close" titleTestID="client-org-edit-title" />

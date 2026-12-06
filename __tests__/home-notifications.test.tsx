@@ -35,8 +35,9 @@ jest.mock('../src/auth/session', () => ({
 let mockRecording: { account: string } | null = null;
 jest.mock('../src/features/mom/recorder', () => ({ useRecording: () => mockRecording }));
 let mockConversations: object[] = [];
+let mockFeatures: object = { on: ['agents'], coworkerPartnerId: null, kaibotPartnerId: null };
 let mockUploads: { key: string; title: string }[] = [];
-jest.mock('../src/features/chat/chat', () => ({ useChat: (pick: (state: object) => unknown) => pick({ features: { on: ['agents'] }, accountId: 'u1_a', online: true, conversations: mockConversations }), chatClient: () => null }));
+jest.mock('../src/features/chat/chat', () => ({ useChat: (pick: (state: object) => unknown) => pick({ features: mockFeatures, accountId: 'u1_a', online: true, conversations: mockConversations }), chatClient: () => null }));
 jest.mock('../src/features/chat/ui/Avatar', () => ({ Avatar: () => null }));
 jest.mock('../src/features/mom/uploads', () => ({ useUploads: (account: string | null) => (account ? mockUploads : []) }));
 jest.mock('../src/features/mom/parts', () => {
@@ -95,6 +96,7 @@ beforeEach(() => {
   mockRefresh.mockImplementation(async () => undefined);
   mockWindow = null;
   mockConversations = [];
+  mockFeatures = { on: ['agents'], coworkerPartnerId: null, kaibotPartnerId: null };
   mockUploads = [];
   for (const key of Object.keys(mockData)) delete mockData[key];
   for (const key of Object.keys(mockErrors)) delete mockErrors[key];
@@ -153,6 +155,22 @@ describe('Beranda', () => {
     expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/', params: { channel: '7' } });
     await fireEvent.press(within(side).getByTestId('home-agenda-head-action'));
     expect(mockPush).toHaveBeenLastCalledWith('/calendar');
+  });
+
+  test.each([
+    ['leave out', ['agents', 'kaibot'], false],
+    ['keep', ['agents'], true],
+  ])('recent chats %s the house bot chat when the server features are %j', async (_, on, houseShown) => {
+    mockWindow = 'expanded';
+    mockData['activity.odoo'] = { activities: [], groups: [], meetings: [], truncated: false };
+    mockConversations = [
+      { id: 7, type: 'chat', name: 'KaiBot', partnerId: 90, photo: null, archived: null, last: { text: 'Siap' } },
+      { id: 9, type: 'chat', name: 'KaiBot', partnerId: 77, photo: null, archived: null, last: { text: 'Tugas siap' } },
+    ];
+    mockFeatures = { on, coworkerPartnerId: 90, kaibotPartnerId: 77 };
+    await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-chat-9')).toBeTruthy();
+    expect(!!screen.queryByTestId('home-chat-7')).toBe(houseShown);
   });
 
   test('without meetings or chats the tablet column says so', async () => {

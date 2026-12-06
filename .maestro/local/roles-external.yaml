@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: External account on the phone - Home, hand over a file, ask a correction, report a to-do, open the interview, chat with the Coworker and the lead
+name: External account on the phone - Home, hand over a file, ask a correction, report a to-do, open the interview, chat with KaiBot and the lead
 ---
 - launchApp
 - extendedWaitUntil:

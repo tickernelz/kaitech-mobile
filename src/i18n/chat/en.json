@@ -38,10 +38,9 @@
       "agent": "No conversations with a bot yet."
     },
     "loading": "Loading conversations…",
-    "coworkerRow": "Coworker · {{name}}",
-    "coworkerAsk": "Ask the Coworker about this programme",
-    "coworkerWaiting_one": "Waiting for you: {{count}} decision",
-    "coworkerWaiting_other": "Waiting for you: {{count}} decisions"
+    "kaibotAsk": "Ask about {{name}}",
+    "kaibotWaiting_one": "Waiting for you: {{count}} decision",
+    "kaibotWaiting_other": "Waiting for you: {{count}} decisions"
   },
   "errors": {
     "network": "Can't reach the server. Showing what's saved on this device.",
@@ -149,8 +148,8 @@
     "uploadingPercent": "{{name}} · {{percent}}%",
     "tooBig_one": "{{names}} is over the {{limit}} limit.",
     "tooBig_other": "{{names}} are over the {{limit}} limit.",
-    "tooMuch_one": "{{names}} takes this message over the Coworker's {{limit}} limit. Send it separately.",
-    "tooMuch_other": "{{names}} take this message over the Coworker's {{limit}} limit. Send them separately.",
+    "tooMuch_one": "{{names}} takes this message over KaiBot's {{limit}} limit. Send it separately.",
+    "tooMuch_other": "{{names}} take this message over KaiBot's {{limit}} limit. Send them separately.",
     "format": {
       "bold": "Bold",
       "italic": "Italic",
@@ -477,10 +476,10 @@
     "urgentNone": "No urgent messages left today"
   },
   "work": {
-    "title": "Coworker work",
+    "title": "KaiBot work",
     "none": "Nothing is running.",
-    "many_one": "{{count}} Coworker task running",
-    "many_other": "{{count}} Coworker tasks running",
+    "many_one": "{{count}} KaiBot task running",
+    "many_other": "{{count}} KaiBot tasks running",
     "step": "{{agent}}: {{step}}",
     "state": {
       "queued": "{{agent}} is waiting to start",
@@ -519,7 +518,7 @@
     "programme": "Program"
   },
   "threadActionsWork": {
-    "label": "Coworker work"
+    "label": "KaiBot work"
   },
   "newChat": {
     "title": "New conversation",
@@ -744,7 +743,7 @@
       "cancelled": "Cancelled"
     },
     "askedBy": "Asked by {{requester}} · {{agent}}",
-    "working": "Now: the Coworker is working",
+    "working": "Now: KaiBot is working",
     "waitsFor": "{{number}} waits for {{people}}",
     "recommended": "Recommended",
     "chose": "{{person}} chose: {{option}}",
@@ -807,7 +806,7 @@
       "mine": "You have no tickets",
       "threads": "No tickets in your conversations"
     },
-    "emptyBody": "The Coworker opens a ticket for long work such as an implementation, an issue or a check, and an approval card waits in one. Small chats do not open a ticket.",
+    "emptyBody": "KaiBot opens a ticket for long work such as an implementation, an issue or a check, and an approval card waits in one. Small chats do not open a ticket.",
     "pick": "Choose a ticket to see it here."
   },
   "directory": {
@@ -851,7 +850,7 @@
     "searchMembers": "Search by name or email",
     "addMembers": "Add members",
     "noMatch": "Nobody here matches “{{search}}”.",
-    "coworker": "Coworker",
+    "coworker": "KaiBot",
     "you": "You",
     "showMore": "Show {{count}} more of {{total}}",
     "action": {
@@ -866,17 +865,17 @@
     "removeTitle": "Remove {{name}}?",
     "removeBody": "{{name}} stops seeing new messages here. You can add them back later.",
     "removed": "{{name}} was removed.",
-    "instructions": "Coworker instructions",
+    "instructions": "KaiBot instructions",
     "noInstructions": "No extra instructions yet",
-    "noInstructionsBody": "The Coworker follows its usual instructions here. Add rules for this conversation only, such as the language to answer in or what to check first.",
+    "noInstructionsBody": "KaiBot follows its usual instructions here. Add rules for this conversation only, such as the language to answer in or what to check first.",
     "write": "Write instructions",
     "history": "History",
     "whoDirect": "Both of you can change them.",
     "whoGroup": "Owners and admins can change them. Everyone here can read them.",
     "changedBy": "Changed by {{name}} · {{date}}",
     "restoredBy": "Restored by {{name}} · {{date}}",
-    "byCoworker": "Written by the Coworker · {{date}}",
-    "byCoworkerFor": "Written by the Coworker for {{name}} · {{date}}",
+    "byCoworker": "Written by KaiBot · {{date}}",
+    "byCoworkerFor": "Written by KaiBot for {{name}} · {{date}}",
     "conversation": "Conversation",
     "notifications": "Notifications",
     "mutedNow": "Muted",
@@ -896,7 +895,7 @@
     "leaveThread": "Leave thread",
     "leaveTitle": "Leave {{name}}?",
     "save": "Save",
-    "editorHint": "The Coworker reads this every time it answers in {{name}}. Write rules for this conversation, not secrets.",
+    "editorHint": "KaiBot reads this every time it answers in {{name}}. Write rules for this conversation, not secrets.",
     "counter": "{{count}} / {{max}}",
     "tooLong": "Shorten them to {{max}} characters to save.",
     "clearHint": "Leave it empty and save to remove them. Earlier versions stay in the history.",
@@ -911,8 +910,8 @@
     "current": "Current",
     "older": "Show older versions",
     "noneText": "No instructions",
-    "revCoworker": "The Coworker",
-    "revCoworkerFor": "The Coworker, asked by {{name}}",
+    "revCoworker": "KaiBot",
+    "revCoworkerFor": "KaiBot, asked by {{name}}",
     "revRestored": "{{name}} restored an earlier version",
     "revCleared": "{{name}} cleared the instructions",
     "leaveHeirBody": "You are the last owner. When you leave, {{name}} becomes the owner.",
@@ -923,7 +922,7 @@
     "heirBody": "{{name}} becomes the owner, then you leave.",
     "heirConfirm": "Hand over and leave",
     "cw": {
-      "title": "Coworker in this chat",
+      "title": "KaiBot in this chat",
       "name": "Name in this chat",
       "modeRow": "When it answers",
       "callersRow": "Who may call it",
@@ -949,14 +948,14 @@
         "mute": "Muted",
         "instructions": "Instructions"
       },
-      "modeTitle": "When the Coworker answers",
+      "modeTitle": "When KaiBot answers",
       "modeBody": "Now: {{value}}. With Every message it reads everything and speaks only when it clearly helps; a burst of messages gets one answer.",
-      "callersTitle": "Who may call the Coworker",
+      "callersTitle": "Who may call KaiBot",
       "now": "Now: {{value}}.",
-      "muteTitle": "Mute the Coworker",
+      "muteTitle": "Mute KaiBot",
       "muteBody": "Now: {{value}}. After the time runs out it answers as before.",
       "switchOn": "Switch it back on",
-      "backOn": "The Coworker answers here again.",
+      "backOn": "KaiBot answers here again.",
       "dismiss": "Close",
       "notMuted": "Not muted",
       "mutedUntilOn": "Muted until switched back on",
@@ -964,7 +963,7 @@
       "untilOn": "until switched back on",
       "byDefault": "default",
       "by": "Last changed by {{name}}",
-      "byCoworkerFor": "Last changed by the Coworker for {{name}}",
+      "byCoworkerFor": "Last changed by KaiBot for {{name}}",
       "setIn": "Set in {{name}}",
       "defaults": "Never changed here: the defaults apply",
       "who": "Owners and admins can change these.",
@@ -976,14 +975,14 @@
       "resetTitle": "Back to the defaults?",
       "follow": "Follow again",
       "followTitle": "Follow {{name}} again?",
-      "resetBody": "How the Coworker answers, its name here, who may call it and any mute go back to the defaults. The instructions stay.",
+      "resetBody": "How KaiBot answers, its name here, who may call it and any mute go back to the defaults. The instructions stay.",
       "changedTo": "Changed to {{value}}",
       "undo": "Undo",
       "earlier": "the earlier value",
       "notSaved": "Not saved; the earlier value still holds. {{reason}}",
-      "historyTitle": "Coworker history",
+      "historyTitle": "KaiBot history",
       "change": "{{setting}}: {{before}} → {{after}}",
-      "nameHint": "{{count}} / {{max}} · leave it empty to use Coworker",
+      "nameHint": "{{count}} / {{max}} · leave it empty to use KaiBot",
       "nameTooLong": "Shorten it to {{max}} characters to save."
     },
     "media": "Media",
@@ -1031,7 +1030,7 @@
   },
   "kaibot": {
     "name": "KaiBot",
-    "subtitle": "Kaitim work assistant",
+    "subtitle": "Kaitech work assistant",
     "start": "Ask KaiBot to prepare a task",
     "newTask": "New task",
     "confirm": "Create task",
