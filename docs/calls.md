@@ -43,6 +43,17 @@ CallStyle notification. Answering from the notification opens the app and joins:
 is not. iOS has the in-app ring only: VoIP push and CallKit need an Apple Developer account and entitlements the
 unsigned build does not have, so there the app must be open to ring (marked unverified).
 
+## Camera side, Bluetooth and the KaiSpace room
+
+- Switch camera restarts the local camera track with the other `facingMode` (`restartFacing` in
+  `src/features/call/facing.ts`, LiveKit `LocalVideoTrack.restartTrack`), and the camera turns on facing the side
+  shown last. Before ZHA-9407 the button called `switchCamera()`, which `LocalVideoTrack` does not have, so the call
+  stayed on the front camera while the screen claimed the back one. A restart that fails keeps the side shown.
+- `BLUETOOTH_CONNECT` is declared in `modules/kaitech-call` and asked for before a call connects (Android 12 and
+  later), so a Bluetooth headset appears in Audio output. Refusing it keeps the call on the other outputs.
+- A call and a KaiSpace room share one microphone: starting or answering a call in a room asks first and leaves the
+  room only when the person agrees (`src/features/call/exclusive.ts`, details in `docs/kaispace.md`, One microphone).
+
 ## Screen off at the ear
 
 In a voice call the screen turns off when the phone is held to the ear and turns on when it moves away, like the phone

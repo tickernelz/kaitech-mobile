@@ -189,7 +189,7 @@ jest.mock('../src/features/call/recording', () => ({
   stopRecording: () => Promise.resolve(null),
   currentRecording: () => Promise.resolve(null),
 }));
-jest.mock('../src/features/call/permissions', () => ({ ensureMicrophone: () => Promise.resolve(true), ensureCamera: () => Promise.resolve(true) }));
+jest.mock('../src/features/call/permissions', () => ({ ensureMicrophone: () => Promise.resolve(true), ensureCamera: () => Promise.resolve(true), ensureBluetooth: () => Promise.resolve(true) }));
 jest.mock('../src/features/call/volumes', () => ({ loadVolumes: () => Promise.resolve(new Map()), saveVolume: () => Promise.resolve() }));
 jest.mock('../src/features/chat/chat', () => ({
   conversationById: () => ({ id: 5, type: 'chat', partnerId: 77 }),

@@ -24,8 +24,8 @@ import { busiest, createRoom, lobbyPath, lobbyRefreshMs, readLobby, roomNameMax,
 import { blockingCodes, kaispaceCode, kaispaceError } from './errors';
 import { useWhileShown } from './useWhileShown';
 
-export function roomHref(slug: string) {
-  return { pathname: '/kaispace/[slug]' as const, params: { slug } };
+export function roomHref(slug: string, name?: string) {
+  return { pathname: '/kaispace/[slug]' as const, params: name ? { slug, name } : { slug } };
 }
 
 export function LobbyScreen() {
@@ -48,7 +48,7 @@ export function LobbyScreen() {
   const connection = useConnection({ shown: data !== undefined, failed: lobby.error !== undefined && data !== undefined && code === null, refresh: () => void lobby.refresh() });
   const rooms = data?.rooms ?? [];
   const target = busiest(rooms);
-  const open = (room: Room) => router.push(roomHref(room.slug));
+  const open = (room: Room) => router.push(roomHref(room.slug, room.name));
   const create = async () => {
     if (!active || creating) return;
     const name = await prompt({

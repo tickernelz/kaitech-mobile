@@ -1,0 +1,41 @@
+import { callNative, onCallAction, type RoomOpen } from '../../call/native';
+
+export type RoomAction = 'leave' | 'timeout';
+
+const reopenListeners = new Set<(slug: string) => void>();
+
+export function startRoomPresence(slug: string, name: string, account: string, origin: string) {
+  void callNative()?.startRoom(slug, name, account, origin).catch(() => false);
+}
+
+export function stopRoomPresence(slug: string) {
+  void callNative()?.stopRoom(slug).catch(() => false);
+}
+
+export function onRoomAction(listener: (action: RoomAction, slug: string) => void): () => void {
+  return onCallAction((action) => {
+    if (action.type !== 'room' || (action.action !== 'leave' && action.action !== 'timeout')) return;
+    listener(action.action, action.slug ?? '');
+  });
+}
+
+export function onRoomOpenAction(listener: () => void): () => void {
+  return onCallAction((action) => {
+    if (action.type === 'room' && action.action === 'open') listener();
+  });
+}
+
+export function takeRoomOpen(): Promise<RoomOpen | null> {
+  return callNative()?.takeRoomOpen().catch(() => null) ?? Promise.resolve(null);
+}
+
+export function reopenRoom(slug: string) {
+  reopenListeners.forEach((listener) => listener(slug));
+}
+
+export function onReopenRoom(listener: (slug: string) => void): () => void {
+  reopenListeners.add(listener);
+  return () => {
+    reopenListeners.delete(listener);
+  };
+}

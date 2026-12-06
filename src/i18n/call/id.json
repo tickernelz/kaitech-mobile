@@ -118,5 +118,21 @@
     "headset": "Headset",
     "other": "{{name}}"
   },
-  "outputNone": "Tidak ada keluaran audio lain yang tersambung."
+  "outputNone": "Tidak ada keluaran audio lain yang tersambung.",
+  "switch": {
+    "call": {
+      "title": "Akhiri panggilan?",
+      "body": "Room KaiSpace dan panggilan tidak bisa memakai mikrofon bersamaan, jadi panggilan diakhiri sebelum Anda masuk room.",
+      "confirm": "Akhiri panggilan"
+    },
+    "room": {
+      "title": "Keluar dari room KaiSpace?",
+      "body": "Panggilan dan room KaiSpace tidak bisa memakai mikrofon bersamaan, jadi Anda keluar dari room sebelum panggilan dimulai.",
+      "confirm": "Keluar room"
+    },
+    "stay": {
+      "call": "Tetap di panggilan",
+      "room": "Tetap di room"
+    }
+  }
 }

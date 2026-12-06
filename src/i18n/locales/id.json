@@ -3031,7 +3031,16 @@
         "kicked": "{{name}} mengeluarkan Anda dari room ini.",
         "queue": "Giliran antrean Anda di {{name}} sudah selesai.",
         "revoked": "Link tamu Anda dicabut oleh admin."
-      }
+      },
+      "switched": {
+        "title": "Anda keluar dari room untuk panggilan",
+        "body": "Masuk lagi setelah panggilan selesai."
+      },
+      "background": {
+        "title": "Anda keluar dari room",
+        "body": "Android hanya mengizinkan Kaitech 6 jam sehari di latar belakang, jadi Anda dikeluarkan dari room. Masuk lagi supaya tetap online."
+      },
+      "goBackIn": "Masuk lagi"
     }
   },
   "attendance": {

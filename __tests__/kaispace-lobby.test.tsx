@@ -86,14 +86,14 @@ describe('KaiSpace lobby', () => {
     expect(screen.getByTestId('kaispace-room-222222')).toHaveTextContent('4 online of 50', { exact: false });
     expect(screen.getByTestId('kaispace-room-222222').props.accessibilityRole).toBe('button');
     await act(async () => fireEvent.press(screen.getByTestId('kaispace-room-111111')));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/kaispace/[slug]', params: { slug: '111111' } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/kaispace/[slug]', params: { slug: '111111', name: 'Room 111111' } });
   });
 
   test('quick join opens the busiest room', async () => {
     mockState = lobby([room('111111', 1), room('222222', 6), room('333333', 2)]);
     await render(framed(<LobbyScreen />));
     await act(async () => fireEvent.press(screen.getByTestId('kaispace-quick-join')));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/kaispace/[slug]', params: { slug: '222222' } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/kaispace/[slug]', params: { slug: '222222', name: 'Room 222222' } });
   });
 
   test('a member sees no create button and an empty lobby says an admin creates rooms', async () => {
@@ -113,7 +113,7 @@ describe('KaiSpace lobby', () => {
     expect(screen.getByTestId('kaispace-empty')).toHaveTextContent('Create the first room for your team.', { exact: false });
     await act(async () => fireEvent.press(screen.getByTestId('kaispace-create')));
     expect(mockCreate).toHaveBeenCalledWith(mockAccount, '  Standup  ');
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/kaispace/[slug]', params: { slug: '444444' } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/kaispace/[slug]', params: { slug: '444444', name: 'Room 444444' } });
   });
 
   test('a refused create tells why and stays on the lobby', async () => {

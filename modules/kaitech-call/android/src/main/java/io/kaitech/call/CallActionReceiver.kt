@@ -34,6 +34,11 @@ class CallActionReceiver : BroadcastReceiver() {
       CallNotifications.ACTION_STOP_SHARING -> CallBridge.send(mapOf("type" to "stopShare"))
       CallPip.ACTION_TOGGLE_MUTE -> CallBridge.send(mapOf("type" to "mute"))
       CallPip.ACTION_TOGGLE_CAMERA -> CallBridge.send(mapOf("type" to "camera"))
+      RoomService.ACTION_LEAVE -> {
+        val slug = RoomService.current?.slug.orEmpty()
+        RoomService.stop(context)
+        CallBridge.send(mapOf("type" to "room", "action" to "leave", "slug" to slug))
+      }
     }
   }
 }

@@ -27,6 +27,7 @@ class KaitechCallModule : Module() {
 
     OnActivityEntersForeground {
       CallBridge.foreground = true
+      appContext.reactContext?.let { RoomService.refresh(it) }
     }
 
     OnActivityEntersBackground {
@@ -154,6 +155,18 @@ class KaitechCallModule : Module() {
     }
 
     AsyncFunction("takeMessageOpen") { MessageIntents.take(appContext.currentActivity) }
+
+    AsyncFunction("startRoom") { slug: String, name: String, account: String, origin: String ->
+      RoomService.start(requireContext(), RoomService.Room(slug, name, account, origin))
+      true
+    }
+
+    AsyncFunction("stopRoom") { slug: String ->
+      RoomService.stop(requireContext(), slug)
+      true
+    }
+
+    AsyncFunction("takeRoomOpen") { RoomIntents.take(appContext.currentActivity) }
 
     AsyncFunction("canUseFullScreenIntent") { canUseFullScreenIntent() }
 
