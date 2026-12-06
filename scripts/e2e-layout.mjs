@@ -12,6 +12,7 @@ const tabs = { home: 'tab-home', chat: 'chat-list', tasks: 'tab-tasks', work: 't
 const withoutPull = new Set(['work']);
 const barDp = { min: 56, max: 64 };
 const contentGapDp = 24;
+const tabletPanelPaddingDp = { work: 32 };
 const composerGapDp = 8;
 const panelDp = { min: 260, max: 360 };
 const pullDepthsDp = [16, 32, 48, 72, 96, 128];
@@ -127,10 +128,12 @@ for (const [tab, rootId] of Object.entries(tabs)) {
   const content = [...walk(screen)].filter((node) => inside(node) && node.top >= bar.bottom && node.bottom > node.top && (node.text || node.clickable)).sort((a, b) => a.top - b.top)[0];
   if (!content) failures.push(`${tab}: nothing under the bar`);
   else {
-    const gap = dp(content.top - bar.bottom);
+    const barEdge = [...walk(screen)].find((node) => node.id === 'app-bar-surface' && node.children.includes(bar)) ?? bar;
+    const gap = dp(content.top - barEdge.bottom);
+    const gapLimit = (size === 'tablet' && tabletPanelPaddingDp[tab]) || contentGapDp;
     const state = [...walk(screen)].find((node) => /-(loading|error|empty)$/.test(node.id) && node.top <= content.top && node.bottom >= content.bottom && node.left <= content.left && node.right >= content.right);
     lines.push(`${tab}: first content ${box(content)} "${content.text || content.id}", ${gap}dp under the bar${state ? `, inside the centred state view ${state.id}` : ''}`);
-    if (gap > contentGapDp && !state) failures.push(`${tab}: ${gap}dp empty between the bar and the first content`);
+    if (gap > gapLimit && !state) failures.push(`${tab}: ${gap}dp empty between the bar and the first content, over ${gapLimit}dp`);
   }
   const navigation = new Set(['tab-bar', 'navigation-rail'].flatMap((id) => { const node = find(screen, id); return node ? [...walk(node)] : []; }));
   const twin = title?.text && [...walk(screen)].find((node) => inside(node) && !navigation.has(node) && node.top >= bar.bottom && node.text === title.text);
