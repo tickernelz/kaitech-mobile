@@ -2329,6 +2329,7 @@
     "calendar": "Kalender",
     "files": "Berkas",
     "tables": "Tabel",
+    "kaispace": "KaiSpace",
     "checkIn": "Absen",
     "leave": "Cuti"
   },
@@ -2887,6 +2888,39 @@
     "clear": "Kosongkan",
     "doneCount_one": "Selesai, {{count}} dipilih",
     "doneCount_other": "Selesai, {{count}} dipilih"
+  },
+  "kaispace": {
+    "title": "KaiSpace",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} room",
+    "online_one": "{{count}} online dari {{max}}",
+    "online_other": "{{count}} online dari {{max}}",
+    "owner": "Dibuat oleh {{name}}",
+    "quickJoin": "Gabung cepat",
+    "create": "Buat room",
+    "createTitle": "Room baru",
+    "roomName": "Nama room",
+    "retry": "Coba lagi",
+    "emptyTitle": "Belum ada room",
+    "emptyBody": "Room muncul di sini setelah admin membuatnya.",
+    "emptyBodyCreate": "Buat room pertama untuk tim Anda.",
+    "errors": {
+      "team_only": "KaiSpace hanya untuk akun tim.",
+      "kaispace_not_configured": "KaiSpace belum disiapkan di server ini. Hubungi admin.",
+      "account_inactive": "Akun KaiSpace Anda dinonaktifkan. Hubungi admin.",
+      "invalid_ticket": "Gagal masuk ke KaiSpace. Coba lagi.",
+      "ticket_replayed": "Gagal masuk ke KaiSpace. Coba lagi.",
+      "kaispace_superseded": "KaiSpace sedang dibuka di perangkat lain. Coba lagi untuk memakainya di sini.",
+      "kaispace_signed_out": "Anda keluar dari KaiSpace. Coba lagi untuk masuk.",
+      "forbidden": "Hanya admin KaiSpace yang bisa melakukan ini.",
+      "not_found": "Room ini sudah tidak ada, atau tidak bisa Anda buka.",
+      "rate_limited": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "login_not_email": "Login lab0 Anda bukan alamat email, jadi KaiSpace tidak bisa mencocokkannya. Hubungi admin.",
+      "email_invalid": "Login lab0 Anda bukan alamat email, jadi KaiSpace tidak bisa mencocokkannya. Hubungi admin.",
+      "seat_limit": "KaiSpace tidak punya kursi kosong untuk akun baru. Hubungi admin.",
+      "email_taken": "Email Anda sudah dipakai di workspace KaiSpace lain. Hubungi admin.",
+      "account_linked": "Akun KaiSpace Anda sudah tertaut ke akun lab0 lain. Hubungi admin."
+    }
   },
   "attendance": {
     "title": "Absen",
