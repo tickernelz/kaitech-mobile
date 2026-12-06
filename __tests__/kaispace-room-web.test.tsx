@@ -92,7 +92,7 @@ describe('KaiSpace room in the web client', () => {
   test('opens the room in the KaiSpace web client, signed in before the page runs', async () => {
     await open();
     expect(mockSession).toHaveBeenCalledWith(mockAccount, undefined);
-    expect(mockWeb.props!.source.uri).toBe('https://kaispace.example/?join=main-office&embed=mobile');
+    expect(mockWeb.props!.source.uri).toBe('https://kaispace.example/login?join=main-office&embed=mobile');
     expect(mockWeb.props!.injectedJavaScriptBeforeContentLoaded).toBe(signInScript('t1'));
     expect(screen.getByTestId('kaispace-room-web')).toBeTruthy();
   });
@@ -191,7 +191,7 @@ describe('KaiSpace room in the web client', () => {
 
 describe('KaiSpace embed bridge', () => {
   test('room address carries the room and the embed mode', () => {
-    expect(roomUrl('https://kaispace.example/office', 'a b&c')).toBe('https://kaispace.example/office/?join=a%20b%26c&embed=mobile');
+    expect(roomUrl('https://kaispace.example/office', 'a b&c')).toBe('https://kaispace.example/office/login?join=a%20b%26c&embed=mobile');
   });
 
   test('only the KaiSpace origin stays in the room', () => {

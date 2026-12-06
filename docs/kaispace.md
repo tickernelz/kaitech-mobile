@@ -87,7 +87,7 @@ earlier native room (`RoomScreen`, below) stays in the app as the fallback; `roo
 `src/features/kaispace/RoomWebScreen.tsx` and `src/features/kaispace/web/embed.ts`.
 
 1. The screen gets the KaiSpace session the lobby uses (`kaispaceSession`) and opens
-   `<base_url>/?join=<slug>&embed=mobile`. `injectedJavaScriptBeforeContentLoaded` writes the token to
+   `<base_url>/login?join=<slug>&embed=mobile` (`/login` is served by the app; `/` on kaispace.io is the marketing site). `injectedJavaScriptBeforeContentLoaded` writes the token to
    `localStorage.vm_token` before the page's own scripts run, so the page starts signed in and never shows its login.
 2. `embed=mobile` is a mode of the web client (KaiSpace repository, `docs/mobile-embed.md`): it skips the lobby, the
    login page and the room-name prompt, hides what only makes sense in a browser tab (Logout, Edit Room), and talks to

@@ -15,7 +15,7 @@ function text(value: unknown): string {
 }
 
 export function roomUrl(baseUrl: string, slug: string): string {
-  return `${baseUrl}/?join=${encodeURIComponent(slug)}&embed=mobile`;
+  return `${baseUrl}/login?join=${encodeURIComponent(slug)}&embed=mobile`;
 }
 
 export function originOf(url: string): string | null {
