@@ -124,6 +124,11 @@ describe('Kaitech icon set', () => {
     }
   });
 
+  it('cuts the raised hand finger gaps out of the fill', () => {
+    expect(plan('raiseHand', 'line', 16).cutouts).toHaveLength(0);
+    expect(plan('raiseHand', 'fill', 16).cutouts.length).toBeGreaterThan(0);
+  });
+
   it.each(['home', 'chat', 'tasks', 'work'] as const)('%s tab glyph turns solid only when selected', (name) => {
     expect(plan(name, 'line', 24).masked.some((p) => p.fill)).toBe(false);
     expect(plan(name, 'fill', 24).masked.some((p) => p.fill)).toBe(true);
