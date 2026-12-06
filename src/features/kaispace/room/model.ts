@@ -27,6 +27,7 @@ export type RoomMap = {
   height: number;
   tiles: TileKind[];
   zones: Zone[];
+  shown: Zone[];
   accessAreas: Zone[];
   furniture: Rect[];
   grid: Grid;
@@ -108,6 +109,20 @@ function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+const kindOrder: ZoneKind[] = ['meeting', 'record', 'focus', 'general', 'desk', 'access'];
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+export function shownZones(zones: Zone[]): Zone[] {
+  const seen = new Set<string>();
+  const kept = zones.filter((zone) => {
+    const key = `${zone.x}.${zone.y}.${zone.width}.${zone.height}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return kept.sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind) || collator.compare(a.name, b.name));
+}
+
 export function mapFrom(value: unknown): RoomMap | null {
   const raw = record(value);
   const rows = list(raw?.tiles);
@@ -130,12 +145,14 @@ export function mapFrom(value: unknown): RoomMap | null {
     if (x === null || y === null) return [];
     return [{ x, y, w: Math.max(1, int(piece?.tilesW) ?? 1), h: Math.max(1, int(piece?.tilesH) ?? 1) }];
   });
+  const zones = list(raw.zones).map((zone) => zoneFrom(zone)).filter((zone): zone is Zone => zone !== null);
   const rects = [...list(raw.impassableAreaRects), ...list(raw.wallAreaRects)].map(rectFrom).filter((rect): rect is Rect => rect !== null);
   return {
     width,
     height,
     tiles,
-    zones: list(raw.zones).map((zone) => zoneFrom(zone)).filter((zone): zone is Zone => zone !== null),
+    zones,
+    shown: shownZones(zones),
     accessAreas: list(raw.accessAreas).map((zone) => zoneFrom(zone, 'access')).filter((zone): zone is Zone => zone !== null),
     furniture,
     grid: {

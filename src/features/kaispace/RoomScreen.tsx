@@ -148,7 +148,7 @@ export function RoomScreen() {
           </View>
         </View>
       )}
-      {people && map ? <PeopleSheet players={players} zones={map.zones} selfId={view.selfId} here={here} onZone={(zone) => { setPeople(false); void teleport(zone); }} onClose={() => setPeople(false)} /> : null}
+      {people && map ? <PeopleSheet players={players} zones={map.zones} listed={map.shown} selfId={view.selfId} here={here} onZone={(zone) => { setPeople(false); void teleport(zone); }} onClose={() => setPeople(false)} /> : null}
     </SafeAreaView>
   );
 }

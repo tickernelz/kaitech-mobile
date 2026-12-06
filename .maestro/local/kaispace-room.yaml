@@ -35,9 +35,14 @@ name: KaiSpace Room on a phone signed in to a team account whose lab0 server iss
     id: kaispace-people-open
 - extendedWaitUntil:
     visible:
-      id: kaispace-zone-${ZONE}
+      id: kaispace-person-.+
     timeout: 10000
 - takeScreenshot: kaispace-room-people
+- scrollUntilVisible:
+    element:
+      id: kaispace-zone-${ZONE}
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: kaispace-zone-${ZONE}
 - extendedWaitUntil:

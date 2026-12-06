@@ -136,6 +136,7 @@ when Reduce motion is on.
   list. Audio and video for zone meetings come with the meeting task (ZHA-9407).
 - A guest held in an access area sees a card with Ask to enter (`access:release_request`, answered within 5 seconds)
   and Cancel request; the admin's decision comes back as `access:release_decided`.
-- The people sheet lists the zones with how many people are in each (tap to teleport) and everyone in the room, this
-  player first and raised hands next, with their zone and mic and camera state.
+- The people sheet lists everyone in the room, this player first and raised hands next, with their zone and mic and
+  camera state, then the zones with how many people are in each (tap to teleport). Meeting and record zones come first;
+  a zone drawn twice on the same spot (a record area over its private area) is listed and drawn once.
 - Room chat (direct messages and channels) is not part of the app.

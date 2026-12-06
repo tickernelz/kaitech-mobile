@@ -34,6 +34,7 @@ function Person({ player, zone, self }: { player: Player; zone: Zone | null; sel
 export function PeopleSheet({
   players,
   zones,
+  listed,
   selfId,
   here,
   onZone,
@@ -41,6 +42,7 @@ export function PeopleSheet({
 }: {
   players: Player[];
   zones: Zone[];
+  listed: Zone[];
   selfId: string | null;
   here: string | null;
   onZone: (zone: Zone) => void;
@@ -50,8 +52,12 @@ export function PeopleSheet({
   const sorted = [...players].sort((a, b) => Number(b.id === selfId) - Number(a.id === selfId) || Number(b.hand) - Number(a.hand) || a.name.localeCompare(b.name));
   return (
     <Sheet title={t('kaispace.room.peopleTitle')} onClose={onClose} testID="kaispace-people">
-      {zones.length > 0 ? <SheetSection title={t('kaispace.room.zonesTitle')} /> : null}
-      {zones.map((zone) => (
+      <SheetSection title={t('kaispace.room.people', { count: players.length })} />
+      {sorted.map((player) => (
+        <Person key={player.id} player={player} zone={zoneAt(zones, player.x, player.y)} self={player.id === selfId} />
+      ))}
+      {listed.length > 0 ? <SheetSection title={t('kaispace.room.zonesTitle')} /> : null}
+      {listed.map((zone) => (
         <SheetItem
           key={zone.id}
           icon={zone.kind === 'record' ? 'zoneRecord' : zone.kind === 'meeting' ? 'zoneMeeting' : 'teleport'}
@@ -61,10 +67,6 @@ export function PeopleSheet({
           onPress={zone.id === here ? undefined : () => onZone(zone)}
           testID={`kaispace-zone-${zone.id}`}
         />
-      ))}
-      <SheetSection title={t('kaispace.room.people', { count: players.length })} />
-      {sorted.map((player) => (
-        <Person key={player.id} player={player} zone={zoneAt(zones, player.x, player.y)} self={player.id === selfId} />
       ))}
     </Sheet>
   );

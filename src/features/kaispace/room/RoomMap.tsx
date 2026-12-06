@@ -38,7 +38,7 @@ function zoneTone(zone: Zone, colors: Colors): string {
 
 const Floor = memo(function Floor({ map, colors }: { map: Map; colors: Colors }) {
   const runs = useMemo(() => runsOf(map), [map]);
-  const zones = [...map.zones, ...map.accessAreas];
+  const zones = [...map.shown, ...map.accessAreas];
   return (
     <Svg width={map.width * cell} height={map.height * cell} pointerEvents="none">
       {runs.map((run) => {

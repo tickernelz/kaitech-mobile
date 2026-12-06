@@ -129,6 +129,21 @@ describe('Room movement', () => {
     expect(step(map.grid, at(4), at(1), -1, 0, 100)?.x).toBeLessThan(at(4));
   });
 
+  test('the zone list drops zones drawn twice on the same spot and puts meeting rooms first', () => {
+    const shown = mapFrom({
+      tiles,
+      zones: [
+        { id: 'd2', name: 'Private', type: 'desk', x: 4, y: 4, width: 2, height: 2 },
+        { id: 'r10', name: 'Room 10', type: 'record', x: 0, y: 3, width: 3, height: 3 },
+        { id: 'r2', name: 'Room 2', type: 'record', x: 0, y: 0, width: 3, height: 3 },
+        { id: 'p2', name: 'Private', type: 'desk', x: 0, y: 0, width: 3, height: 3 },
+        { id: 'm', name: 'Huddle', type: 'meeting', x: 5, y: 0, width: 2, height: 2 },
+      ],
+    })!;
+    expect(shown.shown.map((zone) => zone.id)).toEqual(['m', 'r2', 'r10', 'd2']);
+    expect(shown.zones).toHaveLength(5);
+  });
+
   test('a tap finds the smallest zone under it', () => {
     const zones = [
       { id: 'big', name: 'Hall', x: 0, y: 0, width: 8, height: 6, kind: 'general' as const },
