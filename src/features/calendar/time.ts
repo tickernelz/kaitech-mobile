@@ -1,4 +1,5 @@
 import type { AgendaItem } from './api';
+import { dateFormat } from '../../i18n/intlCache';
 
 const dayMs = 86_400_000;
 
@@ -9,7 +10,7 @@ export function deviceZone(): string {
 export function clockIn(zone: string, at: Date): string {
   const parts: Record<string, string> = {};
   try {
-    const format = new Intl.DateTimeFormat('en-GB', {
+    const format = dateFormat('en-GB', {
       timeZone: zone,
       year: 'numeric',
       month: '2-digit',

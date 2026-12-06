@@ -171,6 +171,10 @@ export function imageUrl(account: Account, table: number, row: number): string {
   return `${account.origin}/kaitech_mobile/tables/${table}/rows/${row}/image`;
 }
 
+export function imageKey(accountId: string, table: number, row: number): string {
+  return `${accountId}:table:${table}:row:${row}`;
+}
+
 export function rowUrl(origin: string, table: number, row: number): string {
   return `${origin}/odoo/action-${table}/${row}`;
 }

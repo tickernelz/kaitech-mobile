@@ -38,6 +38,19 @@ import { useFileMeta, useOpenFile, useSendOut } from './hooks';
 import { ShareSheet } from './ShareSheet';
 
 const settleMs = 300;
+const uploadFolder = 'files-upload';
+let swept = false;
+
+export function sweepUploads() {
+  if (swept) return;
+  swept = true;
+  try {
+    const root = new Directory(Paths.cache, uploadFolder);
+    if (root.exists) root.delete();
+  } catch {
+    return;
+  }
+}
 
 type Entry = { kind: 'folder'; folder: Folder } | { kind: 'file'; file: FileItem };
 
@@ -64,6 +77,8 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
   const open = useOpenFile();
   const sendOut = useSendOut();
 
+  useEffect(sweepUploads, []);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setQ(typed.trim());
@@ -79,7 +94,8 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
   const listKey = filesPath(area, project, q);
   const page = useResource(atFolders ? null : listKey, (account) => readFiles(account, area, { project, q }));
   const folders = useResource(atFolders ? `files.folders.${q}` : null, (account) => readFolders(account, q), 60_000);
-  const extra = more?.key === listKey ? more : null;
+  const pageKey = page.key ?? listKey;
+  const extra = more?.key === pageKey ? more : null;
   const files = useMemo(() => {
     const seen = new Set<number>();
     return [...(page.data?.files ?? []), ...(extra?.files ?? [])].filter((file) => !seen.has(file.id) && !!seen.add(file.id));
@@ -94,7 +110,7 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
     setLoadingMore(true);
     try {
       const answer = await readFiles(active, area, { project, q, cursor: next });
-      setMore({ key: listKey, files: [...(extra?.files ?? []), ...answer.files], next: answer.next });
+      setMore({ key: pageKey, files: [...(extra?.files ?? []), ...answer.files], next: answer.next });
     } catch {
       showNotice(t('files.moreFailed'));
     } finally {
@@ -120,7 +136,7 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
     if (picked.canceled || !picked.assets[0]) return;
     const asset = picked.assets[0];
     const key = randomUUID();
-    const folder = new Directory(Paths.cache, 'files-upload', key);
+    const folder = new Directory(Paths.cache, uploadFolder, key);
     const drop = () => {
       for (const entry of [new File(asset.uri), folder]) {
         try {

@@ -16,7 +16,6 @@ export type FileItem = {
   place: { kind: PlaceKind; id: number | null; name: string | null };
   project: Named | null;
   canChangeAccess: boolean;
-  hasThumbnail: boolean;
 };
 
 export type FilePage = { files: FileItem[]; next: string | null };
@@ -44,7 +43,6 @@ export function fileFrom(value: unknown): FileItem | null {
     place: { kind: placeSet.has(str(place.kind)) ? (place.kind as PlaceKind) : 'mine', id: whole(place.id), name: text(place.name) },
     project: namedFrom(value.project),
     canChangeAccess: value.can_change_access === true,
-    hasThumbnail: value.has_thumbnail === true,
   };
 }
 
@@ -138,8 +136,8 @@ export async function shareFile(account: Account, id: number, channelId: number,
   return { channelId: (isRecord(answer) ? whole(answer.channel_id) : null) ?? channelId };
 }
 
-export function contentUrl(account: Account, id: number, thumbnail = false): string {
-  return `${account.origin}/kaitech_mobile/files/${id}/content${thumbnail ? '?thumbnail=1' : '?download=1'}`;
+export function contentUrl(account: Account, id: number): string {
+  return `${account.origin}/kaitech_mobile/files/${id}/content?download=1`;
 }
 
 export type FileKind = 'pdf' | 'sheet' | 'image' | 'text' | 'other';

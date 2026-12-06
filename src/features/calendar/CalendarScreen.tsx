@@ -26,9 +26,10 @@ import { rememberProgramme } from '../discovery/store';
 import { agendaPath, readAgenda, type AgendaItem } from './api';
 import { addDays, clockOf, deviceZone, itemsByDay, todayIn, weekOf } from './time';
 import { WeekStrip } from './WeekStrip';
+import { dateFormat } from '../../i18n/intlCache';
 
 export function monthTitle(day: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  return dateFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 }
 
 export function CalendarScreen() {

@@ -19,6 +19,7 @@ import { Text } from '../../ui/Text';
 import { rememberProgramme } from '../discovery/store';
 import { answerEvent, eventPath, readEvent, type Answer, type EventDetail } from './api';
 import { localStamp } from './time';
+import { dateFormat } from '../../i18n/intlCache';
 
 type Reply = Exclude<Answer, 'needsAction'>;
 const replies: Reply[] = ['accepted', 'tentative', 'declined'];
@@ -27,7 +28,7 @@ const answerTone: Record<Answer, 'ok' | 'warn' | 'danger' | 'neutral'> = { accep
 export function whenText(event: Pick<EventDetail, 'start' | 'stop' | 'allDay'>, zone: string, locale: string): string {
   const startStamp = event.allDay ? event.start : localStamp(zone, event.start);
   const stopStamp = event.allDay ? event.stop : localStamp(zone, event.stop);
-  const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const day = dateFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const first = day.format(new Date(`${startStamp.slice(0, 10)}T00:00:00Z`));
   const last = day.format(new Date(`${stopStamp.slice(0, 10)}T00:00:00Z`));
   if (event.allDay) return first === last ? first : `${first} – ${last}`;

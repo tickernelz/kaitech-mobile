@@ -216,6 +216,16 @@ describe('Table screen', () => {
     expect(screen.getByTestId('table-tile-31')).toBeTruthy();
   });
 
+  it('keys a row picture by the account so another account never gets it from the cache', async () => {
+    mockData[api.infoPath(12)] = info();
+    mockData[api.rowsPath(12, {})] = api.rowsFrom({ rows: [rawRow(31, { has_image: true })], next_cursor: null, total: 1 });
+    await render(framed(<TableScreen id={12} />));
+    await fireEvent.press(screen.getByTestId('table-view-gallery'));
+    const image = await screen.findByTestId('table-image-31');
+    expect(image.props.source).toEqual(expect.arrayContaining([expect.objectContaining({ cacheKey: 'u9_a:table:12:row:31' })]));
+    expect(image.props.cachePolicy).toBe('memory');
+  });
+
   it('hides views the table does not have and the new row button without the right', async () => {
     mockData[api.infoPath(12)] = info({ views: ['list'], can_create: false, kanban: null });
     mockData[api.rowsPath(12, {})] = api.rowsFrom({ rows: [], next_cursor: null, total: 0 });

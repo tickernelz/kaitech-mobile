@@ -25,7 +25,7 @@ import { Text } from '../../ui/Text';
 import { addDays, deviceZone, todayIn, weekOf } from '../calendar/time';
 import { WeekStrip } from '../calendar/WeekStrip';
 import { StatusPill, TableReader } from '../reader/TableReader';
-import { imageUrl, infoPath, readGroups, readTable, type Row, type RowQuery, type TableInfo, type View as TableView } from './api';
+import { imageKey, imageUrl, infoPath, readGroups, readTable, type Row, type RowQuery, type TableInfo, type View as TableView } from './api';
 import { listShape, rowsByDay, statusTone } from './format';
 import { useBearerHeaders, useCellText, useRowPages } from './hooks';
 import { RowSheet } from './RowSheet';
@@ -381,7 +381,15 @@ function GalleryView({ table, q, group, header, onOpen }: ViewProps) {
           testID={`table-tile-${item.id}`}>
           <View style={[styles.picture, { backgroundColor: colors.neutralBand }]}>
             {item.hasImage && active && headers ? (
-              <Image source={{ uri: imageUrl(active, table.id, item.id), headers }} style={styles.image} contentFit="cover" cachePolicy="memory-disk" recyclingKey={`${table.id}:${item.id}`} accessibilityIgnoresInvertColors />
+              <Image
+                source={{ uri: imageUrl(active, table.id, item.id), headers, cacheKey: imageKey(active.id, table.id, item.id) }}
+                style={styles.image}
+                contentFit="cover"
+                cachePolicy="memory"
+                recyclingKey={imageKey(active.id, table.id, item.id)}
+                accessibilityIgnoresInvertColors
+                testID={`table-image-${item.id}`}
+              />
             ) : (
               <Icon name="gallery" size={32} color={colors.neutralInk} />
             )}

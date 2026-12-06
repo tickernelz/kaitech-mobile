@@ -1,6 +1,7 @@
 import { localStamp } from '../calendar/time';
 import { toneOfStatus, type TableTone } from '../reader/TableReader';
 import type { Column, Row, TableInfo, Value } from './api';
+import { dateFormat, numberFormat } from '../../i18n/intlCache';
 
 export type Words = { yes: string; no: string };
 
@@ -13,14 +14,14 @@ export function cellText(column: Column, value: Value | undefined, locale: strin
   if (typeof value === 'object') return named(value);
   if (typeof value === 'boolean') return column.type === 'boolean' ? (value ? words.yes : words.no) : '';
   if (typeof value === 'number') {
-    if (column.type === 'integer') return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
-    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, minimumFractionDigits: column.type === 'monetary' ? 2 : 0 }).format(value);
+    if (column.type === 'integer') return numberFormat(locale, { maximumFractionDigits: 0 }).format(value);
+    return numberFormat(locale, { maximumFractionDigits: 2, minimumFractionDigits: column.type === 'monetary' ? 2 : 0 }).format(value);
   }
   if (column.type === 'selection') return column.selection?.find(([key]) => key === value)?.[1] ?? value;
-  if (column.type === 'date') return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+  if (column.type === 'date') return dateFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
   if (column.type === 'datetime') {
     const local = localStamp(zone, value);
-    const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${local.slice(0, 10)}T00:00:00Z`));
+    const day = dateFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${local.slice(0, 10)}T00:00:00Z`));
     return `${day} ${local.slice(11, 16).replace(':', '.')}`;
   }
   return value;

@@ -27,6 +27,7 @@ import { showNotice } from '../../ui/undo';
 import { DateGrid } from '../activity/DateGrid';
 import { createEvent, findPeople, type Person } from './api';
 import { laterSlot, slots, zoneToUtc } from './time';
+import { dateFormat } from '../../i18n/intlCache';
 
 const settleMs = 300;
 
@@ -53,7 +54,7 @@ export function NewEventScreen({ day: initialDay, zone }: { day: string; zone: s
   const [picking, setPicking] = useState<Picking>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const dayLabel = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  const dayLabel = dateFormat(locale, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
   const changed = <T,>(set: (value: T) => void) => (value: T) => {
     key.current = randomUUID();

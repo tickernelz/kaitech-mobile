@@ -29,6 +29,7 @@ import { DateGrid } from '../activity/DateGrid';
 import { deviceZone, localStamp, slots, zoneToUtc } from '../calendar/time';
 import { createRow, infoPath, readOptions, readTable, type Column, type Input, type Option } from './api';
 import { checkDraft, type Draft, type Problems } from './form';
+import { dateFormat } from '../../i18n/intlCache';
 
 const settleMs = 300;
 
@@ -55,7 +56,7 @@ export function NewRowScreen({ id }: { id: number }) {
   const [picking, setPicking] = useState<Picking>(null);
   const [busy, setBusy] = useState(false);
   const zone = deviceZone();
-  const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const dayFormat = dateFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 
   const touched = () => {
     key.current = randomUUID();

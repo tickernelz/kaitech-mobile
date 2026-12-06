@@ -17,24 +17,25 @@ export function useRowPages(table: number, query: RowQuery, enabled = true) {
   const page = useResource(path, (account) => readRows(account, table, query));
   const [more, setMore] = useState<{ key: string; rows: Row[]; next: string | null } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const extra = more?.key === path ? more : null;
+  const pageKey = page.key;
+  const extra = pageKey && more?.key === pageKey ? more : null;
   const rows = useMemo(() => {
     const seen = new Set<number>();
     return [...(page.data?.rows ?? []), ...(extra?.rows ?? [])].filter((row) => !seen.has(row.id) && !!seen.add(row.id));
   }, [page.data, extra]);
   const next = extra ? extra.next : (page.data?.next ?? null);
   const loadMore = useCallback(async () => {
-    if (!active || !path || next === null || loadingMore) return;
+    if (!active || !pageKey || next === null || loadingMore) return;
     setLoadingMore(true);
     try {
       const answer = await readRows(active, table, { ...query, cursor: next });
-      setMore({ key: path, rows: [...(extra?.rows ?? []), ...answer.rows], next: answer.next });
+      setMore({ key: pageKey, rows: [...(extra?.rows ?? []), ...answer.rows], next: answer.next });
     } catch {
       showNotice(t('tables.moreFailed'));
     } finally {
       setLoadingMore(false);
     }
-  }, [active, path, next, loadingMore, table, query, extra, t]);
+  }, [active, pageKey, next, loadingMore, table, query, extra, t]);
   const refresh = useCallback(async () => {
     setMore(null);
     await page.refresh();

@@ -5,6 +5,7 @@ import { space, stroke, useTheme } from '../../theme';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { addDays, weekOf } from './time';
+import { dateFormat } from '../../i18n/intlCache';
 
 function at(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
@@ -14,8 +15,8 @@ export function WeekStrip({ day, today, onPick, testID }: { day: string; today: 
   const { colors } = useTheme();
   const { language } = useLanguage();
   const locale = intlLocale(language);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-  const fullDay = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
+  const weekday = dateFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const fullDay = dateFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
   return (
     <View
       style={[styles.strip, { backgroundColor: colors.spine }]}
