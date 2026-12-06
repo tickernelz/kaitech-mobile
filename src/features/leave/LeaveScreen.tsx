@@ -212,9 +212,9 @@ export function LeaveScreen() {
   }
 
   const fromField = (
-    <PickField label={t('leave.from')} value={from ? shortDay(from, locale) : null} placeholder={t('leave.pickDate')} error={problems.dates ?? missing.from} onPress={() => setPicking('from')} style={datesWrong ? undefined : rowStyles.fill} testID="leave-from" />
+    <PickField label={t('leave.from')} value={from ? shortDay(from, locale) : null} placeholder={t('leave.pickDate')} error={problems.dates ?? missing.from} onPress={() => setPicking('from')} chevron={false} style={datesWrong ? undefined : rowStyles.fill} testID="leave-from" />
   );
-  const toField = <PickField label={t('leave.to')} value={to ? shortDay(to, locale) : null} placeholder={t('leave.pickDate')} error={missing.to} onPress={() => setPicking('to')} style={datesWrong ? undefined : rowStyles.fill} testID="leave-to" />;
+  const toField = <PickField label={t('leave.to')} value={to ? shortDay(to, locale) : null} placeholder={t('leave.pickDate')} error={missing.to} onPress={() => setPicking('to')} chevron={false} style={datesWrong ? undefined : rowStyles.fill} testID="leave-to" />;
 
   return (
     <SafeAreaView edges={['left', 'right']} style={[rowStyles.fill, { backgroundColor: colors.canvas }]} testID="leave">

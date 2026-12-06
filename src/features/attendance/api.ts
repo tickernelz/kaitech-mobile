@@ -218,6 +218,14 @@ export function todayFrom(value: unknown, now = Date.now()): Today {
   };
 }
 
+export function isCurrent(today: Today, now = Date.now()): boolean {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: today.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now + today.skewMs)) === today.date;
+  } catch {
+    return false;
+  }
+}
+
 export function locatedFrom(value: unknown): Located {
   const raw = isRecord(value) ? value : {};
   const way = direction(raw.direction);

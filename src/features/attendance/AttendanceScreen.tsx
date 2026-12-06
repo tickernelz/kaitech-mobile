@@ -47,7 +47,7 @@ export function AttendanceScreen() {
   const { active } = useSession();
   const router = useRouter();
   const { colors } = useTheme();
-  const today = useResource<Today>(todayPath, readToday, 30_000);
+  const today = useResource<Today>(todayPath, readToday, 30_000, true);
   const recorded = useRecorded(active?.id ?? null);
   const [spot, setSpot] = useState<Spot>({ kind: 'idle' });
   const [blocked, setBlocked] = useState<Blocked | null>(null);

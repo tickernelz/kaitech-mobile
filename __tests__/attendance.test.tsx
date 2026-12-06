@@ -167,6 +167,12 @@ describe('attendance api', () => {
     expect(() => api.todayFrom({ server_time: 'now' })).toThrow('attendance_shape');
   });
 
+  test('a kept day counts as today only on its own date in the employee zone', () => {
+    const today = api.todayFrom(rawToday(), api.utcMs('2026-12-07 01:12:00'));
+    expect(api.isCurrent(today, api.utcMs('2026-12-07 16:59:00'))).toBe(true);
+    expect(api.isCurrent(today, api.utcMs('2026-12-07 17:01:00'))).toBe(false);
+  });
+
   test('a check token is kept only for a position inside the radius', () => {
     expect(api.locatedFrom(located()).token).toBe('signed.token');
     expect(api.locatedFrom(located({ verdict: 'outside', distance_m: 1400 }))).toMatchObject({ token: null, distance: 1400 });

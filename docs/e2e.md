@@ -59,6 +59,8 @@ Email on the phone (ZHA-9251): `.maestro/local/email-connect.yaml` starts from a
 
 Approvals on the phone (ZHA-9249): `.maestro/local/approvals.yaml` starts from a team session on the phone with two leave requests waiting on that account: Beranda shows the first under Waiting for you, Kerja > Approvals opens it, Reject sends `-e REASON=<text>`, Approve decides the other (a two-step leave stays under In progress), and Done lists both with the decision on the detail. Variables: `-e SOURCE=leave -e REJECT_ID=<id> -e APPROVE_ID=<id>`. Create the two requests on lab0 first (an employee whose time off manager is the phone account) and delete them afterwards.
 
+Attendance and time off on the phone (ZHA-9248): all three start from a team session whose user has an active employee on lab0. `.maestro/local/attendance-correction.yaml` opens Absen from the Beranda card, expects the check to land outside the radius (or without a position), sends a correction with `-e NOTE=<text>` and takes it back; with no office near the phone it needs one office anywhere in the company. `.maestro/local/attendance-photo.yaml` needs an office around the phone: it opens the face camera, takes a photo with no face in it and expects the refusal, so nothing is sent. `.maestro/local/leave.yaml` sends a request with `-e TYPE_ID=<type> -e FROM=<YYYY-MM-DD> -e TO=<YYYY-MM-DD> -e SUBSTITUTE=<employee id> -e REASON=<text>` (FROM in this or next month) and cancels it from My requests. Delete the offices, corrections, attendances and leave requests a run created.
+
 ## Device matrix
 
 The superapp must be responsive on phones and tablets, Android and iOS, portrait and landscape. Every Android cell is its own job with its own emulator, so all eight cells run in parallel.

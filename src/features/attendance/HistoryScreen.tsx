@@ -40,7 +40,7 @@ export function HistoryScreen() {
   const { active } = useSession();
   const errorText = useErrorText();
   const bottom = useBottomInset(space.lg);
-  const today = useResource<Today>(todayPath, readToday, 30_000);
+  const today = useResource<Today>(todayPath, readToday, 30_000, true);
   const date = today.data?.date ?? new Date().toISOString().slice(0, 10);
   const current = { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) - 1 };
   const [shown, setShown] = useState(current);

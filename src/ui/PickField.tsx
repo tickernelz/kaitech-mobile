@@ -12,6 +12,7 @@ export function PickField({
   error,
   onPress,
   hint,
+  chevron = true,
   style,
   testID,
 }: {
@@ -21,6 +22,7 @@ export function PickField({
   error?: string | null;
   onPress?: () => void;
   hint?: string;
+  chevron?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
@@ -36,7 +38,7 @@ export function PickField({
           {value ?? placeholder ?? ''}
         </Text>
       </View>
-      {wrong ? <Icon name="alert" size={20} color={colors.dangerInk} /> : onPress ? <Icon name="chevronDown" size={20} color={colors.inkSoft} /> : null}
+      {wrong ? <Icon name="alert" size={20} color={colors.dangerInk} /> : onPress && chevron ? <Icon name="chevronDown" size={20} color={colors.inkSoft} /> : null}
     </>
   );
   const look = [styles.field, wrong && styles.wrong, { backgroundColor: colors.surface, borderColor: wrong ? colors.danger : colors.line }];
