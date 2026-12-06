@@ -77,7 +77,60 @@ at the next sign-in anywhere.
 
 ## Room
 
-`src/features/kaispace/RoomScreen.tsx`, route `/kaispace/[slug]`, is the live room: the map, everyone in it, a
+Route `/kaispace/[slug]` opens the KaiSpace web client itself inside a WebView (`RoomWebScreen`), so the room looks
+and behaves exactly like kaispace.io: its canvas, touch controls, meetings, camera, microphone, chat and panels. The
+earlier native room (`RoomScreen`, below) stays in the app as the fallback; `roomScreenKind` in
+`src/features/kaispace/roomScreen.ts` chooses which one the route shows (`'web'` by default, `'native'` to go back).
+
+### Room in the web client
+
+`src/features/kaispace/RoomWebScreen.tsx` and `src/features/kaispace/web/embed.ts`.
+
+1. The screen gets the KaiSpace session the lobby uses (`kaispaceSession`) and opens
+   `<base_url>/?join=<slug>&embed=mobile`. `injectedJavaScriptBeforeContentLoaded` writes the token to
+   `localStorage.vm_token` before the page's own scripts run, so the page starts signed in and never shows its login.
+2. `embed=mobile` is a mode of the web client (KaiSpace repository, `docs/mobile-embed.md`): it skips the lobby, the
+   login page and the room-name prompt, hides what only makes sense in a browser tab (Logout, Edit Room), and talks to
+   the app with `window.ReactNativeWebView.postMessage`.
+3. The WebView sits inside a safe area on every edge, so the page needs no insets of its own. The Android keyboard
+   resizes the window and the page with it; rotation resizes the page the same way.
+
+| Message from the page | What the app does |
+|---|---|
+| `ready` | The room is on screen. The Android back button now goes to the page. |
+| `left` | The person left the room in the page (Exit Space, or back with no panel open). The app closes the screen. |
+| `taken_over` | Another tab or phone of the same account joined. Same screen as the native room, with Use KaiSpace here, which reopens the room with the same token. |
+| `session_ended` `superseded` | A newer sign-in elsewhere replaced the token. Same screen; Use KaiSpace here asks lab0 for a new ticket. |
+| `session_ended` `expired` | The token is no longer accepted. One new ticket and exchange without asking; a second refusal before the room was ready is shown with Try again. |
+| `removed` | An admin removed the person, or the room was deleted. The page's own sentence is shown with Back to rooms. |
+| `fatal` | The room does not exist, or the page crashed. Shown with Back to rooms (and Try again for a crash). |
+
+Every ending writes `vm_token` out of the page before the screen changes. Messages without `source:
+'kaispace-embed'` or with an unknown shape are ignored.
+
+- Back button: before `ready` it closes the screen. After `ready` the app calls `window.kaispaceEmbed.back()`: an
+  open panel closes first, otherwise the person leaves the room and the page answers `left`. The iOS swipe-back
+  gesture is off on this screen, because it would leave the room without the page knowing.
+- Navigation: only the KaiSpace origin loads in the WebView; any other `http(s)`, `mailto:` or `tel:` link, and any
+  `target=_blank` window (a Lark meeting link, a help page), opens in the system browser.
+- Camera and microphone: the page asks with `getUserMedia`. Android shows the system permission dialog for the app
+  (`CAMERA`, `RECORD_AUDIO` are already declared) and the WebView grants the page what the app holds, for the
+  KaiSpace host only (`mediaCapturePermissionGrantType` `grantIfSameHostElsePrompt`; iOS uses the same usage texts as
+  calls).
+- Media plays without a tap (`mediaPlaybackRequiresUserAction={false}`), so a meeting's audio starts as soon as the
+  page joins it.
+- Cookies stay in the page's own WebView store; the app's session cookies are not shared with it.
+
+Known limits of the web client inside the app:
+
+- When the app goes to the background Android pauses the WebView's timers and media, so a meeting's audio and the
+  person's presence stop until the app comes back. The native call screen (Calls) keeps audio in the background; the
+  room does not.
+- Screen sharing (`getDisplayMedia`) is not available in an Android WebView.
+
+### Native room (fallback)
+
+`src/features/kaispace/RoomScreen.tsx` is the live room drawn by the app: the map, everyone in it, a
 joystick, teleport to a zone, raise hand and the mic and camera flags. The code lives in `src/features/kaispace/room/`.
 
 ### Connection
