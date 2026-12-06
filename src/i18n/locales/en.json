@@ -3077,7 +3077,10 @@
       "failedTitle": "Attendance not recorded",
       "cameraOff": "Camera access is needed for the face photo.",
       "allowCamera": "Allow camera"
-    }
+    },
+    "todayTitle": "Today",
+    "thisWeek": "This week",
+    "historyLink": "History"
   },
   "leave": {
     "title": "Ask for time off",

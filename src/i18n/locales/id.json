@@ -3077,7 +3077,10 @@
       "failedTitle": "Absen belum tercatat",
       "cameraOff": "Foto wajah butuh akses kamera.",
       "allowCamera": "Izinkan kamera"
-    }
+    },
+    "todayTitle": "Hari ini",
+    "thisWeek": "Minggu ini",
+    "historyLink": "Riwayat"
   },
   "leave": {
     "title": "Ajukan cuti",

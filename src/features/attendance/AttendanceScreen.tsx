@@ -8,6 +8,8 @@ import { ApiError } from '../../api/odoo';
 import { invalidate, useResource } from '../../api/resource';
 import type { Account } from '../../auth/oauth';
 import { useSession } from '../../auth/session';
+import { useInRail } from '../../layout/railContext';
+import { paneWidth, useWindowClass } from '../../layout/windowClass';
 import { radius, space, stroke, useTheme } from '../../theme';
 import { Chip, StateView, useErrorText } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
@@ -27,6 +29,7 @@ import { CorrectionSheet } from './CorrectionSheet';
 import { band, clockAt, clockOf, dayMark, distance, longDay, shiftClock, weekday } from './format';
 import { ActionBar, DataRow, Group, InfoNote, RoundMark, rowStyles, TileRow } from './parts';
 import { warmFaceCheck } from './face';
+import { WeekPane } from './WeekPane';
 import { readFix } from './position';
 import { holdCheck, markRecorded, pendingCheck, useRecorded, type Recorded } from './store';
 
@@ -48,6 +51,8 @@ export function AttendanceScreen() {
   const { active } = useSession();
   const router = useRouter();
   const { colors } = useTheme();
+  const inRail = useInRail();
+  const wide = useWindowClass().windowClass === 'expanded';
   const today = useResource<Today>(todayPath, readToday, 30_000, true);
   const recorded = useRecorded(active?.id ?? null);
   const [spot, setSpot] = useState<Spot>({ kind: 'idle' });
@@ -181,13 +186,15 @@ export function AttendanceScreen() {
   };
 
   const subtitle = data ? longDay(data.date, i18n.language) : undefined;
+  const split = wide && !recorded && !blocked;
   const header = (
     <PushHeader
       title={t('attendance.title')}
       subtitle={subtitle}
+      back={!!(blocked && !recorded) || !inRail}
       onBack={blocked && !recorded ? () => setBlocked(null) : undefined}
       fallback="/home"
-      actions={<IconButton icon="history" label={t('attendance.history')} color={colors.onSpine} onPress={() => router.push('/attendance/history')} testID="attendance-history" />}
+      actions={split ? undefined : <IconButton icon="history" label={t('attendance.history')} color={colors.onSpine} onPress={() => router.push('/attendance/history')} testID="attendance-history" />}
       testID="attendance-header"
     />
   );
@@ -197,6 +204,25 @@ export function AttendanceScreen() {
       <SafeAreaView edges={['left', 'right']} style={[rowStyles.fill, { backgroundColor: colors.canvas }]} testID="attendance">
         {header}
         <StateView loading={today.loading || today.error === undefined} error={today.error} onRetry={() => void today.refresh()} testID="attendance" />
+      </SafeAreaView>
+    );
+  }
+
+  const correcting =
+    asking && blocked ? (
+      <CorrectionSheet direction={data.next} today={data} position={blocked.kind === 'located' || blocked.kind === 'noSite' ? blocked.position : null} onClose={() => setAsking(false)} onSent={sent} />
+    ) : null;
+
+  if (split) {
+    return (
+      <SafeAreaView edges={['left', 'right']} style={[rowStyles.fill, styles.row, { backgroundColor: colors.canvas }]} testID="attendance">
+        <View style={[styles.punchPane, { width: paneWidth.attendance, backgroundColor: colors.surface, borderColor: colors.line }]} testID="attendance-punch-pane">
+          {header}
+          <ScrollView contentContainerStyle={styles.punchBody} refreshControl={<Refresh onRefresh={today.refresh} />} showsVerticalScrollIndicator={false}>
+            <Punch today={data} busy={busy} onStart={() => void start()} large />
+          </ScrollView>
+        </View>
+        <WeekPane today={data} facts={<TodayFacts today={data} spot={spot} onCheck={() => active && void check(active, true)} onWithdraw={(one) => void withdraw(one)} />} />
       </SafeAreaView>
     );
   }
@@ -211,9 +237,7 @@ export function AttendanceScreen() {
       ) : (
         <ReadyView today={data} spot={spot} busy={busy} onStart={() => void start()} onCheck={() => active && void check(active, true)} onWithdraw={(one) => void withdraw(one)} onRefresh={today.refresh} />
       )}
-      {asking && blocked ? (
-        <CorrectionSheet direction={data.next} today={data} position={blocked.kind === 'located' || blocked.kind === 'noSite' ? blocked.position : null} onClose={() => setAsking(false)} onSent={sent} />
-      ) : null}
+      {correcting}
     </SafeAreaView>
   );
 }
@@ -235,15 +259,23 @@ function ReadyView({
   onWithdraw: (correction: Correction) => void;
   onRefresh: () => Promise<void>;
 }) {
+  return (
+    <ScrollView contentContainerStyle={rowStyles.content} refreshControl={<Refresh onRefresh={onRefresh} />} showsVerticalScrollIndicator={false} testID="attendance-ready">
+      <Punch today={today} busy={busy} onStart={onStart} />
+      <TodayFacts today={today} spot={spot} onCheck={onCheck} onWithdraw={onWithdraw} />
+      <Week today={today} />
+    </ScrollView>
+  );
+}
+
+function Punch({ today, busy, onStart, large = false }: { today: Today; busy: boolean; onStart: () => void; large?: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { colors } = useTheme();
   const now = useServerNow(today.skewMs);
-  const open = today.next === 'out' ? today.today.find((one) => !one.checkOut) ?? null : null;
   const action = t(today.next === 'in' ? 'attendance.checkIn' : 'attendance.checkOut');
-  const place = spotRow(spot, t, locale);
   return (
-    <ScrollView contentContainerStyle={rowStyles.content} refreshControl={<Refresh onRefresh={onRefresh} />} showsVerticalScrollIndicator={false} testID="attendance-ready">
+    <>
       <View style={styles.clock} accessible accessibilityLabel={`${t('attendance.serverTime')}, ${clockAt(now, today.tz, locale)}`}>
         <Text variant="timer" maxFontSizeMultiplier={1.2} style={styles.tnum} testID="attendance-clock">
           {clockAt(now, today.tz, locale)}
@@ -253,7 +285,7 @@ function ReadyView({
         </Text>
       </View>
       <View style={styles.ringRow}>
-        <View style={[styles.ring, { backgroundColor: colors.select }]}>
+        <View style={[styles.ring, large && styles.ringLarge, { backgroundColor: colors.select }]} testID="attendance-ring">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={action}
@@ -261,7 +293,7 @@ function ReadyView({
             accessibilityState={{ busy }}
             disabled={busy}
             onPress={onStart}
-            style={({ pressed }) => [styles.punch, { backgroundColor: colors.primary, opacity: pressed ? 0.88 : 1 }]}
+            style={({ pressed }) => [styles.punch, large && styles.punchLarge, { backgroundColor: colors.primary, opacity: pressed ? 0.88 : 1 }]}
             testID="attendance-punch">
             {busy ? <ActivityIndicator color={colors.onPrimary} size="large" /> : <Icon name="fingerprint" size={48} color={colors.onPrimary} />}
             <Text variant="headline" maxFontSizeMultiplier={1.3} numberOfLines={2} style={[styles.center, { color: colors.onPrimary }]}>
@@ -273,41 +305,49 @@ function ReadyView({
           </Pressable>
         </View>
       </View>
-      <Group testID="attendance-facts">
-        <TileRow first icon={place.icon} tone={place.tone} title={place.title} detail={place.detail} busy={spot.kind === 'checking'} onPress={spot.kind === 'checking' ? undefined : spot.kind === 'off' ? openLocationSettings : onCheck} testID="attendance-place" />
-        {today.shift ? (
-          <TileRow
-            icon="clock"
-            tone="neutral"
-            title={today.shift.name || t('attendance.shift')}
-            detail={t('attendance.shiftHours', { start: shiftClock(today.shift.start, locale), end: shiftClock(today.shift.end, locale), minutes: today.shift.tolerance })}
-            testID="attendance-shift"
-          />
-        ) : null}
-        {open ? (
-          <TileRow
-            icon="checkIn"
-            tone="ok"
-            title={t('attendance.checkedInAt', { time: clockOf(open.checkIn, today.tz, locale) })}
-            detail={open.inSite ? [open.inSite.name, open.inDistance === null ? null : distance(open.inDistance, locale)].filter(Boolean).join(' · ') : null}
-            testID="attendance-open"
-          />
-        ) : null}
-        {today.corrections.map((correction) => (
-          <TileRow
-            key={correction.id}
-            icon="timeEdit"
-            tone="warn"
-            title={t(correction.direction === 'in' ? 'attendance.pendingIn' : 'attendance.pendingOut', { time: clockOf(correction.requestedAt, today.tz, locale) })}
-            detail={correction.approvers.length ? t('attendance.waitingFor', { names: correction.approvers.map((one) => one.name).join(', ') }) : t('attendance.waitingReview')}
-            hint={t('attendance.withdrawHint')}
-            onPress={() => onWithdraw(correction)}
-            testID={`attendance-correction-${correction.id}`}
-          />
-        ))}
-      </Group>
-      <Week today={today} />
-    </ScrollView>
+    </>
+  );
+}
+
+function TodayFacts({ today, spot, onCheck, onWithdraw }: { today: Today; spot: Spot; onCheck: () => void; onWithdraw: (correction: Correction) => void }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
+  const open = today.next === 'out' ? today.today.find((one) => !one.checkOut) ?? null : null;
+  const place = spotRow(spot, t, locale);
+  return (
+    <Group testID="attendance-facts">
+      <TileRow first icon={place.icon} tone={place.tone} title={place.title} detail={place.detail} busy={spot.kind === 'checking'} onPress={spot.kind === 'checking' ? undefined : spot.kind === 'off' ? openLocationSettings : onCheck} testID="attendance-place" />
+      {today.shift ? (
+        <TileRow
+          icon="clock"
+          tone="neutral"
+          title={today.shift.name || t('attendance.shift')}
+          detail={t('attendance.shiftHours', { start: shiftClock(today.shift.start, locale), end: shiftClock(today.shift.end, locale), minutes: today.shift.tolerance })}
+          testID="attendance-shift"
+        />
+      ) : null}
+      {open ? (
+        <TileRow
+          icon="checkIn"
+          tone="ok"
+          title={t('attendance.checkedInAt', { time: clockOf(open.checkIn, today.tz, locale) })}
+          detail={open.inSite ? [open.inSite.name, open.inDistance === null ? null : distance(open.inDistance, locale)].filter(Boolean).join(' · ') : null}
+          testID="attendance-open"
+        />
+      ) : null}
+      {today.corrections.map((correction) => (
+        <TileRow
+          key={correction.id}
+          icon="timeEdit"
+          tone="warn"
+          title={t(correction.direction === 'in' ? 'attendance.pendingIn' : 'attendance.pendingOut', { time: clockOf(correction.requestedAt, today.tz, locale) })}
+          detail={correction.approvers.length ? t('attendance.waitingFor', { names: correction.approvers.map((one) => one.name).join(', ') }) : t('attendance.waitingReview')}
+          hint={t('attendance.withdrawHint')}
+          onPress={() => onWithdraw(correction)}
+          testID={`attendance-correction-${correction.id}`}
+        />
+      ))}
+    </Group>
   );
 }
 
@@ -471,7 +511,12 @@ const styles = StyleSheet.create({
   tnum: { fontVariant: ['tabular-nums'] },
   ringRow: { alignItems: 'center' },
   ring: { width: 208, height: 208, borderRadius: 104, alignItems: 'center', justifyContent: 'center' },
+  ringLarge: { width: 236, height: 236, borderRadius: 118 },
   punch: { width: 176, height: 176, borderRadius: 88, alignItems: 'center', justifyContent: 'center', gap: space.x6, paddingHorizontal: space.lg },
+  punchLarge: { width: 200, height: 200, borderRadius: 100 },
+  row: { flexDirection: 'row' },
+  punchPane: { borderRightWidth: stroke.thin },
+  punchBody: { flexGrow: 1, justifyContent: 'center', gap: space.x14, padding: space.lg },
   center: { textAlign: 'center' },
   week: { flexDirection: 'row', borderRadius: radius.card, borderWidth: stroke.thin, paddingVertical: space.md, paddingHorizontal: space.sm },
   day: { flex: 1, alignItems: 'center', gap: space.x6 },
