@@ -169,6 +169,11 @@ jobs:
     needs: [plan, android-apk]
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      E2E_LEASE_LOGIN: ${{ secrets.KAITECH_E2E_LOGIN }}
+      E2E_LEASE_PASSWORD: ${{ secrets.KAITECH_E2E_PASSWORD }}
+      E2E_SERVER: ${{ vars.KAITECH_LINK_HOST }}
+      E2E_DB: ${{ vars.KAITECH_DEFAULT_DB }}
     strategy:
       fail-fast: false
       matrix:
@@ -581,9 +586,18 @@ jobs:
         env:
           APPEARANCES: light dark
           MIN_IOS: '26'
+          E2E_LEASE_LOGIN: ${{ secrets.KAITECH_E2E_LOGIN }}
+          E2E_LEASE_PASSWORD: ${{ secrets.KAITECH_E2E_PASSWORD }}
+          E2E_SERVER: ${{ vars.KAITECH_LINK_HOST }}
+          E2E_DB: ${{ vars.KAITECH_DEFAULT_DB }}
         run: bash scripts/e2e-ios.sh build/native-app/Kaitech.app e2e-output en-US
       - name: iOS screen tour signed in (runs once ZHA-7277 sets the APPLE_TEAM_ID variable for the Universal Link)
         if: vars.APPLE_TEAM_ID != ''
+        env:
+          E2E_LEASE_LOGIN: ${{ secrets.KAITECH_E2E_LOGIN }}
+          E2E_LEASE_PASSWORD: ${{ secrets.KAITECH_E2E_PASSWORD }}
+          E2E_SERVER: ${{ vars.KAITECH_LINK_HOST }}
+          E2E_DB: ${{ vars.KAITECH_DEFAULT_DB }}
         run: E2E_FLOWS=.maestro/ios APPEARANCES='light dark' bash scripts/e2e-ios.sh build/native-app/Kaitech.app e2e-output/tour en-US
       - name: Scan E2E output for secrets
         id: scan-e2e
