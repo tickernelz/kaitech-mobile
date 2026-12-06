@@ -47,7 +47,7 @@ export function RoomScreen() {
         {data ? (
           <Card testID="kaispace-room-card">
             <View style={styles.head}>
-              <RowIcon name="meeting" />
+              <RowIcon name="room" />
               <View style={styles.lines}>
                 <Text variant="headline">{data.name}</Text>
                 {data.ownerName ? (
@@ -67,7 +67,7 @@ export function RoomScreen() {
               offline={!connection.online}
               loading={room.loading && room.error === undefined}
               error={code === null ? room.error : undefined}
-              empty={code !== null ? { title: kaispaceError(room.error, t), icon: blocked ? 'lock' : 'alert' } : undefined}
+              empty={code !== null ? { title: kaispaceError(room.error, t), icon: blocked ? 'doorLocked' : 'alert' } : undefined}
               onRetry={() => void retry()}
               testID="kaispace-room"
             />

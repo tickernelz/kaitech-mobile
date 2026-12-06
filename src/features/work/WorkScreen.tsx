@@ -85,7 +85,7 @@ export function WorkScreen() {
     { key: 'recordings', icon: 'wave', label: t('work.recordings'), href: '/mom/list/recordings', badge: running },
     { key: 'calendar', icon: 'calendar', label: t('work.calendar'), href: '/calendar' },
     { key: 'email', icon: 'mail', label: t('work.email'), href: '/email', badge: unreadEmail, spoken: unreadEmail ? t('work.emailUnread', { count: unreadEmail }) : undefined },
-    ...(team ? [{ key: 'kaispace', icon: 'people' as const, label: t('work.kaispace'), href: '/kaispace' as Href }] : []),
+    ...(team ? [{ key: 'kaispace', icon: 'kaispace' as const, label: t('work.kaispace'), href: '/kaispace' as Href }] : []),
   ];
   const programmes = useResource('discovery.programmes', readProgrammes, 60_000, true);
   const last = useLastProgramme(active?.id ?? null);

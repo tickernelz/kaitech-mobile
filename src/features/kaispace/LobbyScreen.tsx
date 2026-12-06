@@ -77,7 +77,7 @@ export function LobbyScreen() {
       ) : null}
       {data ? (
         <View style={styles.actions}>
-          <Button label={t('kaispace.quickJoin')} icon="forward" disabled={!target} onPress={() => target && open(target)} style={styles.action} testID="kaispace-quick-join" />
+          <Button label={t('kaispace.quickJoin')} icon="room" disabled={!target} onPress={() => target && open(target)} style={styles.action} testID="kaispace-quick-join" />
           {data.canCreate ? <Button label={t('kaispace.create')} kind="secondary" icon="add" busy={creating} onPress={() => void create()} style={styles.action} testID="kaispace-create" /> : null}
         </View>
       ) : null}
@@ -114,7 +114,7 @@ export function LobbyScreen() {
             <Row
               title={item.name}
               detail={t('kaispace.online', { count: item.playerCount, max: item.maxPlayers })}
-              leading={<RowIcon name="meeting" />}
+              leading={<RowIcon name="room" />}
               trailing={<Icon name="forward" size={20} color={colors.inkFaint} />}
               onPress={() => open(item)}
               testID={`kaispace-room-${item.slug}`}
@@ -129,9 +129,9 @@ export function LobbyScreen() {
               error={data === undefined && code === null ? lobby.error : undefined}
               empty={
                 data === undefined && code !== null
-                  ? { title: kaispaceError(lobby.error, t), icon: blocked ? 'lock' : 'alert' }
+                  ? { title: kaispaceError(lobby.error, t), icon: blocked ? 'doorLocked' : 'alert' }
                   : data
-                    ? { title: t('kaispace.emptyTitle'), body: t(data.canCreate ? 'kaispace.emptyBodyCreate' : 'kaispace.emptyBody'), icon: 'meeting' }
+                    ? { title: t('kaispace.emptyTitle'), body: t(data.canCreate ? 'kaispace.emptyBodyCreate' : 'kaispace.emptyBody'), icon: 'kaispace' }
                     : undefined
               }
               onRetry={() => void retry()}
