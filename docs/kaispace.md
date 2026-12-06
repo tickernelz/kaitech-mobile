@@ -133,6 +133,12 @@ Known limits of the web client inside the app:
   person's presence stop until the app comes back. The native call screen (Calls) keeps audio in the background; the
   room does not.
 - Screen sharing (`getDisplayMedia`) is not available in an Android WebView.
+- One sample on the Mblu 21 (90 Hz, room Kaispace konten, alone, walking with the joystick, 8 s by
+  `requestAnimationFrame` inside the page): 48-51 frames per second, p50 11 ms, p90 55 ms, so walking shows short
+  stalls. Simplify in the room menu (canvas at 1x pixels) gives a steady 30 frames per second (p50 22 ms, p90 33 ms).
+  The app process used about 136% CPU of 800% while walking; the page's own JavaScript took under 1 s of 8 s and had
+  no long tasks, so the time goes to drawing the canvas in the WebView. Not measured against the native room
+  (Zhafron's call: no A/B).
 
 ### Native room (fallback)
 
