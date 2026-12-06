@@ -54,8 +54,6 @@ const { ApiError } = jest.requireActual('../src/api/odoo') as typeof import('../
 const { lobbyPath } = jest.requireActual('../src/features/kaispace/api') as typeof import('../src/features/kaispace/api');
 const network = require('./fixtures/network') as typeof import('./fixtures/network');
 const { LobbyScreen } = require('../src/features/kaispace/LobbyScreen') as typeof import('../src/features/kaispace/LobbyScreen');
-const { RoomScreen } = require('../src/features/kaispace/RoomScreen') as typeof import('../src/features/kaispace/RoomScreen');
-const { roomPath } = jest.requireActual('../src/features/kaispace/api') as typeof import('../src/features/kaispace/api');
 
 const metrics = { frame: { x: 0, y: 0, width: 360, height: 800 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
 const framed = (element: React.ReactNode) => <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>;
@@ -195,18 +193,15 @@ describe('online counts refresh while the lobby is on screen', () => {
     expect(mockRefresh).toHaveBeenCalledTimes(3);
   });
 
-  test.each([
-    ['the lobby', () => <LobbyScreen />, lobbyPath],
-    ['a room', () => <RoomScreen />, roomPath('123456')],
-  ])('%s stops asking for tickets after a refusal a retry cannot change', async (_name, screenOf, path) => {
+  test('stops asking for tickets after a refusal a retry cannot change', async () => {
     jest.useFakeTimers();
-    mockState = { [path]: { error: new ApiError('team_only', 403) } };
-    await render(framed(screenOf()));
+    mockState = { [lobbyPath]: { error: new ApiError('team_only', 403) } };
+    await render(framed(<LobbyScreen />));
     mockRefresh.mockClear();
     await act(async () => jest.advanceTimersByTime(60_000));
     expect(mockRefresh).not.toHaveBeenCalled();
-    mockState = { [path]: { error: new ApiError('invalid_ticket', 401) } };
-    await screen.rerender(framed(screenOf()));
+    mockState = { [lobbyPath]: { error: new ApiError('invalid_ticket', 401) } };
+    await screen.rerender(framed(<LobbyScreen />));
     await act(async () => jest.advanceTimersByTime(20_000));
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });

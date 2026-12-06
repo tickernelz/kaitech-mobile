@@ -77,6 +77,96 @@ at the next sign-in anywhere.
 
 ## Room
 
-`src/features/kaispace/RoomScreen.tsx`, route `/kaispace/[slug]`, reads `GET /api/rooms/:slug`: the room's name, who
-made it and how many people are online out of its capacity, refreshed every 20 seconds while on screen. A room that is
-gone or belongs to another workspace answers `404` and the screen says so.
+`src/features/kaispace/RoomScreen.tsx`, route `/kaispace/[slug]`, is the live room: the map, everyone in it, a
+joystick, teleport to a zone, raise hand and the mic and camera flags. The code lives in `src/features/kaispace/room/`.
+
+### Connection
+
+`room/connection.ts` opens one Socket.IO connection per visit to a room (`forceNew`, websocket only), with the
+KaiSpace token in the handshake, so it never shares a socket with anything else in the app. On every connect it sends
+`room:join` (slug, display name, the avatar from `GET /api/auth/me`, user id), the same four arguments the web client
+sends. Leaving the screen sends `room:leave` and closes the socket.
+
+| Situation | What happens |
+|---|---|
+| Network drop | Socket.IO reconnects on its own and the app joins again; the map stays under a Reconnecting banner. A server that closes the socket itself (a restart) is reconnected by the app. |
+| No `room:state` 25 seconds after joining | The room fails with Try again. |
+| `room:join_denied` | The reason is shown (`room-full`, `not-found`, `needs-request`, `pending`, `rejected`, `subscription-inactive`) and the socket stops; Try again only where it can help. |
+| `session:taken_over` | The same KaiSpace account joined from another phone or browser. The socket stops without reconnecting (reconnecting would take the room back and start a ping-pong) and the screen says so, with Back to rooms and Use KaiSpace here. |
+| Handshake refused with `SESSION_SUPERSEDED` | A newer sign-in elsewhere replaced this token. Same screen. Use KaiSpace here first joins with the token it has; only if the server refuses it again does it ask lab0 for a new ticket, because a new KaiSpace session signs the other device out. |
+| Handshake refused with `INVALID_TOKEN` | One new ticket and exchange, then the join again; a second refusal is shown. The allowance starts over after each `room:state`, so a token that expires during a long visit is renewed on the next reconnect too. |
+| `SESSION_SUPERSEDED` event | Sent before the server closes a socket whose session a newer sign-in replaced. Same screen as `session:taken_over`, without a reconnect attempt first. |
+| `player:kicked`, `queue:session_ended`, `GUEST_LINK_REVOKED` | The server removed this socket from the room (an admin, the end of a queue slot, a revoked guest link) without closing it. The socket stops and the screen says who removed the person or which slot ended, with Back to rooms. |
+
+### State and ordering
+
+`room/state.ts` is a reducer over the socket events. `room:state` replaces the player list and the map. Moves for a
+person not in the list (before `room:state`, or after `player:left`) are dropped. Each `player:moved` carries the
+mover's `seq`; a packet whose `seq` is not above the last one seen for that person is dropped, the rule of the web
+client and `server/src/socket/movementSequence.ts`. Sequence memory starts over with each `room:state`, because a
+reconnect gives everyone a new socket id. `player:hand_updated`, `player:mic_updated`, `player:camera_updated`,
+`access:hold_state`, `recording:active_changed` and `meeting:started`/`meeting:ended` update the same state.
+
+### Walking and teleport
+
+- The joystick drives a frame callback on the UI thread (`room/useWalker.ts`), active only from the first touch of the
+  joystick until the stop after release, so a person standing still in the room runs no per-frame work: 184 px per
+  second like the web client,
+  collision against wall, desk, chair and blocked tiles and the impassable and wall areas (the tile rules of
+  `shared/tileCollision.ts`), sliding along a wall. A player the server placed inside a wall can walk out.
+- `player:move` goes out at most every 50 ms with a rising `seq` as a volatile packet, and `player:stop` when the
+  joystick is released, the same as the web client. The server echoes an accepted stop to everyone and drops a refused
+  move or stop without telling the sender. When no echo arrives within 800 ms the app sends `player:teleport_to` with
+  its position. The server checks that teleport without the walking rules: on a wall it refuses again without an
+  answer, so the phone keeps its own position while the server keeps the last accepted one until the next accepted
+  move; at a closed animated door it accepts the position (`server/src/socket/movementHandler.ts`). A server answer to
+  the sender for a refused stop would close this gap; it is not in the server today.
+  `player:stopped` and `player:teleported` for this player move the avatar to the server's position.
+- Tapping a zone on the map, or a zone in the people sheet, sends `player:teleport_to_zone`. The server picks the
+  landing tile with its own rules (locked doors, locked zones, access areas) and answers `{ ok, reason }`; a refusal or
+  no answer in 3 seconds is shown as a short notice.
+- Walking or teleporting into or out of a zone sends `zone:enter`/`zone:exit`, as the web client's zone watcher does;
+  after a reconnect the zone is sent again. `zone:locked_denied` is shown as a notice.
+- `zone:session_ended` ends a queue slot in a queued zone (the CEO queue). With `nudgeOut` the server leaves the
+  walk-out to the client, as the web client does: the app teleports the person to the nearest free tile just outside
+  that zone, which sends `zone:exit`, and shows a notice. Without `nudgeOut` (a booking zone) it only shows the notice.
+  `force_pull:pulled` (an admin pulled the person) is a notice; the position comes with `player:teleported`.
+
+### Map
+
+`room/RoomMap.tsx` draws the tiles once with react-native-svg (one rectangle per run of equal tiles in a row), plus
+furniture footprints and zones with their labels, and never redraws them while people move. The camera follows this
+player with a transform on the UI thread. Each `player:moved` of another person updates the room state at once, and
+only that person's avatar redraws (`Remote` is memoized on position, name, colour and hand); it slides to the new
+position with a 100 ms linear animation, or jumps when Reduce motion is on.
+
+Measured on the Mblu 21 (90 Hz) in an empty room with four headless walkers, about 63 moves per second reaching the
+phone, 60 s per run, builds interleaved in one session; a run was dropped when the move rate was off by more than 10%,
+a walker failed to start, or it drew fewer than half the median frames (ZHA-9406 round 3). Janky is the share of
+frames over the frame deadline in `dumpsys gfxinfo`; the budget for the Mblu 21 is 7%.
+
+| Remote movement | Runs kept | Janky frames, median (range) | p99 frame | CPU of the app |
+|---|---|---|---|---|
+| Each move applied at once, memoized avatars (shipped) | 6 | 5.6% (1.5-7.8%) | 20 ms | 132% |
+| Each move applied at once, no memo (6fdc201) | 5 | 1.7% (1.2-3.0%) | 21 ms | 172% |
+| Moves batched every 100 ms | 7 | 10.7% (10.4-10.8%) | 16 ms | 95% |
+| Moves sent straight to UI-thread shared values | 5 | 10.7% (1.9-12.6%) | 15 ms | 105% |
+
+Batching moves, or bypassing React with one timing animation per packet on the UI thread, saves CPU but pushes janky
+frames over the budget. The shipped path stays inside the budget and uses about 40 points less CPU (out of 800) than
+6fdc201 while four people walk nearby, at the cost of about 4 points more janky frames. Standing still in the room
+costs about 5.5% CPU with no frames drawn.
+
+### Controls
+
+- Raise hand sends `player:hand`; others see a hand badge on the avatar and in the people sheet, and people near a
+  raised hand get `player:hand_alert`, shown as a notice.
+- Mic and camera send `player:mic` and `player:camera`, the flags the web client shows on the avatar and in its member
+  list. Audio and video for zone meetings come with the meeting task (ZHA-9407). `player:force_muted` (an admin muted
+  the person) sets the mic flag off, sends `player:mic`, and shows who did it.
+- A guest held in an access area sees a card with Ask to enter (`access:release_request`, answered within 5 seconds)
+  and Cancel request; the admin's decision comes back as `access:release_decided`.
+- The people sheet lists everyone in the room, this player first and raised hands next, with their zone and mic and
+  camera state, then the zones with how many people are in each (tap to teleport). Meeting and record zones come first;
+  a zone drawn twice on the same spot (a record area over its private area) is listed and drawn once.
+- Room chat (direct messages and channels) is not part of the app.

@@ -1,0 +1,59 @@
+appId: io.kaitech.mobile
+name: KaiSpace Room on a phone signed in to a team account whose lab0 server issues KaiSpace tickets - joins room ROOM, walks with the joystick, teleports to zone ZONE from the people sheet and raises a hand
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- extendedWaitUntil:
+    visible:
+      id: work-kaispace
+    timeout: 15000
+- tapOn:
+    id: work-kaispace
+- extendedWaitUntil:
+    visible:
+      id: kaispace-room-${ROOM}
+    timeout: 30000
+- tapOn:
+    id: kaispace-room-${ROOM}
+- extendedWaitUntil:
+    visible:
+      id: kaispace-map
+    timeout: 30000
+- takeScreenshot: kaispace-room-map
+- swipe:
+    from:
+      id: kaispace-joystick
+    direction: RIGHT
+    duration: 1500
+- takeScreenshot: kaispace-room-walked
+- tapOn:
+    id: kaispace-people-open
+- extendedWaitUntil:
+    visible:
+      id: kaispace-person-.+
+    timeout: 10000
+- takeScreenshot: kaispace-room-people
+- scrollUntilVisible:
+    element:
+      id: kaispace-zone-${ZONE}
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: kaispace-zone-${ZONE}
+- extendedWaitUntil:
+    visible:
+      id: kaispace-zone-chip
+    timeout: 15000
+- takeScreenshot: kaispace-room-zone
+- tapOn:
+    id: kaispace-hand
+- extendedWaitUntil:
+    visible:
+      id: kaispace-self-hand
+    timeout: 10000
+- takeScreenshot: kaispace-room-hand

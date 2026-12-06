@@ -2942,6 +2942,96 @@
       "seat_limit": "KaiSpace has no free seat for a new account. Ask your admin.",
       "email_taken": "Your email already belongs to another KaiSpace workspace. Ask your admin.",
       "account_linked": "Your KaiSpace account is already linked to another lab0 account. Ask your admin."
+    },
+    "room": {
+      "joystick": "Joystick. Drag to walk.",
+      "map": "Room map. Tap a zone to go there.",
+      "people_one": "{{count}} person here",
+      "people_other": "{{count}} people here",
+      "peopleTitle": "People and zones",
+      "zonesTitle": "Zones",
+      "zonePeople_one": "{{count}} person",
+      "zonePeople_other": "{{count}} people",
+      "unnamedZone": "Unnamed zone",
+      "noZone": "Not in a zone",
+      "inZone": "In {{zone}}",
+      "you": "{{name}} (you)",
+      "someone": "Someone",
+      "admin": "An admin",
+      "raiseHand": "Raise hand",
+      "lowerHand": "Lower hand",
+      "micOn": "Turn mic on",
+      "micOff": "Turn mic off",
+      "cameraOn": "Turn camera on",
+      "cameraOff": "Turn camera off",
+      "handState": "Hand raised",
+      "micOffState": "Mic off",
+      "cameraOffState": "Camera off",
+      "handAlert": "{{name}} raised a hand",
+      "meetingHere": "Meeting running here",
+      "recordingHere": "Being recorded",
+      "recordingRoom": "Recording in {{zone}}",
+      "reconnecting": "Connection lost. Reconnecting…",
+      "back": "Back to rooms",
+      "hold": {
+        "title": "You are in the access area",
+        "body": "An admin has to let you into the room.",
+        "waiting": "Waiting for an admin to answer.",
+        "ask": "Ask to enter",
+        "cancel": "Cancel request"
+      },
+      "releaseAsked": "Request sent to the admins.",
+      "releaseAllowed": "{{name}} let you in.",
+      "releaseRefused": "{{name}} kept you in the access area.",
+      "refused": {
+        "blocked": "No free spot in that zone. It may be locked.",
+        "zone_not_found": "That zone is gone.",
+        "not_in_room": "You are not in the room yet.",
+        "not_connected": "Not connected to KaiSpace right now.",
+        "timeout": "KaiSpace did not answer. Try again.",
+        "not_held": "You are no longer held in the access area.",
+        "no_admin": "No admin is online to let you in.",
+        "error": "KaiSpace refused this. Try again."
+      },
+      "zoneDenied": {
+        "locked": "That zone is locked.",
+        "member_only": "That zone is for members only.",
+        "zone_full": "That zone is full.",
+        "restricted": "That zone is restricted.",
+        "queue": "That zone has a queue. Join it from the web.",
+        "sealed_in": "You cannot leave this zone right now."
+      },
+      "denied": {
+        "title": "You cannot join this room",
+        "room-full": "This room is full. Try again later.",
+        "not-found": "This room is gone, or you cannot open it.",
+        "subscription-inactive": "This KaiSpace workspace has no active plan. Ask your admin.",
+        "needs-request": "This room needs an invitation. Ask the room owner.",
+        "pending": "Your request to join is waiting for the room owner.",
+        "rejected": "The room owner declined your request.",
+        "guest-room-mismatch": "This invitation is for another room.",
+        "error": "Could not join this room. Try again."
+      },
+      "takenOver": {
+        "title": "KaiSpace is open somewhere else",
+        "body": "Your account joined KaiSpace from another phone or browser, so you left this room here.",
+        "useHere": "Use KaiSpace here"
+      },
+      "failed": {
+        "timeout": "The room did not open in time. Try again.",
+        "refused": "KaiSpace refused the connection. Try again.",
+        "invalid_token": "KaiSpace signed you out. Try again to sign in.",
+        "unknown": "Could not open the room. Try again."
+      },
+      "zoneEnded": "Your time in {{zone}} has ended.",
+      "pulled": "{{name}} moved you here.",
+      "forceMuted": "{{name}} turned your mic off.",
+      "removed": {
+        "title": "You left this room",
+        "kicked": "{{name}} removed you from this room.",
+        "queue": "Your queue slot in {{name}} has ended.",
+        "revoked": "Your guest link was revoked by an admin."
+      }
     }
   },
   "attendance": {
