@@ -6,7 +6,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Changed
 
-- Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon lists only your own tasks (#376, ZHA-9547).
+- Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon no longer lists failed recordings (#376, ZHA-9547).
 
 ### Fixed
 

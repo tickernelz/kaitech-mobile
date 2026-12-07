@@ -149,7 +149,9 @@ export function InboxScreen() {
               inset={space.lg}
               testID="approvals-box"
             />
-            <ConnectionBanner notice={connection.notice} onRetry={() => void page.refresh()} parentGap={space.md} testID="approvals-connection" />
+            <View style={styles.inset}>
+              <ConnectionBanner notice={connection.notice} onRetry={() => void page.refresh()} parentGap={space.md} testID="approvals-connection" />
+            </View>
           </View>
         }
         renderSectionHeader={({ section }) =>
@@ -317,6 +319,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   list: { paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
   head: { gap: space.md, paddingBottom: space.md },
+  inset: { paddingHorizontal: space.lg },
   section: { marginHorizontal: space.lg, paddingHorizontal: 2, paddingBottom: space.md, minHeight: 24 },
   gap: { height: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginHorizontal: space.lg, padding: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, minHeight: 64 },

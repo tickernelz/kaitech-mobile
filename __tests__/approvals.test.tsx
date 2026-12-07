@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -190,6 +190,20 @@ describe('Persetujuan inbox', () => {
     let node = screen.getByTestId('approvals-box').parent;
     while (node && node.props.horizontal !== true) node = node.parent;
     expect(node?.props.horizontal).toBe(true);
+  });
+
+  test('the offline note keeps the list side margin, since the list itself has none for the scrolling strip', async () => {
+    const network = jest.requireActual('./fixtures/network') as typeof import('./fixtures/network');
+    mockData['approvals.waiting.all'] = page([rawItem(1)]);
+    try {
+      await render(framed(<InboxScreen />));
+      await act(async () => network.setNetwork({ isConnected: false, isInternetReachable: false }));
+      let node = screen.getByTestId('approvals-connection-offline').parent;
+      while (node && StyleSheet.flatten(node.props.style)?.paddingHorizontal === undefined) node = node.parent;
+      expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ paddingHorizontal: 16 });
+    } finally {
+      await act(async () => network.setNetwork({ isConnected: true, isInternetReachable: true }));
+    }
   });
 
   test('a failed next page is said, and the rows already shown stay', async () => {
