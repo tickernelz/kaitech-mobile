@@ -19,4 +19,6 @@ The fingerprint is not a secret. Use this value in the server's `assetlinks.json
 }]
 ```
 
-CI rejects an APK whose certificate does not match `.github/android-release-cert.sha256`.
+CI rejects an APK or AAB whose certificate does not match `.github/android-release-cert.sha256`.
+
+Google Play re-signs the app with its app signing key. Until the app exists in Play Console that key is not chosen; if it differs from the certificate above, its SHA-256 goes into `assetlinks.json` next to this one and into this page ([Google Play](play-store.md#signing-decide-before-the-first-upload)).

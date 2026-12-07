@@ -7,6 +7,7 @@
 | [Install the APK](install-android.md) | installing and updating the Android build |
 | [Install the IPA](install-ios.md) | re-signing and installing the unsigned iOS build, iOS limits |
 | [Store accounts](store-accounts.md) | what waits for Google Play and Apple Developer accounts |
+| [Google Play](play-store.md) | the AAB build, Play App Signing choice, developer account, App content, sensitive permissions, store listing, first upload |
 | [App identity](app-identity.md) | application ids, certificate fingerprint, `assetlinks.json` |
 | [Branding](branding.md) | logo source, app icon, adaptive and themed icons, iOS Icon Composer package, splash, regenerating the assets |
 | [Reference screens](screens/README.md) | how the main screens look on the test phone at the latest release, light and dark, and how to refresh them |

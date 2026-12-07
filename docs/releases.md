@@ -1,6 +1,6 @@
 # Releases
 
-Download from [Releases](https://github.com/tickernelz/kaitech-mobile/releases/latest): `kaitech-<build>-<sha>-arm64-v8a.apk` for Android (almost every Android phone today; `kaitech-<build>-<sha>.apk` is the universal build for other phones), `kaitech-<build>-<sha>-unsigned.ipa` for iOS, and `SHA256SUMS.txt`. Check the download with `sha256sum -c --ignore-missing SHA256SUMS.txt`. These are test releases for the team, not store releases.
+Download from [Releases](https://github.com/tickernelz/kaitech-mobile/releases/latest): `kaitech-<build>-<sha>-arm64-v8a.apk` for Android (almost every Android phone today; `kaitech-<build>-<sha>.apk` is the universal build for other phones), `kaitech-<build>-<sha>-unsigned.ipa` for iOS, `kaitech-<build>-<sha>.aab` for Google Play only (an App Bundle cannot be installed on a phone directly, see [Google Play](play-store.md)), and `SHA256SUMS.txt`. Check the download with `sha256sum -c --ignore-missing SHA256SUMS.txt`. These are test releases for the team, not store releases.
 
 From v0.2.3 the Sign in button opens the lab0 sign-in page directly, with no form; another server can still be chosen through "Use another server". Sign-in on Android uses an App Link on the link domain `lab0.kaitech.io` (repo variable `KAITECH_LINK_HOST`), built into release builds from v0.2.2. A build without that variable, for example a PR from a fork, says on the sign-in screen that the link domain is not set.
 
