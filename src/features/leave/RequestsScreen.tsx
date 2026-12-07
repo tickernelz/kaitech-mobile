@@ -17,6 +17,7 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
+import { employeeMissing } from '../attendance/api';
 import { amount, span } from '../attendance/format';
 import { rowStyles } from '../attendance/parts';
 import { cancelLeave, readRequests, requestsPath, type Leave, type LeavePage, type LeaveState } from './api';
@@ -95,6 +96,8 @@ export function RequestsScreen() {
               <StateView empty={{ title: t('leave.noRequests'), body: t('leave.noRequestsBody'), icon: 'vacation' }} testID="leave-requests" />
               <Button kind="secondary" label={t('leave.title')} onPress={() => router.replace('/leave')} testID="leave-requests-new" />
             </View>
+          ) : employeeMissing(page.error) ? (
+            <StateView empty={{ title: t('discovery.errors.employee_missing'), icon: 'vacation' }} testID="leave-requests" />
           ) : (
             <StateView loading={page.error === undefined} error={page.error} onRetry={() => void page.refresh()} testID="leave-requests" />
           )

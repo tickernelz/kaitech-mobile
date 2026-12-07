@@ -15,7 +15,7 @@ import { PushHeader } from '../../ui/PushHeader';
 import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
-import { historyPath, readHistory, readToday, todayPath, withdrawCorrection, type HistoryDay, type Today } from './api';
+import { employeeMissing, historyPath, readHistory, readToday, todayPath, withdrawCorrection, type HistoryDay, type Today } from './api';
 import { clockOf, dayNumber, monthRange, monthTitle, statusChip, weekday } from './format';
 import { rowStyles } from './parts';
 
@@ -68,6 +68,7 @@ export function HistoryScreen() {
   const history = useResource<HistoryDay[]>(historyPath(range.from, range.to), (account) => readHistory(account, range.from, range.to), 60_000);
   const days = useMemo(() => shownDays(history.data ?? [], date), [history.data, date]);
   const counts = useMemo(() => tally(days), [days]);
+  const missing = !history.data && employeeMissing(history.error);
   const atCurrent = shown.year === current.year && shown.month === current.month;
   const tz = today.data?.tz ?? 'UTC';
   const step = (delta: number) => setShown(({ year, month }) => ({ year: year + Math.floor((month + delta) / 12), month: (month + delta + 12) % 12 }));
@@ -110,9 +111,9 @@ export function HistoryScreen() {
         ListEmptyComponent={
           <StateView
             loading={!history.data && !history.error}
-            error={history.data ? undefined : history.error}
-            empty={history.data ? { title: t('attendance.historyEmpty'), icon: 'calendar' } : undefined}
-            onRetry={() => void history.refresh()}
+            error={history.data || missing ? undefined : history.error}
+            empty={history.data ? { title: t('attendance.historyEmpty'), icon: 'calendar' } : missing ? { title: t('discovery.errors.employee_missing'), icon: 'fingerprint' } : undefined}
+            onRetry={missing ? undefined : () => void history.refresh()}
             testID="history"
           />
         }

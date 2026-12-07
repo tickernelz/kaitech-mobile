@@ -9,13 +9,14 @@ import { radius, space, stroke, useTheme } from '../../theme';
 import { Icon } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
-import { isCurrent, readToday, todayPath, type Today } from './api';
+import { attendanceAbsent, isCurrent, readToday, todayPath, type Today } from './api';
 import { band, clockOf, shiftClock } from './format';
 
 export function useAttendanceToday(enabled = true) {
   const team = useCan('team');
   const today = useResource<Today>(team && enabled ? todayPath : null, readToday, 30_000, true);
-  return { ...today, data: today.data && isCurrent(today.data) ? today.data : undefined };
+  const answered = today.data !== undefined || today.error !== undefined;
+  return { ...today, data: today.data && isCurrent(today.data) ? today.data : undefined, offered: answered && !attendanceAbsent(today.error) };
 }
 
 export type CardView = { tone: 'warn' | 'ok'; icon: 'clock' | 'check' | 'timeEdit'; title: string; detail: string | null };

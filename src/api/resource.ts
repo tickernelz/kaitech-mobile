@@ -53,7 +53,7 @@ function keep(key: string, entry: Entry) {
 
 function revoked(error: unknown): boolean {
   const code = error instanceof Error && 'code' in error ? error.code : null;
-  return code === 'forbidden' || code === 'not_found';
+  return code === 'forbidden' || code === 'not_found' || code === 'employee_missing';
 }
 
 function notify(key: string) {

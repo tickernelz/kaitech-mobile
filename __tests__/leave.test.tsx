@@ -144,6 +144,14 @@ describe('leave wording', () => {
 });
 
 describe('Time off request', () => {
+  test('an account without an employee reads the server refusal instead of a retry', async () => {
+    mockData[`${api.typesPath}:error`] = new ApiError('employee_missing', 409);
+    await render(framed(<LeaveScreen />));
+    expect(screen.getByTestId('leave-empty')).toBeTruthy();
+    expect(screen.getByText("This account isn't linked to an employee yet. Ask HR to link it.")).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
+  });
+
   test('without a type it says HR has given none', async () => {
     mockData[api.typesPath] = [];
     await render(framed(<LeaveScreen />));
@@ -249,10 +257,18 @@ describe('My time off requests', () => {
     await fireEvent.press(screen.getByTestId('leave-request-90'));
     await waitFor(() => expect(mockBearer).toHaveBeenCalledWith(mockAccount, '/kaitech_mobile/leave/90/cancel', { method: 'POST', body: {} }));
     expect(mockNotice).toHaveBeenCalledWith('Request cancelled');
-    screen.unmount();
+    await screen.unmount();
     mockData[api.requestsPath] = api.pageFrom({ leaves: [], next_offset: null });
     await render(framed(<RequestsScreen />));
     expect(screen.getByText('No time off requests yet')).toBeTruthy();
     expect(screen.getByTestId('leave-requests-new')).toBeTruthy();
+  });
+
+  test('an account without an employee reads the server refusal instead of a retry', async () => {
+    mockData[`${api.requestsPath}:error`] = new ApiError('employee_missing', 409);
+    await render(framed(<RequestsScreen />));
+    expect(screen.getByTestId('leave-requests-empty')).toBeTruthy();
+    expect(screen.getByText("This account isn't linked to an employee yet. Ask HR to link it.")).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
   });
 });

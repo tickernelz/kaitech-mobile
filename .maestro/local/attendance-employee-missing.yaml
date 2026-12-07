@@ -1,0 +1,41 @@
+appId: io.kaitech.mobile
+name: Attendance and time off on a phone signed in to a team account whose employee is archived - Kerja still offers Absen and Cuti, and each screen says HR must link the account, with no Try again (archive the account's lab0 employee first and restore it afterwards)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-work
+    timeout: 30000
+- tapOn:
+    id: tab-button-work
+- extendedWaitUntil:
+    visible:
+      id: work-attendance
+    timeout: 30000
+- assertVisible:
+    id: work-leave
+- takeScreenshot: work-tiles-without-employee
+- tapOn:
+    id: work-attendance
+- extendedWaitUntil:
+    visible:
+      id: attendance-empty
+    timeout: 20000
+- assertNotVisible:
+    text: (Coba lagi|Try again)
+- takeScreenshot: attendance-without-employee
+- pressKey: back
+- extendedWaitUntil:
+    visible:
+      id: work-leave
+    timeout: 10000
+- tapOn:
+    id: work-leave
+- extendedWaitUntil:
+    visible:
+      id: leave-empty
+    timeout: 20000
+- assertNotVisible:
+    text: (Coba lagi|Try again)
+- takeScreenshot: leave-without-employee
+- pressKey: back

@@ -105,7 +105,7 @@ export function WorkScreen() {
   const contracts = useContractList(team);
   const signable = contracts.data?.needsAction.length ?? 0;
   const attendance: Module[] = [];
-  if (hr.data) {
+  if (hr.offered) {
     attendance.push({ key: 'attendance', icon: 'fingerprint', label: t('work.checkIn'), href: '/attendance', tone: 'ok' });
     attendance.push({ key: 'leave', icon: 'vacation', label: t('work.leave'), href: '/leave', tone: 'ok' });
   }

@@ -62,11 +62,11 @@ it('never shows one account the kept answer of another, and drops it when that a
   expect(back.result.current.data).toBeUndefined();
 });
 
-it('drops a kept answer the server no longer lets this account read', async () => {
+it.each(['forbidden', 'employee_missing'])('drops a kept answer the server no longer lets this account read (%s)', async (code) => {
   mockStore.set('resource:u1_a:discovery.panel.9', saved('panel of a programme'));
   const { result } = await renderHook(() =>
     useResource<string>('discovery.panel.9', async () => {
-      throw new ApiError('forbidden');
+      throw new ApiError(code);
     }, 30_000, true),
   );
   await waitFor(() => expect(result.current.data).toBeUndefined());
