@@ -2,6 +2,25 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.43.0 - 2026-12-07
+
+### Added
+
+- The Release workflow builds the Google Play App Bundle next to the APKs: job `android aab (google play)` (`.github/actions/build-android-aab`) compiles all four ABIs, signs with the release keystore and checks the certificate against `.github/android-release-cert.sha256`, scans the bundled JS with gitleaks, and attaches `kaitech-<build>-<sha>.aab` to the GitHub Release with its checksum; a debug-key AAB stops the draft and the unpacked AAB is scanned again from the draft ([Google Play](play-store.md), [CI: Release](ci.md#release)) (#387, no ZHA task).
+- [Google Play](play-store.md): what Play Console needs before the first upload, the Play App Signing choice (upload today's keystore so the certificate and `assetlinks.json` stay unchanged), the developer account, App content and Data safety answers, the sensitive permission declarations per service, the store listing, and the first internal-testing release (#387, no ZHA task).
+- The privacy policy of the app is published at `https://kaitech.io/privacy/mobile` (English and Indonesian on one page, not in the site menu) and recorded in [Google Play](play-store.md) (#388, no ZHA task).
+
+### Changed
+
+- The Android build no longer declares `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` and `READ_MEDIA_VISUAL_USER_SELECTED`: the `expo-media-library` plugin runs with `granularPermissions: []` and `android.blockedPermissions` removes the three from the merged manifest. The app never reads the gallery (media is picked through the system photo picker) and the chat media viewer's Save button writes through MediaStore, which needs no read permission on Android 10 and newer; Google Play refuses these permissions unless broad gallery access is the app's core purpose (#389, no ZHA task).
+
+### Known gaps
+
+- The reference screens are unchanged: nothing in this release changes how a screen looks (#387, #388, #389).
+- The Save button of the chat media viewer has not been tried on a physical phone with a build that lacks the `READ_MEDIA_*` permissions (Android 13 and newer, and Android 10 to 12); the native code path says it needs none (#389, no ZHA task).
+- There is no Google Play developer account yet: the AAB is built but not uploaded, and uploading from CI is not built; the first upload is manual from the GitHub Release ([Google Play](play-store.md)) (#387, no ZHA task).
+- The draft GitHub Release still waits for the iOS job: a tag whose `ios ipa (unsigned)` job is cancelled gets no release page and no AAB on it (#387, no ZHA task).
+
 ## 0.42.1 - 2026-12-07
 
 ### Added
