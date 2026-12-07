@@ -70,6 +70,22 @@ function nodes() {
   fail(`uiautomator dump never showed the app: ${said}`);
 }
 
+function hideKeyboard() {
+  if (/mInputShown=true/.test(shell('dumpsys input_method'))) {
+    shell('input keyevent 4');
+    sleep(settleMs);
+  }
+}
+
+function waitFor(id) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const point = nodes().get(id);
+    if (point) return point;
+    sleep(500);
+  }
+  fail(`${id} is not on screen`);
+}
+
 function centre(id) {
   const point = nodes().get(id);
   if (!point) fail(`${id} is not on screen`);
@@ -129,6 +145,7 @@ const scenarios = {
     };
   },
   panel: () => {
+    hideKeyboard();
     if (nodes().has('composer-panel-toggle')) {
       const toggle = pressable('composer-panel-toggle');
       return () => {
@@ -142,7 +159,7 @@ const scenarios = {
     return () => {
       shell(`input tap ${attach.x} ${attach.y}`);
       sleep(settleMs);
-      const item = centre('attach-panel');
+      const item = waitFor('attach-panel');
       shell(`input tap ${item.x} ${item.y}`);
       sleep(settleMs);
       shell('input keyevent 4');
@@ -198,6 +215,7 @@ const scenarios = {
     };
   },
   'record-lock': () => {
+    hideKeyboard();
     const mic = pressable('composer-mic');
     return () => {
       shell(`input swipe ${mic.x} ${mic.y} ${mic.x} ${Math.max(10, mic.y - 360)} 900`);
