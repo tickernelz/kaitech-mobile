@@ -142,11 +142,15 @@ export function CameraSlot({ shown, onPress, onLongPress }: { shown: boolean; on
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const reduce = useReduceMotion();
-  const open = useToward(shown ? 1 : 0, duration.base);
+  const open = useSharedValue(shown ? 1 : 0);
+  useEffect(() => {
+    open.set(shown ? 1 : 0);
+  }, [open, shown]);
+  const fade = useToward(shown ? 1 : 0, duration.quick);
   const style = useAnimatedStyle(() => ({
     width: interpolate(open.get(), [0, 1], [cameraRest, insideSize]),
-    opacity: open.get(),
-    transform: reduce ? [] : [{ scale: interpolate(open.get(), [0, 1], [0.6, 1]) }],
+    opacity: fade.get(),
+    transform: reduce ? [] : [{ scale: interpolate(fade.get(), [0, 1], [0.7, 1]) }],
   }));
   return (
     <Animated.View
