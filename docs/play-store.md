@@ -47,7 +47,7 @@ Every item is required before the first release, internal testing included unles
 
 | Item | What Kaitech answers | Status |
 |---|---|---|
-| Privacy policy | a public URL; it must name what the app collects (below) and who runs the server | missing: no URL in the repo |
+| Privacy policy | `https://kaitech.io/privacy/mobile`: an Odoo website page on kaitech.io (English, then Indonesian on the same page), published 8 December 2026, not in the site menu; edit it in Website > Site > Pages. It names what the app collects (below), Google FCM and the KaiBot model provider as processors, and `corporate@kaitech.io` for deletion requests. Keep it and the Data safety form in step | published |
 | App access | "All or some functionality is restricted": every screen is behind sign-in, so give the reviewer a demo account on the default server and the steps (Sign in > lab0 page > Chat). The account must stay signed-in capable during review | needs a dedicated review account, not an E2E account (CI prunes their idle devices) |
 | Ads | no ads | |
 | Content rating | IARC questionnaire: communication app with user chat and calls between colleagues | |
@@ -105,7 +105,7 @@ Play refuses new apps and updates whose `targetSdkVersion` is older than its yea
 
 1. Create the organisation developer account and the app (`Kaitech`, app, free).
 2. Choose the signing option above; with A, upload the PEPK zip.
-3. Fill in App content and the permission declarations; settle the `READ_MEDIA_*` risk first.
+3. Fill in App content (privacy policy URL `https://kaitech.io/privacy/mobile`) and the permission declarations; settle the `READ_MEDIA_*` risk first.
 4. Tag a release as usual ([Cutting a release](releases.md#cutting-a-release)), download `kaitech-<build>-<sha>.aab` from the GitHub Release, and upload it to **Internal testing**.
 5. Add the team as internal testers, install from the Play link, and check sign-in through the App Link, push, and an incoming call on a locked phone: these are what a wrong signing key or a missing declaration breaks.
 6. Record the app signing SHA-256 in [App identity](app-identity.md), then promote to closed testing or production.
