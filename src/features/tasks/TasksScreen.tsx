@@ -1,17 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '../../auth/session';
 import { useWindowClass } from '../../layout/windowClass';
 import { SearchButton } from '../../ui/SearchButton';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { useTheme } from '../../theme';
 import { TopAppBar } from '../../ui/AppBar';
 import { Fab } from '../../ui/Fab';
 import { IconButton } from '../../ui/IconButton';
-import { Pressable } from '../../ui/Pressable';
-import { Text } from '../../ui/Text';
+import { Segmented } from '../../ui/Blocks';
 import { ScheduleSheet } from '../activity/ScheduleSheet';
 import { useActivityOverview } from '../activity/useActivityOverview';
 import { useChat } from '../chat/chat';
@@ -43,31 +42,10 @@ export function TasksScreen() {
     if (active) setTasksMode(active.id, next);
   };
   const add = () => setAdding(true);
-  const switcher = agents ? (
-    <View accessibilityRole="tablist" style={[styles.capsule, { backgroundColor: colors.surface2, borderColor: colors.line }]} testID="tasks-mode">
-      {modes.map((value) => {
-        const on = value === mode;
-        return (
-          <Pressable
-            key={value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            onPress={() => pick(value)}
-            hitSlop={{ top: 4, bottom: 4 }}
-            style={[styles.part, on && { backgroundColor: colors.surface, borderColor: colors.line }]}
-            testID={`tasks-mode-${value}`}>
-            <Text variant="button" numberOfLines={1} maxFontSizeMultiplier={1.3} tone={on ? 'ink' : 'inkSoft'}>
-              {t(`tasks.mode.${value}`)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  ) : undefined;
+  const kinds = agents ? <Segmented options={modes.map((value) => ({ value, label: t(`tasks.mode.${value}`) }))} value={mode} onChange={pick} inline testID="tasks-mode" /> : undefined;
   const header = (
     <TopAppBar
       title={t('tabs.tasks')}
-      switcher={switcher}
       actions={
         <>
           {(short || split) && mode === 'tasks' ? <IconButton icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
@@ -78,7 +56,7 @@ export function TasksScreen() {
   );
   return (
     <SafeAreaView edges={['right']} style={[styles.fill, { backgroundColor: colors.canvas }]} testID="tab-tasks">
-      {mode === 'tickets' ? <TicketsPane header={header} /> : <TasksPane mine={mine} header={header} />}
+      {mode === 'tickets' ? <TicketsPane header={header} kinds={kinds} /> : <TasksPane mine={mine} header={header} kinds={kinds} />}
       {short || split || mode !== 'tasks' ? null : <Fab icon="add" label={t('tasks.new')} onPress={add} testID="activities-add-todo" />}
       {adding ? (
         <ScheduleSheet
@@ -96,6 +74,4 @@ export function TasksScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  capsule: { flexDirection: 'row', alignSelf: 'flex-start', gap: 2, padding: 2, borderRadius: radius.pill, borderWidth: stroke.thin },
-  part: { minHeight: 40, minWidth: 64, paddingHorizontal: space.md, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, borderWidth: stroke.thin, borderColor: 'transparent' },
 });

@@ -211,6 +211,8 @@ describe('contract list', () => {
     mockData['contracts.list'] = api.listFrom({ needs_action: [], history: [], visibility_note: 'Only you, HR and the approver.' });
     await render(framed(<ListScreen />));
     expect(screen.getByText('No contracts yet')).toBeTruthy();
+    expect(screen.getByText('Contracts are visible only to you, the HR team, and the approver.')).toBeTruthy();
+    expect(screen.queryByText('Only you, HR and the approver.')).toBeNull();
     expect(screen.queryByTestId('contracts-section-needs')).toBeNull();
     expect(screen.queryByTestId('contracts-note')).toBeNull();
   });

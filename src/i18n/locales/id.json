@@ -1984,8 +1984,8 @@
     "emptyBody": "Konsultan Anda membuka program untuk Anda. Program muncul di sini setelah dibuka.",
     "cancel": "Batal",
     "interviews": {
-      "title": "Interview",
-      "untitled": "Interview",
+      "title": "Wawancara",
+      "untitled": "Wawancara",
       "stage": {
         "summary_waits": "Ringkasan jawabanmu menunggu konfirmasi",
         "asks": "Ada pertanyaan menunggu jawabanmu",
@@ -2046,6 +2046,10 @@
     "allTickets": "Semua tiket",
     "deadlines": "Tenggat dekat",
     "deadlinesNone": "Tidak ada yang jatuh tempo hari ini atau terlambat.",
+    "failures_one": "{{count}} rekaman rapat gagal diproses. Buka Tugas untuk melihatnya.",
+    "failures_other": "{{count}} rekaman rapat gagal diproses. Buka Tugas untuk melihatnya.",
+    "failuresOpen": "Membuka Tugas",
+    "failuresDismiss": "Sembunyikan pemberitahuan ini",
     "all": "Semua",
     "loading": "Memuat beranda",
     "allApprovals": "Semua persetujuan",
@@ -2113,13 +2117,13 @@
     "changedElsewhere": "Peran sudah diubah oleh orang lain.",
     "capabilitiesSection": "Kemampuan",
     "capability": {
-      "architect": "Reviewing Architect",
+      "architect": "Arsitek peninjau",
       "programmes_all": "Semua program",
       "wa_owner": "Pemilik WhatsApp",
       "lesson_curator": "Kurator pelajaran",
       "support_manager": "Manajer support",
-      "controller": "Controller",
-      "process_owner": "Process owner",
+      "controller": "Pengendali",
+      "process_owner": "Pemilik proses",
       "sponsor": "Sponsor"
     },
     "programmesSection": "Program",
@@ -2629,6 +2633,7 @@
     "needsAction": "Perlu tindakan",
     "history": "Riwayat",
     "emptyTitle": "Belum ada kontrak",
+    "emptyBody": "Kontrak hanya terlihat oleh Anda, Tim HR, dan penyetuju.",
     "until": "Sampai {{date}}",
     "on": "{{date}}",
     "status": {

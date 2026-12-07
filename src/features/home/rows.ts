@@ -38,10 +38,21 @@ export function homeWaiting(approvals: ApprovalItem[], approvalLabel: string, ti
 }
 
 const nearDays = 1;
+const failureModels = new Set(['ck.mom.recording']);
+
+export function isSystemFailure(activity: Activity): boolean {
+  return failureModels.has(activity.resModel);
+}
+
+function near(activity: Activity, today: Date): boolean {
+  const days = daysUntil(activity.deadline, today);
+  return days !== null && days <= nearDays;
+}
 
 export function nearDeadlines(activities: Activity[], today: Date): Activity[] {
-  return activities.filter((activity) => {
-    const days = daysUntil(activity.deadline, today);
-    return days !== null && days <= nearDays;
-  });
+  return activities.filter((activity) => !isSystemFailure(activity) && near(activity, today));
+}
+
+export function nearFailures(activities: Activity[], today: Date): Activity[] {
+  return activities.filter((activity) => isSystemFailure(activity) && near(activity, today));
 }

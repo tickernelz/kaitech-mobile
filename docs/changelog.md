@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## Unreleased
+
+### Changed
+
+- Tasks puts Tugas and Tiket on the same row as Saya, Saya ikuti and Saya tugaskan (or the ticket filters), under the screen title, so the list starts one row higher and the switch sits closer to the thumb (#PR, ZHA-9547).
+- Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon lists only your own tasks (#PR, ZHA-9547).
+
+### Fixed
+
+- Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: the segments keep their label width and the row scrolls when they do not fit (#PR, ZHA-9547).
+- An empty My contracts screen reads in one language; the line under it comes from the app, not from the server's account language (#PR, ZHA-9547).
+- Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#PR, ZHA-9547).
+
 ## 0.38.0 - 2026-12-07
 
 ### Added

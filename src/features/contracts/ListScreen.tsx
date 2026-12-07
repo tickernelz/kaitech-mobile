@@ -84,7 +84,7 @@ export function ListScreen() {
               offline={!connection.online && data === undefined}
               loading={list.loading && data === undefined}
               error={data === undefined ? list.error : undefined}
-              empty={empty ? { title: t('contracts.emptyTitle'), body: data?.visibilityNote || undefined, icon: 'contract' } : undefined}
+              empty={empty ? { title: t('contracts.emptyTitle'), body: t('contracts.emptyBody'), icon: 'contract' } : undefined}
               onRetry={() => void list.refresh()}
               testID="contracts"
             />

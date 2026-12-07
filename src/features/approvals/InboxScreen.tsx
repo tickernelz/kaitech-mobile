@@ -146,6 +146,7 @@ export function InboxScreen() {
               options={boxes.map((name) => ({ value: name, label: name === 'waiting' && waiting ? t('approvals.box.waitingCount', { count: waiting }) : t(`approvals.box.${name}`) }))}
               value={box}
               onChange={choose}
+              inset={space.lg}
               testID="approvals-box"
             />
             <ConnectionBanner notice={connection.notice} onRetry={() => void page.refresh()} parentGap={space.md} testID="approvals-connection" />
@@ -314,18 +315,18 @@ export function ApprovalRow({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  list: { paddingHorizontal: space.lg, paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
+  list: { paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
   head: { gap: space.md, paddingBottom: space.md },
-  section: { paddingHorizontal: 2, paddingBottom: space.md, minHeight: 24 },
+  section: { marginHorizontal: space.lg, paddingHorizontal: 2, paddingBottom: space.md, minHeight: 24 },
   gap: { height: space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, minHeight: 64 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginHorizontal: space.lg, padding: space.md, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, minHeight: 64 },
   top: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   bottom: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
   rule: { position: 'absolute', top: 0, left: 64, right: 0, height: stroke.thin },
   tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: space.xs },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  footer: { textAlign: 'center', paddingVertical: space.md },
+  footer: { textAlign: 'center', paddingVertical: space.md, paddingHorizontal: space.lg },
   sheet: { gap: space.md, paddingHorizontal: space.lg, paddingBottom: space.lg },
   dot: { position: 'absolute', top: 12, right: 12, width: 8, height: 8, borderRadius: 4 },
   nothing: { alignItems: 'center', gap: space.sm, paddingTop: space.xxl, paddingBottom: space.xxl, paddingHorizontal: space.xl },
