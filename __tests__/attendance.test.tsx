@@ -287,11 +287,13 @@ describe('Absen screen', () => {
     expect(mockBearer.mock.calls.at(-1)[2].body).toEqual({ key: 'key-0000-0000-0000-0001', direction: 'in', reason: 'GPS problem at the office' });
   });
 
-  test('an account without an employee reads the server refusal', async () => {
+  test('an account without an employee reads the server refusal as a settled state, with no retry that cannot help', async () => {
     mockData[`${api.todayPath}:error`] = new ApiError('employee_missing', 409);
     mockFix.mockResolvedValue({ kind: 'denied' });
     await render(framed(<AttendanceScreen />));
+    expect(screen.getByTestId('attendance-empty')).toBeTruthy();
     expect(screen.getByText("This account isn't linked to an employee yet. Ask HR to link it.")).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
     expect(mockFix).not.toHaveBeenCalled();
   });
 

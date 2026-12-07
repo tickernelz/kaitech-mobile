@@ -26,6 +26,7 @@ import { DateGrid } from '../activity/DateGrid';
 import { Sheet } from '../../ui/Sheet';
 import { forget } from '../attendance/face';
 import { amount, shortDay } from '../attendance/format';
+import { employeeMissing } from '../attendance/api';
 import { ActionBar, InfoNote, rowStyles } from '../attendance/parts';
 import { askLeave, largestFileBytes, mostFiles, preview, readTypes, reasonLimit, typesPath, type LeaveType, type Preview, type Problem, type Step, type Substitute } from './api';
 import { SubstituteSheet } from './SubstituteSheet';
@@ -196,10 +197,17 @@ export function LeaveScreen() {
   const header = <PushHeader title={t('leave.title')} fallback="/work" actions={<IconButton icon="history" label={t('leave.requests')} color={colors.onSpine} onPress={() => router.push('/leave/requests')} testID="leave-requests" />} />;
 
   if (!types.data) {
+    const missing = employeeMissing(types.error);
     return (
       <SafeAreaView edges={['left', 'right']} style={[rowStyles.fill, { backgroundColor: colors.canvas }]} testID="leave">
         {header}
-        <StateView loading={types.loading || types.error === undefined} error={types.error} onRetry={() => void types.refresh()} testID="leave" />
+        <StateView
+          loading={!missing && (types.loading || types.error === undefined)}
+          error={missing ? undefined : types.error}
+          empty={missing ? { title: t('discovery.errors.employee_missing'), icon: 'vacation' } : undefined}
+          onRetry={() => void types.refresh()}
+          testID="leave"
+        />
       </SafeAreaView>
     );
   }

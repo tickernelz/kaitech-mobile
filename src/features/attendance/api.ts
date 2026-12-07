@@ -1,4 +1,4 @@
-import { bearer, bearerForm, type FormFile } from '../../api/odoo';
+import { ApiError, bearer, bearerForm, type FormFile } from '../../api/odoo';
 import type { Account } from '../../auth/oauth';
 
 export type Direction = 'in' | 'out';
@@ -66,6 +66,14 @@ export type HistoryDay = Day & { attendances: Attendance[]; corrections: Correct
 export type Position = { latitude: number; longitude: number; accuracy: number; mocked: boolean; fixedAt: string };
 
 export const todayPath = 'attendance.today';
+
+export function employeeMissing(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'employee_missing';
+}
+
+export function attendanceAbsent(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404;
+}
 export const reasonLimit = 500;
 
 const statuses = new Set<string>(['present', 'late', 'pending', 'leave', 'absent', 'off', 'upcoming']);

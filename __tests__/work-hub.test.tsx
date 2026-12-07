@@ -23,9 +23,11 @@ jest.mock('../src/features/mom/uploads', () => ({ useUploads: () => mockUploads 
 let mockMail: { mailboxes: { unread: number }[] } | undefined = undefined;
 let mockApprovals: unknown = undefined;
 let mockContracts: unknown = undefined;
+let mockAttendanceError: unknown = undefined;
 jest.mock('../src/api/resource', () => ({
   useResource: (path: string | null) => ({
     data: path === 'discovery.programmes' ? mockProgrammes : path === 'approvals.waiting.all' ? mockApprovals : path === 'email.mailboxes' ? mockMail : path === 'contracts.list' ? mockContracts : undefined,
+    error: path === 'attendance.today' ? mockAttendanceError : undefined,
     refresh: async () => undefined,
   }),
 }));
@@ -59,6 +61,7 @@ beforeEach(() => {
   mockMail = undefined;
   mockApprovals = undefined;
   mockContracts = undefined;
+  mockAttendanceError = undefined;
 });
 
 describe('Kerja on a tablet (figcraft Tablet · Kerja)', () => {
@@ -82,6 +85,22 @@ describe('Kerja hub', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/mom');
     await act(async () => fireEvent.press(screen.getByTestId('work-discovery')));
     expect(mockPush).toHaveBeenLastCalledWith('/discovery');
+  });
+
+  test('Check-in and Time off stay when the server refuses or cannot be reached, and go only where it has no attendance', async () => {
+    const { ApiError } = jest.requireActual('../src/api/odoo') as typeof import('../src/api/odoo');
+    const tiles = () => [screen.queryByTestId('work-attendance'), screen.queryByTestId('work-leave')].map(Boolean);
+    const view = await render(framed(<WorkScreen />));
+    expect(tiles()).toEqual([false, false]);
+    for (const [error, shown] of [[new ApiError('employee_missing', 409), true], [new ApiError('server', 502), true], [new ApiError('unknown', 404), false]] as const) {
+      mockAttendanceError = error;
+      await view.rerender(framed(<WorkScreen />));
+      expect(tiles()).toEqual([shown, shown]);
+    }
+    mockAttendanceError = new ApiError('employee_missing', 409);
+    await view.rerender(framed(<WorkScreen />));
+    await act(async () => fireEvent.press(screen.getByTestId('work-leave')));
+    expect(mockPush).toHaveBeenLastCalledWith('/leave');
   });
 
   test('opens Files, Calendar and Tables', async () => {

@@ -23,7 +23,7 @@ import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
 import { openLocationSettings } from '../chat/places';
-import { locate, readToday, todayPath, withdrawCorrection, type Correction, type Located, type Position, type Today } from './api';
+import { employeeMissing, locate, readToday, todayPath, withdrawCorrection, type Correction, type Located, type Position, type Today } from './api';
 import { useServerNow } from './clock';
 import { CorrectionSheet } from './CorrectionSheet';
 import { band, clockAt, clockOf, dayMark, distance, longDay, shiftClock, weekday } from './format';
@@ -200,10 +200,17 @@ export function AttendanceScreen() {
   );
 
   if (!data) {
+    const missing = employeeMissing(today.error);
     return (
       <SafeAreaView edges={['left', 'right']} style={[rowStyles.fill, { backgroundColor: colors.canvas }]} testID="attendance">
         {header}
-        <StateView loading={today.loading || today.error === undefined} error={today.error} onRetry={() => void today.refresh()} testID="attendance" />
+        <StateView
+          loading={!missing && (today.loading || today.error === undefined)}
+          error={missing ? undefined : today.error}
+          empty={missing ? { title: t('discovery.errors.employee_missing'), icon: 'fingerprint' } : undefined}
+          onRetry={() => void today.refresh()}
+          testID="attendance"
+        />
       </SafeAreaView>
     );
   }
