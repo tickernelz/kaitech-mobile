@@ -229,6 +229,27 @@ Known limits of the web client inside the app:
   no long tasks, so the time goes to drawing the canvas in the WebView. Not measured against the native room
   (Zhafron's call: no A/B).
 
+### Measured on the Mblu 21 (ZHA-9410, 0.38.0)
+
+Full UAT pass of the KaiSpace flows in the app, one round per flow, on the Mblu 21 (Android 17, 720x1640):
+signing in once and the lobby 30 s, opening a room 76-92 s including the web client's own Join Room and status
+prompt, walking to another zone (Meeting Room 3) and raising a hand 299 s with the camera and the people sheet,
+two clients in one zone then separated 135 s, a background and lock round 153 s, a network drop, a push opened
+from a closed app 5 s after the tap, and a guest link from a browser 105 s including the form.
+
+| What | Measured |
+|---|---|
+| Frame rate while walking the map | 23-25 fps (SurfaceFlinger presented frames, gap p50 44 ms), 27 fps with Simplify |
+| App CPU while walking | 137-139% of one core |
+| App memory, walking, room 231289 | PSS 307 MB; WebView sandboxed renderer 290 MB |
+| Network drop, 15 s airplane mode | the page shows "Koneksi terputus" and returns to the lobby; OK, then quick join, re-enters; the server carries no ghost avatar afterwards |
+| Wi-Fi to mobile data, 20 s | same pop-up; the room does not resume by itself even after the network is back |
+| Screen off, 90 s in a room | still online, the avatar stays in the room and the map is intact on return |
+
+The network pop-up is KaiSpace's own client behaviour: an unplanned disconnect stops the socket from reconnecting
+and asks the person to rejoin from the lobby, because a silent rejoin loses zone membership (zone music and zone
+chat). Inside the app that means two taps after every transient drop.
+
 ### Native room (fallback)
 
 `src/features/kaispace/RoomScreen.tsx` is the live room drawn by the app: the map, everyone in it, a
