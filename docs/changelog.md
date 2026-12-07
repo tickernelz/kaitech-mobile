@@ -2,7 +2,7 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## Unreleased
+## 0.42.1 - 2026-12-07
 
 ### Added
 
@@ -12,6 +12,11 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 - The app stays whole at a large phone font or display size: segment, swipe action and field labels take a second line instead of an ellipsis, unread and tab badges grow with their number instead of clipping it, and on Home the attendance card puts its button under the status at the largest fonts so the status and shift read whole (#385, ZHA-9548).
 - Home section links and the task check are full 48 dp touch targets (#385, ZHA-9548).
+
+### Known gaps
+
+- The reference screens are unchanged: they are taken at the default font and display size, where nothing moved. The Chat list reference screens were retaken from v0.42.0 and show the KaiBot fox (#384, ZHA-9480).
+- `scripts/e2e-scale.mjs` checks the 48 dp touch target rule through each control's 48 dp reach: a control under 24 dp fails, and one under 48 dp fails only when its reach runs into another small control (#385, ZHA-9548).
 
 ## 0.42.0 - 2026-12-07
 
