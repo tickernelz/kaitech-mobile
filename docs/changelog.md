@@ -14,6 +14,17 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 - My contracts reads in one language: the note on who can see contracts, under an empty list and under the rows, comes from the app in its language, not from the server in the Odoo account's language (#376, ZHA-9547).
 - Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#376, ZHA-9547).
 
+## 0.40.0 - 2026-12-07
+
+### Changed
+
+- The chat message bar is laid out like WhatsApp: a smiley inside the field opens emoji, stickers and GIFs on the tab used last and turns into the keyboard button while the panel is open; a camera inside the field takes a photo or video (hold it for the gallery) and folds away while you type; one round button outside the field is the microphone while the field is empty and Send once there is text or a file. Holding Send opens send later. The add sheet no longer lists emoji, stickers and GIFs (#373, ZHA-9497).
+
+### Known gaps
+
+- The chat composer no longer follows the Kaitim design frame (add, field, mic); Zhafron chose the WhatsApp layout on 7 December 2026, recorded in [Design deviations](design/figcraft-deviations.md) item 4 (#373, ZHA-9497).
+- Typing a first letter or clearing the field drops about half a frame more than 0.39.0 on the Mblu 21 (17.6% against 14.9% janky frames, p90 equal at 15 ms) (#373, ZHA-9497).
+
 ## 0.39.0 - 2026-12-07
 
 ### Fixed

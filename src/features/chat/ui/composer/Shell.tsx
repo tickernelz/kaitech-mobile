@@ -21,6 +21,7 @@ export const composerStyles = StyleSheet.create({
   fieldEnd: { paddingRight: pill.composer.end },
   capsuleEnd: { paddingRight: endRoom },
   rowEdge: { marginBottom: (pill.composer.height - pill.composer.button) / 2 },
+  sendSlot: { marginLeft: pill.composer.apart - pill.composer.gap, marginBottom: (pill.composer.height - pill.composer.button) / 2 },
   endSlot: { flexDirection: 'row', width: pill.composer.button, height: pill.composer.button, alignItems: 'center', justifyContent: 'center', marginLeft: -pill.composer.button, marginBottom: (pill.composer.height - pill.composer.button) / 2 },
   round: { width: touchTarget, height: touchTarget, borderRadius: touchTarget / 2, alignItems: 'center', justifyContent: 'center' },
   rowButton: { width: pill.composer.button, height: pill.composer.button, borderRadius: pill.composer.button / 2 },
