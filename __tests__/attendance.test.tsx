@@ -422,4 +422,13 @@ describe('Attendance history', () => {
     expect(screen.getByText('No attendance this month')).toBeTruthy();
     expect(screen.queryByTestId('history-next')).toBeNull();
   });
+
+  test('an account without an employee reads the server refusal instead of a retry', async () => {
+    mockData[`${api.historyPath('2026-12-01', '2026-12-31')}:error`] = new ApiError('employee_missing', 409);
+    mockData[api.todayPath] = api.todayFrom(rawToday());
+    await render(framed(<HistoryScreen />));
+    expect(screen.getByTestId('history-empty')).toBeTruthy();
+    expect(screen.getByText("This account isn't linked to an employee yet. Ask HR to link it.")).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
+  });
 });
