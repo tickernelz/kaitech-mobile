@@ -2,6 +2,17 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.42.0 - 2026-12-07
+
+### Changed
+
+- KaiBot has its own face, Kai the lilac fox, instead of the Kaitech K mark: in its rows of the Chat list, the new-chat directory, the speaker line of a Discovery KaiBot conversation and the head of a KaiBot task card. An empty Discovery KaiBot conversation shows the full mascot instead of the sparkle icon. The K mark stays the app's own mark in the top bar, the tablet rail and sign-in (#377, ZHA-9480).
+
+### Known gaps
+
+- The Chat list reference screens still show the K mark on the KaiBot row; they are retaken from the published 0.42.0 APK after this release (ZHA-9480).
+- Inside the KaiBot chat itself the header stays text only, as before (ZHA-9480).
+
 ## 0.41.1 - 2026-12-07
 
 ### Fixed
