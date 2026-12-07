@@ -131,8 +131,28 @@ Every ending writes `vm_token` out of the page before the screen changes. Messag
 
 While the room is open, `RoomService` in `modules/kaitech-call` runs as a foreground service with a silent
 notification ("In <room>", with Leave room), so Android does not freeze the app process when the app goes to the
-background or the screen locks. The page keeps its socket, so the person stays online. Meeting audio in the background
-was not measured (ZHA-9407 measured presence only).
+background or the screen locks. The page keeps its socket, so the person stays online, and meeting audio keeps going
+both ways.
+
+- Meeting audio in the background, measured on the Mblu 21 with 0.37.0 in a meeting zone of room `231289` with a
+  headless Chromium client playing a 440 Hz tone (ZHA-9494), one run per service type: 30 s in front, then Home, then
+  the screen locked.
+
+  | Service type | In the background | Phone hears the other client | Other client hears the phone |
+  |---|---|---|---|
+  | `microphone` (microphone turned on in front) | 60 s Home, 100 s locked | yes: about 12 KB/s of audio received the whole run, no concealed samples added | yes: the recording stayed `silenced:false` and packets kept arriving at the other client |
+  | `dataSync` (microphone never turned on) | 60 s Home, 110 s locked | yes: about 12 KB/s received, 0.2% of samples concealed, the speaker output kept playing | not applicable: the microphone was off |
+
+  The server log showed no `left` line in either run. Turning the microphone on for the first time after the app went
+  to the background still does not reach the service (see the microphone type below).
+- Picture-in-picture for the room was tried with a local build that calls `enterPictureInPicture` from the room
+  screen (`MainActivity` already allows it for calls). It works: the window is 267 by 356 px (152 by 203 CSS px), the
+  page stays visible and keeps its audio. It shows the whole web page shrunk, so the sidebar, the toolbar and the
+  Sit / Jump button cover most of the map, and it costs as much as the room in front, because the canvas keeps drawing
+  at full rate. One 60 s sample each, same room and client: in front 122% of a core for the app and 48% for the
+  WebView renderer (1,099 frames), picture-in-picture 128% and 50% (1,102 frames), in the background with the screen
+  on 15% and 19% (no frames). The app does not offer picture-in-picture for the room: it would cost about five times
+  the background path and needs a small layout in the web client first.
 
 - Chromium freezes a hidden page 60 s after it becomes hidden (the page gets the Page Lifecycle `freeze` event, its
   timers stop, and its socket stops answering the server's pings), so KaiSpace took the avatar out about 85 s later
