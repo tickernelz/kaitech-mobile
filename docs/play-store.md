@@ -88,7 +88,7 @@ aapt2 dump permissions kaitech-<build>-<sha>.apk
 | `FOREGROUND_SERVICE_LOCATION` | a live location share in chat (15 minutes to 8 hours) keeps sending with a notification and a Stop action ([Architecture](architecture.md)) | foreground service, video of starting and stopping a live location share |
 | `ACCESS_FINE_LOCATION` (no `ACCESS_BACKGROUND_LOCATION`) | place and live location in chat, attendance check-in | location: no background location permission |
 | `CAMERA`, `RECORD_AUDIO` | photos and videos in chat, attendance face photo, QR scan, calls, voice messages | no separate form |
-| `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` | added by the `expo-media-library` plugin | **risk**: Play's photo and video permissions policy allows them only when broad access is the app's core purpose. Kaitech picks media through the system photo picker (`expo-image-picker`) and only writes to the gallery when saving (`MediaLibrary.requestPermissionsAsync(true, …)`), so the likely answer is to remove both permissions from the build before the first upload, not to declare them |
+| `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` | not in the build: `android.blockedPermissions` in `app.json` removes the two that the `expo-media-library` plugin adds. Play's photo and video permissions policy allows them only when broad access is the app's core purpose; Kaitech picks media through the system photo picker (`expo-image-picker`) and only writes to the gallery when saving (`MediaLibrary.requestPermissionsAsync(true, …)`), which needs no read permission on Android 10 and newer | nothing to declare; `aapt2 dump permissions` on the release APK must not list them |
 
 ## Store listing
 
@@ -105,7 +105,7 @@ Play refuses new apps and updates whose `targetSdkVersion` is older than its yea
 
 1. Create the organisation developer account and the app (`Kaitech`, app, free).
 2. Choose the signing option above; with A, upload the PEPK zip.
-3. Fill in App content (privacy policy URL `https://kaitech.io/privacy/mobile`) and the permission declarations; settle the `READ_MEDIA_*` risk first.
+3. Fill in App content (privacy policy URL `https://kaitech.io/privacy/mobile`) and the permission declarations.
 4. Tag a release as usual ([Cutting a release](releases.md#cutting-a-release)), download `kaitech-<build>-<sha>.aab` from the GitHub Release, and upload it to **Internal testing**.
 5. Add the team as internal testers, install from the Play link, and check sign-in through the App Link, push, and an incoming call on a locked phone: these are what a wrong signing key or a missing declaration breaks.
 6. Record the app signing SHA-256 in [App identity](app-identity.md), then promote to closed testing or production.
