@@ -2633,7 +2633,7 @@
     "needsAction": "Needs action",
     "history": "History",
     "emptyTitle": "No contracts yet",
-    "emptyBody": "Contracts are visible only to you, the HR team, and the approver.",
+    "visibility": "Contracts are visible only to you, the HR team, and the approver.",
     "until": "Until {{date}}",
     "on": "{{date}}",
     "status": {

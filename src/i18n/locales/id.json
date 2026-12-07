@@ -2633,7 +2633,7 @@
     "needsAction": "Perlu tindakan",
     "history": "Riwayat",
     "emptyTitle": "Belum ada kontrak",
-    "emptyBody": "Kontrak hanya terlihat oleh Anda, Tim HR, dan penyetuju.",
+    "visibility": "Kontrak hanya terlihat oleh Anda, Tim HR, dan penyetuju.",
     "until": "Sampai {{date}}",
     "on": "{{date}}",
     "status": {

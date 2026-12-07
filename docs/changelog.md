@@ -11,7 +11,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 ### Fixed
 
 - Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: each segment keeps its label width and the row scrolls when they do not fit, like the meeting tabs (#376, ZHA-9547).
-- An empty My contracts screen reads in one language; the line under it comes from the app, not from the server's account language (#376, ZHA-9547).
+- My contracts reads in one language: the note on who can see contracts, under an empty list and under the rows, comes from the app in its language, not from the server in the Odoo account's language (#376, ZHA-9547).
 - Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#376, ZHA-9547).
 
 ## 0.39.0 - 2026-12-07
