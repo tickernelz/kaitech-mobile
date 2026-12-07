@@ -2,6 +2,21 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.39.0 - 2026-12-07
+
+### Fixed
+
+- Choosing another camera or microphone in a KaiSpace room now switches to it. Before, the new device was asked for while the old one was still open (Android allows one camera at a time), the refusal was never reported, and the old device was remembered instead, so picking the back camera kept the front one; inside a meeting zone the picker did nothing at all. A refused device now falls back to the device that was running and says so (KaiSpace client, server-side; no app code changed, ZHA-9410).
+- A tooltip no longer stays on screen after its button is tapped on a phone, where it used to sit over the device menu until another part of the screen was touched (KaiSpace client, server-side; no app code changed, ZHA-9410).
+
+### Changed
+
+- The KaiSpace UAT numbers are in docs/kaispace.md: 23-25 fps walking the map with 137-139% of one CPU core and 307 MB app memory on the Mblu 21, 27 fps with Simplify, and 90 s with the screen off still online. No app code changed (ZHA-9410).
+
+### Known gaps
+
+- Every network drop longer than about 10 s, including switching from Wi-Fi to mobile data, ends the room with KaiSpace's own "Koneksi terputus" pop-up and needs two taps to re-enter from the lobby, even when the network is back. KaiSpace stops the socket from reconnecting on purpose, because a silent rejoin loses zone membership (ZHA-9410).
+
 ## 0.38.0 - 2026-12-07
 
 ### Added
