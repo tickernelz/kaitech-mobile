@@ -6,14 +6,14 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Changed
 
-- Tasks puts Tugas and Tiket on the same row as Saya, Saya ikuti and Saya tugaskan (or the ticket filters), under the screen title, so the list starts one row higher and the switch sits closer to the thumb (#PR, ZHA-9547).
-- Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon lists only your own tasks (#PR, ZHA-9547).
+- Tasks puts Tugas and Tiket on the same row as Saya, Saya ikuti and Saya tugaskan (or the ticket filters), under the screen title, so the list starts one row higher and the switch sits closer to the thumb (#376, ZHA-9547).
+- Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon lists only your own tasks (#376, ZHA-9547).
 
 ### Fixed
 
-- Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: the segments keep their label width and the row scrolls when they do not fit (#PR, ZHA-9547).
-- An empty My contracts screen reads in one language; the line under it comes from the app, not from the server's account language (#PR, ZHA-9547).
-- Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#PR, ZHA-9547).
+- Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: the segments keep their label width and the row scrolls when they do not fit (#376, ZHA-9547).
+- An empty My contracts screen reads in one language; the line under it comes from the app, not from the server's account language (#376, ZHA-9547).
+- Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#376, ZHA-9547).
 
 ## 0.38.0 - 2026-12-07
 
