@@ -21,7 +21,7 @@ const composerHeight = 44;
 const composerIcon = 22;
 
 export const pill = {
-  composer: { height: composerHeight, button: touchTarget, gap: 2, inside: composerHeight, icon: composerIcon, inset: space.x14, end: space.md },
+  composer: { height: composerHeight, button: touchTarget, gap: 2, inside: composerHeight, icon: composerIcon, inset: space.x14, end: space.md, apart: space.x6 },
   call: { button: 56, gap: space.sm, padding: space.sm, endGap: space.sm },
 } as const;
 

@@ -21,6 +21,7 @@ export const heldSize = 72;
 const sendSize = 36;
 export const controlGap = pill.composer.gap;
 const lockIcon = 20;
+const cameraRest = pill.composer.end;
 
 export function useSolidCapsule(): ViewStyle {
   const { colors } = useTheme();
@@ -41,7 +42,7 @@ export function useToward(target: number, ms: number = duration.base, curve = ea
   return value;
 }
 
-export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode; voice: VoiceRecorder; tapMode: boolean; onSend: () => void }) {
+export function SendMicButton({ mode, voice, tapMode, onSend, onLater }: { mode: SendMode; voice: VoiceRecorder; tapMode: boolean; onSend: () => void; onLater?: () => void }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -52,7 +53,7 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
     if (!held) grow.set(reduce ? 0 : withTiming(0, { duration: duration.quick, easing: easing.standard }));
     else grow.set(reduce ? 1 : withSequence(withTiming(1.12, { duration: 150, easing: easing.expo }), withTiming(1, { duration: 70, easing: easing.standard })));
   }, [grow, held, reduce]);
-  const big = heldSize / insideSize;
+  const big = heldSize / buttonSize;
   const { dx, dy, level } = voice;
   const micStyle = useAnimatedStyle(() => ({
     opacity: 1 - sending.get(),
@@ -86,23 +87,89 @@ export function SendMicButton({ mode, voice, tapMode, onSend }: { mode: SendMode
         testID={tapMode ? 'composer-mic-tap' : 'composer-mic'}
         style={[styles.layer, micStyle]}
         {...(micActive ? voice.hold : {})}>
-        {held ? <View pointerEvents="none" style={[styles.face, { backgroundColor: colors.primary }]} testID="composer-mic-held" /> : null}
-        <Icon name="mic" size={pill.composer.icon} color={held ? colors.onPrimary : colors.inkSoft} />
+        <View pointerEvents="none" style={[styles.face, { backgroundColor: colors.primary }]} testID={held ? 'composer-mic-held' : 'composer-mic-face'} />
+        <Icon name="mic" size={pill.composer.icon} color={colors.onPrimary} />
       </Animated.View>
       <Animated.View style={[styles.layer, sendStyle]} pointerEvents={micActive ? 'none' : 'auto'} importantForAccessibility={micActive ? 'no-hide-descendants' : 'auto'}>
-        <SendButton label={mode === 'voice' ? t('composer.sendVoice') : t('composer.send')} onPress={mode === 'voice' ? voice.send : onSend} testID={mode === 'voice' ? 'composer-send-voice' : 'composer-send'} />
+        <SendButton
+          label={mode === 'voice' ? t('composer.sendVoice') : t('composer.send')}
+          onPress={mode === 'voice' ? voice.send : onSend}
+          onLongPress={mode === 'send' ? onLater : undefined}
+          laterLabel={t('extras.later')}
+          size={buttonSize}
+          testID={mode === 'voice' ? 'composer-send-voice' : 'composer-send'}
+        />
       </Animated.View>
     </View>
   );
 }
 
 
-export function SendButton({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
+export function SendButton({
+  label,
+  onPress,
+  onLongPress,
+  laterLabel,
+  size = sendSize,
+  testID,
+}: {
+  label: string;
+  onPress: () => void;
+  onLongPress?: () => void;
+  laterLabel?: string;
+  size?: number;
+  testID: string;
+}) {
   const { colors } = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={(buttonSize - sendSize) / 2} style={[styles.round, { backgroundColor: colors.primary }]} testID={testID}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityActions={onLongPress && laterLabel ? [{ name: 'longpress', label: laterLabel }] : undefined}
+      onAccessibilityAction={onLongPress ? (event) => event.nativeEvent.actionName === 'longpress' && onLongPress() : undefined}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={420}
+      hitSlop={Math.max(0, (buttonSize - size) / 2)}
+      style={[styles.round, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primary }]}
+      testID={testID}>
       <Icon name="send" size={20} color={colors.onPrimary} />
     </Pressable>
+  );
+}
+
+export function CameraSlot({ shown, onPress, onLongPress }: { shown: boolean; onPress: () => void; onLongPress: () => void }) {
+  const { t } = useTranslation('chat');
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
+  const open = useToward(shown ? 1 : 0, duration.base);
+  const style = useAnimatedStyle(() => ({
+    width: interpolate(open.get(), [0, 1], [cameraRest, insideSize]),
+    opacity: open.get(),
+    transform: reduce ? [] : [{ scale: interpolate(open.get(), [0, 1], [0.6, 1]) }],
+  }));
+  return (
+    <Animated.View
+      style={[styles.cameraSlot, style]}
+      pointerEvents={shown ? 'auto' : 'none'}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!shown}
+      testID="composer-camera-slot">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('composer.camera')}
+        accessibilityHint={t('composer.cameraHint')}
+        accessibilityActions={[{ name: 'longpress', label: t('composer.source.photos') }]}
+        onAccessibilityAction={(event) => event.nativeEvent.actionName === 'longpress' && onLongPress()}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        delayLongPress={420}
+        hitSlop={(buttonSize - insideSize) / 2}
+        style={styles.inside}
+        testID="composer-camera">
+        <Icon name="camera" color={colors.inkSoft} />
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -187,9 +254,10 @@ export const springIn = spring.spatial;
 const styles = StyleSheet.create({
   slot: { width: buttonSize, height: buttonSize, borderRadius: buttonSize / 2 },
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  face: { position: 'absolute', left: (buttonSize - insideSize) / 2, top: (buttonSize - insideSize) / 2, width: insideSize, height: insideSize, borderRadius: insideSize / 2 },
+  face: { position: 'absolute', left: 0, top: 0, width: buttonSize, height: buttonSize, borderRadius: buttonSize / 2 },
   round: { width: sendSize, height: sendSize, borderRadius: sendSize / 2, alignItems: 'center', justifyContent: 'center' },
   inside: { width: insideSize, height: insideSize, borderRadius: insideSize / 2, alignItems: 'center', justifyContent: 'center' },
+  cameraSlot: { height: insideSize, overflow: 'hidden', alignItems: 'flex-start' },
   lockPill: { position: 'absolute', right: -(buttonSize - insideSize) / 2, bottom: buttonSize + 40, width: buttonSize, height: 100 },
   lockSurface: { flex: 1, paddingVertical: space.md, borderRadius: radius.pill, alignItems: 'center', gap: space.xs },
   lockStack: { width: lockIcon, height: lockIcon },

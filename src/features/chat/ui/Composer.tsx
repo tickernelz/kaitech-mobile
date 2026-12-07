@@ -17,7 +17,7 @@ import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, 
 import { hasFeature } from '../features';
 import { slashCommands, slashKeys, slashMatches, slashQuery, type SlashCommand } from '../slash';
 import { composerStyles, RoundButton } from './composer/Shell';
-import { FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
+import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
 import { sendModeOf } from './composer/gesture';
 import { useVoiceRecorder, type Voice } from './composer/useVoiceRecorder';
 import { DiscardAnimation, InterruptionBanner, VoiceRow, voiceRowPhase } from './composer/VoiceBar';
@@ -371,11 +371,12 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     onNotice?.(t('extras.scheduled'));
   };
 
+  const laterAllowed = !editing && team && hasFeature(features, 'send_later') && !parentId;
   const extras: Extra[] = editing || !team
     ? []
     : [
         { key: 'canned', icon: 'reply', label: t('extras.canned'), onPress: () => { setSheet(false); insertAtCursor('::'); input.current?.focus(); } },
-        ...(hasFeature(features, 'send_later') && !parentId
+        ...(laterAllowed
           ? [{ key: 'later', icon: 'clock' as const, label: t('extras.later'), onPress: () => { setSheet(false); if (text.trim() || files.length) setExtra('later'); else onNotice?.(t('extras.laterEmpty')); } }]
           : []),
         ...(hasFeature(features, 'urgent')
@@ -610,14 +611,22 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           {editing || voicePhase ? null : <RoundButton ref={attachButton} icon="add" label={t('composer.attach')} inRow edge onPress={() => setSheet(true)} testID="composer-attach" />}
           {voicePhase ? (
             <Animated.View key="voice" style={composerStyles.group} entering={voiceIn} exiting={groupOut}>
-              <View style={[composerStyles.capsule, composerStyles.capsuleEnd, solidCapsule]} testID="composer-voice-capsule">
+              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-voice-capsule">
                 <VoiceRow voice={voice} channelId={channelId} />
               </View>
             </Animated.View>
           ) : (
             <Animated.View key="compose" style={composerStyles.group} entering={composeIn} exiting={groupOut}>
-              <View style={[composerStyles.capsule, !editing && composerStyles.capsuleEnd, solidCapsule]} testID="composer-capsule">
-                <View style={[composerStyles.field, composerStyles.fieldAlone, editing && composerStyles.fieldEnd]} testID="composer-field">
+              <View style={[composerStyles.capsule, solidCapsule]} testID="composer-capsule">
+                {editing ? null : (
+                  <FieldButton
+                    icon={panel ? 'keyboard' : 'emoji'}
+                    label={panel ? t('composer.showKeyboard') : t('composer.openPanel')}
+                    onPress={panel ? showKeyboard : openPanel}
+                    testID={panel ? 'composer-keyboard' : 'composer-panel-toggle'}
+                  />
+                )}
+                <View style={[composerStyles.field, editing && composerStyles.fieldAlone, editing && composerStyles.fieldEnd]} testID="composer-field">
                   <TextInput
                     ref={input}
                     value={text}
@@ -648,8 +657,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                     testID="composer-input"
                     style={[composerStyles.input, { color: colors.ink }]}
                   />
-                  {panel ? <FieldButton icon="keyboard" label={t('composer.showKeyboard')} onPress={showKeyboard} testID="composer-keyboard" /> : null}
                 </View>
+                {editing ? null : <CameraSlot shown={!text} onPress={() => void pickFrom('camera')} onLongPress={() => void pickFrom('photos')} />}
               </View>
             </Animated.View>
           )}
@@ -657,8 +666,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           {editing ? (
             <RoundButton icon="check" label={t('composer.saveEdit')} filled inRow edge onPress={submit} testID="composer-save-edit" />
           ) : (
-            <View style={composerStyles.endSlot}>
-              <SendMicButton mode={mode} voice={voice} tapMode={tapMode} onSend={submit} />
+            <View style={composerStyles.sendSlot}>
+              <SendMicButton mode={mode} voice={voice} tapMode={tapMode} onSend={submit} onLater={laterAllowed ? () => setExtra('later') : undefined} />
             </View>
           )}
           {editing ? null : <LockPill voice={voice} />}
@@ -707,7 +716,6 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           editing
             ? []
             : [
-                { key: 'panel', icon: 'emoji', label: t('composer.openPanel'), onPress: () => { setSheet(false); openPanel(); } },
                 { key: 'location', icon: 'location', label: t('composer.source.location'), onPress: () => { setSheet(false); setExtra('location'); } },
                 { key: 'poll', icon: 'poll', label: t('composer.source.poll'), onPress: () => { setSheet(false); setExtra('poll'); } },
               ]

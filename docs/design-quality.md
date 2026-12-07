@@ -60,7 +60,7 @@ Kaitech Teduh (ZHA-9236, from the Kaitim Android design file) replaces the capsu
 | Rule | Value | Reference |
 |---|---|---|
 | Control: anything pressed that is not a content item (buttons, icon buttons, chips, segments, FAB, send, mic, call controls) | circle or full capsule: `radius.pill`, or half the element's size | tab bar, pills, composer |
-| Single-line search and message inputs | capsule, `radius.pill`; search 48 high, composer 52 | composer (`pill.composer`); Z2 WhatsApp search 48 |
+| Single-line search and message inputs | capsule, `radius.pill`; search 48 high, composer 44 | composer (`pill.composer`); Z2 WhatsApp search 48 |
 | Form text field (floating label, may wrap) | `radius.field` 14 on both platforms | replaces the M3 outlined field's 4: a 4 dp field was the last near-square control |
 | Content containers | rounded rectangle on the scale: `md` for media and rows nested in a card, `card` 16 for cards and bubbles, `sheet` 28 for sheets and dialogs | M3 shape scale |
 | Floating layer: anything drawn above scrolling content that is not a sheet or dialog (tab bar, composer, FAB, undo bar, format bar, lock pill, hints, call controls) | capsule or circle, never a rounded rectangle | |
@@ -123,8 +123,9 @@ Contrast of the roles, from the WCAG formula on the tokens. Glass is the `glass`
 | Element | Both platforms, colours per the role table |
 |---|---|
 | FAB | glass circle 56, accent icon 24, `useGlassShadow('thick')`; position unchanged (`space.lg` above the tab bar) |
-| Mic, nothing to send | glass circle 52 (the composer's height), `inkSoft` icon |
-| Send, text or attachment staged | filled `primary` circle 52, `onPrimary` icon; the mic-to-send morph stays |
+| Mic, nothing to send | filled `primary` circle 48 outside the field, `onPrimary` icon 22: the composer's one accent at rest (ZHA-9497, WhatsApp layout) |
+| Send, text or attachment staged | the same filled `primary` circle 48, `onPrimary` icon 20; mic and send cross-fade on it |
+| Smiley and camera in the field | bare `inkSoft` icons 24 on 44 dp buttons inside the `surface2` field, 48 dp touch area; the camera folds away while the field holds text |
 | Held recording | the circle grows to 72 filled `primary`; level ring `primary` at 18% |
 | Lock pill and short hint | glass capsule (`thick`), not `surface` with a border |
 

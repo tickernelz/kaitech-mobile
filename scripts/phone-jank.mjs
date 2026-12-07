@@ -128,21 +128,9 @@ const scenarios = {
     };
   },
   panel: () => {
-    if (nodes().has('composer-panel-toggle')) {
-      const toggle = pressable('composer-panel-toggle');
-      return () => {
-        shell(`input tap ${toggle.x} ${toggle.y}`);
-        sleep(settleMs);
-        shell('input keyevent 4');
-        sleep(settleMs);
-      };
-    }
-    const attach = pressable('composer-attach');
+    const toggle = pressable('composer-panel-toggle');
     return () => {
-      shell(`input tap ${attach.x} ${attach.y}`);
-      sleep(settleMs);
-      const item = centre('attach-panel');
-      shell(`input tap ${item.x} ${item.y}`);
+      shell(`input tap ${toggle.x} ${toggle.y}`);
       sleep(settleMs);
       shell('input keyevent 4');
       sleep(settleMs);
