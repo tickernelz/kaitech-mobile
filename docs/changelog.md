@@ -2,7 +2,7 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## Unreleased
+## 0.41.0 - 2026-12-07
 
 ### Changed
 
@@ -13,6 +13,11 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 - Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: each segment keeps its label width and the row scrolls when they do not fit, like the meeting tabs (#376, ZHA-9547).
 - My contracts reads in one language: the note on who can see contracts, under an empty list and under the rows, comes from the app in its language, not from the server in the Odoo account's language (#376, ZHA-9547).
 - Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#376, ZHA-9547).
+
+### Known gaps
+
+- The reference screens are unchanged: Home looks different only while a recording has failed, and Approvals and My contracts have no reference picture (#376, ZHA-9547).
+- The last task card in Tasks already ended 29 px above New task when scrolled to the end on the Mblu 21, so the report of the button covering it was not reproduced and nothing changed there (#376, ZHA-9547).
 
 ## 0.40.0 - 2026-12-07
 
