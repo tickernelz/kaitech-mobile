@@ -14,8 +14,8 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
-export function roomUrl(baseUrl: string, slug: string): string {
-  return `${baseUrl}/login?join=${encodeURIComponent(slug)}&embed=mobile`;
+export function roomUrl(baseUrl: string, slug: string, zone: string | null = null): string {
+  return `${baseUrl}/login?join=${encodeURIComponent(slug)}&embed=mobile${zone ? `&zone=${encodeURIComponent(zone)}` : ''}`;
 }
 
 export function originOf(url: string): string | null {

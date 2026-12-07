@@ -1,10 +1,8 @@
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackHandler, Linking, StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { WebView, type WebViewMessageEvent } from 'react-native-webview';
-import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 import { getSession, useSession } from '../../auth/session';
 import { space, useTheme } from '../../theme';
 import { StateView } from '../../ui/Blocks';
@@ -13,7 +11,9 @@ import { claimLive, holdLive } from '../call/exclusive';
 import { ensureBluetooth, ensureNotifications } from '../call/permissions';
 import { kaispaceError } from './errors';
 import { kaispaceSession, type KaiSession } from './session';
-import { backScript, embedEvent, opensOutside, roomUrl, signInScript, signOutScript, staysInRoom, type EmbedEvent } from './web/embed';
+import { zonePattern } from './links';
+import { backScript, roomUrl, signInScript, signOutScript, type EmbedEvent } from './web/embed';
+import { KaispaceWebView, type KaispaceWebRef } from './web/KaispaceWebView';
 import { onReopenRoom, onRoomAction, startRoomPresence, stopRoomPresence } from './web/presence';
 
 type Ended =
@@ -60,13 +60,13 @@ export function RoomWebScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { active } = useSession();
-  const params = useLocalSearchParams<{ slug: string; name?: string }>();
+  const params = useLocalSearchParams<{ slug: string; name?: string; zone?: string }>();
   const slug = String(params.slug ?? '');
   const name = String(params.name ?? '');
+  const zone = typeof params.zone === 'string' && zonePattern.test(params.zone) ? params.zone : null;
   const [phase, setPhase] = useState<Phase>({ kind: 'signing' });
   const [attempt, setAttempt] = useState(0);
-  const [loaded, setLoaded] = useState(false);
-  const web = useRef<ComponentRef<typeof WebView>>(null);
+  const web = useRef<KaispaceWebRef>(null);
   const bridged = useRef(false);
   const refused = useRef<string | undefined>(undefined);
   const renewed = useRef(false);
@@ -78,7 +78,6 @@ export function RoomWebScreen() {
     refused.current = refuse;
     over.current = false;
     bridged.current = false;
-    setLoaded(false);
     setPhase({ kind: 'signing' });
     setAttempt((value) => value + 1);
   }, []);
@@ -179,14 +178,6 @@ export function RoomWebScreen() {
     [leave, end, restart, session],
   );
 
-  const onMessage = useCallback(
-    (message: WebViewMessageEvent) => {
-      const event = embedEvent(message.nativeEvent.data);
-      if (event) onEvent(event);
-    },
-    [onEvent],
-  );
-
   const open = phase.kind === 'open';
   useFocusEffect(
     useCallback(() => {
@@ -200,15 +191,7 @@ export function RoomWebScreen() {
     }, [open]),
   );
 
-  const baseUrl = session?.baseUrl ?? '';
-  const onNavigate = useCallback(
-    (request: ShouldStartLoadRequest) => {
-      if (request.isTopFrame === false || staysInRoom(request.url, baseUrl)) return true;
-      if (opensOutside(request.url)) void Linking.openURL(request.url).catch(() => undefined);
-      return false;
-    },
-    [baseUrl],
-  );
+  const failed = useCallback(() => end({ kind: 'failed' }), [end]);
 
   const ended = phase.kind === 'ended' ? phase.ended : null;
   const takeBack = useCallback(() => restart(ended?.kind === 'takenOver' && ended.renew ? token.current : undefined), [ended, restart]);
@@ -220,56 +203,17 @@ export function RoomWebScreen() {
       {ended ? (
         <EndedView ended={ended} onBack={leave} onRetry={retry} onTakeBack={takeBack} />
       ) : session ? (
-        <View style={styles.fill}>
-          <WebView
-            key={attempt}
-            ref={web}
-            source={{ uri: roomUrl(session.baseUrl, slug) }}
-            injectedJavaScriptBeforeContentLoaded={signInScript(session.token)}
-            onMessage={onMessage}
-            onShouldStartLoadWithRequest={onNavigate}
-            onOpenWindow={(event) => {
-              if (opensOutside(event.nativeEvent.targetUrl)) void Linking.openURL(event.nativeEvent.targetUrl).catch(() => undefined);
-            }}
-            onLoadEnd={() => setLoaded(true)}
-            onError={() => end({ kind: 'failed' })}
-            onHttpError={(event) => {
-              if (event.nativeEvent.statusCode >= 500) end({ kind: 'failed' });
-            }}
-            onRenderProcessGone={() => end({ kind: 'failed' })}
-            onContentProcessDidTerminate={() => web.current?.reload()}
-            originWhitelist={['https://*']}
-            javaScriptEnabled
-            domStorageEnabled
-            mediaPlaybackRequiresUserAction={false}
-            allowsInlineMediaPlayback
-            mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
-            setSupportMultipleWindows
-            javaScriptCanOpenWindowsAutomatically={false}
-            sharedCookiesEnabled={false}
-            thirdPartyCookiesEnabled={false}
-            allowFileAccess={false}
-            allowFileAccessFromFileURLs={false}
-            allowUniversalAccessFromFileURLs={false}
-            allowsLinkPreview={false}
-            allowsBackForwardNavigationGestures={false}
-            keyboardDisplayRequiresUserAction={false}
-            bounces={false}
-            overScrollMode="never"
-            pullToRefreshEnabled={false}
-            setBuiltInZoomControls={false}
-            mixedContentMode="never"
-            textZoom={100}
-            webviewDebuggingEnabled={__DEV__}
-            style={[styles.fill, { backgroundColor: colors.canvas }]}
-            testID="kaispace-room-web"
-          />
-          {loaded ? null : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas }]}>
-              <StateView loading testID="kaispace-room" />
-            </View>
-          )}
-        </View>
+        <KaispaceWebView
+          key={attempt}
+          webRef={web}
+          uri={roomUrl(session.baseUrl, slug, zone)}
+          script={signInScript(session.token)}
+          baseUrl={session.baseUrl}
+          onEvent={onEvent}
+          onFailed={failed}
+          testID="kaispace-room-web"
+          stateTestID="kaispace-room"
+        />
       ) : (
         <StateView loading testID="kaispace-room" />
       )}

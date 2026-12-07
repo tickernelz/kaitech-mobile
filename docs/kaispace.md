@@ -324,3 +324,52 @@ costs about 5.5% CPU with no frames drawn.
   camera state, then the zones with how many people are in each (tap to teleport). Meeting and record zones come first;
   a zone drawn twice on the same spot (a record area over its private area) is listed and drawn once.
 - Room chat (direct messages and channels) is not part of the app.
+
+## Notifications
+
+lab0 pushes KaiSpace events (a zone meeting started, a guest waiting, an invite to a room) with
+`data.route = "kaispace/room/<slug>"`, `room_slug`, an optional `zone_id`, and the `db` and `uid` of the
+account it is for (lab0 `docs/kaitech_mobile-kaispace.md`). Tapping one goes through the same path as a chat push
+(`src/features/chat/ChatRuntime.tsx`), also when the tap started the app:
+
+1. The account comes from `db` and `uid` (`accountForPush`). No account on the phone opens the Chat list; another
+   account on the phone is switched to first, and the push is routed once that account is active.
+2. `kaispacePushHref` (`src/features/kaispace/links.ts`) turns a room route into `/kaispace/<slug>`, with
+   `?zone=<zone_id>` when the zone id is a KaiSpace zone id, so the room opens in that zone (the web client reads
+   `zone` once the room state arrives). Any other `kaispace/` route, or a slug that is not a KaiSpace slug, opens the
+   lobby.
+3. The room screen signs in to KaiSpace as usual: an expired KaiSpace token is renewed with a new lab0 ticket
+   without asking, and a refusal (account turned off, KaiSpace not set up, not a team account) shows its own sentence
+   with Try again and Back to rooms. A room that no longer exists shows the not-found screen.
+
+## Guest links
+
+A Guest Link made in KaiSpace (`https://kaispace.io/@<workspace>?guest=<token>&zone=<id>`) opens the app's guest
+screen when the app is installed, from WhatsApp, a browser or any other app. A guest needs no Kaitech account: the
+guest screen sits outside every sign-in and team gate, shows nothing from lab0, and creates no lab0 account.
+
+- The link host is `kaispace.io`, or `KAISPACE_LINK_HOST` at build time. `app.config.ts` adds an Android App Link
+  intent filter for `https://<host>` with the path prefix `/@` and `autoVerify`, next to the unchanged lab0
+  sign-in callback filter; `https://kaispace.io/.well-known/assetlinks.json` lists `io.kaitech.mobile` (ZHA-9408).
+  iOS does not claim the domain yet. Links made on `/login` (outside a workspace) open in the browser.
+- `+native-intent.tsx` sends every link on the KaiSpace host to `/guest`. Only a link on exactly that host, over
+  https, with a `/@<workspace>` path, one `guest` token of 16 to 128 base64url characters and at most one `zone`
+  that is a KaiSpace zone id becomes an invite; anything else shows "This link can't be opened" with Close. The
+  invite is held in memory only, so `/guest` reached any other way (a custom-scheme link, for example) has no invite.
+- The screen asks for a name (up to 40 characters, as the server keeps) and the invite password, then calls
+  `POST /api/guest/join`. Wrong password (401), a link that does not exist or was turned off (404), an expired link
+  (410), too many tries (429) and no connection each show their own sentence and keep the form.
+- The room is the KaiSpace web client in a WebView (`/login?embed=mobile`, plus `&zone=`), the same component as the
+  team room (`web/KaispaceWebView.tsx`). Before the page runs, the app removes `vm_token` and writes the guest
+  session to the page's `localStorage`, so the page restores the guest visit; the waiting room, meetings
+  (`POST /api/livekit/guest-token`), camera and microphone are the page's own. The join answer's upload cookie reaches
+  the WebView through the cookie store the app shares with it on Android, so map assets load. KaiSpace's side of this
+  is `docs/mobile-embed.md` (Guests) in the KaiSpace repository.
+- The guest token is never written to app storage (SecureStore, kv-store or files): it lives in the screen's
+  memory and the WebView's page storage. Every ending (leaving the room, Android back with no panel open, a revoked
+  link, an expired visit, a call taking the microphone, a crashed page) first removes the guest keys from the page
+  and calls `POST /api/auth/logout` to clear the upload cookie, and waits for the page to confirm before the screen
+  changes (at most 1.5 s). If the app is killed inside a guest room, the keys stay in the WebView's private storage
+  until the next KaiSpace page replaces them or the token expires (12 hours).
+- A guest room asks before taking the microphone from a lab0 call, like the team room. It does not keep running in
+  the background: there is no "In <room>" service for a guest.

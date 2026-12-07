@@ -24,6 +24,36 @@ describe('appConfig', () => {
     delete process.env.APP_BUILD_NUMBER;
     delete process.env.KAITECH_LINK_HOST;
     delete process.env.KAITECH_DEFAULT_DB;
+    delete process.env.KAISPACE_LINK_HOST;
+  });
+
+  const kaispaceFilter = (host: string) => ({
+    action: 'VIEW',
+    autoVerify: true,
+    data: [{ scheme: 'https', host, pathPrefix: '/@' }],
+    category: ['BROWSABLE', 'DEFAULT'],
+  });
+
+  it('opens kaispace.io guest links in the app next to the unchanged lab0 sign-in callback', () => {
+    process.env.KAITECH_LINK_HOST = 'lab0.kaitech.io';
+    const config = appConfig(context);
+    expect(config.android?.intentFilters).toEqual([
+      { action: 'VIEW', autoVerify: true, data: [{ scheme: 'https', host: 'lab0.kaitech.io', path: '/kaitech_mobile/callback' }], category: ['BROWSABLE', 'DEFAULT'] },
+      kaispaceFilter('kaispace.io'),
+    ]);
+    expect(config.extra?.kaispaceHost).toBe('kaispace.io');
+  });
+
+  it('takes the KaiSpace link host from KAISPACE_LINK_HOST', () => {
+    process.env.KAISPACE_LINK_HOST = ' Staging.KaiSpace.io ';
+    const config = appConfig(context);
+    expect(config.android?.intentFilters).toEqual([kaispaceFilter('staging.kaispace.io')]);
+    expect(config.extra?.kaispaceHost).toBe('staging.kaispace.io');
+  });
+
+  it.each(['kaispace', 'https://kaispace.io', 'kaispace.io/@x'])('keeps kaispace.io for KAISPACE_LINK_HOST=%p', (value) => {
+    process.env.KAISPACE_LINK_HOST = value;
+    expect(appConfig(context).extra?.kaispaceHost).toBe('kaispace.io');
   });
 
   it('carries the default database from KAITECH_DEFAULT_DB next to the link host', () => {
