@@ -24,6 +24,8 @@ onFlowStart:
     visible:
       id: composer-mic
     timeout: 30000
+- assertVisible:
+    id: composer-camera
 - tapOn:
     id: composer-mic
 - runFlow:
@@ -60,6 +62,8 @@ onFlowStart:
     visible:
       id: voice-recording-locked
     timeout: 10000
+- assertNotVisible:
+    id: composer-camera
 - runFlow:
     file: ../shared/screenshot.yaml
     env:

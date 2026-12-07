@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Adaptive composer, emoji, sticker and GIF panel, and attach sheet extras
+name: WhatsApp-style composer, emoji, sticker and GIF panel from the smiley, camera, send later, and attach sheet extras
 tags:
   - signed-in
   - chat-actions
@@ -41,20 +41,32 @@ onFlowStart:
     timeout: 10000
 - assertVisible:
     id: composer-mic
+- assertVisible:
+    id: composer-camera
+- assertVisible:
+    id: composer-panel-toggle
 - tapOn:
     id: composer-input
 - inputText: ${RUN + ' c0'}
 - assertVisible:
     id: composer-send
+- assertNotVisible:
+    id: composer-camera
+- runFlow:
+    file: ../shared/screenshot.yaml
+    env:
+      SCREEN: c0-typing
 - eraseText: 40
 - extendedWaitUntil:
     visible:
       id: composer-mic
     timeout: 5000
+- extendedWaitUntil:
+    visible:
+      id: composer-camera
+    timeout: 5000
 - tapOn:
-    id: composer-attach
-- tapOn:
-    id: attach-panel
+    id: composer-panel-toggle
 - extendedWaitUntil:
     visible:
       id: composer-panel
@@ -90,9 +102,9 @@ onFlowStart:
 - runFlow:
     file: ../shared/dismiss-keyboard.yaml
 - tapOn:
-    id: composer-attach
-- tapOn:
-    id: attach-panel
+    id: composer-panel-toggle
+- assertVisible:
+    id: composer-keyboard
 - tapOn:
     id: panel-tab-gif
 - extendedWaitUntil:
@@ -138,27 +150,8 @@ onFlowStart:
 - tapOn:
     id: composer-input
 - inputText: ${RUN + ' c2 later'}
-- hideKeyboard
-- tapOn:
-    id: composer-attach
-- extendedWaitUntil:
-    visible:
-      id: extra-canned
-    timeout: 10000
-    optional: true
-- runFlow:
-    when:
-      notVisible:
-        id: extra-canned
-    commands:
-      - tapOn:
-          id: composer-attach
-- scrollUntilVisible:
-    element:
-      id: extra-later
-    direction: DOWN
-- tapOn:
-    id: extra-later
+- longPressOn:
+    id: composer-send
 - extendedWaitUntil:
     visible:
       id: later-sheet
