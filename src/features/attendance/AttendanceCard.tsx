@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useResource } from '../../api/resource';
 import { useCan } from '../../auth/useAccess';
-import { useOneLineUntilScaled } from '../../layout/windowClass';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { useLargeText, useOneLineUntilScaled } from '../../layout/windowClass';
+import { radius, space, stroke, touch, useTheme } from '../../theme';
 import { Icon } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
@@ -47,11 +47,12 @@ export function AttendanceCard({ today }: { today: Today }) {
   const { colors } = useTheme();
   const router = useRouter();
   const lines = useOneLineUntilScaled();
+  const stacked = useLargeText();
   const view = cardView(today, t, i18n.language);
   const look = band(colors, view.tone);
   const open = () => router.push('/attendance');
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="home-attendance">
+    <View style={[styles.card, stacked && styles.stacked, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="home-attendance">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[view.title, view.detail].filter(Boolean).join(', ')}
@@ -62,11 +63,11 @@ export function AttendanceCard({ today }: { today: Today }) {
           <Icon name={view.icon} size={22} color={look.ink} />
         </View>
         <View style={styles.text}>
-          <Text variant="row" numberOfLines={lines} testID="home-attendance-title">
+          <Text variant="row" numberOfLines={stacked ? undefined : lines} testID="home-attendance-title">
             {view.title}
           </Text>
           {view.detail ? (
-            <Text variant="footnote" tone="inkSoft" numberOfLines={lines}>
+            <Text variant="footnote" tone="inkSoft" numberOfLines={stacked ? undefined : lines}>
               {view.detail}
             </Text>
           ) : null}
@@ -77,7 +78,7 @@ export function AttendanceCard({ today }: { today: Today }) {
         accessibilityLabel={t(today.next === 'in' ? 'attendance.checkIn' : 'attendance.checkOut')}
         onPress={open}
         hitSlop={{ top: 2, bottom: 2 }}
-        style={({ pressed }) => [styles.button, { backgroundColor: colors.primary, opacity: pressed ? 0.88 : 1 }]}
+        style={({ pressed }) => [styles.button, stacked && styles.buttonBelow, { backgroundColor: colors.primary, opacity: pressed ? 0.88 : 1 }]}
         testID="home-attendance-punch">
         <Text variant="button" maxFontSizeMultiplier={1.3} style={{ color: colors.onPrimary }}>
           {t('attendance.cardAction')}
@@ -89,8 +90,10 @@ export function AttendanceCard({ today }: { today: Today }) {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden', paddingRight: space.md },
+  stacked: { flexDirection: 'column', alignItems: 'stretch', paddingRight: 0 },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.x10, paddingLeft: space.md, paddingRight: space.md, minHeight: 64 },
   tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
   button: { minHeight: 44, minWidth: 64, paddingHorizontal: space.x18, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
+  buttonBelow: { minHeight: touch.min, marginHorizontal: space.md, marginBottom: space.md },
 });

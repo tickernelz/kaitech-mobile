@@ -220,7 +220,7 @@ describe('Tugas mode', () => {
     await show();
     const check = screen.getByTestId('activity-done-5');
     expect(check.props.accessibilityRole).toBe('checkbox');
-    expect(StyleSheet.flatten(check.props.style).width + 2 * check.props.hitSlop).toBeGreaterThanOrEqual(48);
+    expect(StyleSheet.flatten(check.props.style)).toMatchObject({ width: 48, height: 48 });
     await act(async () => fireEvent.press(check));
     expect(mockMarkDone).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 5, '');
     expect(mockRefresh).toHaveBeenCalled();

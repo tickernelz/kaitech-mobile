@@ -31,7 +31,7 @@ export function PickField({
   const body = (
     <>
       <View style={styles.text}>
-        <Text variant="label" tone={wrong ? 'dangerInk' : 'inkSoft'} numberOfLines={1}>
+        <Text variant="label" tone={wrong ? 'dangerInk' : 'inkSoft'} numberOfLines={2}>
           {label}
         </Text>
         <Text variant="bodyStrong" tone={value ? 'ink' : 'inkFaint'} numberOfLines={2}>

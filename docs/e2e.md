@@ -71,6 +71,26 @@ Contracts on the phone (ZHA-9252): `.maestro/local/contracts.yaml` starts from a
 
 Attendance and time off on the phone (ZHA-9248): all three start from a team session whose user has an active employee on lab0. `.maestro/local/attendance-correction.yaml` opens Absen from the Beranda card, expects the check to land outside the radius (or without a position), sends a correction with `-e NOTE=<text>` and takes it back; with no office near the phone it needs one office anywhere in the company. `.maestro/local/attendance-photo.yaml` needs an office around the phone: it opens the face camera, takes a photo of an empty wall or floor and expects the refusal, so nothing is sent. `.maestro/local/leave.yaml` sends a request with `-e TYPE_ID=<type> -e FROM=<YYYY-MM-DD> -e TO=<YYYY-MM-DD> -e SUBSTITUTE=<employee id> -e REASON=<text>` (FROM in this or next month) and cancels it from My requests. Delete the offices, corrections, attendances and leave requests a run created. `.maestro/local/attendance-employee-missing.yaml` (ZHA-9615) needs the session's lab0 employee archived: it expects Absen and Cuti in Kerja and the missing-employee message without Try again on both screens; restore the employee afterwards.
 
+## Font and display scale
+
+`scripts/e2e-scale.mjs <dir> [--cells 1@default,2@large,...] [--screens home,chat,...]` checks the app at the phone's font and display scale (ZHA-9548). It needs `adb`, `tesseract` and ImageMagick `magick`, and the app signed in and in front on the device in `ANDROID_SERIAL`. It saves `font_scale`, `wm density` and `wm size` first and puts them back when it ends, also when it fails or is stopped with Ctrl-C, and writes what it put back on the `restored:` line of `scale.txt`, above the total.
+
+| Cell | `font_scale` | Display size (`wm density`) |
+|---|---|---|
+| `1@default`, `1.3@default`, `1.6@default`, `2@default` | 1.0, 1.3, 1.6, 2.0 (the Android maximum) | the panel's own |
+| `1@small` | 1.0 | 0.85 times the panel's |
+| `1@large` | 1.0 | 1.5 times the panel's, or the density at which the short side is 320 dp if that is lower |
+| `2@large` | 2.0 | as `1@large` |
+
+Each cell restarts the app and opens Home, the Chat list, a conversation (`E2E_CHANNEL_ID` when set, else the first one), Tasks, Work, Approvals, Contracts, Attendance, Leave, Calendar, Settings and the KaiSpace lobby; a Work module the account does not have is reported as skipped. On every screen it fails on:
+
+- **cut**: a short label inside a control (at most two text nodes, at most 40 characters) that reads shorter on screen than in the accessibility tree, or ends in an ellipsis it does not have. The screen is read with `tesseract` on a crop of each label, because `uiautomator` reports the whole text of an ellipsized `TextView`.
+- **covered**: after scrolling the main list to its end, text under the tab bar or a FAB (`*-surface`) that it does not belong to.
+- **overflow**: text that runs past the screen edge outside a horizontally scrolling row.
+- **target**: a control under 24 dp on either side, or under 48 dp whose 48 dp reach runs into the reach of another small control. Controls cut by a scroll view, the tab bar or the navigation bar are skipped, since their size there is not their size.
+
+It writes `scale.txt`, `scale.json` and screenshots `scale/<screen>-f<font>-<display>.png` (`-end-` after scrolling). A cell takes about five minutes on the PC emulator; run cells one at a time (`--cells`) so an emulator crash costs one cell. It is not part of CI.
+
 ## Device matrix
 
 The superapp must be responsive on phones and tablets, Android and iOS, portrait and landscape. Every Android cell is its own job with its own emulator, so all eight cells run in parallel.

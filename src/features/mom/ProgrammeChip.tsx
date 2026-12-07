@@ -34,7 +34,7 @@ export function ProgrammeChip({
         testID={testID}
         style={({ pressed }) => [styles.chip, { backgroundColor: pressed ? colors.surface2 : colors.spineChip }]}>
         <View style={[styles.dot, { backgroundColor: colors.focus }]} />
-        <Text variant="footnote" numberOfLines={1} style={[styles.name, { color: colors.onSpine }]}>
+        <Text variant="footnote" numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.name, { color: colors.onSpine }]}>
           {name}
         </Text>
         <Icon name="chevronDown" size={16} color={colors.spineSoft} />
@@ -60,7 +60,7 @@ const chipHeight = 32;
 const chipSlop = { top: 8, bottom: 8, left: 0, right: 0 };
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.x6, height: chipHeight, paddingHorizontal: space.x10, borderRadius: radius.pill, maxWidth: 170 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space.x6, minHeight: chipHeight, paddingHorizontal: space.x10, borderRadius: radius.pill, maxWidth: 170 },
   dot: { width: 6, height: 6, borderRadius: radius.pill },
   name: { flexShrink: 1 },
 });

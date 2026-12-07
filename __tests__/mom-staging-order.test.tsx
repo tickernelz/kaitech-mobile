@@ -121,9 +121,9 @@ it('draws the MoM · Daftar frame: counted segments, a 32 dp programme chip on t
   expect(screen.getByText('Draft 10', { includeHiddenElements: true })).toBeTruthy();
   expect(screen.getByText('Official 30', { includeHiddenElements: true })).toBeTruthy();
   const chip = StyleSheet.flatten(screen.getByTestId('mom-programme').props.style);
-  expect([chip.height, chip.backgroundColor]).toEqual([32, colorsFor('light').spineChip]);
+  expect([chip.minHeight, chip.height, chip.backgroundColor]).toEqual([32, undefined, colorsFor('light').spineChip]);
   const slop = screen.getByTestId('mom-programme').props.hitSlop;
-  expect(chip.height + slop.top + slop.bottom).toBeGreaterThanOrEqual(48);
+  expect(chip.minHeight + slop.top + slop.bottom).toBeGreaterThanOrEqual(48);
   const box = measureRendered(view.toJSON(), 412);
   expect(box['meeting-1'].height).toBe(71);
   const rules = within(screen.getByTestId('mom-group-final')).getAllByTestId('mom-divider', { includeHiddenElements: true });

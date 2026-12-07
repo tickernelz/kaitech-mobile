@@ -62,7 +62,7 @@ export function Segmented<T extends string>({
             hitSlop={{ top: space.xs, bottom: space.xs }}
             style={[scrolling ? styles.segmentFitted : styles.segment, selected && { backgroundColor: colors.surface, boxShadow: shadow.segment }]}
             testID={testID ? `${testID}-${option.value}` : undefined}>
-            <Text variant="button" numberOfLines={1} maxFontSizeMultiplier={1.3} tone={selected ? 'ink' : 'inkSoft'}>
+            <Text variant="button" numberOfLines={2} maxFontSizeMultiplier={1.3} tone={selected ? 'ink' : 'inkSoft'} style={styles.center}>
               {option.label}
             </Text>
           </Pressable>
@@ -171,8 +171,8 @@ export const styles = StyleSheet.create({
   chip: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space.x5, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.x3 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   track: { flexDirection: 'row', flexGrow: 1, gap: 2, padding: space.xs, borderRadius: radius.field },
-  segment: { flexGrow: 1, flexBasis: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },
-  segmentFitted: { flexGrow: 0, flexShrink: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.md },
+  segment: { flexGrow: 1, flexBasis: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.md },
+  segmentFitted: { flexGrow: 0, flexShrink: 0, minHeight: 40, minWidth: 64, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.md },
   scroller: { flexGrow: 0 },
   scrolled: { flexGrow: 1 },
   card: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md, gap: space.sm },

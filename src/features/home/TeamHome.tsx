@@ -10,7 +10,7 @@ import { useCapsulePadding } from '../../layout/capsuleRoom';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
 import { SearchButton } from '../../ui/SearchButton';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { radius, space, stroke, touch, useTheme } from '../../theme';
 import { panelHeadHeight, TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, StateView } from '../../ui/Blocks';
@@ -334,11 +334,10 @@ function SectionHead({ title, count, action, testID }: { title: string; count?: 
   );
 }
 
-const linkSlop = { top: space.md, bottom: space.md, left: space.sm, right: space.sm };
 
 function Link({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} hitSlop={linkSlop} style={styles.link} testID={testID}>
+    <Pressable accessibilityRole="link" onPress={onPress} style={styles.link} testID={testID}>
       <Text variant="button" tone="primary">
         {label}
       </Text>
@@ -529,7 +528,7 @@ const styles = StyleSheet.create({
   chat: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 },
   chatRule: { position: 'absolute', top: 0, left: 60, right: 0, height: stroke.thin },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: 2, minHeight: 24 },
-  link: { minHeight: 24, justifyContent: 'center' },
+  link: { minHeight: touch.min, minWidth: touch.min, marginVertical: -space.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, marginRight: -space.sm },
   text: { flex: 1, gap: space.xs },
   divider: { height: stroke.thin, marginLeft: space.xxl * 2 },
   group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },

@@ -2,6 +2,17 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## Unreleased
+
+### Added
+
+- `scripts/e2e-scale.mjs` checks the main screens at font scale 1.0 to 2.0 and small, default and large display size on a device, and restores the phone's settings afterwards ([E2E: Font and display scale](e2e.md#font-and-display-scale)) (#385, ZHA-9548).
+
+### Fixed
+
+- The app stays whole at a large phone font or display size: segment, swipe action and field labels take a second line instead of an ellipsis, unread and tab badges grow with their number instead of clipping it, and on Home the attendance card puts its button under the status at the largest fonts so the status and shift read whole (#385, ZHA-9548).
+- Home section links and the task check are full 48 dp touch targets (#385, ZHA-9548).
+
 ## 0.42.0 - 2026-12-07
 
 ### Changed

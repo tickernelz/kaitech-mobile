@@ -46,7 +46,7 @@ function Tile({ module, wide }: { module: Module; wide: boolean }) {
             <Icon name={module.icon} size={wide ? 26 : 24} color={ink} />
             {module.badge ? (
               <View style={[styles.badge, { backgroundColor: colors.danger }]}>
-                <Text variant="label" tone="onDanger">
+                <Text variant="label" tone="onDanger" maxFontSizeMultiplier={1.2}>
                   {module.badge > 9 ? '9+' : module.badge}
                 </Text>
               </View>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space.xs, rowGap: space.lg },
   tile: { width: '25%', minHeight: 76, alignItems: 'center', gap: space.x6, paddingHorizontal: space.xs },
   glyph: { width: 52, height: 52, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
+  badge: { position: 'absolute', top: -6, right: -6, minWidth: 18, minHeight: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   label: { textAlign: 'center' },
   wideContent: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xxxl, rowGap: space.xxxl, padding: space.xxl },
   wideGroup: { gap: space.md },

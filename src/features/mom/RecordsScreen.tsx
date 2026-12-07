@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   tile: { width: tileSize, height: tileSize, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, gap: space.xs },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space.x5, borderRadius: radius.pill, paddingHorizontal: space.sm, height: 22 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space.x5, borderRadius: radius.pill, paddingHorizontal: space.sm, minHeight: 22 },
   dot: { width: 6, height: 6, borderRadius: radius.pill },
   more: { paddingTop: space.md },
 });

@@ -46,6 +46,13 @@ describe('the shared segmented control', () => {
     expect(style('meeting-tab-notes').minHeight + segment.props.hitSlop.top + segment.props.hitSlop.bottom).toBeGreaterThanOrEqual(48);
   });
 
+  test('a label may take a second line instead of an ellipsis, while the control text stops growing at 1.3 times', async () => {
+    await render(<Segmented options={options} value="notes" onChange={() => undefined} testID="view" />);
+    const label = screen.getByText('Items 12');
+    expect(label.props.numberOfLines).toBe(2);
+    expect(label.props.maxFontSizeMultiplier).toBe(1.3);
+  });
+
   test('the chosen segment is a tab with its selected state', async () => {
     await render(<Segmented options={options} value="transcript" onChange={() => undefined} testID="meeting-tab" />);
     expect(screen.getByTestId('meeting-tab-transcript').props.accessibilityState).toEqual({ selected: true });
