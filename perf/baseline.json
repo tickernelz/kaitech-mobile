@@ -25,10 +25,10 @@
       "source": "run 47590625810, SHA 254e395 (exact bytes from the perf artifact): electronic contracts in Work (ZHA-9252, #337) add 84900 bytes on main 15bbd90 (8733140, run 47589856915); the rest since the last baseline is shipped features: the Kaitech Teduh redesign and R1 screens, approvals, email and the email, two-factor and QR sign-in; was 7629344 at 022a21e (run 45347516468): Liquid Glass on iOS (ZHA-7469: expo-glass-effect, glass tab bar, native sheets, glass app bar); main at 5544c29 was already 7604100 (run 45347361587, +14.6% on the old baseline), so this branch adds 25244 bytes; was 6632972 at e866df1"
     },
     "ios.ipa_bytes": {
-      "value": 24623415,
+      "value": 28321491,
       "maxIncrease": 0.15,
       "unit": "bytes",
-      "source": "run 45439492001 (ios ipa size of PR #98), merge SHA 5f2a427 (exact bytes from the perf-ios artifact): @expo/ui excluded from iOS autolinking (ZHA-7773); the Kaitech executable is back to its v0.4.1 size (4599313 compressed bytes), since @expo/ui's SwiftUI module (PR #50) was all of its +1653608; was 26328941 at 8c4e00e (v0.5.0), 24574366 at v0.4.1, 22884555 at e866df1"
+      "source": "run 47780277702 (ios ipa size of PR #377), SHA 3213485 (exact bytes from the perf-ios artifact): KaiBot avatar and mascot PNGs (ZHA-9480, 122820 bytes, stored at their largest drawn size) on top of main 2ccc001 (28197147, run 47774176168, already +14.51% from shipped features since 5f2a427); was 24623415 at 5f2a427 from run 45439492001 (ios ipa size of PR #98): @expo/ui excluded from iOS autolinking (ZHA-7773)"
     },
     "ios.js_bundle_bytes": {
       "value": 10533032,
