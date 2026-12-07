@@ -72,6 +72,29 @@ jobs:
           key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
           key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
+  android-aab:
+    name: android aab (google play)
+    needs: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: ./.github/actions/build-android-aab
+        with:
+          artifact: kaitech-android-aab
+          google-services-json: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          keystore-base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
   ios:
     name: ios ipa (unsigned)
     needs: gitleaks
@@ -109,7 +132,7 @@ jobs:
 
   draft:
     name: draft GitHub Release
-    needs: [android, ios, ios-bundle-scan]
+    needs: [android, android-aab, ios, ios-bundle-scan]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -124,10 +147,10 @@ jobs:
           pattern: kaitech-*
           path: dist
           merge-multiple: true
-      - name: Refuse debug-key APK
+      - name: Refuse debug-key APK and AAB
         run: |
-          if ls dist/*-debugkey.apk >/dev/null 2>&1; then
-            echo "::error::Release APK must be signed with the release keystore secret."
+          if ls dist/*-debugkey.apk dist/*-debugkey.aab >/dev/null 2>&1; then
+            echo "::error::Release APK and AAB must be signed with the release keystore secret."
             exit 1
           fi
       - name: Create draft release
@@ -203,11 +226,11 @@ jobs:
         run: sha256sum -c SHA256SUMS.txt
       - name: Rotation, multi-window and iPad config inside the APK and IPA
         run: python3 scripts/check-release-artifacts.py release/*.apk release/*.ipa
-      - name: Scan the unpacked APK and IPA for secrets
+      - name: Scan the unpacked APK, AAB and IPA for secrets
         run: |
           set -euo pipefail
           mkdir -p unpacked
-          for file in release/*.apk release/*.ipa; do
+          for file in release/*.apk release/*.aab release/*.ipa; do
             unzip -q "$file" -d "unpacked/$(basename "$file")"
           done
           gitleaks dir --redact --verbose --exit-code 1 unpacked

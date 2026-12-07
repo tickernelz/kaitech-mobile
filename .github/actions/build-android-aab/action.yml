@@ -1,0 +1,131 @@
+name: Build Android App Bundle
+description: Builds, signs, verifies and uploads the release Android App Bundle (AAB) for Google Play, with all four ABIs. Always compiles from source. Expects a checkout of SOURCE_SHA with full history and setup-node.
+inputs:
+  artifact:
+    description: Name of the uploaded AAB artifact.
+    required: true
+  google-services-json:
+    description: google-services.json content; empty builds without push.
+    default: ''
+  keystore-base64:
+    description: Release keystore, base64; it is also the Play upload key. Empty signs with the generated debug key, which Play refuses.
+    default: ''
+  keystore-password:
+    default: ''
+  key-alias:
+    default: ''
+  key-password:
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: ./.github/actions/setup-gitleaks
+    - shell: bash
+      run: npm ci
+    - name: Build number
+      shell: bash
+      run: echo "APP_BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+    - name: google-services.json (optional)
+      shell: bash
+      env:
+        GOOGLE_SERVICES_JSON_CONTENT: ${{ inputs.google-services-json }}
+      run: |
+        if [ -n "$GOOGLE_SERVICES_JSON_CONTENT" ]; then
+          printf '%s' "$GOOGLE_SERVICES_JSON_CONTENT" > "$RUNNER_TEMP/google-services.json"
+          echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+          echo "Push enabled: google-services.json provided."
+        else
+          echo "Push disabled: GOOGLE_SERVICES_JSON secret not set."
+        fi
+    - name: Release keystore (optional)
+      shell: bash
+      env:
+        ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+      run: |
+        if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RELEASE_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+        else
+          echo "::warning::ANDROID_KEYSTORE_BASE64 not set; the AAB is signed with a debug key and Google Play refuses it."
+        fi
+    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      with:
+        cache-read-only: true
+    - shell: bash
+      run: npx expo prebuild --platform android --no-install
+    - name: Assemble release AAB
+      shell: bash
+      working-directory: android
+      env:
+        ANDROID_KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        ANDROID_KEY_ALIAS: ${{ inputs.key-alias }}
+        ANDROID_KEY_PASSWORD: ${{ inputs.key-password }}
+      run: |
+        set -euo pipefail
+        signing=()
+        if [ -n "${RELEASE_KEYSTORE:-}" ]; then
+          signing=(
+            "-Pandroid.injected.signing.store.file=$RELEASE_KEYSTORE"
+            "-Pandroid.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD"
+            "-Pandroid.injected.signing.key.alias=$ANDROID_KEY_ALIAS"
+            "-Pandroid.injected.signing.key.password=$ANDROID_KEY_PASSWORD"
+          )
+        fi
+        ./gradlew --no-daemon --build-cache "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" \
+          bundleRelease "-PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86,x86_64" "${signing[@]}"
+    - name: Verify signing certificate
+      shell: bash
+      run: |
+        set -euo pipefail
+        aab=android/app/build/outputs/bundle/release/app-release.aab
+        certs="$(keytool -printcert -jarfile "$aab" 2>&1 || true)"
+        echo "$certs" | grep -E '^(Signer|Owner:)' || true
+        actual="$(grep -m1 -E '^\s*SHA256:' <<< "$certs" | sed -E 's/.*SHA256: //' | tr -d ': ' | tr 'a-f' 'A-F')"
+        [ -n "$actual" ] || { echo "::error::keytool printed no certificate digest; the AAB is not signed"; exit 1; }
+        expected="$(tr -d ': \n' < .github/android-release-cert.sha256 | tr 'a-f' 'A-F')"
+        echo "AAB upload certificate SHA-256: $actual"
+        if [ -n "${RELEASE_KEYSTORE:-}" ]; then
+          [ "$actual" = "$expected" ] || { echo "::error::AAB certificate does not match .github/android-release-cert.sha256"; exit 1; }
+          echo "SIGN_SUFFIX=" >> "$GITHUB_ENV"
+        else
+          echo "SIGN_SUFFIX=-debugkey" >> "$GITHUB_ENV"
+        fi
+        rm -f "$RUNNER_TEMP/release.jks"
+    - name: Scan bundled JS for secrets
+      shell: bash
+      run: |
+        set -euo pipefail
+        unzip -q android/app/build/outputs/bundle/release/app-release.aab 'base/assets/*' -d "$RUNNER_TEMP/aab"
+        gitleaks dir --redact --verbose --exit-code 1 "$RUNNER_TEMP/aab/base/assets"
+    - name: AAB holds all four ABIs
+      shell: bash
+      run: |
+        set -euo pipefail
+        actual="$(unzip -Z1 android/app/build/outputs/bundle/release/app-release.aab 'base/lib/*' | cut -d/ -f3 | sort -u | paste -sd, -)"
+        expected="$(printf '%s\n' armeabi-v7a arm64-v8a x86 x86_64 | sort -u | paste -sd, -)"
+        echo "AAB ABIs: $actual"
+        [ "$actual" = "$expected" ] || { echo "::error::AAB holds ABIs $actual, expected $expected"; exit 1; }
+    - name: Name artifact
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p dist
+        cp android/app/build/outputs/bundle/release/app-release.aab "dist/kaitech-${APP_BUILD_NUMBER}-${SOURCE_SHA::7}${SIGN_SUFFIX}.aab"
+        (cd dist && sha256sum ./*.aab | tee SHA256SUMS-android-aab.txt)
+        {
+          echo "### Google Play AAB"
+          echo
+          echo "- File: \`kaitech-${APP_BUILD_NUMBER}-${SOURCE_SHA::7}${SIGN_SUFFIX}.aab\`"
+          echo "- versionCode: \`${APP_BUILD_NUMBER}\`"
+          echo "- Size: $(wc -c < dist/*.aab) bytes"
+        } >> "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact }}
+        path: dist/
+        if-no-files-found: error
+        retention-days: 30

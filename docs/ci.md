@@ -104,10 +104,10 @@ Every artifact is scanned by gitleaks before upload; nothing is uploaded when th
 ## Release
 
 1. `gitleaks`: the ref must be a commit on `main`; gitleaks over the full git history and the working tree.
-2. `android apk (universal)` (four ABIs) and `android apk (arm64-v8a)`, signed with the release keystore and checked against `.github/android-release-cert.sha256`, ABIs, bundled JS secrets, perf gate; `ios ipa (unsigned)` and `ios bundle secret scan`.
-3. Tags only: draft GitHub Release with the APKs, IPA and `SHA256SUMS.txt`; the draft is downloaded again for checksums, rotation, multi-window and iPad config inside the files (`scripts/check-release-artifacts.py`), and gitleaks over the unpacked APK and IPA; the universal APK is installed on a fresh emulator in eight cells (phone and tablet, portrait and landscape, `en-US` and `id-ID`), and the four signed-in rows cells run on it too (`rows from release`, fresh emulator, each cell in the account group of the test account the `test account` job picked); the release is published only when both pass.
+2. `android apk (universal)` (four ABIs) and `android apk (arm64-v8a)`, signed with the release keystore and checked against `.github/android-release-cert.sha256`, ABIs, bundled JS secrets, perf gate; `android aab (google play)`, the App Bundle for [Google Play](play-store.md) (`.github/actions/build-android-aab`: four ABIs, the same keystore and certificate check, bundled JS secrets, no perf gate and no cache); `ios ipa (unsigned)` and `ios bundle secret scan`.
+3. Tags only: draft GitHub Release with the APKs, the AAB, the IPA and `SHA256SUMS.txt` (a debug-key APK or AAB stops it); the draft is downloaded again for checksums, rotation, multi-window and iPad config inside the APK and IPA (`scripts/check-release-artifacts.py`), and gitleaks over the unpacked APK, AAB and IPA; the universal APK is installed on a fresh emulator in eight cells (phone and tablet, portrait and landscape, `en-US` and `id-ID`), and the four signed-in rows cells run on it too (`rows from release`, fresh emulator, each cell in the account group of the test account the `test account` job picked); the release is published only when both pass.
 
-A manual run from `main` stops after step 2: it builds the release APKs and IPA as run artifacts (`kaitech-android-apk`, `kaitech-android-apk-arm64-v8a`, `kaitech-ios-ipa`) without creating a release. Use it for a build of `main` between releases.
+A manual run from `main` stops after step 2: it builds the release APKs and IPA as run artifacts (`kaitech-android-apk`, `kaitech-android-apk-arm64-v8a`, `kaitech-android-aab`, `kaitech-ios-ipa`) without creating a release. Use it for a build of `main` between releases.
 
 To release: raise `version` in `app.json` and add its section to [the changelog](changelog.md) in the same pull request, then after the merge `git tag v<version> && git push origin v<version>` on that `main` commit ([Cutting a release](releases.md#cutting-a-release)). The `gitleaks` job fails a tag whose version has no section in `docs/changelog.md`, and the draft release body is `.github/release-notes.md` plus that section.
 
@@ -148,7 +148,7 @@ The iOS sizes need a Release build for `iphoneos` (about 24 minutes on `macos-26
 
 | Secret | Required | Use |
 |---|---|---|
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | for releases | non-store APK signing key |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | for releases | APK and AAB signing key; also the Google Play upload key ([Google Play](play-store.md#signing-decide-before-the-first-upload)) |
 | `GOOGLE_SERVICES_JSON` | no | FCM; without it the build stays green and Android push is off |
 | `KAITECH_E2E_LOGIN`, `KAITECH_E2E_PASSWORD`, `KAITECH_E2E_WEB_LOGIN`, `KAITECH_E2E_WEB_PASSWORD` | for rows and MoM | test account 0, rows, MoM and chat jobs of `android` and `full` E2E and `rows from release` only |
 | the same four names with `_<k>` appended | for account `k` | test account `k` (see [Test accounts](#test-accounts)) |
