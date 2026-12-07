@@ -87,7 +87,7 @@ const store = require('../src/features/attendance/store') as typeof import('../s
 const { AttendanceScreen } = require('../src/features/attendance/AttendanceScreen') as typeof import('../src/features/attendance/AttendanceScreen');
 const { FaceCameraScreen } = require('../src/features/attendance/FaceCameraScreen') as typeof import('../src/features/attendance/FaceCameraScreen');
 const { HistoryScreen, shownDays, tally } = require('../src/features/attendance/HistoryScreen') as typeof import('../src/features/attendance/HistoryScreen');
-const { cardView } = require('../src/features/attendance/AttendanceCard') as typeof import('../src/features/attendance/AttendanceCard');
+const { AttendanceCard, cardView } = require('../src/features/attendance/AttendanceCard') as typeof import('../src/features/attendance/AttendanceCard');
 const { composeReason } = require('../src/features/attendance/CorrectionSheet') as typeof import('../src/features/attendance/CorrectionSheet');
 const i18n = require('../src/i18n').default as typeof import('../src/i18n').default;
 
@@ -214,6 +214,21 @@ describe('home card', () => {
     expect(cardView(api.todayFrom(rawToday()), t, 'en')).toMatchObject({ tone: 'warn', title: 'Not checked in yet', detail: 'Morning shift 08:30 · Menteng office' });
     expect(cardView(api.todayFrom(rawToday({ next: 'out', today: [attendance()] })), t, 'en')).toMatchObject({ tone: 'ok', title: 'Checked in at 08:14', detail: 'Earliest check-out 17:30' });
     expect(cardView(api.todayFrom(rawToday({ corrections: [correction()] })), t, 'en')).toMatchObject({ tone: 'warn', title: 'Correction awaits review' });
+  });
+
+  test('at large text the Check in button drops below, so the status and shift read whole instead of ending in an ellipsis', async () => {
+    const dimensions = jest.spyOn(require('react-native/Libraries/Utilities/useWindowDimensions'), 'default');
+    for (const [fontScale, lines, direction] of [
+      [1, 1, 'row'],
+      [1.3, 2, 'row'],
+      [2, undefined, 'column'],
+    ] as const) {
+      dimensions.mockReturnValue({ width: 320, height: 640, scale: 2, fontScale });
+      await render(framed(<AttendanceCard today={api.todayFrom(rawToday())} />));
+      expect(screen.getByTestId('home-attendance-title').props.numberOfLines).toBe(lines);
+      expect(StyleSheet.flatten(screen.getByTestId('home-attendance').props.style).flexDirection).toBe(direction);
+    }
+    dimensions.mockRestore();
   });
 });
 
