@@ -124,8 +124,7 @@ describe('contracts api', () => {
     const read = api.listFrom({ needs_action: [rawSummary(1), { id: 'x' }, rawSummary(2, { status: 'draft' })], history: [rawSummary(3, { status: 'active', status_date: '2026-11-04' })], visibility_note: 'Only you, HR and the approver.' });
     expect(read.needsAction.map((row) => row.id)).toEqual([1]);
     expect(read.history[0]).toMatchObject({ id: 3, status: 'active', statusDate: '2026-11-04', kind: 'pkwt' });
-    expect(read.visibilityNote).toBe('Only you, HR and the approver.');
-    expect(api.listFrom(null)).toEqual({ needsAction: [], history: [], visibilityNote: '' });
+    expect(api.listFrom(null)).toEqual({ needsAction: [], history: [] });
   });
 
   test('a detail carries clauses, parties, what the reader may do and the files, and a broken answer is an error', () => {
@@ -191,18 +190,18 @@ describe('contracts format', () => {
 });
 
 describe('contract list', () => {
-  test('shows what needs action with its count, then history, then the visibility note, and opens a contract', async () => {
+  test('shows what needs action with its count, then history, then the visibility note in the app language, and opens a contract', async () => {
     mockData['contracts.list'] = api.listFrom({
       needs_action: [rawSummary(1)],
       history: [rawSummary(2, { number: 'NDA 009/NDA-KT/XI/2026', kind: 'nda', status: 'active', status_date: '2026-11-04', date_end: '2030-01-01' }), rawSummary(3, { status: 'cancelled', status_date: null })],
-      visibility_note: 'Contracts are visible only to you, HR and the approver.',
+      visibility_note: 'Kontrak hanya terlihat oleh Anda, Tim HR, dan penyetuju.',
     });
     await render(framed(<ListScreen />));
     expect(screen.getByTestId('contracts-section-needs')).toHaveTextContent('Needs action1');
     expect(screen.getByTestId('contracts-row-1').props.accessibilityLabel).toMatch(/^PKWT 001\/PKWT-KT\/XI\/2026, Waiting for signature, Until (13 Nov|Nov 13)/);
     expect(screen.getByTestId('contracts-row-2').props.accessibilityLabel).toMatch(/NDA 009\/NDA-KT\/XI\/2026, Active, (4 Nov|Nov 4)/);
     expect(screen.getByTestId('contracts-row-3').props.accessibilityLabel).toBe('PKWT 003/PKWT-KT/XI/2026, Cancelled');
-    expect(screen.getByTestId('contracts-note')).toHaveTextContent('Contracts are visible only to you, HR and the approver.');
+    expect(screen.getByTestId('contracts-note')).toHaveTextContent('Contracts are visible only to you, the HR team, and the approver.');
     await act(async () => fireEvent.press(screen.getByTestId('contracts-row-1')));
     expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: '/contracts/[id]', params: { id: '1' } });
   });
@@ -211,6 +210,8 @@ describe('contract list', () => {
     mockData['contracts.list'] = api.listFrom({ needs_action: [], history: [], visibility_note: 'Only you, HR and the approver.' });
     await render(framed(<ListScreen />));
     expect(screen.getByText('No contracts yet')).toBeTruthy();
+    expect(screen.getByText('Contracts are visible only to you, the HR team, and the approver.')).toBeTruthy();
+    expect(screen.queryByText('Only you, HR and the approver.')).toBeNull();
     expect(screen.queryByTestId('contracts-section-needs')).toBeNull();
     expect(screen.queryByTestId('contracts-note')).toBeNull();
   });

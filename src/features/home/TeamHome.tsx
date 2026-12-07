@@ -40,7 +40,8 @@ import { useTicketPage } from '../tasks/TicketsPane';
 import { approvalHref } from '../approvals/InboxScreen';
 import { useWaitingApprovals } from '../approvals/useApprovals';
 import { AttendanceCard, useAttendanceToday } from '../attendance/AttendanceCard';
-import { homeWaiting, nearDeadlines, type Waiting } from './rows';
+import { dismissFailures, useUndismissedFailures } from './dismissedFailures';
+import { homeWaiting, nearDeadlines, nearFailures, type Waiting } from './rows';
 
 const shownPerSection = 3;
 
@@ -74,6 +75,8 @@ export function TeamHome() {
   );
   const waitingCount = waiting.length + Math.max(0, approvals.count - approvals.items.length);
   const deadlines = useMemo(() => nearDeadlines(activities.data?.activities ?? [], new Date()), [activities.data]);
+  const failureIds = useMemo(() => nearFailures(activities.data?.activities ?? [], new Date()).map((activity) => activity.id), [activities.data]);
+  const failuresShown = useUndismissedFailures(active?.id ?? null, failureIds);
   const meetings = activities.data?.meetings ?? [];
   const unread = notices.data?.items.length ?? 0;
   const unreadMore = !!notices.data?.more;
@@ -220,6 +223,13 @@ export function TeamHome() {
                 action={deadlines.length ? { label: t('home.all'), onPress: () => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } }) } : undefined}
                 testID="home-deadlines-head"
               />
+              {failuresShown ? (
+                <FailureBanner
+                  count={failuresShown}
+                  onOpen={() => router.navigate({ pathname: '/tasks', params: { mode: 'tasks' } })}
+                  onDismiss={() => (active ? dismissFailures(active.id, failureIds) : undefined)}
+                />
+              ) : null}
               {deadlines.length ? (
                 <Group testID="home-deadlines">
                   {deadlines.slice(0, shownPerSection).map((activity, index) => (
@@ -429,6 +439,28 @@ function Line({
   );
 }
 
+function FailureBanner({ count, onOpen, onDismiss }: { count: number; onOpen: () => void; onDismiss: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.banner, { backgroundColor: colors.surface, borderColor: colors.line }]} testID="home-failures">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('home.failures', { count })}
+        accessibilityHint={t('home.failuresOpen')}
+        onPress={onOpen}
+        style={({ pressed }) => [styles.bannerText, pressed && { opacity: 0.7 }]}
+        testID="home-failures-open">
+        <Icon name="alert" size={20} color={colors.dangerInk} />
+        <Text variant="footnote" tone="inkSoft" style={styles.fill}>
+          {t('home.failures', { count })}
+        </Text>
+      </Pressable>
+      <IconButton icon="close" label={t('home.failuresDismiss')} onPress={onDismiss} testID="home-failures-dismiss" />
+    </View>
+  );
+}
+
 function DeadlineLine({ activity, first, when, onPress }: { activity: Activity; first: boolean; when: string; onPress: () => void }) {
   const { t } = useTranslation();
   const late = activity.state === 'overdue';
@@ -502,6 +534,8 @@ const styles = StyleSheet.create({
   divider: { height: stroke.thin, marginLeft: space.xxl * 2 },
   group: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   note: { borderRadius: radius.card, borderWidth: stroke.thin, padding: space.md },
+  banner: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.card, borderWidth: stroke.thin, paddingLeft: space.md, paddingRight: space.xs },
+  bannerText: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 },
   tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
