@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { shadow, space, stroke, useTheme } from '../../../../theme';
+import { radius, shadow, space, stroke, useTheme } from '../../../../theme';
 import { useReduceMotion } from '../../../../theme/reduceMotion';
 import { duration, easing, shift } from '../../../../theme/motion';
 import { Pressable } from '../../../../ui/Pressable';
@@ -67,7 +67,7 @@ export function JumpToLatest({ shown, count, mentioned, bottom, onPress }: { sho
         </View>
         {count ? (
           <View style={[styles.count, { backgroundColor: colors.primary }]} testID="thread-jump-count">
-            <Text variant="label" style={[styles.countText, { color: colors.onPrimary }]}>
+            <Text variant="label" maxFontSizeMultiplier={1.2} style={[styles.countText, { color: colors.onPrimary }]}>
               {mentioned ? '@ ' : ''}
               {count > 99 ? '99+' : count}
             </Text>
@@ -90,6 +90,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  count: { position: 'absolute', top: -2, right: -2, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
+  count: { position: 'absolute', top: -2, right: -2, minWidth: 20, minHeight: 20, borderRadius: radius.pill, paddingHorizontal: space.xs, alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] },
 });

@@ -11,10 +11,10 @@ import { EmptyPane } from '../../layout/EmptyPane';
 import { Panes } from '../../layout/Panes';
 import { useTabBarSpace } from '../../layout/tabBar';
 import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from '../../layout/windowClass';
-import { radius, space, stroke, useTheme } from '../../theme';
+import { radius, space, stroke, touch, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView, useErrorText } from '../../ui/Blocks';
-import { fabClearance } from '../../ui/fabSpace';
+import { useFabClearance } from '../../ui/fabSpace';
 import { haptic } from '../../ui/haptic';
 import { Icon } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
@@ -40,6 +40,7 @@ export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: 
   const tabSpace = useTabBarSpace();
   const { short, windowClass } = useWindowClass();
   const split = windowClass === 'expanded';
+  const fabClearance = useFabClearance();
   const listBottom = useCapsulePadding(tabSpace + (short || split ? space.lg : fabClearance));
   const router = useRouter();
   const { active } = useSession();
@@ -132,6 +133,7 @@ export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: 
         keyExtractor={(activity) => String(activity.id)}
         contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
         stickySectionHeadersEnabled={false}
+        testID="tasks-list"
         refreshControl={<Refresh onRefresh={refreshBoth} />}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
@@ -265,7 +267,6 @@ function TaskLine({
           accessibilityState={{ checked: false, busy }}
           disabled={busy}
           onPress={onFinish}
-          hitSlop={space.xs}
           style={styles.check}
           testID={`activity-done-${activity.id}`}>
           <View style={[styles.ring, { borderColor: colors.inkFaint }]} />
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
   divider: { position: 'absolute', top: 0, left: space.xxxl + space.sm, right: 0, height: stroke.thin },
   top: { borderTopWidth: stroke.thin, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
   bottom: { borderBottomWidth: stroke.thin, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
-  check: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  check: { width: touch.min, height: touch.min, margin: -space.xs, alignItems: 'center', justifyContent: 'center' },
   ring: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
   tile: { width: 40, height: 40, borderRadius: radius.card, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: space.xs, paddingVertical: space.xs, minHeight: 48, justifyContent: 'center' },

@@ -162,9 +162,25 @@ Text goes through `<Text variant>` (`src/ui/Text.tsx`); `type` in `src/theme/ind
 | Smallest text | 11 (badge counts only, M3 label small); nothing smaller | M3 |
 | Line height | from the variant; a literal must be one of the token line heights (16, 18, 20, 22, 24, 28, 40) or 1.18 to 1.5 times its font size | the token range: iOS display 40/34 = 1.18 to Android body 24/16 = 1.5 |
 | Emoji and recorder digits | 28, 32, 48, 64 allowed as display sizes for glyphs that are not words | `EmojiPicker`, `RecorderScreen` |
-| Font scale | every text row survives system font scale 2.0: rows use `minHeight`, never a fixed `height` around text | ZHA-8110 audit asks for one 2.0 sample per screen |
+| Font scale | every text row survives system font scale 2.0: rows use `minHeight`, never a fixed `height` around text; see [Font and display scale](#font-and-display-scale) | ZHA-8110 audit asks for one 2.0 sample per screen |
 | Weights | 400, 500, 600 for system text; Plus Jakarta Sans 600 to 800 only in display and title | `brandFaces` |
 | **lint** | `fontSize` literals outside `src/theme` must be on the scale above; `lineHeight` literals follow the line height row | |
+
+## Font and display scale
+
+The app follows the phone's font size (Android `font_scale` up to 2.0, iOS Dynamic Type) and display size (Android `wm density`). Every screen stays usable at any combination of them, down to a 320 dp wide window. `scripts/e2e-scale.mjs` checks this on a device ([E2E: Font and display scale](e2e.md#font-and-display-scale)).
+
+| Text | Rule | Where |
+|---|---|---|
+| Reading text: messages, task and document titles, previews, forms | follows the user's scale with no `maxFontSizeMultiplier`; a one-line row becomes two lines once `fontScale > 1` (`useOneLineUntilScaled`) | rows, `GroupRow`, `PushHeader` |
+| Control labels: segments, swipe actions, field labels, the FAB, tab labels | capped at 1.3 (`maxFontSizeMultiplier={1.3}`); a label that can lose its meaning when cut wraps to a second line (`numberOfLines={2}`) instead of an ellipsis, or sits in a row that scrolls | `Segmented`, `RowActions`, `PickField`, `Fab`, `NavBar` |
+| Counts and initials inside a fixed glyph: unread badges, avatars | capped at 1.2, and the badge grows with its text (`minHeight`, `minWidth`) instead of clipping it | `chatRow.badge`, `TabBadge`, Work tile badge, `JumpToLatest` |
+
+| Layout | Rule |
+|---|---|
+| Height around text | `minHeight`, never `height`, on any view whose child is text (badges, chips, pills) |
+| Bottom of a list under a FAB | the FAB reports its laid-out height (`setFabHeight` in `src/ui/fabSpace.ts`); lists reserve `useFabClearance()`, which is that height plus 16 dp above and below, on top of the tab bar and bottom inset, so the last row stays readable when the FAB label grows |
+| Touch target | the pressable itself is 48 dp where a neighbour or the screen edge could cut a `hitSlop` (Home section links, the task check); the visible shape may stay smaller |
 
 ## Surfaces and elevation
 

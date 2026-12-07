@@ -8,5 +8,5 @@ export const chatRow = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   side: { alignItems: 'flex-end', gap: space.xs },
-  badge: { height: 20, borderRadius: radius.pill, paddingHorizontal: space.x6, alignItems: 'center', justifyContent: 'center' },
+  badge: { minHeight: 20, minWidth: 20, borderRadius: radius.pill, paddingHorizontal: space.x6, alignItems: 'center', justifyContent: 'center' },
 });

@@ -220,7 +220,7 @@ describe('Tugas mode', () => {
     await show();
     const check = screen.getByTestId('activity-done-5');
     expect(check.props.accessibilityRole).toBe('checkbox');
-    expect(StyleSheet.flatten(check.props.style).width + 2 * check.props.hitSlop).toBeGreaterThanOrEqual(48);
+    expect(StyleSheet.flatten(check.props.style)).toMatchObject({ width: 48, height: 48 });
     await act(async () => fireEvent.press(check));
     expect(mockMarkDone).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 5, '');
     expect(mockRefresh).toHaveBeenCalled();
@@ -281,6 +281,17 @@ describe('Tugas mode', () => {
   test('an empty list says so instead of drawing nothing', async () => {
     await show();
     expect(screen.getByTestId('activities-empty')).toBeTruthy();
+  });
+
+  test('the list keeps its last task above New task as the button grows with large text', async () => {
+    mockMine = { activities: [activity(5, 'today')], groups: [], meetings: [], truncated: false };
+    await show();
+    const list = () => StyleSheet.flatten(screen.getByTestId('tasks-list').props.contentContainerStyle).paddingBottom;
+    const resting = list();
+    await act(async () => fireEvent(screen.getByTestId('activities-add-todo-surface'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 220, height: 96 } } }));
+    expect(list() - resting).toBe(96 - 56);
+    await act(async () => fireEvent(screen.getByTestId('activities-add-todo-surface'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 160, height: 56 } } }));
+    expect(list()).toBe(resting);
   });
 
   test('New task floats as a labelled button, and moves into the bar on a short window', async () => {

@@ -100,7 +100,7 @@ function SwipePanel({
             style={({ pressed }) => [styles.swipeButton, { backgroundColor: background, opacity: pressed ? 0.8 : 1 }]}
             testID={`${testID}-swipe-${action.key}`}>
             <Icon name={action.icon} size={22} color={ink} />
-            <Text variant="label" numberOfLines={1} style={{ color: ink }}>
+            <Text variant="label" numberOfLines={2} maxFontSizeMultiplier={1.3} style={[styles.swipeLabel, { color: ink }]}>
               {action.short ?? action.label}
             </Text>
           </Pressable>
@@ -215,6 +215,7 @@ const styles = StyleSheet.create({
   panel: { flexDirection: 'row', alignItems: 'stretch' },
   panelEnd: { justifyContent: 'flex-end' },
   swipeButton: { width: 84, alignItems: 'center', justifyContent: 'center', gap: space.xs, paddingHorizontal: space.xs },
+  swipeLabel: { textAlign: 'center' },
   keyMore: { position: 'absolute', right: space.sm, top: 0, bottom: 0, justifyContent: 'center' },
   keyMoreButton: { width: 40, height: 40, borderRadius: radius.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

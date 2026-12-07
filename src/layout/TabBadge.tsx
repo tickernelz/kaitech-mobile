@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { useTheme } from '../theme';
+import { radius, useTheme } from '../theme';
 import { spring } from '../theme/motion';
 import { Text } from '../ui/Text';
 import type { TabName } from './tabs';
@@ -29,6 +29,6 @@ export function TabBadge({ name, text, reduceMotion, style }: { name: TabName; t
 }
 
 const styles = StyleSheet.create({
-  badge: { position: 'absolute', minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', minWidth: 18, minHeight: 18, paddingHorizontal: 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   text: { textAlign: 'center' },
 });
