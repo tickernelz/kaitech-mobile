@@ -2,6 +2,16 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## Unreleased
+
+### Changed
+
+- The chat message bar is laid out like WhatsApp: a smiley inside the field opens emoji, stickers and GIFs on the tab used last and turns into the keyboard button while the panel is open; a camera inside the field takes a photo or video (hold it for the gallery) and folds away while you type; one round button outside the field is the microphone while the field is empty and Send once there is text or a file. Holding Send opens send later. The add sheet no longer lists emoji, stickers and GIFs (#373, ZHA-9497).
+
+### Known gaps
+
+- The chat composer no longer follows the Kaitim design frame (add, field, mic); Zhafron chose the WhatsApp layout on 7 December 2026, recorded in [Design deviations](design/figcraft-deviations.md) item 4 (#373, ZHA-9497).
+
 ## 0.37.0 - 2026-12-07
 
 ### Added
