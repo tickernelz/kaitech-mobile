@@ -2,7 +2,7 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
-## Unreleased
+## 0.40.0 - 2026-12-07
 
 ### Changed
 
@@ -11,6 +11,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 ### Known gaps
 
 - The chat composer no longer follows the Kaitim design frame (add, field, mic); Zhafron chose the WhatsApp layout on 7 December 2026, recorded in [Design deviations](design/figcraft-deviations.md) item 4 (#373, ZHA-9497).
+- Typing a first letter or clearing the field drops about half a frame more than 0.39.0 on the Mblu 21 (17.6% against 14.9% janky frames, p90 equal at 15 ms) (#373, ZHA-9497).
 
 ## 0.39.0 - 2026-12-07
 
