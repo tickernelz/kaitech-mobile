@@ -3041,6 +3041,51 @@
         "body": "Android hanya mengizinkan Kaitech 6 jam sehari di latar belakang, jadi Anda dikeluarkan dari room. Masuk lagi supaya tetap online."
       },
       "goBackIn": "Masuk lagi"
+    },
+    "guest": {
+      "title": "Gabung sebagai tamu",
+      "body": "Isi nama Anda dan kata sandi yang dikirim bersama tautan. Anda masuk ke room KaiSpace ini tanpa akun Kaitech.",
+      "name": "Nama Anda",
+      "nameRequired": "Isi nama Anda.",
+      "password": "Kata sandi undangan",
+      "passwordHint": "Orang yang membagikan tautan punya kata sandinya.",
+      "passwordRequired": "Isi kata sandi undangan.",
+      "join": "Masuk room",
+      "cancel": "Batal",
+      "close": "Tutup",
+      "errors": {
+        "guest_input": "Periksa nama dan kata sandi, lalu coba lagi.",
+        "guest_password": "Kata sandinya salah. Tanyakan ke orang yang membagikan tautan.",
+        "guest_link_invalid": "Tautan tamu ini tidak ada atau sudah dimatikan. Minta tautan baru.",
+        "guest_link_expired": "Tautan tamu ini sudah kedaluwarsa. Minta tautan baru.",
+        "network": "KaiSpace tidak bisa dihubungi. Periksa koneksi lalu coba lagi."
+      },
+      "ended": {
+        "invalid": {
+          "title": "Tautan ini tidak bisa dibuka",
+          "body": "Hanya tautan tamu KaiSpace yang bisa dibuka di sini. Minta tautan baru."
+        },
+        "expired": {
+          "title": "Kunjungan tamu Anda sudah berakhir",
+          "body": "Akses tamu berlaku terbatas. Buka tautannya lagi atau minta yang baru."
+        },
+        "removed": {
+          "title": "Anda dikeluarkan dari room",
+          "body": "Admin mengakhiri kunjungan tamu Anda."
+        },
+        "takenOver": {
+          "title": "Kunjungan ini dilanjutkan di tempat lain",
+          "body": "Kunjungan tamu yang sama dibuka di layar lain."
+        },
+        "switched": {
+          "title": "Anda keluar dari room untuk panggilan",
+          "body": "Buka tautan tamu lagi setelah panggilan selesai."
+        },
+        "failed": {
+          "title": "Room berhenti bekerja",
+          "body": "Buka tautan tamu lagi untuk masuk kembali."
+        }
+      }
     }
   },
   "attendance": {

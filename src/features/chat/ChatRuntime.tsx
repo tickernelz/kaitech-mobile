@@ -7,6 +7,7 @@ import { getSession, switchAccount } from '../../auth/session';
 import { useLanguage } from '../../i18n';
 import { callNative, onMessageOpen, type MessageOpen } from '../call/native';
 import { routeForPush } from '../discovery/push';
+import { kaispacePushHref } from '../kaispace/links';
 import { startChat, stopChat, useChat } from './chat';
 import { mirrorLanguage, mirrorMuted, mirrorOpen } from './notify';
 import { channelFromNotification, pushData, refreshPush } from './push';
@@ -103,6 +104,11 @@ export function ChatRuntime({ account }: { account: Account | null }) {
     const channel = channelFromNotification(data);
     if (channel) {
       router.navigate({ pathname: '/', params: { channel: String(channel) } });
+      return;
+    }
+    const kaispace = kaispacePushHref(data);
+    if (kaispace) {
+      router.push(kaispace);
       return;
     }
     const route = routeForPush(data);

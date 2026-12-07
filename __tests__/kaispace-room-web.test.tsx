@@ -45,7 +45,8 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('expo-secure-store', () => ({ WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0, getItemAsync: async () => null, setItemAsync: async () => undefined, deleteItemAsync: async () => undefined }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined, getAllKeysSync: () => [] }));
 const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
-jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => mockRouter, useLocalSearchParams: () => ({ slug: 'main-office' }), Stack: { Screen: () => null } }));
+let mockParams: Record<string, string> = { slug: 'main-office' };
+jest.mock('expo-router', () => ({ useFocusEffect: require('./fixtures/focus').useFocusEffect, useRouter: () => mockRouter, useLocalSearchParams: () => mockParams, Stack: { Screen: () => null } }));
 const { screenFocus } = require('./fixtures/focus') as typeof import('./fixtures/focus');
 const mockAccount = { id: 'u1_a' };
 jest.mock('../src/auth/session', () => ({ ...jest.requireActual('../src/auth/session'), useSession: () => ({ active: mockAccount }), getSession: () => ({ accounts: [mockAccount] }) }));
@@ -103,6 +104,7 @@ beforeEach(() => {
   mockSession.mockResolvedValueOnce(kai('t1')).mockResolvedValueOnce(kai('t2')).mockResolvedValueOnce(kai('t3'));
   mockWeb.props = null;
   mockWeb.mounts = 0;
+  mockParams = { slug: 'main-office' };
   backPress = null;
   screenFocus.focused = true;
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, handler) => {
@@ -118,6 +120,18 @@ describe('KaiSpace room in the web client', () => {
     expect(mockWeb.props!.source.uri).toBe('https://kaispace.example/login?join=main-office&embed=mobile');
     expect(mockWeb.props!.injectedJavaScriptBeforeContentLoaded).toBe(signInScript('t1'));
     expect(screen.getByTestId('kaispace-room-web')).toBeTruthy();
+  });
+
+  test('a push naming a zone opens the room in that zone, and an unusable zone is dropped', async () => {
+    mockParams = { slug: 'main-office', zone: 'zone-7' };
+    await open();
+    expect(mockWeb.props!.source.uri).toBe('https://kaispace.example/login?join=main-office&embed=mobile&zone=zone-7');
+  });
+
+  test('a zone that is not a KaiSpace zone id never reaches the page', async () => {
+    mockParams = { slug: 'main-office', zone: 'a&embed=x' };
+    await open();
+    expect(mockWeb.props!.source.uri).toBe('https://kaispace.example/login?join=main-office&embed=mobile');
   });
 
   test('leaving in the web client signs the page out and closes the room', async () => {
@@ -222,6 +236,7 @@ describe('KaiSpace room in the web client', () => {
 describe('KaiSpace embed bridge', () => {
   test('room address carries the room and the embed mode', () => {
     expect(roomUrl('https://kaispace.example/office', 'a b&c')).toBe('https://kaispace.example/office/login?join=a%20b%26c&embed=mobile');
+    expect(roomUrl('https://kaispace.example', 'hq', 'z:1')).toBe('https://kaispace.example/login?join=hq&embed=mobile&zone=z%3A1');
   });
 
   test('only the KaiSpace origin stays in the room', () => {

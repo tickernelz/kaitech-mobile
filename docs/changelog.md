@@ -12,6 +12,23 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 - The chat composer no longer follows the Kaitim design frame (add, field, mic); Zhafron chose the WhatsApp layout on 7 December 2026, recorded in [Design deviations](design/figcraft-deviations.md) item 4 (#373, ZHA-9497).
 
+## 0.38.0 - 2026-12-07
+
+### Added
+
+- Tapping a KaiSpace notification (a meeting started in your zone, a guest waiting, an invite to a room) opens that room, in the meeting zone when the notification names one, also when the app was closed. A notification for another account on the phone switches to that account first. On the Mblu 21 the room opened 7 s after the tap from a closed app (#371, ZHA-9409).
+- A KaiSpace guest link (`https://kaispace.io/@<workspace>?guest=...`) opens in the app, from WhatsApp, a browser or any app: a guest screen asks for a name and the invite password and opens the room as a guest, in the zone the link names. A guest needs no Kaitech account, sees nothing from lab0 and gets no lab0 account; the guest's sign-in is removed when the visit ends. Links on any other address never reach this screen (#371, ZHA-9409).
+
+### Changed
+
+- A thread is back to adding older messages and taking the visible messages while it still moves after a fling, as before 0.30.2: across 15 paired fling checks the change made frames worse in 3, better in 2 and equal in 10, and the phone's frame cost was the same, while it delayed older rows, translations and cards until the list stopped (#297, ZHA-8245).
+- Meeting audio in a KaiSpace room keeps going both ways while the app is in the background or the screen is locked, measured on the Mblu 21 with 0.37.0; the measurements are in docs/kaispace.md. This replaces the 0.37.0 note that it was not measured. No app code changed (#372, ZHA-9494).
+
+### Known gaps
+
+- Guest links open in the app on Android only; on iOS they still open in the browser (#371, ZHA-9409).
+- A guest room does not stay open in the background (#371, ZHA-9409).
+
 ## 0.37.0 - 2026-12-07
 
 ### Added

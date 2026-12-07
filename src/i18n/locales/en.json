@@ -3041,6 +3041,51 @@
         "body": "Android allows Kaitech 6 hours a day in the background, so you were taken out of the room. Go back in to stay online."
       },
       "goBackIn": "Go back in"
+    },
+    "guest": {
+      "title": "Join as a guest",
+      "body": "Enter your name and the password that came with the link. You join this KaiSpace room without a Kaitech account.",
+      "name": "Your name",
+      "nameRequired": "Enter your name.",
+      "password": "Invite password",
+      "passwordHint": "The person who shared the link has it.",
+      "passwordRequired": "Enter the invite password.",
+      "join": "Join room",
+      "cancel": "Cancel",
+      "close": "Close",
+      "errors": {
+        "guest_input": "Check your name and the password, then try again.",
+        "guest_password": "That password is not right. Check it with the person who shared the link.",
+        "guest_link_invalid": "This guest link does not exist or was turned off. Ask for a new one.",
+        "guest_link_expired": "This guest link has expired. Ask for a new one.",
+        "network": "Can't reach KaiSpace. Check your connection and try again."
+      },
+      "ended": {
+        "invalid": {
+          "title": "This link can't be opened",
+          "body": "Only KaiSpace guest links open here. Ask for a new link."
+        },
+        "expired": {
+          "title": "Your guest visit has ended",
+          "body": "Guest access lasts a limited time. Open the link again or ask for a new one."
+        },
+        "removed": {
+          "title": "You were removed from the room",
+          "body": "An admin ended your guest visit."
+        },
+        "takenOver": {
+          "title": "This visit continues elsewhere",
+          "body": "The same guest visit was opened on another screen."
+        },
+        "switched": {
+          "title": "You left the room for a call",
+          "body": "Open the guest link again after the call."
+        },
+        "failed": {
+          "title": "The room stopped working",
+          "body": "Open the guest link again to go back in."
+        }
+      }
     }
   },
   "attendance": {
