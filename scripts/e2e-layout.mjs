@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { adbOn, dump as readTree, find, sleep, walk } from './ui-tree.mjs';
 
 const [out, size, orientation, language] = process.argv.slice(2);
 if (!out || !size || !orientation || !language) {
@@ -21,46 +22,8 @@ const indicatorFromDp = 32;
 const indicatorDepthsNeeded = 4;
 const readableWidthDp = 720;
 
-const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
-const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-function parse(xml) {
-  const root = { children: [] };
-  const stack = [root];
-  for (const match of xml.matchAll(/<node ([^>]*?)(\/?)>|<\/node>/g)) {
-    if (match[0] === '</node>') {
-      stack.pop();
-      continue;
-    }
-    const attrs = Object.fromEntries([...match[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((pair) => [pair[1], pair[2]]));
-    const [left, top, right, bottom] = attrs.bounds.match(/-?\d+/g).map(Number);
-    const node = { id: attrs['resource-id'], text: attrs.text, desc: attrs['content-desc'], cls: attrs.class, pkg: attrs.package, clickable: attrs.clickable === 'true', left, top, right, bottom, children: [] };
-    stack.at(-1).children.push(node);
-    if (!match[2]) stack.push(node);
-  }
-  return root;
-}
-
-function* walk(node) {
-  for (const child of node.children) {
-    yield child;
-    yield* walk(child);
-  }
-}
-
-const find = (node, id) => [...walk(node)].find((one) => one.id === id);
-
-function dump() {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    try {
-      adb('shell', 'uiautomator', 'dump', '/sdcard/kaitech-layout.xml');
-      const xml = adb('shell', 'cat', '/sdcard/kaitech-layout.xml');
-      if (xml.includes('io.kaitech.mobile')) return parse(xml);
-    } catch {}
-    sleep(1000);
-  }
-  throw new Error('uiautomator dump has no io.kaitech.mobile node');
-}
+const adb = adbOn();
+const dump = () => readTree(adb);
 
 function waitForNoCall() {
   for (let attempt = 0; attempt < 90; attempt++) {
