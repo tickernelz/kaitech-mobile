@@ -6,7 +6,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Fixed
 
-- Work keeps Check-in and Time off for team accounts when the server refuses or cannot be reached, instead of hiding them. An account whose employee record is missing or archived opens either screen and reads that HR must link it, with no Try again; a server without the HR module still hides both (#380, ZHA-9615).
+- Work keeps Check-in and Time off for team accounts when the server refuses or cannot be reached, instead of hiding them. An account whose employee record is missing or archived opens either screen and reads that HR must link it, with no Try again, instead of the last day the phone kept; a server without the HR module still hides both (#380, ZHA-9615).
 
 ## 0.41.0 - 2026-12-07
 
