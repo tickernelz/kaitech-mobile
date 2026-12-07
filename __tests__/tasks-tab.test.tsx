@@ -241,7 +241,7 @@ describe('Tugas mode', () => {
     await show();
     for (const side of ['mine', 'followed', 'assigned']) {
       const segment = screen.getByTestId(`tasks-whose-${side}`);
-      expect(StyleSheet.flatten(segment.props.style)).toMatchObject({ flexShrink: 0 });
+      expect(StyleSheet.flatten(segment.props.style)).toMatchObject({ flexGrow: 0, flexShrink: 0 });
     }
     expect(StyleSheet.flatten(screen.getByTestId('tasks-whose').parent?.parent?.props.contentContainerStyle)).toMatchObject({ paddingHorizontal: 0 });
   });

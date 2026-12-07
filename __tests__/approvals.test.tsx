@@ -181,11 +181,11 @@ describe('Persetujuan inbox', () => {
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/approvals/[source]/[id]', params: { source: 'leave', id: '1' } });
   });
 
-  test('the box segments never shrink under their label and scroll when they outgrow a small screen at a large font', async () => {
+  test('the box segments keep their label width and scroll when they outgrow a small screen at a large font', async () => {
     mockData['approvals.waiting.all'] = page([rawItem(1)], { counts: { waiting: 128 } });
     await render(framed(<InboxScreen />));
     for (const box of ['waiting', 'mine', 'done']) {
-      expect(StyleSheet.flatten(screen.getByTestId(`approvals-box-${box}`).props.style)).toMatchObject({ flexGrow: 1, flexShrink: 0 });
+      expect(StyleSheet.flatten(screen.getByTestId(`approvals-box-${box}`).props.style)).toMatchObject({ flexGrow: 0, flexShrink: 0 });
     }
     let node = screen.getByTestId('approvals-box').parent;
     while (node && node.props.horizontal !== true) node = node.parent;

@@ -6,12 +6,11 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Changed
 
-- Scrolling segment rows (Saya, Saya ikuti, Saya tugaskan in Tasks; the ticket filters) share spare width evenly instead of bunching on the left, so the filter row reads as one control under the Tugas and Tiket switch (#376, ZHA-9547).
 - Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon lists only your own tasks (#376, ZHA-9547).
 
 ### Fixed
 
-- Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: the segments keep their label width and the row scrolls when they do not fit (#376, ZHA-9547).
+- Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: each segment keeps its label width and the row scrolls when they do not fit, like the meeting tabs (#376, ZHA-9547).
 - An empty My contracts screen reads in one language; the line under it comes from the app, not from the server's account language (#376, ZHA-9547).
 - Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#376, ZHA-9547).
 
