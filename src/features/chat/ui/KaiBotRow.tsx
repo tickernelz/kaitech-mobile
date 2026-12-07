@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 import { useTheme } from '../../../theme';
 import { useOneLineUntilScaled } from '../../../layout/windowClass';
-import { KMark } from '../../../ui/KMark';
+import { KaiBotAvatar } from '../../../ui/KaiBotAvatar';
 import { Pressable } from '../../../ui/Pressable';
 import { Text } from '../../../ui/Text';
 import type { Programme } from '../../discovery/api';
@@ -26,7 +26,7 @@ export const KaiBotProgrammeRow = memo(function KaiBotProgrammeRow({ programme, 
       onPress={onPress}
       testID="chat-coworker-open"
       style={({ pressed }) => [chatRow.row, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
-      <KMark size={rowAvatar} />
+      <KaiBotAvatar size={rowAvatar} />
       <View style={chatRow.body}>
         <Text variant="row" numberOfLines={lines}>
           {name}
@@ -66,7 +66,7 @@ export const KaiBotRow = memo(function KaiBotRow({ busy, onPress }: { busy: bool
       onPress={onPress}
       testID="chat-kaibot-open"
       style={({ pressed }) => [chatRow.row, { backgroundColor: pressed ? colors.surface2 : colors.surface }]}>
-      <KMark size={rowAvatar} />
+      <KaiBotAvatar size={rowAvatar} />
       <View style={chatRow.body}>
         <Text variant="row" numberOfLines={lines}>
           {name}

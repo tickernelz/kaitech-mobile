@@ -41,7 +41,7 @@ import { useLastProgramme } from '../../discovery/store';
 import { readProgrammes } from '../../discovery/programmes';
 import { useResource } from '../../../api/resource';
 import { useCan } from '../../../auth/useAccess';
-import { KMark } from '../../../ui/KMark';
+import { KaiBotAvatar } from '../../../ui/KaiBotAvatar';
 import { chatRow, rowAvatar } from './chatRow';
 import { KaiBotProgrammeRow, KaiBotRow } from './KaiBotRow';
 import { openChatWith } from '../newConversation';
@@ -169,7 +169,7 @@ const Row = memo(function Row({
         { backgroundColor: selected ? colors.select : pressed ? colors.surface2 : colors.surface },
       ]}>
       {coworker ? (
-        <KMark size={rowAvatar} />
+        <KaiBotAvatar size={rowAvatar} />
       ) : (
         <Avatar
           name={conversation.name}

@@ -59,7 +59,7 @@ module.exports = defineConfig([
     ignores: ['dist/*'],
   },
   {
-    files: ['src/features/call/livekit.ts', 'src/features/discovery/kt/Artifact.tsx', 'index.ts'],
+    files: ['src/features/call/livekit.ts', 'src/features/discovery/kt/Artifact.tsx', 'src/ui/KaiBotAvatar.tsx', 'index.ts'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
     },

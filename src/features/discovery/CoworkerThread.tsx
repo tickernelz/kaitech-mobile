@@ -27,7 +27,7 @@ import { useVoiceHold, type Voice } from '../chat/ui/useVoiceHold';
 import { ask, cards as readCards, panel, transcript, type Card, type Cursor, type Document, type TranscriptItem } from './api';
 import { DecisionCard } from './DecisionCard';
 import { parseServerDate } from './dates';
-import { KMark } from '../../ui/KMark';
+import { KaiBotAvatar, KaiBotMascot } from '../../ui/KaiBotAvatar';
 import { chatAttachments } from './files';
 import { ItemsContext, ThreadContext, type Thread } from './kt/place';
 import { Markdown } from './Markdown';
@@ -204,7 +204,7 @@ function Speaker({ at }: { at: string }) {
   const when = parseServerDate(at)?.getTime();
   return (
     <View style={styles.speaker} testID="coworker-speaker">
-      <KMark size={22} />
+      <KaiBotAvatar size={22} />
       <Text variant="footnote" tone="inkSoft">
         {when === undefined ? t('discovery.thread.title') : t('discovery.thread.who', { time: clock(when) })}
       </Text>
@@ -449,7 +449,7 @@ export function CoworkerThread({
     <KeyboardAvoidingView key={width} behavior="padding" automaticOffset style={styles.fill} testID={testID}>
       <View style={styles.fill} collapsable={false} importantForAccessibility={hideWhen(sheet)}>
       {empty ? (
-        <StateView empty={{ title: t('discovery.thread.emptyTitle'), body: t('discovery.thread.emptyBody'), icon: 'sparkle' }} testID={testID} />
+        <StateView empty={{ title: t('discovery.thread.emptyTitle'), body: t('discovery.thread.emptyBody'), art: <KaiBotMascot /> }} testID={testID} />
       ) : thread.loading && !thread.items.length ? (
         <StateView loading testID={testID} />
       ) : thread.error && !thread.items.length ? (
