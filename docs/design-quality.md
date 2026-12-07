@@ -174,12 +174,12 @@ The app follows the phone's font size (Android `font_scale` up to 2.0, iOS Dynam
 |---|---|---|
 | Reading text: messages, task and document titles, previews, forms | follows the user's scale with no `maxFontSizeMultiplier`; a one-line row becomes two lines once `fontScale > 1` (`useOneLineUntilScaled`) | rows, `GroupRow`, `PushHeader` |
 | Control labels: segments, swipe actions, field labels, the FAB, tab labels | capped at 1.3 (`maxFontSizeMultiplier={1.3}`); a label that can lose its meaning when cut wraps to a second line (`numberOfLines={2}`) instead of an ellipsis, or sits in a row that scrolls | `Segmented`, `RowActions`, `PickField`, `Fab`, `NavBar` |
-| Counts and initials inside a fixed glyph: unread badges, avatars | capped at 1.2, and the badge grows with its text (`minHeight`, `minWidth`) instead of clipping it | `chatRow.badge`, `TabBadge`, Work tile badge, `JumpToLatest` |
+| Counts and initials inside a fixed glyph: unread badges, avatars | capped at 1.2 (1.4 on the unread count of a Chat row), and the badge grows with its text (`minHeight`, `minWidth`) instead of clipping it | `TabBadge`, Work tile badge, `JumpToLatest`; `chatRow.badge` in `ConversationList`, `KaiBotRow` |
 
 | Layout | Rule |
 |---|---|
 | Height around text | `minHeight`, never `height`, on any view whose child is text (badges, chips, pills) |
-| Bottom of a list under a FAB | the FAB reports its laid-out height (`setFabHeight` in `src/ui/fabSpace.ts`); lists reserve `useFabClearance()`, which is that height plus 16 dp above and below, on top of the tab bar and bottom inset, so the last row stays readable when the FAB label grows |
+| Bottom of a list under a FAB | the FAB stays 56 dp tall at any scale: its label is one line capped at 1.3, which fits the 56 dp press. Lists reserve `fabClearance` (56 dp plus 16 dp above and below, `src/ui/fabSpace.ts`) on top of the tab bar and bottom inset |
 | Touch target | the pressable itself is 48 dp where a neighbour or the screen edge could cut a `hitSlop` (Home section links, the task check); the visible shape may stay smaller |
 
 ## Surfaces and elevation

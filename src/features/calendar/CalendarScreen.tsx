@@ -16,7 +16,7 @@ import { ConnectionBanner } from '../../ui/Banner';
 import { StateView } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
 import { Fab } from '../../ui/Fab';
-import { useFabClearance } from '../../ui/fabSpace';
+import { fabClearance } from '../../ui/fabSpace';
 import { Icon } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
 import { useBottomInset } from '../../ui/insets';
@@ -70,7 +70,6 @@ export function CalendarScreen() {
   const byDay = useMemo(() => itemsByDay(page.data?.items ?? [], shownZone), [page.data, shownZone]);
   const items = byDay.get(day) ?? [];
   const busy = useMemo(() => new Set([...byDay.entries()].filter(([, list]) => list.length > 0).map(([one]) => one)), [byDay]);
-  const fabClearance = useFabClearance();
   const listBottom = useBottomInset(split ? space.lg : fabClearance);
   const add = () => router.push({ pathname: '/calendar/new', params: { day, zone: shownZone } });
   const connection = useConnection({ shown: page.data !== undefined, failed: page.error !== undefined && page.data !== undefined, refresh: () => void page.refresh() });

@@ -22,7 +22,7 @@ import { ConnectionBanner } from '../../ui/Banner';
 import { Segmented, StateView, useErrorText } from '../../ui/Blocks';
 import { notify } from '../../ui/dialog';
 import { Fab } from '../../ui/Fab';
-import { useFabClearance } from '../../ui/fabSpace';
+import { fabClearance } from '../../ui/fabSpace';
 import { GroupRow, TileGlyph } from '../../ui/GroupRow';
 import { Icon } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
@@ -112,7 +112,6 @@ export function FilesScreen({ initialQuery = '', initialSpace = 'mine', initialF
   const setPicked = (file: FileItem) => {
     if (active) setChosen({ account: active.id, file });
   };
-  const fabClearance = useFabClearance();
   const listBottom = useBottomInset(canUpload && !split ? fabClearance : space.xxl);
   const listKey = filesPath(area, project, q);
   const page = useResource(atFolders ? null : listKey, (account) => readFiles(account, area, { project, q }));

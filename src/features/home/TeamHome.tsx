@@ -15,7 +15,7 @@ import { panelHeadHeight, TopAppBar } from '../../ui/AppBar';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, StateView } from '../../ui/Blocks';
 import { Fab } from '../../ui/Fab';
-import { useFabClearance } from '../../ui/fabSpace';
+import { fabClearance } from '../../ui/fabSpace';
 import { Icon, type IconName } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
 import { Pressable } from '../../ui/Pressable';
@@ -54,7 +54,6 @@ export function TeamHome() {
   const rail = windowClass !== 'compact';
   const split = windowClass === 'expanded';
   const tabSpace = useTabBarSpace();
-  const fabClearance = useFabClearance();
   const listBottom = useCapsulePadding(tabSpace + (short || rail ? space.lg : fabClearance));
   const due = useDueLabel();
   const agents = useChat((state) => state.features.on.includes('agents'));

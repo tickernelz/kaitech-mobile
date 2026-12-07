@@ -19,7 +19,7 @@ import { Button } from '../../ui/Button';
 import { ChipRow, FilterChip } from '../../ui/Chips';
 import { ChoiceSheet } from '../../ui/ChoiceSheet';
 import { Fab } from '../../ui/Fab';
-import { useFabClearance } from '../../ui/fabSpace';
+import { fabClearance } from '../../ui/fabSpace';
 import { IconButton } from '../../ui/IconButton';
 import { Icon } from '../../ui/icons';
 import { useBottomInset } from '../../ui/insets';
@@ -91,7 +91,6 @@ function InboxScreen({ mailbox, all }: { mailbox: Mailbox; all: Mailbox[] }) {
   const [fetchingMore, setFetchingMore] = useState(false);
   const [syncFailed, setSyncFailed] = useState<unknown>(null);
   const tabSpace = useTabBarSpace();
-  const fabClearance = useFabClearance();
   const bottom = useBottomInset((split.split ? 0 : fabClearance) + tabSpace);
   const syncing = mailbox.sync.state === 'syncing';
 

@@ -11,7 +11,6 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 ### Fixed
 
 - The app stays whole at a large phone font or display size: segment, swipe action and field labels take a second line instead of an ellipsis, unread and tab badges grow with their number instead of clipping it, and on Home the attendance card puts its button under the status at the largest fonts so the status and shift read whole (#385, ZHA-9548).
-- A list keeps its last row above New task or Record when the button grows with large text (#385, ZHA-9548).
 - Home section links and the task check are full 48 dp touch targets (#385, ZHA-9548).
 
 ## 0.42.0 - 2026-12-07

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { useTabBarSpace } from '../layout/tabBar';
 import { radius, shadow, space, useTheme } from '../theme';
-import { fabSize, setFabHeight } from './fabSpace';
+import { fabSize } from './fabSpace';
 import { Icon, type IconName } from './icons';
 import { useBottomInset } from './insets';
 import { Pressable } from './Pressable';
@@ -13,10 +13,7 @@ export function Fab({ icon, label, onPress, testID }: { icon: IconName; label: s
   const clear = useBottomInset(space.lg);
   const bottom = tabSpace ? tabSpace + space.lg : clear;
   return (
-    <View
-      onLayout={(event) => setFabHeight(event.nativeEvent.layout.height)}
-      style={[styles.fab, { bottom, backgroundColor: colors.primary }]}
-      testID={testID ? `${testID}-surface` : undefined}>
+    <View style={[styles.fab, { bottom, backgroundColor: colors.primary }]} testID={testID ? `${testID}-surface` : undefined}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}

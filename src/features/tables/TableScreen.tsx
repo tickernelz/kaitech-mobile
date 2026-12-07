@@ -13,7 +13,7 @@ import { StateView } from '../../ui/Blocks';
 import { Button } from '../../ui/Button';
 import { ChipRow, FilterChip } from '../../ui/Chips';
 import { Fab } from '../../ui/Fab';
-import { useFabClearance } from '../../ui/fabSpace';
+import { fabClearance } from '../../ui/fabSpace';
 import { Icon } from '../../ui/icons';
 import { IconButton } from '../../ui/IconButton';
 import { useBottomInset } from '../../ui/insets';
@@ -156,7 +156,6 @@ function ListView({ table, q, group, header, onOpen, focusRow }: ViewProps & { f
   const pages = useRowPages(table.id, query);
   const text = useCellText();
   const shape = listShape(table);
-  const fabClearance = useFabClearance();
   const bottom = useBottomInset(table.canCreate ? fabClearance : space.xxl);
   const focused = useRef(false);
   useEffect(() => {
@@ -246,7 +245,6 @@ function KanbanView({ table, q, header, onOpen }: ViewProps) {
   const groups = useResource(table.kanban ? `tables.groups.${table.id}` : null, (account) => readGroups(account, table.id), 30_000);
   const lanes = table.kanban ? (groups.data ?? []) : [{ key: '', label: t('tables.allRows'), count: table.rowCount }];
   const laneWidth = Math.min(320, Math.round(width * 0.82));
-  const fabClearance = useFabClearance();
   const bottom = useBottomInset(table.canCreate ? fabClearance : space.xxl);
   return (
     <View style={styles.fill}>
@@ -326,7 +324,6 @@ function CalendarView({ table, q, group, header, onOpen }: ViewProps) {
   const pages = useRowPages(table.id, query);
   const byDay = useMemo(() => rowsByDay(pages.rows, table, deviceZone()), [pages.rows, table]);
   const rows = byDay.get(day) ?? [];
-  const fabClearance = useFabClearance();
   const bottom = useBottomInset(table.canCreate ? fabClearance : space.xxl);
   return (
     <View style={styles.fill}>
@@ -373,7 +370,6 @@ function GalleryView({ table, q, group, header, onOpen }: ViewProps) {
   const lines = useOneLineUntilScaled();
   const query = useMemo<RowQuery>(() => ({ q: q || undefined, group: group ?? undefined }), [q, group]);
   const pages = useRowPages(table.id, query);
-  const fabClearance = useFabClearance();
   const bottom = useBottomInset(table.canCreate ? fabClearance : space.xxl);
   return (
     <FlashList

@@ -283,17 +283,6 @@ describe('Tugas mode', () => {
     expect(screen.getByTestId('activities-empty')).toBeTruthy();
   });
 
-  test('the list keeps its last task above New task as the button grows with large text', async () => {
-    mockMine = { activities: [activity(5, 'today')], groups: [], meetings: [], truncated: false };
-    await show();
-    const list = () => StyleSheet.flatten(screen.getByTestId('tasks-list').props.contentContainerStyle).paddingBottom;
-    const resting = list();
-    await act(async () => fireEvent(screen.getByTestId('activities-add-todo-surface'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 220, height: 96 } } }));
-    expect(list() - resting).toBe(96 - 56);
-    await act(async () => fireEvent(screen.getByTestId('activities-add-todo-surface'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 160, height: 56 } } }));
-    expect(list()).toBe(resting);
-  });
-
   test('New task floats as a labelled button, and moves into the bar on a short window', async () => {
     const view = await show();
     expect(screen.getByTestId('activities-add-todo-surface')).toBeTruthy();

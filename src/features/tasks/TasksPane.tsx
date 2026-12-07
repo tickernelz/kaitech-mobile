@@ -14,7 +14,7 @@ import { paneWidth, readableWidth, useOneLineUntilScaled, useWindowClass } from 
 import { radius, space, stroke, touch, useTheme } from '../../theme';
 import { ConnectionBanner } from '../../ui/Banner';
 import { Chip, Segmented, StateView, useErrorText } from '../../ui/Blocks';
-import { useFabClearance } from '../../ui/fabSpace';
+import { fabClearance } from '../../ui/fabSpace';
 import { haptic } from '../../ui/haptic';
 import { Icon } from '../../ui/icons';
 import { Pressable } from '../../ui/Pressable';
@@ -40,7 +40,6 @@ export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: 
   const tabSpace = useTabBarSpace();
   const { short, windowClass } = useWindowClass();
   const split = windowClass === 'expanded';
-  const fabClearance = useFabClearance();
   const listBottom = useCapsulePadding(tabSpace + (short || split ? space.lg : fabClearance));
   const router = useRouter();
   const { active } = useSession();
@@ -133,7 +132,6 @@ export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: 
         keyExtractor={(activity) => String(activity.id)}
         contentContainerStyle={[styles.list, { paddingBottom: listBottom }]}
         stickySectionHeadersEnabled={false}
-        testID="tasks-list"
         refreshControl={<Refresh onRefresh={refreshBoth} />}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
