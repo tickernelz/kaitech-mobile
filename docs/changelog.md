@@ -2,6 +2,49 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.41.0 - 2026-12-07
+
+### Changed
+
+- Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon no longer lists failed recordings (#376, ZHA-9547).
+
+### Fixed
+
+- Approvals keeps Menunggu, Saya ajukan and Selesai whole on a small phone at a large font: each segment keeps its label width and the row scrolls when they do not fit, like the meeting tabs (#376, ZHA-9547).
+- My contracts reads in one language: the note on who can see contracts, under an empty list and under the rows, comes from the app in its language, not from the server in the Odoo account's language (#376, ZHA-9547).
+- Indonesian strings that were still English: the KLIPY search box, Task in cards and actions, three user capabilities and the client Interview group (#376, ZHA-9547).
+
+### Known gaps
+
+- The reference screens are unchanged: Home looks different only while a recording has failed, and Approvals and My contracts have no reference picture (#376, ZHA-9547).
+- The last task card in Tasks already ended 29 px above New task when scrolled to the end on the Mblu 21, so the report of the button covering it was not reproduced and nothing changed there (#376, ZHA-9547).
+
+## 0.40.0 - 2026-12-07
+
+### Changed
+
+- The chat message bar is laid out like WhatsApp: a smiley inside the field opens emoji, stickers and GIFs on the tab used last and turns into the keyboard button while the panel is open; a camera inside the field takes a photo or video (hold it for the gallery) and folds away while you type; one round button outside the field is the microphone while the field is empty and Send once there is text or a file. Holding Send opens send later. The add sheet no longer lists emoji, stickers and GIFs (#373, ZHA-9497).
+
+### Known gaps
+
+- The chat composer no longer follows the Kaitim design frame (add, field, mic); Zhafron chose the WhatsApp layout on 7 December 2026, recorded in [Design deviations](design/figcraft-deviations.md) item 4 (#373, ZHA-9497).
+- Typing a first letter or clearing the field drops about half a frame more than 0.39.0 on the Mblu 21 (17.6% against 14.9% janky frames, p90 equal at 15 ms) (#373, ZHA-9497).
+
+## 0.39.0 - 2026-12-07
+
+### Fixed
+
+- Choosing another camera or microphone in a KaiSpace room now switches to it. Before, the new device was asked for while the old one was still open (Android allows one camera at a time), the refusal was never reported, and the old device was remembered instead, so picking the back camera kept the front one; inside a meeting zone the picker did nothing at all. A refused device now falls back to the device that was running and says so (KaiSpace client, server-side; no app code changed, ZHA-9410).
+- A tooltip no longer stays on screen after its button is tapped on a phone, where it used to sit over the device menu until another part of the screen was touched (KaiSpace client, server-side; no app code changed, ZHA-9410).
+
+### Changed
+
+- The KaiSpace UAT numbers are in docs/kaispace.md: 23-25 fps walking the map with 137-139% of one CPU core and 307 MB app memory on the Mblu 21, 27 fps with Simplify, and 90 s with the screen off still online. No app code changed (ZHA-9410).
+
+### Known gaps
+
+- Every network drop longer than about 10 s, including switching from Wi-Fi to mobile data, ends the room with KaiSpace's own "Koneksi terputus" pop-up and needs two taps to re-enter from the lobby, even when the network is back. KaiSpace stops the socket from reconnecting on purpose, because a silent rejoin loses zone membership (ZHA-9410).
+
 ## 0.38.0 - 2026-12-07
 
 ### Added

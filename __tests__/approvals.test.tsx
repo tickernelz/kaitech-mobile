@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
@@ -178,6 +179,31 @@ describe('Persetujuan inbox', () => {
     expect(screen.getByTestId('approvals-row-leave-2')).toHaveTextContent('Step 2 of 3', { exact: false });
     await fireEvent.press(screen.getByTestId('approvals-row-leave-1'));
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/approvals/[source]/[id]', params: { source: 'leave', id: '1' } });
+  });
+
+  test('the box segments keep their label width and scroll when they outgrow a small screen at a large font', async () => {
+    mockData['approvals.waiting.all'] = page([rawItem(1)], { counts: { waiting: 128 } });
+    await render(framed(<InboxScreen />));
+    for (const box of ['waiting', 'mine', 'done']) {
+      expect(StyleSheet.flatten(screen.getByTestId(`approvals-box-${box}`).props.style)).toMatchObject({ flexGrow: 0, flexShrink: 0 });
+    }
+    let node = screen.getByTestId('approvals-box').parent;
+    while (node && node.props.horizontal !== true) node = node.parent;
+    expect(node?.props.horizontal).toBe(true);
+  });
+
+  test('the offline note keeps the list side margin, since the list itself has none for the scrolling strip', async () => {
+    const network = jest.requireActual('./fixtures/network') as typeof import('./fixtures/network');
+    mockData['approvals.waiting.all'] = page([rawItem(1)]);
+    try {
+      await render(framed(<InboxScreen />));
+      await act(async () => network.setNetwork({ isConnected: false, isInternetReachable: false }));
+      let node = screen.getByTestId('approvals-connection-offline').parent;
+      while (node && StyleSheet.flatten(node.props.style)?.paddingHorizontal === undefined) node = node.parent;
+      expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ paddingHorizontal: 16 });
+    } finally {
+      await act(async () => network.setNetwork({ isConnected: true, isInternetReachable: true }));
+    }
   });
 
   test('a failed next page is said, and the rows already shown stay', async () => {

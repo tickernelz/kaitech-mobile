@@ -2046,6 +2046,10 @@
     "allTickets": "All tickets",
     "deadlines": "Due soon",
     "deadlinesNone": "Nothing due today or late.",
+    "failures_one": "{{count}} meeting recording failed to process. Open Tasks to see it.",
+    "failures_other": "{{count}} meeting recordings failed to process. Open Tasks to see them.",
+    "failuresOpen": "Opens Tasks",
+    "failuresDismiss": "Hide this notice",
     "all": "All",
     "loading": "Loading home",
     "allApprovals": "All approvals",
@@ -2629,6 +2633,7 @@
     "needsAction": "Needs action",
     "history": "History",
     "emptyTitle": "No contracts yet",
+    "visibility": "Contracts are visible only to you, the HR team, and the approver.",
     "until": "Until {{date}}",
     "on": "{{date}}",
     "status": {

@@ -77,14 +77,14 @@ export function ListScreen() {
             />
           );
         }}
-        ListFooterComponent={data && !empty && data.visibilityNote ? <View style={styles.footer}><Note icon="shield" text={data.visibilityNote} testID="contracts-note" /></View> : undefined}
+        ListFooterComponent={data && !empty ? <View style={styles.footer}><Note icon="shield" text={t('contracts.visibility')} testID="contracts-note" /></View> : undefined}
         ListEmptyComponent={
           <View style={styles.empty}>
             <StateView
               offline={!connection.online && data === undefined}
               loading={list.loading && data === undefined}
               error={data === undefined ? list.error : undefined}
-              empty={empty ? { title: t('contracts.emptyTitle'), body: data?.visibilityNote || undefined, icon: 'contract' } : undefined}
+              empty={empty ? { title: t('contracts.emptyTitle'), body: t('contracts.visibility'), icon: 'contract' } : undefined}
               onRetry={() => void list.refresh()}
               testID="contracts"
             />

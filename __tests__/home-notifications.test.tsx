@@ -74,7 +74,7 @@ require('../src/i18n');
 const { TeamHome } = require('../src/features/home/TeamHome') as typeof import('../src/features/home/TeamHome');
 const { NotificationsScreen } = require('../src/features/notifications/NotificationsScreen') as typeof import('../src/features/notifications/NotificationsScreen');
 const { noticesFrom, targetOf } = jest.requireActual('../src/features/notifications/inbox') as typeof import('../src/features/notifications/inbox');
-const { homeWaiting, nearDeadlines } = require('../src/features/home/rows') as typeof import('../src/features/home/rows');
+const { homeWaiting, nearDeadlines, nearFailures } = require('../src/features/home/rows') as typeof import('../src/features/home/rows');
 const { rowFrom } = require('../src/features/chat/tickets') as typeof import('../src/features/chat/tickets');
 
 const frame = { x: 0, y: 0, width: 360, height: 800 };
@@ -120,6 +120,23 @@ describe('Beranda', () => {
     expect(screen.queryByTestId('home-deadline-2')).toBeNull();
     await fireEvent.press(screen.getByTestId('home-deadlines-head-action'));
     expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/tasks', params: { mode: 'tasks' } });
+  });
+
+  test('failed recordings leave Due soon for one notice that opens Tasks, hides when dismissed, and comes back for a new failure', async () => {
+    const failed = (id: number) => ({ ...activity(id, 'overdue', iso(-10)), summary: 'MoM processing failed', resModel: 'ck.mom.recording' });
+    mockData['activity.odoo'] = { activities: [failed(41), failed(42), activity(3, 'today', iso(0))], groups: [], meetings: [], truncated: false };
+    const view = await render(framed(<TeamHome />));
+    expect(screen.getByTestId('home-deadline-3')).toBeTruthy();
+    expect(screen.queryByTestId('home-deadline-41')).toBeNull();
+    expect(screen.getByTestId('home-failures')).toHaveTextContent('2 meeting recordings failed to process', { exact: false });
+    await fireEvent.press(screen.getByTestId('home-failures-open'));
+    expect(mockNavigate).toHaveBeenLastCalledWith({ pathname: '/tasks', params: { mode: 'tasks' } });
+    await act(async () => fireEvent.press(screen.getByTestId('home-failures-dismiss')));
+    expect(screen.queryByTestId('home-failures')).toBeNull();
+    mockData['activity.odoo'] = { activities: [failed(41), failed(42), failed(43)], groups: [], meetings: [], truncated: false };
+    await view.rerender(framed(<TeamHome />));
+    expect(screen.getByTestId('home-failures')).toHaveTextContent('1 meeting recording failed to process', { exact: false });
+    expect(screen.getByTestId('home-deadlines-none')).toBeTruthy();
   });
 
   test('an approval waiting on me sits first under Menunggu Anda, counts every waiting approval, and opens its detail', async () => {
@@ -277,6 +294,12 @@ describe('home rows', () => {
   test('due soon is late, today or tomorrow', () => {
     const near = nearDeadlines([activity(1, 'overdue', iso(-3)), activity(2, 'planned', iso(1)), activity(3, 'planned', iso(2))] as never, today);
     expect(near.map((row) => row.id)).toEqual([1, 2]);
+  });
+
+  test('a failed recording counts as a system failure, never as a task due soon', () => {
+    const rows = [activity(1, 'overdue', iso(-3)), { ...activity(2, 'overdue', iso(-9)), resModel: 'ck.mom.recording' }, { ...activity(3, 'planned', iso(4)), resModel: 'ck.mom.recording' }];
+    expect(nearDeadlines(rows as never, today).map((row) => row.id)).toEqual([1]);
+    expect(nearFailures(rows as never, today).map((row) => row.id)).toEqual([2]);
   });
 });
 

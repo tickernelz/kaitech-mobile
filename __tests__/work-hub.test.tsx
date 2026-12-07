@@ -154,10 +154,10 @@ describe('Kerja hub', () => {
   test('Contracts sits under Attendance once the server answers, counts what waits for a signature, and opens the list', async () => {
     const view = await render(framed(<WorkScreen />));
     expect(screen.queryByTestId('work-contracts')).toBeNull();
-    mockContracts = { needsAction: [], history: [{ id: 1 }], visibilityNote: '' };
+    mockContracts = { needsAction: [], history: [{ id: 1 }] };
     await view.rerender(framed(<WorkScreen />));
     expect(screen.getByTestId('work-contracts').props.accessibilityLabel).toBe('Contracts');
-    mockContracts = { needsAction: [{ id: 2 }], history: [], visibilityNote: '' };
+    mockContracts = { needsAction: [{ id: 2 }], history: [] };
     await view.rerender(framed(<WorkScreen />));
     const tile = screen.getByTestId('work-contracts');
     expect(tile).toHaveTextContent('1', { exact: false });
@@ -210,7 +210,7 @@ describe('Kerja hub', () => {
     expect(tileLabel('Rapat dan email')).toBe('Rapat\ndan email');
     mockProgrammes = [{ id: 5 }];
     mockApprovals = { sources: [{ key: 'leave', label: 'Leave' }], waiting: 3, items: [], next: null };
-    mockContracts = { needsAction: [], history: [], visibilityNote: '' };
+    mockContracts = { needsAction: [], history: [] };
     await render(framed(<WorkScreen />));
     const labels = screen.getAllByTestId(/^work-.+-label$/);
     expect(labels.map((label) => label.props.testID)).toEqual(expect.arrayContaining(['work-approvals-label', 'work-contracts-label', 'work-recordings-label', 'work-documents-label']));

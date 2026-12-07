@@ -225,7 +225,7 @@
     "unstar": "Hapus bintang",
     "unread": "Tandai belum dibaca",
     "link": "Salin tautan",
-    "task": "Jadikan task",
+    "task": "Jadikan tugas",
     "activity": "Jadikan aktivitas",
     "meeting": "Jadwalkan rapat",
     "reactions": "Siapa yang bereaksi",
@@ -353,8 +353,8 @@
     "assignees": "Penanggung jawab",
     "assigneeSearch": "Tambah penanggung jawab",
     "deadline": "Tenggat",
-    "create": "Buat task",
-    "done": "Task {{name}} dibuat"
+    "create": "Buat tugas",
+    "done": "Tugas {{name}} dibuat"
   },
   "activity": {
     "title": "Jadikan aktivitas",
@@ -504,7 +504,7 @@
     "openIssue": "Buka issue",
     "locked": "Anda tidak bisa membuka rekaman ini",
     "kind": {
-      "task": "Task",
+      "task": "Tugas",
       "project": "Proyek",
       "programme": "Program",
       "meeting": "Rapat",
@@ -581,8 +581,8 @@
     "sticker": "Stiker",
     "gif": "GIF",
     "backspace": "Hapus",
-    "gifSearch": "Search KLIPY",
-    "stickerSearch": "Search KLIPY",
+    "gifSearch": "Cari KLIPY",
+    "stickerSearch": "Cari KLIPY",
     "none": "Tidak ada hasil",
     "noStickers": "Belum ada stiker di sini",
     "recent": "Terakhir",

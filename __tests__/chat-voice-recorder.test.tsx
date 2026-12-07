@@ -7,6 +7,7 @@ const mockNotify = jest.fn();
 const mockAsk = jest.fn(async () => false);
 const mockPermission = { granted: true };
 const mockMeeting = { on: false };
+const mockCall = { phase: 'idle' };
 let mockFreeBytes = 10 * 1024 * 1024 * 1024;
 let mockRecorder: { isRecording: boolean; uri: string | null; durationMillis: number; metering: number; prepared: number } | null = null;
 let mockSerial = 0;
@@ -135,7 +136,7 @@ jest.mock('react-native-reanimated', () => ({
   withTiming: (value: number) => value,
 }));
 jest.mock('../src/audio/meeting', () => ({ meetingRecording: () => mockMeeting.on }));
-jest.mock('../src/features/call/call', () => ({ callState: () => ({ phase: 'idle' }), subscribeCall: () => () => undefined }));
+jest.mock('../src/features/call/call', () => ({ callState: () => ({ phase: mockCall.phase }), subscribeCall: () => () => undefined }));
 jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text) }));
 jest.mock('../src/ui/permission', () => ({ askPermission: (...args: unknown[]) => mockAsk(...(args as [])) }));
 jest.mock('../src/auth/session', () => ({ onAccountForgotten: jest.fn() }));
@@ -196,6 +197,7 @@ beforeEach(() => {
   mockAsk.mockClear();
   mockPermission.granted = true;
   mockMeeting.on = false;
+  mockCall.phase = 'idle';
   mockFreeBytes = 10 * 1024 * 1024 * 1024;
   mockRecorder = null;
   mockPrepareGate = null;
@@ -326,6 +328,22 @@ describe('voice recorder', () => {
     expect(result.current.state.phase).toBe('idle');
     expect(mockRecorder).toBeNull();
     expect(mockNotify).toHaveBeenCalledWith('The microphone is in use by a meeting recording or a call.');
+  });
+
+  it('does not start while a call holds the microphone, and records again once the call has ended', async () => {
+    mockCall.phase = 'connected';
+    const { result } = await mount();
+    await press(result);
+    expect(result.current.state.phase).toBe('idle');
+    expect(mockRecorder).toBeNull();
+    expect(mockNotify).toHaveBeenCalledWith('The microphone is in use by a meeting recording or a call.');
+    await act(async () => result.current.hold.onTouchEnd());
+    await flush();
+    mockCall.phase = 'ended';
+    mockNotify.mockClear();
+    await press(result);
+    expect(mockNotify).not.toHaveBeenCalledWith('The microphone is in use by a meeting recording or a call.');
+    expect(result.current.state).toEqual({ phase: 'recording', locked: false });
   });
 
   it('asks with the Kaitech card first when the microphone is not allowed, and never records on that press', async () => {

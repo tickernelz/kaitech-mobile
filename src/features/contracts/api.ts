@@ -31,7 +31,7 @@ export type Contract = ContractSummary & {
   files: { signedPdf: string | null; auditPdf: string | null };
 };
 
-export type ContractList = { needsAction: ContractSummary[]; history: ContractSummary[]; visibilityNote: string };
+export type ContractList = { needsAction: ContractSummary[]; history: ContractSummary[] };
 
 export type Challenge = { id: number; emailMasked: string; expiresAt: string | null; resendAfter: string | null; length: number };
 
@@ -78,7 +78,7 @@ function summaries(raw: unknown): ContractSummary[] {
 
 export function listFrom(raw: unknown): ContractList {
   const body = record(raw);
-  return { needsAction: summaries(body?.needs_action), history: summaries(body?.history), visibilityNote: text(body?.visibility_note) };
+  return { needsAction: summaries(body?.needs_action), history: summaries(body?.history) };
 }
 
 function partyFrom(raw: unknown): Party | null {
