@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { install, parseGfxinfo } from './phone.mjs';
 
 const usage =
-  'usage: phone-jank.mjs --thread <channelId> [--scenario record-cancel|attach|record-lock|panel|thread-scroll|thread-open|list-scroll] [--apk name=path ...] [--rounds 3] [--repeat 5] [--serial S] [--out result.json] [--max-janky 5] [--max-p90 11.1]';
+  'usage: phone-jank.mjs --thread <channelId> [--scenario record-cancel|attach|record-lock|panel|type|thread-scroll|thread-open|list-scroll] [--apk name=path ...] [--rounds 3] [--repeat 5] [--serial S] [--out result.json] [--max-janky 5] [--max-p90 11.1]';
 const pkg = 'io.kaitech.mobile';
 const settleMs = 1500;
 
@@ -83,6 +83,7 @@ function openThread() {
     if (found.has(`thread-${thread}`)) return;
     const row = found.get(`conversation-${thread}`);
     if (row) shell(`input tap ${row.x} ${row.y}`);
+    else if (found.has('tab-button-chat') && !found.has('chat-list')) shell(`input tap ${found.get('tab-button-chat').x} ${found.get('tab-button-chat').y}`);
     else if (found.has('thread-back')) shell(`input tap ${found.get('thread-back').x} ${found.get('thread-back').y}`);
     else break;
     sleep(settleMs);
@@ -128,11 +129,34 @@ const scenarios = {
     };
   },
   panel: () => {
-    const toggle = pressable('composer-panel-toggle');
+    if (nodes().has('composer-panel-toggle')) {
+      const toggle = pressable('composer-panel-toggle');
+      return () => {
+        shell(`input tap ${toggle.x} ${toggle.y}`);
+        sleep(settleMs);
+        shell('input keyevent 4');
+        sleep(settleMs);
+      };
+    }
+    const attach = pressable('composer-attach');
     return () => {
-      shell(`input tap ${toggle.x} ${toggle.y}`);
+      shell(`input tap ${attach.x} ${attach.y}`);
+      sleep(settleMs);
+      const item = centre('attach-panel');
+      shell(`input tap ${item.x} ${item.y}`);
       sleep(settleMs);
       shell('input keyevent 4');
+      sleep(settleMs);
+    };
+  },
+  type: () => {
+    const input = pressable('composer-input');
+    shell(`input tap ${input.x} ${input.y}`);
+    sleep(settleMs);
+    return () => {
+      shell('input text halo');
+      sleep(settleMs);
+      shell('input keyevent 67 67 67 67');
       sleep(settleMs);
     };
   },
