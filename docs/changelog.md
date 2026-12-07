@@ -2,6 +2,12 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## Unreleased
+
+### Fixed
+
+- Work keeps Check-in and Time off for team accounts when the server refuses or cannot be reached, instead of hiding them. An account whose employee record is missing or archived opens either screen and reads that HR must link it, with no Try again; a server without the HR module still hides both (#380, ZHA-9615).
+
 ## 0.41.0 - 2026-12-07
 
 ### Changed
