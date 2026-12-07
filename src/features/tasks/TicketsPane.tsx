@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 import { useConnection } from '../../api/network';
 import { update, useResource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -52,7 +52,7 @@ export function keepInScope(scope: Segment, rows: TicketRow[], row: TicketRow): 
   return scope === 'waiting' && row.state !== 'blocked' ? dropRow(rows, row.id) : patchRow(rows, row);
 }
 
-export function TicketsPane({ header, kinds }: { header: ReactNode; kinds?: ReactNode }) {
+export function TicketsPane({ header }: { header: ReactNode }) {
   const { t } = useTranslation('chat');
   const { colors } = useTheme();
   const split = useSplit(ticketHref);
@@ -147,21 +147,13 @@ export function TicketsPane({ header, kinds }: { header: ReactNode; kinds?: Reac
         onEndReachedThreshold={0.5}
         ListHeaderComponent={
           <View style={styles.head}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} testID="tickets-filters">
-              {kinds ? (
-                <>
-                  {kinds}
-                  <View style={[styles.rule, { backgroundColor: colors.line }]} />
-                </>
-              ) : null}
-              <Segmented
-                options={segments.map((name) => ({ value: name, label: t(`tickets.scope.${name}`) }))}
-                value={scope}
-                onChange={choose}
-                inline
-                testID="tickets-scope"
-              />
-            </ScrollView>
+            <Segmented
+              options={segments.map((name) => ({ value: name, label: t(`tickets.scope.${name}`) }))}
+              value={scope}
+              onChange={choose}
+              inset={space.lg}
+              testID="tickets-scope"
+            />
             <ConnectionBanner notice={connection.notice} onRetry={() => void page.refresh()} parentGap={space.md} testID="tickets-connection" />
             {rows.length ? (
               <View style={styles.tools}>
@@ -334,8 +326,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   list: { paddingHorizontal: space.lg, paddingTop: space.sm, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
   head: { gap: space.md, paddingBottom: space.sm },
-  strip: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  rule: { width: stroke.thin, height: 24 },
   tools: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   filter: { width: 48, height: 48, borderRadius: radius.field, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.lg, paddingBottom: space.sm, paddingHorizontal: 2 },

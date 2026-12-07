@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 import { useConnection } from '../../api/network';
 import { useResource, type Resource } from '../../api/resource';
 import { useSession } from '../../auth/session';
@@ -35,9 +35,8 @@ import { suggestions } from './suggestions';
 export type Whose = 'mine' | 'followed' | 'assigned';
 const whose: Whose[] = ['mine', 'followed', 'assigned'];
 
-export function TasksPane({ mine, header, kinds }: { mine: Resource<Overview>; header: ReactNode; kinds?: ReactNode }) {
+export function TasksPane({ mine, header }: { mine: Resource<Overview>; header: ReactNode }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
   const { short, windowClass } = useWindowClass();
   const split = windowClass === 'expanded';
@@ -137,21 +136,13 @@ export function TasksPane({ mine, header, kinds }: { mine: Resource<Overview>; h
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.head}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} testID="tasks-filters">
-              {kinds ? (
-                <>
-                  {kinds}
-                  <View style={[styles.rule, { backgroundColor: colors.line }]} />
-                </>
-              ) : null}
-              <Segmented
-                options={whose.map((value) => ({ value, label: t(`tasks.whose.${value}`) }))}
-                value={side}
-                onChange={setSide}
-                inline
-                testID="tasks-whose"
-              />
-            </ScrollView>
+            <Segmented
+              options={whose.map((value) => ({ value, label: t(`tasks.whose.${value}`) }))}
+              value={side}
+              onChange={setSide}
+              inset={0}
+              testID="tasks-whose"
+            />
             <ConnectionBanner notice={connection.notice} onRetry={() => void shownResource.refresh()} parentGap={space.md} testID="tasks-connection" />
             {side === 'mine' ? <Suggestions items={proposals.data ?? []} onChanged={() => void refreshBoth()} /> : null}
           </View>
@@ -316,8 +307,6 @@ function TaskLine({
 const styles = StyleSheet.create({
   list: { paddingHorizontal: space.lg, paddingTop: space.lg, width: '100%', maxWidth: readableWidth, alignSelf: 'center', flexGrow: 1 },
   head: { gap: space.x10 },
-  strip: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  rule: { width: stroke.thin, height: 24 },
   footer: { paddingTop: space.md, textAlign: 'center' },
   section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.x10, paddingHorizontal: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingLeft: space.xs - stroke.thin, paddingRight: space.md - stroke.thin, paddingVertical: space.sm, borderLeftWidth: stroke.thin, borderRightWidth: stroke.thin, minHeight: 64 },

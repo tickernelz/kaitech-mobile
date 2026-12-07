@@ -39,18 +39,16 @@ export function Segmented<T extends string>({
   value,
   onChange,
   inset,
-  inline,
   testID,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (next: T) => void;
   inset?: number;
-  inline?: boolean;
   testID?: string;
 }) {
   const { colors } = useTheme();
-  const scrolling = inset !== undefined || inline === true;
+  const scrolling = inset !== undefined;
   const track = (
     <View accessibilityRole="tablist" style={[styles.track, { backgroundColor: colors.surface2 }]} testID={testID}>
       {options.map((option) => {
@@ -72,7 +70,6 @@ export function Segmented<T extends string>({
       })}
     </View>
   );
-  if (inline) return track;
   if (!scrolling) return track;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroller} contentContainerStyle={[styles.scrolled, { paddingHorizontal: inset }]}>

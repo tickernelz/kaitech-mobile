@@ -6,7 +6,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 
 ### Changed
 
-- Tasks puts Tugas and Tiket on the same row as Saya, Saya ikuti and Saya tugaskan (or the ticket filters), under the screen title, so the list starts one row higher and the switch sits closer to the thumb (#376, ZHA-9547).
+- Scrolling segment rows (Saya, Saya ikuti, Saya tugaskan in Tasks; the ticket filters) share spare width evenly instead of bunching on the left, so the filter row reads as one control under the Tugas and Tiket switch (#376, ZHA-9547).
 - Beranda gathers meeting recordings that failed to process into one notice above Due soon; it opens Tasks, can be hidden, and comes back only for a new failure. Due soon lists only your own tasks (#376, ZHA-9547).
 
 ### Fixed

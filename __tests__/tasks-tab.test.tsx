@@ -237,16 +237,13 @@ describe('Tugas mode', () => {
     expect(screen.getByTestId('activity-open-7')).toHaveTextContent('Sari', { exact: false });
   });
 
-  test('the task modes and the three task segments share one strip that scrolls, so a long label is never squeezed at 360 dp', async () => {
+  test('the three task segments sit in a scrolling strip aligned with the list, so a long label is never squeezed at 360 dp', async () => {
     await show();
-    const strip = screen.getByTestId('tasks-filters');
-    expect(within(strip).getByTestId('tasks-mode')).toBeTruthy();
-    expect(within(strip).getByTestId('tasks-whose')).toBeTruthy();
     for (const side of ['mine', 'followed', 'assigned']) {
       const segment = screen.getByTestId(`tasks-whose-${side}`);
       expect(StyleSheet.flatten(segment.props.style)).toMatchObject({ flexShrink: 0 });
     }
-    expect(strip.props.horizontal).toBe(true);
+    expect(StyleSheet.flatten(screen.getByTestId('tasks-whose').parent?.parent?.props.contentContainerStyle)).toMatchObject({ paddingHorizontal: 0 });
   });
 
   test('I follow lists open tasks others hold on records I follow, with their owner and no done check', async () => {
@@ -347,9 +344,9 @@ describe('Tugas on a landscape tablet (figcraft Tablet · Tugas)', () => {
 });
 
 describe('Tugas and Tiket capsule', () => {
-  test('sits on the list strip under the bar title, and the last mode is remembered per account', async () => {
+  test('replaces the bar title, and the last mode is remembered per account', async () => {
     const view = await show();
-    expect(screen.getByTestId('app-bar-title')).toBeTruthy();
+    expect(screen.queryByTestId('app-bar-title')).toBeNull();
     expect(selected('tasks-mode-tasks')).toBe(true);
     await act(async () => fireEvent.press(screen.getByTestId('tasks-mode-tickets')));
     expect(mockKv.get('tasks.mode.u1_a')).toBe('tickets');
