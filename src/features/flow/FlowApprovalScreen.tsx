@@ -113,7 +113,8 @@ export function FlowApprovalScreen({ id }: { id: number | undefined }) {
       notify(t(lockNoticeKey(answer.kind)));
       if (answer.kind === 'gone') {
         void refreshAwaiting();
-        router.back();
+        if (router.canGoBack()) router.back();
+        else router.replace('/home');
       } else void refresh();
     } catch {
       notify(t('flow.offlineNotice'));
