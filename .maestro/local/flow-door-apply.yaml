@@ -1,0 +1,60 @@
+appId: io.kaitech.mobile
+name: Ask KaiBot from the flow editor for a change, Apply its card, and see the open editor follow
+tags:
+  - local
+---
+- launchApp
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: flows
+- scrollUntilVisible:
+    element:
+      id: flow-row-${FLOW}
+    timeout: 30000
+- tapOn:
+    id: flow-row-${FLOW}
+- extendedWaitUntil:
+    visible:
+      id: flow-edit
+    timeout: 30000
+- tapOn:
+    id: flow-edit
+- extendedWaitUntil:
+    visible:
+      id: flow-editor-ask
+    timeout: 30000
+- tapOn:
+    id: flow-editor-ask
+- extendedWaitUntil:
+    visible:
+      id: coworker-input
+    timeout: 15000
+- inputText: ${QUESTION}
+- runFlow: ../shared/dismiss-keyboard.yaml
+- tapOn:
+    id: coworker-send
+- extendedWaitUntil:
+    visible:
+      id: kt-block-flow-apply
+    timeout: 360000
+- takeScreenshot: flow-apply-card
+- tapOn:
+    id: kt-block-flow-apply
+- extendedWaitUntil:
+    notVisible:
+      id: kt-block-flow-apply
+    timeout: 30000
+- takeScreenshot: flow-apply-done
+- back
+- extendedWaitUntil:
+    visible:
+      id: flow-editor
+    timeout: 15000
+- tapOn:
+    id: flow-editor-mode-list
+- extendedWaitUntil:
+    visible:
+      text: ${STEP}
+    timeout: 30000
+- takeScreenshot: flow-apply-editor

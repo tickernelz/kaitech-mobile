@@ -1,0 +1,49 @@
+appId: io.kaitech.mobile
+name: Flow door on Kerja - every programme's flows, open one, Ask KaiBot from the editor with the flow named
+tags:
+  - local
+---
+- launchApp
+- runFlow:
+    file: ../shared/open-work-module.yaml
+    env:
+      MODULE: flows
+- extendedWaitUntil:
+    visible:
+      id: flow-list
+    timeout: 30000
+- takeScreenshot: flow-door-list
+- scrollUntilVisible:
+    element:
+      id: flow-row-${FLOW}
+    timeout: 30000
+- tapOn:
+    id: flow-row-${FLOW}
+- extendedWaitUntil:
+    visible:
+      id: flow-ask
+    timeout: 30000
+- takeScreenshot: flow-door-reader
+- tapOn:
+    id: flow-edit
+- extendedWaitUntil:
+    visible:
+      id: flow-editor-ask
+    timeout: 30000
+- takeScreenshot: flow-door-editor
+- tapOn:
+    id: flow-editor-ask
+- extendedWaitUntil:
+    visible:
+      id: coworker-input
+    timeout: 15000
+- takeScreenshot: flow-door-draft
+- inputText: ${QUESTION}
+- runFlow: ../shared/dismiss-keyboard.yaml
+- tapOn:
+    id: coworker-send
+- extendedWaitUntil:
+    visible:
+      id: coworker-reply
+    timeout: 300000
+- takeScreenshot: flow-door-reply
