@@ -6,6 +6,7 @@ import type { StickerShelf } from '../src/features/chat/composerExtras';
 import type { Result } from '../src/features/chat/messageActions';
 import { ComposerPanel } from '../src/features/chat/ui/composer/Panel';
 import { PanelShown, useWhenPanelShows } from '../src/features/chat/ui/composer/panel/paging';
+import { colorsFor } from '../src/theme/tokens';
 
 jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual('react-native');
@@ -69,6 +70,18 @@ describe('tab row above the gesture pill', () => {
     await render(panel(true));
     await flush();
     expect(StyleSheet.flatten(screen.getByTestId('panel-tabs').props.style).paddingBottom).toBe(inset + 8);
+  });
+});
+
+describe('panel surface', () => {
+  test('starts with a full-width line in the line colour, on a tint other than the composer above it', async () => {
+    await render(panel(true));
+    await flush();
+    const style = StyleSheet.flatten(screen.getByTestId('composer-panel').props.style);
+    const light = colorsFor('light');
+    expect(style.borderTopWidth).toBeGreaterThan(0);
+    expect(style.borderTopColor).toBe(light.line);
+    expect(style.backgroundColor).not.toBe(light.surface);
   });
 });
 

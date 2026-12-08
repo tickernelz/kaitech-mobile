@@ -489,6 +489,18 @@ describe('adaptive composer', () => {
     expect(StyleSheet.flatten(screen.getByTestId('composer-panel-box', hidden).props.style).height).toBe(300 + 24 + 8);
   });
 
+  it('opens the panel edge to edge below an 8 dp gap, so it never covers the bottom of the field or the mic', async () => {
+    await show();
+    await openPanel();
+    const style = (testID: string) => StyleSheet.flatten(screen.getByTestId(testID, hidden).props.style);
+    const composer = style('composer');
+    const clip = style('composer-panel-clip');
+    expect(Number(composer.paddingLeft) + Number(clip.marginLeft ?? clip.marginHorizontal)).toBe(0);
+    expect(Number(composer.paddingRight) + Number(clip.marginRight ?? clip.marginHorizontal)).toBe(0);
+    expect(Number(composer.gap) + Number(clip.marginTop) + Number(style('composer-panel-box').paddingTop)).toBe(8);
+    expect((pill.composer.button - pill.composer.height) / 2).toBeLessThan(8);
+  });
+
   it('keeps the closed panel mounted but out of reach, so opening it again does not rebuild the emoji grid', async () => {
     mockPanelMounts = 0;
     await show();
