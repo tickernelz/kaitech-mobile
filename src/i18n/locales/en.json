@@ -1975,7 +1975,11 @@
     },
     "back": "Go back",
     "toHome": "Go to Home",
-    "toChat": "Go to Chat"
+    "toChat": "Go to Chat",
+    "client": {
+      "title": "This page is for client approvers.",
+      "body": "The team opens flows from Work."
+    }
   },
   "home": {
     "stage": "Stage: {{stage}}",
@@ -2059,7 +2063,11 @@
     "see": "See",
     "recentChats": "Recent chats",
     "meetingsNone": "No meetings today.",
-    "chatsNone": "No chats yet."
+    "chatsNone": "No chats yet.",
+    "flowApproval": {
+      "title": "Flows waiting for your approval",
+      "row": "{{programme}} · version {{version}}"
+    }
   },
   "users": {
     "title": "Users",
@@ -2319,7 +2327,18 @@
     "branchNo": "Tidak",
     "linkToFlow": "Link to flow {{code}}",
     "askKaiBot": "Ask KaiBot",
-    "askPrefill": "About flow \"{{name}}\" (id {{id}}): "
+    "askPrefill": "About flow \"{{name}}\" (id {{id}}): ",
+    "alreadyLocked": "This flow is already locked.",
+    "gone": "This flow is no longer open to your account.",
+    "approval": {
+      "title": "Flow approval",
+      "hint": "Read the steps first. Locking approves this version in your name, and the team can no longer change it.",
+      "done": "The flow is locked in your name.",
+      "lockedTitle": "This flow is already locked",
+      "notWaitingTitle": "This flow is not waiting for you",
+      "notWaitingBody": "Flows you can approve appear on Home.",
+      "signBody": "The flow is locked in your name with these details. The team can no longer change it; only an admin can unlock it, which makes a new version."
+    }
   },
   "work": {
     "meetings": "Meetings and email",

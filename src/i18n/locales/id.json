@@ -1975,7 +1975,11 @@
     },
     "back": "Kembali",
     "toHome": "Ke Beranda",
-    "toChat": "Ke Chat"
+    "toChat": "Ke Chat",
+    "client": {
+      "title": "Halaman ini untuk approver klien.",
+      "body": "Tim membuka flow dari Kerja."
+    }
   },
   "home": {
     "stage": "Tahap: {{stage}}",
@@ -2059,7 +2063,11 @@
     "see": "Lihat",
     "recentChats": "Chat terbaru",
     "meetingsNone": "Tidak ada rapat hari ini.",
-    "chatsNone": "Belum ada chat."
+    "chatsNone": "Belum ada chat.",
+    "flowApproval": {
+      "title": "Flow menunggu persetujuan Anda",
+      "row": "{{programme}} · versi {{version}}"
+    }
   },
   "users": {
     "title": "Pengguna",
@@ -2319,7 +2327,18 @@
     "branchNo": "Tidak",
     "linkToFlow": "Tautkan ke flow {{code}}",
     "askKaiBot": "Tanya KaiBot",
-    "askPrefill": "Tentang flow \"{{name}}\" (id {{id}}): "
+    "askPrefill": "Tentang flow \"{{name}}\" (id {{id}}): ",
+    "alreadyLocked": "Flow ini sudah dikunci.",
+    "gone": "Flow ini tidak lagi terbuka untuk akun Anda.",
+    "approval": {
+      "title": "Persetujuan flow",
+      "hint": "Baca langkahnya dulu. Mengunci berarti menyetujui versi ini atas nama Anda, dan tim tidak bisa mengubahnya lagi.",
+      "done": "Flow sudah terkunci atas nama Anda.",
+      "lockedTitle": "Flow ini sudah dikunci",
+      "notWaitingTitle": "Flow ini tidak menunggu persetujuan Anda",
+      "notWaitingBody": "Flow yang bisa Anda setujui muncul di Beranda.",
+      "signBody": "Flow dikunci atas nama Anda dengan data ini. Tim tidak bisa mengubahnya lagi; hanya admin yang bisa membuka kunci, dan itu membuat versi baru."
+    }
   },
   "work": {
     "meetings": "Rapat dan email",

@@ -63,6 +63,8 @@ export type Streams = { may: { create: boolean; edit: boolean; lock: boolean }; 
 
 export type Version = { version: number; state: FlowStatus; at: string; by: string; summary: string };
 
+export type AwaitingFlow = { id: number; code: string; title: string; programmeId: number; programme: string; version: number; signer: { name: string; role: string } };
+
 type Raw = Record<string, unknown>;
 
 const statuses: readonly FlowStatus[] = ['draft', 'explained', 'locked'];
@@ -240,6 +242,25 @@ export function versionsFrom(value: unknown): Version[] {
   return value.flatMap((item) => {
     if (!isRecord(item) || typeof item.version !== 'number') return [];
     return [{ version: item.version, state: statusOf(item.state), at: text(item.at), by: text(item.by), summary: text(item.summary) }];
+  });
+}
+
+export function awaitingFrom(value: unknown): AwaitingFlow[] {
+  if (!isRecord(value) || !Array.isArray(value.flows)) throw new Error('flow_awaiting_invalid');
+  return value.flows.flatMap((item) => {
+    if (!isRecord(item) || typeof item.id !== 'number') return [];
+    const signer = isRecord(item.signer) ? item.signer : {};
+    return [
+      {
+        id: item.id,
+        code: text(item.code),
+        title: text(item.title),
+        programmeId: numberOr(item.programme_id, 0),
+        programme: text(item.programme),
+        version: numberOr(item.version, 0),
+        signer: { name: text(signer.name), role: text(signer.role) },
+      },
+    ];
   });
 }
 

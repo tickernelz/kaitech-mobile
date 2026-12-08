@@ -1,0 +1,48 @@
+appId: io.kaitech.mobile
+name: A client approver opens a waiting flow from Home and locks it (ZHA-9698)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-home
+    timeout: 30000
+- tapOn:
+    id: tab-button-home
+- extendedWaitUntil:
+    visible:
+      id: home-flow-${FLOW}
+    timeout: 30000
+- takeScreenshot: flow-approval-1-home
+- tapOn:
+    id: home-flow-${FLOW}
+- extendedWaitUntil:
+    visible:
+      id: flow-approval-lock
+    timeout: 30000
+- assertNotVisible:
+    id: flow-edit
+- takeScreenshot: flow-approval-2-read
+- tapOn:
+    id: flow-approval-lock
+- extendedWaitUntil:
+    visible:
+      id: flow-approval-confirm
+    timeout: 10000
+- assertVisible:
+    text: ${NAME}
+- takeScreenshot: flow-approval-3-sheet
+- tapOn:
+    id: flow-approval-confirm
+- extendedWaitUntil:
+    visible:
+      id: flow-approval-locked
+    timeout: 30000
+- assertNotVisible:
+    id: flow-approval-lock
+- takeScreenshot: flow-approval-4-locked
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: home-flow-${FLOW}
+    timeout: 30000
+- takeScreenshot: flow-approval-5-home

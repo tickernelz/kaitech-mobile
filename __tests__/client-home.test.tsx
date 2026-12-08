@@ -1,10 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { ApiError } from '../src/api/odoo';
 import { homeFrom, type ProgrammeBlock } from '../src/features/client/home';
+import type { AwaitingFlow } from '../src/features/flow/model';
 
 require('../src/i18n');
 
 const mockHome = jest.fn<Promise<ProgrammeBlock[]>, []>();
+const mockAwaiting = jest.fn<Promise<AwaitingFlow[]>, []>();
+const mockPush = jest.fn();
 const mockCorrect = jest.fn<Promise<void>, [unknown, number, string]>();
 const mockNotify = jest.fn();
 const mockPrompt = jest.fn<Promise<string | null>, []>();
@@ -16,7 +19,7 @@ jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemS
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('expo-router', () => {
   const { useEffect } = require('react');
-  return { useRouter: () => ({ push: jest.fn() }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
+  return { useRouter: () => ({ push: mockPush }), useFocusEffect: (effect: () => void) => useEffect(effect, [effect]) };
 });
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
@@ -35,6 +38,7 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true, tokenFor: async () => 't' }));
 jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), prompt: () => mockPrompt() }));
 jest.mock('../src/features/chat/media/viewer', () => ({ openPdf: jest.fn() }));
+jest.mock('../src/features/flow/api', () => ({ awaiting: () => mockAwaiting() }));
 jest.mock('../src/features/client/api', () => ({
   clientHome: () => mockHome(),
   askCorrection: (account: unknown, id: number, words: string) => mockCorrect(account, id, words),
@@ -78,6 +82,9 @@ beforeEach(() => {
   mockAccount = { ...mockAccount, id: `u31_run${run}` };
   setNetwork({ isConnected: true, isInternetReachable: true });
   mockHome.mockReset();
+  mockAwaiting.mockReset();
+  mockAwaiting.mockResolvedValue([]);
+  mockPush.mockReset();
   mockCorrect.mockReset();
   mockNotify.mockReset();
   mockPrompt.mockReset();
@@ -149,6 +156,44 @@ describe('ClientHome', () => {
     mockHome.mockRejectedValue(new TypeError('Network request failed'));
     await render(<ClientHome />);
     await waitFor(() => expect(screen.getByTestId('home-offline')).toBeTruthy());
+    expect(screen.queryByTestId('home-empty')).toBeNull();
+  });
+
+  it('shows the flows waiting for this approver and opens the read-only flow', async () => {
+    mockHome.mockResolvedValue(homeFrom(raw));
+    mockAwaiting.mockResolvedValue([
+      { id: 99, code: 'TD-99', title: 'Penerimaan barang', programmeId: 7, programme: 'PT Sumber Makmur', version: 151, signer: { name: 'Ibu Sponsor', role: 'Program Sponsor' } },
+      { id: 100, code: '', title: 'Retur vendor', programmeId: 7, programme: 'PT Sumber Makmur', version: 3, signer: { name: '', role: '' } },
+    ]);
+    await render(<ClientHome />);
+    await waitFor(() => expect(screen.getByTestId('home-flow-99')).toBeTruthy());
+    expect(screen.getByText('Flows waiting for your approval')).toBeTruthy();
+    expect(screen.getByTestId('home-flow-99')).toHaveTextContent('TD-99 · Penerimaan barangPT Sumber Makmur · version 151');
+    expect(screen.getByTestId('home-flow-100')).toHaveTextContent('Retur vendorPT Sumber Makmur · version 3');
+    await fireEvent.press(screen.getByTestId('home-flow-99'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/flow-approval/[flow]', params: { flow: '99' } });
+  });
+
+  it('shows no flow card when nothing waits, or when the list fails, and keeps the rest of Home', async () => {
+    mockHome.mockResolvedValue(homeFrom(raw));
+    await render(<ClientHome />);
+    await waitFor(() => expect(screen.getByText('PT Sumber Makmur - ERP Discovery')).toBeTruthy());
+    expect(screen.queryByText('Flows waiting for your approval')).toBeNull();
+
+    mockAccount = { ...mockAccount, id: `u31_fail${run}` };
+    mockAwaiting.mockRejectedValue(new ApiError('server', 500));
+    await render(<ClientHome />);
+    await waitFor(() => expect(mockAwaiting).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getAllByText('PT Sumber Makmur - ERP Discovery').length).toBeGreaterThan(0));
+    expect(screen.queryByText('Flows waiting for your approval')).toBeNull();
+    expect(screen.queryByTestId('home-error')).toBeNull();
+  });
+
+  it('shows the waiting flow even before the account has a programme block', async () => {
+    mockHome.mockResolvedValue([]);
+    mockAwaiting.mockResolvedValue([{ id: 99, code: 'TD-99', title: 'Penerimaan barang', programmeId: 7, programme: 'PT Sumber Makmur', version: 151, signer: { name: '', role: '' } }]);
+    await render(<ClientHome />);
+    await waitFor(() => expect(screen.getByTestId('home-flow-99')).toBeTruthy());
     expect(screen.queryByTestId('home-empty')).toBeNull();
   });
 
