@@ -122,6 +122,7 @@ describe('awaitingFrom', () => {
 describe('client approver flow screen', () => {
   it('shows the flow read-only, then locks it with the signer the server named', async () => {
     await openWaiting();
+    expect(screen.getByTestId('flow-steps')).toHaveTextContent(/Terima barang/);
     expect(screen.queryByTestId('flow-edit')).toBeNull();
     expect(screen.queryByTestId('flow-unlock')).toBeNull();
     expect(screen.queryByTestId('flow-versions')).toBeNull();

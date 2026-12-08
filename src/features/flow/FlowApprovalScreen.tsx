@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -73,7 +73,7 @@ export function FlowApprovalScreen({ id }: { id: number | undefined }) {
   const doc = flow.data;
   const entry = awaiting.data?.find((item) => item.id === id);
   const [level, setLevel] = useState<Level>('executive');
-  const [mode, setMode] = useState<'canvas' | 'list'>('canvas');
+  const [mode, setMode] = useState<'canvas' | 'list'>('list');
   const [picked, setPicked] = useState<number | null>(null);
   const [signer, setSigner] = useState<Signer | null>(null);
   const [working, setWorking] = useState(false);
@@ -81,11 +81,6 @@ export function FlowApprovalScreen({ id }: { id: number | undefined }) {
   const refreshFlow = flow.refresh;
   const refreshAwaiting = awaiting.refresh;
   const refresh = useCallback(() => Promise.all([refreshFlow(), refreshAwaiting()]).then(() => undefined), [refreshFlow, refreshAwaiting]);
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh]),
-  );
   const error = flow.error ?? awaiting.error;
   const ready = id === undefined || (doc !== undefined && awaiting.data !== undefined);
   const waiting = doc !== undefined && entry !== undefined && mayLock(doc);
