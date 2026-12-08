@@ -2,6 +2,19 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.45.0 - 2026-12-08
+
+### Added
+
+- Kerja > Files and data has a Flow tile that opens `/program/flows`: the flows of every Programme the server lets the account read, grouped by Programme, each opening under its own Programme. New and Import stay on a single Programme's list, since both need one. Programme > Flow is unchanged (#394, ZHA-9722).
+- Ask KaiBot on the flow reader (footer) and the flow editor (header): it opens that Programme's KaiBot chat with a draft naming the flow's code, title and id, so KaiBot's flow tools and flow cards work on that flow; a card applied there shows up in the open editor through the existing `flow.changed` channel. No new server route (#394, ZHA-9722).
+- Phone flows `.maestro/local/flow-door-ask.yaml` and `flow-door-apply.yaml` ([E2E](e2e.md)) (#394, ZHA-9722).
+
+### Known gaps
+
+- A KaiBot flow change takes 2-6 minutes on lab0: the server's flow tool prompt never names the `op` key, so KaiBot retries refused proposals before a card appears. Reported on ZHA-9721 (server side) (#394, ZHA-9722).
+- The reference screens are unchanged: Kerja shows one more tile and the flow screens one more button (#394, ZHA-9722).
+
 ## 0.44.0 - 2026-12-08
 
 ### Added
