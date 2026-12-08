@@ -9,9 +9,10 @@ import { controlGap, useSolidCapsule } from './Controls';
 
 const inputLine = 22;
 const endRoom = pill.composer.button - pill.composer.gap;
+export const composerEdge = { left: pill.composer.gap, right: pill.composer.end } as const;
 
 export const composerStyles = StyleSheet.create({
-  container: { paddingTop: space.x6, paddingLeft: pill.composer.gap, paddingRight: pill.composer.end, gap: space.sm, borderTopWidth: stroke.thin },
+  container: { paddingTop: space.x6, paddingLeft: composerEdge.left, paddingRight: composerEdge.right, gap: space.sm, borderTopWidth: stroke.thin },
   containerEven: { paddingTop: space.sm, paddingLeft: space.sm, paddingRight: space.sm },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },
   group: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: controlGap },

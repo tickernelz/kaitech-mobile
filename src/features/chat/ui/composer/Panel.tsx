@@ -94,7 +94,7 @@ export function ComposerPanel({
   const bottom = useBottomInset(space.sm);
   return (
     <PanelShown.Provider value={shown}>
-    <View style={[styles.panel, { backgroundColor: colors.canvas }]} testID="composer-panel">
+    <View style={[styles.panel, { backgroundColor: colors.canvas, borderTopColor: colors.line }]} testID="composer-panel">
       {searching ? null : (
         <View
           {...handle}
@@ -158,7 +158,7 @@ const tabWidth = 64;
 const tabHeight = 40;
 
 const styles = StyleSheet.create({
-  panel: { flex: 1 },
+  panel: { flex: 1, borderTopWidth: stroke.thin },
   handleArea: { height: 16, alignItems: 'center', justifyContent: 'center' },
   handle: { width: 32, height: 4, borderRadius: radius.pill },
   content: { flex: 1, paddingHorizontal: space.sm, gap: space.xs },
