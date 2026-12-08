@@ -2,6 +2,16 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.43.1 - 2026-12-08
+
+### Fixed
+
+- The emoji, sticker and GIF panel no longer covers the base of the message field and the mic: it opens 8 dp below the composer row, runs edge to edge of the screen instead of 6 dp past the left edge and 4 dp short of the right, and starts with a full-width 1 px line so it reads as its own surface. The 8 dp sits inside the panel height, so switching between the keyboard and the panel still does not move the row (#392, ZHA-9702).
+
+### Known gaps
+
+- The reference screens are unchanged: the thread screen is taken with the panel closed, and a closed panel looks the same as in 0.43.0 (#392, ZHA-9702).
+
 ## 0.43.0 - 2026-12-07
 
 ### Added

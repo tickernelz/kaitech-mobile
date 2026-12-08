@@ -16,7 +16,7 @@ import { chatClient, notifyTyping, send, useChat, type Outgoing } from '../chat'
 import { cannedQuery, cannedResponses, deleteBefore, markCannedUsed, sendLater, type Canned } from '../composerExtras';
 import { hasFeature } from '../features';
 import { slashCommands, slashKeys, slashMatches, slashQuery, type SlashCommand } from '../slash';
-import { composerStyles, RoundButton } from './composer/Shell';
+import { composerEdge, composerStyles, RoundButton } from './composer/Shell';
 import { CameraSlot, FieldButton, LockPill, SendMicButton, ShortHint, useSolidCapsule } from './composer/Controls';
 import { sendModeOf } from './composer/gesture';
 import { useVoiceRecorder, type Voice } from './composer/useVoiceRecorder';
@@ -689,7 +689,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           accessibilityElementsHidden={!panel}
           style={[styles.panelClip, panelStyle]}
           testID="composer-panel-clip">
-          <View style={{ height: target + space.sm }} testID={panel ? 'composer-panel-box' : undefined}>
+          <View style={{ height: target + space.sm, paddingTop: space.sm }} testID={panel ? 'composer-panel-box' : undefined}>
             <ComposerPanel
               shown={panel}
               origin={origin}
@@ -756,7 +756,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   strong: { fontWeight: '600' },
   float: { gap: space.sm },
-  panelClip: { overflow: 'hidden', marginHorizontal: -space.sm, marginTop: -space.sm },
+  panelClip: { overflow: 'hidden', marginLeft: -composerEdge.left, marginRight: -composerEdge.right, marginTop: -space.sm },
   suggestions: { borderRadius: radius.card, borderWidth: stroke.thin, overflow: 'hidden' },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.md },
   command: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, paddingHorizontal: space.md, paddingVertical: space.sm },
