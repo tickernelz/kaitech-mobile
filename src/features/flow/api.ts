@@ -3,7 +3,7 @@ import { AppError } from '../../auth/errors';
 import { call, headers, type Account } from '../../auth/oauth';
 import { markExpired, tokenFor } from '../../auth/session';
 import { cardFrom, type CardAct, type FlowCard } from './card';
-import { docOf, flowFrom, streamsFrom, versionsFrom, type FlowDoc, type Streams, type Version } from './model';
+import { awaitingFrom, docOf, flowFrom, streamsFrom, versionsFrom, type AwaitingFlow, type FlowDoc, type Streams, type Version } from './model';
 import { answerFrom, conflictsFrom, wireOps, type Conflict, type Op, type SaveAnswer } from './ops';
 
 export type Imported = { flows: { id: number; code: string; title: string }[]; warnings: string[] };
@@ -82,13 +82,23 @@ export async function create(account: Account, programmeId: number, code: string
   return flowFrom(docOf(answer.body));
 }
 
-export type LockResult = { kind: 'ok'; doc: FlowDoc } | { kind: 'not_approver' } | { kind: 'stale' };
+export type LockResult = { kind: 'ok'; doc: FlowDoc } | { kind: 'not_approver' } | { kind: 'stale' } | { kind: 'locked' } | { kind: 'gone' };
+
+export type LockFailure = Exclude<LockResult['kind'], 'ok'>;
+
+function lockFailure(code: string): LockFailure | null {
+  if (code === 'not_approver') return 'not_approver';
+  if (code === 'stale_version') return 'stale';
+  if (code === 'flow_locked') return 'locked';
+  if (code === 'flow_not_found') return 'gone';
+  return null;
+}
 
 export async function lock(account: Account, id: number, baseVersion: number, signer: { name: string; role: string; date: string }): Promise<LockResult> {
   const answer = await post(account, `${base}/${id}/lock`, { base_version: baseVersion, name: signer.name, role_label: signer.role, date: signer.date });
   if (answer.ok) return { kind: 'ok', doc: flowFrom(docOf(answer.body)) };
-  if (answer.code === 'not_approver') return { kind: 'not_approver' };
-  if (answer.code === 'stale_version') return { kind: 'stale' };
+  const failure = lockFailure(answer.code);
+  if (failure) return { kind: failure };
   throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
 }
 
@@ -98,6 +108,10 @@ export async function unlock(account: Account, id: number, baseVersion: number):
   if (answer.code === 'not_approver') return { kind: 'not_approver' };
   if (answer.code === 'stale_version') return { kind: 'stale' };
   throw new ApiError(answer.code, answer.status, typeof answer.body?.message === 'string' ? answer.body.message : null);
+}
+
+export async function awaiting(account: Account): Promise<AwaitingFlow[]> {
+  return awaitingFrom(await bearer<unknown>(account, `${base}/awaiting`));
 }
 
 export async function versions(account: Account, id: number): Promise<Version[]> {
