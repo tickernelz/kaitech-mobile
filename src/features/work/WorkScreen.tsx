@@ -118,6 +118,7 @@ export function WorkScreen() {
   const data: Module[] = [
     { key: 'files', icon: 'folder', label: t('work.files'), href: '/files' },
     ...(programme ? [{ key: 'documents', icon: 'doc' as const, label: t('work.documents'), href: { pathname: '/program/[id]/documents', params: { id: String(programme) } } as Href }] : []),
+    { key: 'flows', icon: 'steps', label: t('work.flows'), href: '/program/flows' },
     { key: 'tables', icon: 'table', label: t('work.tables'), href: '/tables' },
     { key: 'discovery', icon: 'compass', label: t('work.discovery'), href: '/discovery' },
   ];

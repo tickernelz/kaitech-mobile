@@ -2180,6 +2180,7 @@
   "flow": {
     "title": "Flow",
     "subtitle": "Flows per stream",
+    "subtitleAll": "Every programme you can open",
     "steps": "steps",
     "flows": "flows",
     "status": {
@@ -2325,6 +2326,8 @@
     "branchYes": "Ya",
     "branchNo": "Tidak",
     "linkToFlow": "Link to flow {{code}}",
+    "askKaiBot": "Ask KaiBot",
+    "askPrefill": "About flow \"{{name}}\" (id {{id}}): ",
     "alreadyLocked": "This flow is already locked.",
     "gone": "This flow is no longer open to your account.",
     "approval": {
@@ -2358,6 +2361,7 @@
     "emailUnread_other": "Email, {{count}} unread",
     "calendar": "Calendar",
     "files": "Files",
+    "flows": "Flows",
     "tables": "Tables",
     "kaispace": "KaiSpace",
     "checkIn": "Attendance",

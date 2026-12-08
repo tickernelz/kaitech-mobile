@@ -17,8 +17,9 @@ import { notify } from '../../ui/dialog';
 import { Segmented, StateView } from '../../ui/Blocks';
 import { exportName, exportPath, lock, unlock, versions } from './api';
 import { FlowCanvas } from './FlowCanvas';
-import { answeredOn, mayLock, mayUnlock, stepById, type Level, type Version } from './model';
+import { answeredOn, flowName, mayLock, mayUnlock, stepById, type Level, type Version } from './model';
 import { flowSheet, FlowSteps, levelLabels, LockSheet, lockNoticeKey, StepSheet } from './FlowView';
+import { askHref } from './ask';
 import { update } from '../../api/resource';
 import { useFlowDoc, useFlowRealtime } from './useFlow';
 
@@ -28,6 +29,7 @@ export function FlowScreen({ id }: { id: number }) {
   const { active } = useSession();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
+  const programme = Number(params.id) > 0 ? Number(params.id) : null;
   const online = useOnline();
   const flow = useFlowDoc(id);
   const doc = flow.data;
@@ -108,7 +110,7 @@ export function FlowScreen({ id }: { id: number }) {
       testID="flow-screen"
       header={
         <PushHeader
-          title={doc ? (doc.flow.code ? `${doc.flow.code} · ${doc.flow.title}` : doc.flow.title) : t('flow.title')}
+          title={doc ? flowName(doc.flow) : t('flow.title')}
           subtitle={doc ? [t(`flow.status.${doc.flow.status}` as never), doc.flow.reference].filter(Boolean).join(' · ') : undefined}
           actions={
             doc ? (
@@ -149,6 +151,9 @@ export function FlowScreen({ id }: { id: number }) {
             <FlowSteps doc={doc} onPick={setPicked} />
           )}
           <View style={styles.footActions}>
+            {programme !== null ? (
+              <Button kind="secondary" icon="bot" label={t('flow.askKaiBot')} onPress={() => router.push(askHref(programme, doc.flow, t))} testID="flow-ask" />
+            ) : null}
             {mayLock(doc) ? (
               <Button kind="secondary" label={t('flow.lock')} onPress={() => setSheet('lock')} testID="flow-lock" />
             ) : null}
