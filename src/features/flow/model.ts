@@ -18,6 +18,10 @@ export type FlowMeta = {
   may: FlowMay;
 };
 
+export function flowName(flow: Pick<FlowMeta, 'code' | 'title'>): string {
+  return flow.code ? `${flow.code} · ${flow.title}` : flow.title;
+}
+
 export type Lane = { id: string; name: string; role: string; unit: string };
 
 export type StepLink = { id: number; toStep: number | null; toFlow: number | null; label: string; kind: 'flow' | 'yes' | 'no' | 'exception' };

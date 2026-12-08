@@ -49,7 +49,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
   useFlowListRealtime(programme, list.refresh);
   const data = list.data;
   const shown: Stream[] = (data?.streams ?? []).filter((stream) => programme === null || stream.programmeId === programme);
-  const open = (row: FlowRow) => router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme ?? 0), flow: String(row.id) } });
+  const open = (row: FlowRow, owner: number | null) => router.push({ pathname: '/program/[id]/flow/[flow]', params: { id: String(owner ?? 0), flow: String(row.id) } });
   const importFlow = async () => {
     if (!active || !data?.may.create || programme === null) return;
     const source = await choose({
@@ -93,21 +93,21 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
   };
 
   const add = async () => {
-    if (!active || !data?.may.create) return;
+    if (!active || !data?.may.create || programme === null) return;
     const code = await prompt({ title: t('flow.newTitle'), input: { label: t('flow.newCode'), placeholder: 'TD-17' }, confirm: t('flow.newConfirm'), cancel: t('flow.cancel') });
     if (!code) return;
     const title = await prompt({ title: t('flow.newTitle'), input: { label: t('flow.newName'), placeholder: t('flow.newNameHint') }, confirm: t('flow.newConfirm'), cancel: t('flow.cancel') });
     if (!title) return;
     try {
-      const doc = await create(active, programme ?? 0, code, title);
+      const doc = await create(active, programme, code, title);
       if (!alive()) return;
-      router.replace({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme ?? 0), flow: String(doc.flow.id) } });
+      router.replace({ pathname: '/program/[id]/flow/[flow]', params: { id: String(programme), flow: String(doc.flow.id) } });
     } catch (error) {
       notify(error instanceof ApiError && error.detail ? error.detail : errorText(error));
     }
   };
   return (
-    <Screen testID="flow-list" header={<PushHeader title={t('flow.title')} subtitle={programme === null ? undefined : t('flow.subtitle')} />}>
+    <Screen testID="flow-list" header={<PushHeader title={t('flow.title')} subtitle={programme === null ? t('flow.subtitleAll') : t('flow.subtitle')} />}>
       {!data ? (
         <StateView offline={!online && !list.error} loading={list.loading || !list.error} error={list.error} onRetry={() => void list.refresh()} testID="flow-list" />
       ) : shown.length === 0 ? (
@@ -129,7 +129,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
                     title={`${row.code ? row.code + ' · ' : ''}${row.title || t('flow.untitled')}`}
                     detail={lockedDetail(row, t)}
                     trailing={<Chip label={t(`flow.status.${row.status}` as never)} tone={statusTone[row.status]} />}
-                    onPress={() => open(row)}
+                    onPress={() => open(row, stream.programmeId ?? programme)}
                     testID={`flow-row-${row.id}`}
                   />
                 ))}
@@ -138,7 +138,7 @@ export function FlowListScreen({ programme }: { programme: number | null }) {
           ))}
         </ScrollView>
       )}
-      {data?.may.create ? (
+      {data?.may.create && programme !== null ? (
         <View style={[styles.action, { borderTopColor: colors.line }]}>
           <Button kind="secondary" label={t('flow.importAction')} busy={importing} onPress={() => void importFlow()} testID="flow-import" />
           <Button label={t('flow.newAction')} onPress={() => void add()} testID="flow-new" />

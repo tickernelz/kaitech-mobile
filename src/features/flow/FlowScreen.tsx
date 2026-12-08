@@ -18,7 +18,8 @@ import { notify } from '../../ui/dialog';
 import { Segmented, StateView } from '../../ui/Blocks';
 import { exportName, exportPath, lock, unlock, versions } from './api';
 import { FlowCanvas } from './FlowCanvas';
-import { answeredOn, laneById, mayLock, mayUnlock, menuTrail, stepById, type FlowDoc, type Level, type Step, type Version } from './model';
+import { answeredOn, flowName, laneById, mayLock, mayUnlock, menuTrail, stepById, type FlowDoc, type Level, type Step, type Version } from './model';
+import { askHref } from './ask';
 import { update } from '../../api/resource';
 import { useFlowDoc, useFlowRealtime } from './useFlow';
 import { TextField } from '../../ui/TextField';
@@ -86,6 +87,7 @@ export function FlowScreen({ id }: { id: number }) {
   const { active } = useSession();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
+  const programme = Number(params.id) > 0 ? Number(params.id) : null;
   const online = useOnline();
   const flow = useFlowDoc(id);
   const doc = flow.data;
@@ -165,7 +167,7 @@ export function FlowScreen({ id }: { id: number }) {
       testID="flow-screen"
       header={
         <PushHeader
-          title={doc ? (doc.flow.code ? `${doc.flow.code} · ${doc.flow.title}` : doc.flow.title) : t('flow.title')}
+          title={doc ? flowName(doc.flow) : t('flow.title')}
           subtitle={doc ? [t(`flow.status.${doc.flow.status}` as never), doc.flow.reference].filter(Boolean).join(' · ') : undefined}
           actions={
             doc ? (
@@ -227,6 +229,9 @@ export function FlowScreen({ id }: { id: number }) {
             </ScrollView>
           )}
           <View style={styles.footActions}>
+            {programme !== null ? (
+              <Button kind="secondary" icon="bot" label={t('flow.askKaiBot')} onPress={() => router.push(askHref(programme, doc.flow, t))} testID="flow-ask" />
+            ) : null}
             {mayLock(doc) ? (
               <Button kind="secondary" label={t('flow.lock')} onPress={() => setSheet('lock')} testID="flow-lock" />
             ) : null}

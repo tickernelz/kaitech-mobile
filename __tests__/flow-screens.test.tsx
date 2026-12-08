@@ -132,6 +132,21 @@ describe('flow list', () => {
     expect(screen.queryByText(/Irfan Uji/)).toBeNull();
   });
 
+  it('lists every programme on the all-flows entry and opens each flow under its own programme', async () => {
+    const data = streams();
+    data.streams[1].flows.push({ id: 21, code: 'LG-01', title: 'Kirim barang', status: 'draft', version: 1, stepCount: 2, lockedBy: null, lockedOn: null, updatedAt: 'now' });
+    mockStreams.mockResolvedValue(data);
+    await render(<FlowListScreen programme={null} />);
+    await waitFor(() => expect(screen.getByTestId('flow-row-21')).toBeTruthy());
+    expect(screen.getByText('Finance')).toBeTruthy();
+    expect(screen.getByText('Logistik')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('flow-row-21'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/[id]/flow/[flow]', params: { id: '8', flow: '21' } });
+    await fireEvent.press(screen.getByTestId('flow-row-12'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/[id]/flow/[flow]', params: { id: '7', flow: '12' } });
+    expect(screen.queryByTestId('flow-new')).toBeNull();
+  });
+
   it('shows the empty state when the programme has no flow', async () => {
     mockStreams.mockResolvedValue(streams());
     await render(<FlowListScreen programme={9} />);
@@ -285,6 +300,14 @@ describe('flow reader', () => {
     });
     await waitFor(() => expect(screen.getByTestId('flow-locked')).toBeTruthy());
     expect(screen.queryByTestId('flow-lock-sheet')).toBeNull();
+  });
+
+  it('asks KaiBot of the programme with a draft that names the open flow', async () => {
+    mockDocument.mockResolvedValue(doc('draft'));
+    await render(<FlowScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-ask')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('flow-ask'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/[id]/coworker', params: { id: '7', prefill: 'About flow "TD-01 · Penerimaan barang" (id 12): ' } });
   });
 
   it('lists the earlier versions with state and author', async () => {

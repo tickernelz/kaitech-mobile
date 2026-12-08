@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useOnline } from '../../api/network';
@@ -21,6 +21,7 @@ import { FlowCanvas } from './FlowCanvas';
 import { laneById, mayEdit, nextNo, type Lane, type Level, type Step, type StepKind, type StepLink } from './model';
 import { neighbors, type Op } from './ops';
 import { useFlowDoc, useFlowEditor, useFlowRealtime } from './useFlow';
+import { askHref } from './ask';
 
 const kinds: StepKind[] = ['step', 'decision', 'start', 'end'];
 const levels: Level[] = ['executive', 'detail', 'swimlane'];
@@ -58,6 +59,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const programme = Number(params.id) > 0 ? Number(params.id) : null;
   const online = useOnline();
   const list = useResource(programme === null ? null : `flow.streams.${programme}`, (account) => streams(account));
@@ -197,6 +199,7 @@ export function FlowEditorScreen({ id }: { id: number }) {
           subtitle={doc ? t('flow.autoSave') : undefined}
           actions={
             <View style={styles.actions}>
+              {doc && programme !== null ? <IconButton icon="bot" label={t('flow.askKaiBot')} onPress={() => router.push(askHref(programme, doc.flow, t))} testID="flow-editor-ask" /> : null}
               <IconButton icon="history" label={t('flow.undo')} disabled={!editor.undoCount || editor.busy} onPress={() => void editor.undo()} testID="flow-undo" />
               <IconButton icon="retry" label={t('flow.redo')} disabled={!editor.redoCount || editor.busy} onPress={() => void editor.redo()} testID="flow-redo" />
               {doc && mayEdit(doc) ? <IconButton icon="table" label={t('flow.lanes')} onPress={() => { setPicked(null); setLanesOpen(true); }} testID="flow-lanes" /> : null}

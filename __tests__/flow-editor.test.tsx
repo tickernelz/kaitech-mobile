@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { FlowEditorScreen } from '../src/features/flow/FlowEditorScreen';
 import type { FlowDoc } from '../src/features/flow/model';
 import type { Op } from '../src/features/flow/ops';
@@ -10,12 +10,14 @@ const mockSave = jest.fn();
 const mockNotify = jest.fn();
 const mockChoose = jest.fn();
 const mockPrompt = jest.fn();
+const mockPush = jest.fn();
+let mockRealtime: ((notification: { type: string; payload: unknown }) => void) | null = null;
 
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => undefined, removeItemSync: () => undefined } }));
 jest.mock('expo-network', () => require('./fixtures/network').expoNetwork);
 jest.mock('../src/theme/reduceMotion', () => ({ useReduceMotion: () => true }));
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn() }),
   useLocalSearchParams: () => ({ id: '7' }),
   useFocusEffect: (effect: () => void) => {
     const { useEffect } = require('react');
@@ -45,7 +47,13 @@ jest.mock('react-native/Libraries/Components/RefreshControl/RefreshControl', () 
 });
 jest.mock('../src/auth/session', () => ({ useSession: () => ({ active: mockAccount }), onAccountForgotten: () => undefined, accountKnown: () => true }));
 jest.mock('../src/ui/dialog', () => ({ notify: (text: string) => mockNotify(text), confirm: () => Promise.resolve(true), prompt: () => mockPrompt(), choose: () => mockChoose() }));
-jest.mock('../src/features/chat/chat', () => ({ onRealtimeNotifications: () => () => undefined, subscribeRealtimeChannel: () => () => undefined }));
+jest.mock('../src/features/chat/chat', () => ({
+  onRealtimeNotifications: (listener: (notification: { type: string; payload: unknown }) => void) => {
+    mockRealtime = listener;
+    return () => undefined;
+  },
+  subscribeRealtimeChannel: () => () => undefined,
+}));
 jest.mock('../src/features/flow/api', () => ({
   document: () => mockDocument(),
   save: (...args: unknown[]) => mockSave(...args),
@@ -79,10 +87,25 @@ let run = 0;
 beforeEach(() => {
   run += 1;
   mockAccount = { ...mockAccount, id: `u_edit${run}` };
-  [mockDocument, mockSave, mockNotify, mockChoose, mockPrompt].forEach((mock) => mock.mockReset());
+  [mockDocument, mockSave, mockNotify, mockChoose, mockPrompt, mockPush].forEach((mock) => mock.mockReset());
+  mockRealtime = null;
 });
 
 describe('flow editor', () => {
+  it('asks KaiBot of the programme about the open flow and shows the change its card applied', async () => {
+    mockDocument.mockResolvedValueOnce(doc());
+    await render(<FlowEditorScreen id={12} />);
+    await waitFor(() => expect(screen.getByTestId('flow-editor-ask')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('flow-editor-ask'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/program/[id]/coworker', params: { id: '7', prefill: 'About flow "TD-01 · A" (id 12): ' } });
+    const applied = doc(4);
+    applied.steps.push({ id: 31, no: 2, text: 'Cek faktur', kind: 'step', system: 'odoo', systemName: 'Odoo', menuPath: '', explanation: '', laneId: 'L1', links: [] });
+    mockDocument.mockResolvedValueOnce(applied);
+    await act(async () => mockRealtime?.({ type: 'flow.changed', payload: { flow_id: 12, version: 4 } }));
+    await fireEvent.press(screen.getByTestId('flow-editor-mode-list'));
+    await waitFor(() => expect(screen.getByTestId('flow-edit-step-31')).toBeTruthy());
+  });
+
   it('adds a step through one create op and keeps it selected', async () => {
     mockDocument.mockResolvedValue(doc());
     const next = doc(4);

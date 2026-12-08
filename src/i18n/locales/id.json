@@ -2172,6 +2172,7 @@
   "flow": {
     "title": "Flow",
     "subtitle": "Flow per stream",
+    "subtitleAll": "Semua program yang bisa kamu buka",
     "steps": "langkah",
     "flows": "flow",
     "status": {
@@ -2316,7 +2317,9 @@
     "branchNext": "Lanjut",
     "branchYes": "Ya",
     "branchNo": "Tidak",
-    "linkToFlow": "Tautkan ke flow {{code}}"
+    "linkToFlow": "Tautkan ke flow {{code}}",
+    "askKaiBot": "Tanya KaiBot",
+    "askPrefill": "Tentang flow \"{{name}}\" (id {{id}}): "
   },
   "work": {
     "meetings": "Rapat dan email",
@@ -2339,6 +2342,7 @@
     "emailUnread_other": "Email, {{count}} belum dibaca",
     "calendar": "Kalender",
     "files": "Berkas",
+    "flows": "Flow",
     "tables": "Tabel",
     "kaispace": "KaiSpace",
     "checkIn": "Absen",
