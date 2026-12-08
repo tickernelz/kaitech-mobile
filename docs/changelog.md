@@ -2,6 +2,23 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.44.0 - 2026-12-08
+
+### Added
+
+- A client approver locks a process flow from the phone: Home of a client account lists "Flows waiting for your approval" from `GET /kaitech_mobile/flow/awaiting` (unlocked flows whose sign-off matrix names that account's profile as the client signer), and a row opens `/flow-approval/<id>`, a read-only flow screen (steps as a list first, the canvas one tap away, no edit, unlock, versions or share) with a Lock button. Lock shows the signer name and role the server names and today's date, then calls the existing lock; already locked, permission removed, flow changed and flow gone each get their own notice, and a dropped network keeps the sheet open. The route opens only for client accounts (`ClientOnly`); `/program/*` stays team-only. An empty or failed list shows nothing and leaves the rest of Home as it was (#391, ZHA-9698).
+- Phone flows `.maestro/local/flow-approval.yaml` and `flow-approval-none.yaml` for the approver journey and its negative check ([E2E](e2e.md)) (#391, ZHA-9698).
+
+### Changed
+
+- The team flow screen reloads the flow after a lock answered "changed meanwhile" or "already locked", as its notice already said; its step sheet, step list and lock sheet now live in `src/features/flow/FlowView.tsx`, shared with the approver screen (#391, ZHA-9698).
+
+### Known gaps
+
+- Opening a flow still fetches its document twice (the kept-across-launches reload of `useResource`), on the team and the approver screen alike (#391, ZHA-9698).
+- Client Home makes one more request (`GET /flow/awaiting`, 12-37 ms on lab0) in parallel with `GET /client/home` (28-64 ms) (#391, ZHA-9698).
+- The reference screens are unchanged: they show the team account, whose Home has no approver section (#391, ZHA-9698).
+
 ## 0.43.1 - 2026-12-08
 
 ### Fixed
