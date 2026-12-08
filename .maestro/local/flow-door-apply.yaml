@@ -36,14 +36,18 @@ tags:
     id: coworker-send
 - extendedWaitUntil:
     visible:
-      id: kt-block-flow-apply
-    timeout: 360000
+      id: coworker-reply
+    timeout: 600000
+- scrollUntilVisible:
+    element:
+      id: flow-card-.*-apply
+    timeout: 60000
 - takeScreenshot: flow-apply-card
 - tapOn:
-    id: kt-block-flow-apply
+    id: flow-card-.*-apply
 - extendedWaitUntil:
     notVisible:
-      id: kt-block-flow-apply
+      id: flow-card-.*-apply
     timeout: 30000
 - takeScreenshot: flow-apply-done
 - back

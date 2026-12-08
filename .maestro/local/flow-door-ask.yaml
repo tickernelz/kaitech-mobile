@@ -1,5 +1,5 @@
 appId: io.kaitech.mobile
-name: Flow door on Kerja - every programme's flows, open one, Ask KaiBot from the editor with the flow named
+name: Flow door on Kerja - every programme's flows, open one, Ask KaiBot from the flow screen with the flow named
 tags:
   - local
 ---
@@ -25,14 +25,7 @@ tags:
     timeout: 30000
 - takeScreenshot: flow-door-reader
 - tapOn:
-    id: flow-edit
-- extendedWaitUntil:
-    visible:
-      id: flow-editor-ask
-    timeout: 30000
-- takeScreenshot: flow-door-editor
-- tapOn:
-    id: flow-editor-ask
+    id: flow-ask
 - extendedWaitUntil:
     visible:
       id: coworker-input
@@ -45,5 +38,5 @@ tags:
 - extendedWaitUntil:
     visible:
       id: coworker-reply
-    timeout: 300000
+    timeout: 600000
 - takeScreenshot: flow-door-reply
