@@ -7,7 +7,7 @@ import { Text } from '../../ui/Text';
 import { laneById, type Box, type FlowDoc, type Layout, type Level, type Step } from './model';
 import { FlowViewport } from './canvas/FlowViewport';
 import { arrowHead, diamondPoints, labelAnchor, labelBox, place, serverText, trim } from './canvas/geometry';
-import { lineGap } from './canvas/textMetrics';
+import { lineGap, measure } from './canvas/textMetrics';
 
 const face = Platform.select({ ios: { fontFamily: 'PlusJakartaSans-SemiBold' }, default: { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' } }) as { fontFamily: string; fontWeight?: '600' };
 const minTouch = 44;
@@ -95,8 +95,12 @@ function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][numbe
   const d = points.map(([x, y], at) => (at === 0 ? 'M' : 'L') + x + ' ' + y).join(' ');
   const tip = points[points.length - 1];
   const before = points[points.length - 2];
-  const server = edge.labelAt !== null && edge.labelW > 0 && edge.labelH > 0;
-  const label = edge.label ? (server ? { x: edge.labelAt![0], y: edge.labelAt![1] - edge.labelH, w: edge.labelW, h: edge.labelH } : labelBox(edge.label, labelAnchor(points))) : null;
+  const server = edge.labelAt !== null;
+  const label = edge.label
+    ? server
+      ? { x: edge.labelAt![0] - 4, y: edge.labelAt![1] - 13, w: edge.labelW > 0 ? edge.labelW : measure(edge.label, 11) + 8, h: edge.labelH > 0 ? edge.labelH : 17 }
+      : labelBox(edge.label, labelAnchor(points))
+    : null;
   return (
     <G>
       <Path d={d} fill="none" stroke={colors.edge} strokeWidth={1.4} strokeLinejoin="round" />
@@ -105,7 +109,7 @@ function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][numbe
         <G>
           <Rect x={label.x} y={label.y} width={label.w} height={label.h} rx={radius.sm} fill={colors.surface} stroke={colors.line} strokeWidth={stroke.thin} />
           <SvgText
-            x={server ? label.x : label.x + label.w / 2}
+            x={server ? label.x + 4 : label.x + label.w / 2}
             y={server ? label.y + label.h : label.y + label.h - 7}
             fontSize={11}
             fill={colors.inkSoft}
