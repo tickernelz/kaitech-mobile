@@ -172,18 +172,16 @@ export function FlowCanvas({
         <View style={styles.fill}>
           <LaneLegend doc={doc} layout={layout} colors={colors} />
           <View style={styles.canvas}>
-            <FlowViewport width={layout.width} height={layout.height} fitLabel={t('flow.canvasFit')} onZoom={onZoom} testID={testID ? testID + '-viewport' : undefined}>
+            <FlowViewport key={level} width={layout.width} height={layout.height} fitLabel={t('flow.canvasFit')} onZoom={onZoom} testID={testID ? testID + '-viewport' : undefined}>
               <Svg width={layout.width} height={layout.height} viewBox={'0 0 ' + layout.width + ' ' + layout.height} accessible={false}>
                 {layout.lanes.map((band, index) => (
                   <G key={band.id}>
-                    <Rect x={0} y={band.y} width={layout.width} height={band.h} fill={index % 2 === 0 ? colors.canvas : colors.surface2} />
+                    <Rect x={0} y={band.y} width={layout.width} height={band.h} fill={index % 2 === 0 ? colors.surface : colors.canvas} />
                     {headerW > 0 ? <Rect x={0} y={band.y} width={headerW} height={band.h} fill={index % 2 === 0 ? colors.surface2 : colors.canvas} /> : null}
                     <Rect x={0} y={band.y} width={layout.width} height={stroke.thin} fill={colors.line} />
-                    {headerW > 0 ? (
-                      <SvgText x={12} y={band.y + 20} fontSize={12} fill={colors.inkSoft}>
-                        {laneById(doc, band.id)?.name ?? band.id}
-                      </SvgText>
-                    ) : null}
+                    <SvgText x={12} y={band.y + 20} fontSize={12} fill={colors.inkSoft}>
+                      {laneById(doc, band.id)?.name ?? band.id}
+                    </SvgText>
                   </G>
                 ))}
                 {layout.edges.map((edge, index) => (
