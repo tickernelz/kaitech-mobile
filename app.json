@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kaitech",
     "slug": "kaitech-mobile",
-    "version": "0.42.1",
+    "version": "0.45.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -36,7 +36,12 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": true,
-      "allowBackup": false
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
     },
     "plugins": [
       "expo-dev-client",
@@ -71,10 +76,7 @@
         {
           "photosPermission": "Kaitech shows your photos when you choose one to send.",
           "savePhotosPermission": "Kaitech saves photos and videos from chats when you tap Save.",
-          "granularPermissions": [
-            "photo",
-            "video"
-          ]
+          "granularPermissions": []
         }
       ],
       [

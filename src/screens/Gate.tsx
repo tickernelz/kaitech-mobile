@@ -10,13 +10,14 @@ import { Button } from '../ui/Button';
 import { Icon } from '../ui/icons';
 import { Text } from '../ui/Text';
 
-export function Gate({ kind }: { kind: 'team' | 'admin' }) {
+export function Gate({ kind }: { kind: 'team' | 'admin' | 'client' }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const access = useAccess();
-  const toHome = can(access, 'client.home');
-  const home: Href = toHome ? '/home' : '/';
+  const clientHome = can(access, 'client.home');
+  const toHome = clientHome || can(access, 'team');
+  const home: Href = clientHome ? '/home' : '/';
   const leave = () => {
     if (kind === 'admin' && router.canGoBack()) router.back();
     else router.replace(home);
@@ -39,6 +40,12 @@ export function Gate({ kind }: { kind: 'team' | 'admin' }) {
 
 export function TeamOnly({ children }: { children: ReactNode }) {
   return useCan('team') ? children : <Gate kind="team" />;
+}
+
+export function ClientOnly({ children }: { children: ReactNode }) {
+  const client = useCan('client.home');
+  const team = useCan('team');
+  return client && !team ? children : <Gate kind="client" />;
 }
 
 export function teamOnly<P extends object>(Screen: ComponentType<P>) {

@@ -1,0 +1,23 @@
+appId: io.kaitech.mobile
+name: Home shows no waiting flow to an account that may not lock it (ZHA-9698)
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-button-home
+    timeout: 30000
+- tapOn:
+    id: tab-button-home
+- extendedWaitUntil:
+    visible:
+      id: tab-home
+    timeout: 30000
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    notVisible:
+      id: home-flow-${FLOW}
+    timeout: 5000
+- assertNotVisible:
+    text: ${CARD}
+- takeScreenshot: flow-approval-none-${WHO}

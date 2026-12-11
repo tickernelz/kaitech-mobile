@@ -4,12 +4,16 @@ import { networkOnline, useOnline } from '../../api/network';
 import { AppError } from '../../auth/errors';
 import { useSession } from '../../auth/session';
 import { onRealtimeNotifications, subscribeRealtimeChannel } from '../chat/chat';
-import { mayEdit, type FlowDoc } from './model';
+import { mayEdit, type AwaitingFlow, type FlowDoc } from './model';
 import { applyLocal, invert, remapLane, remapLink, restoredLanes, restoredLinks, type Conflict, type Invertible, type Op, type SaveAnswer } from './ops';
-import { document as fetchDocument, save } from './api';
+import { awaiting, document as fetchDocument, save } from './api';
 
 export function useFlowDoc(id: number | null): Resource<FlowDoc> {
   return useResource<FlowDoc>(id === null ? null : `flow.doc.${id}`, (account) => (id === null ? Promise.reject(new Error('no_flow')) : fetchDocument(account, id)), 15_000, true);
+}
+
+export function useAwaitingFlows(): Resource<AwaitingFlow[]> {
+  return useResource<AwaitingFlow[]>('flow.awaiting', awaiting, 30_000);
 }
 
 export function useFlowRealtime(id: number | null, refresh: () => Promise<void>, version: number) {

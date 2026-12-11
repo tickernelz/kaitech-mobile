@@ -1,4 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +28,8 @@ import { Refresh } from '../../ui/Refresh';
 import { Text } from '../../ui/Text';
 import { openPdf } from '../chat/media/viewer';
 import { StateView, useErrorText } from '../../ui/Blocks';
+import { useAwaitingFlows } from '../flow/useFlow';
+import { FlowApprovals } from './FlowApprovals';
 import { askCorrection, clientHome, handOver, interviewUrl, minutesFilePath, reportDone } from './api';
 import { dayLabel, documentWaits, isQuiet, todoWaits, type Minutes, type ProgrammeBlock } from './home';
 
@@ -282,9 +285,13 @@ export function ClientHome() {
   const tabSpace = useTabBarSpace();
   const listBottom = useCapsulePadding(space.lg + tabSpace);
   const errorText = useErrorText();
+  const router = useRouter();
   const home = useResource('client.home', clientHome, 30_000);
+  const awaiting = useAwaitingFlows();
   const [busy, setBusy] = useState<string | null>(null);
   const blocks = home.data ?? [];
+  const flows = awaiting.data ?? [];
+  const refreshAll = () => Promise.all([home.refresh(), awaiting.refresh()]).then(() => undefined);
   const arrive = useArrival(!home.data);
   const connection = useConnection({ shown: blocks.length > 0, failed: home.error !== undefined, refresh: () => void home.refresh() });
   const act: Act = async (key, work, done) => {
@@ -306,16 +313,17 @@ export function ClientHome() {
       <TopAppBar title={t('tabs.home')} actions={<SettingsButton />} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: listBottom }]}
-        refreshControl={<Refresh onRefresh={home.refresh} />}
+        refreshControl={<Refresh onRefresh={refreshAll} />}
         showsVerticalScrollIndicator={false}>
-        <ConnectionBanner notice={connection.notice} onRetry={() => void home.refresh()} parentGap={space.lg} testID="home-connection" />
+        <ConnectionBanner notice={connection.notice} onRetry={() => void refreshAll()} parentGap={space.lg} testID="home-connection" />
+        <FlowApprovals flows={flows} onOpen={(id) => router.push({ pathname: '/flow-approval/[flow]', params: { flow: String(id) } })} />
         {active && blocks.length ? (
           <Appear animate={arrive} style={styles.stack}>
             {blocks.map((block) => <Programme key={block.engagementId} block={block} account={active} busy={busy} act={act} />)}
           </Appear>
         ) : home.loading && !home.data && connection.online ? (
           <Skeleton />
-        ) : (
+        ) : flows.length ? null : (
           <StateView
             offline={!connection.online}
             error={home.error}

@@ -98,6 +98,7 @@ export default function RootLayout() {
             <Stack.Screen name="tables" />
             <Stack.Screen name="search" options={{ animation: fade }} />
             <Stack.Screen name="ticket/[id]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
+            <Stack.Screen name="flow-approval/[flow]" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
             <Stack.Screen name="notifications" options={{ animation: reduceMotion ? 'none' : 'slide_from_right' }} />
             <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
             <Stack.Screen name="person/[id]" options={{ presentation: 'modal' }} />

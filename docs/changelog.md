@@ -2,6 +2,65 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.45.0 - 2026-12-08
+
+### Added
+
+- Kerja > Files and data has a Flow tile that opens `/program/flows`: the flows of every Programme the server lets the account read, grouped by Programme, each opening under its own Programme. New and Import stay on a single Programme's list, since both need one. Programme > Flow is unchanged (#394, ZHA-9722).
+- Ask KaiBot on the flow reader (footer) and the flow editor (header): it opens that Programme's KaiBot chat with a draft naming the flow's code, title and id, so KaiBot's flow tools and flow cards work on that flow; a card applied there shows up in the open editor through the existing `flow.changed` channel. No new server route (#394, ZHA-9722).
+- Phone flows `.maestro/local/flow-door-ask.yaml` and `flow-door-apply.yaml` ([E2E](e2e.md)) (#394, ZHA-9722).
+
+### Known gaps
+
+- A KaiBot flow change takes 2-6 minutes on lab0: the server's flow tool prompt never names the `op` key, so KaiBot retries refused proposals before a card appears. Reported on ZHA-9721 (server side) (#394, ZHA-9722).
+- The reference screens are unchanged: Kerja shows one more tile and the flow screens one more button (#394, ZHA-9722).
+
+## 0.44.0 - 2026-12-08
+
+### Added
+
+- A client approver locks a process flow from the phone: Home of a client account lists "Flows waiting for your approval" from `GET /kaitech_mobile/flow/awaiting` (unlocked flows whose sign-off matrix names that account's profile as the client signer), and a row opens `/flow-approval/<id>`, a read-only flow screen (steps as a list first, the canvas one tap away, no edit, unlock, versions or share) with a Lock button. Lock shows the signer name and role the server names and today's date, then calls the existing lock; already locked, permission removed, flow changed and flow gone each get their own notice, and a dropped network keeps the sheet open. The route opens only for client accounts (`ClientOnly`); `/program/*` stays team-only. An empty or failed list shows nothing and leaves the rest of Home as it was (#391, ZHA-9698).
+- Phone flows `.maestro/local/flow-approval.yaml` and `flow-approval-none.yaml` for the approver journey and its negative check ([E2E](e2e.md)) (#391, ZHA-9698).
+
+### Changed
+
+- The team flow screen reloads the flow after a lock answered "changed meanwhile" or "already locked", as its notice already said; its step sheet, step list and lock sheet now live in `src/features/flow/FlowView.tsx`, shared with the approver screen (#391, ZHA-9698).
+
+### Known gaps
+
+- Opening a flow still fetches its document twice (the kept-across-launches reload of `useResource`), on the team and the approver screen alike (#391, ZHA-9698).
+- Client Home makes one more request (`GET /flow/awaiting`, 12-37 ms on lab0) in parallel with `GET /client/home` (28-64 ms) (#391, ZHA-9698).
+- The reference screens are unchanged: they show the team account, whose Home has no approver section (#391, ZHA-9698).
+
+## 0.43.1 - 2026-12-08
+
+### Fixed
+
+- The emoji, sticker and GIF panel no longer covers the base of the message field and the mic: it opens 8 dp below the composer row, runs edge to edge of the screen instead of 6 dp past the left edge and 4 dp short of the right, and starts with a full-width 1 px line so it reads as its own surface. The 8 dp sits inside the panel height, so switching between the keyboard and the panel still does not move the row (#392, ZHA-9702).
+
+### Known gaps
+
+- The reference screens are unchanged: the thread screen is taken with the panel closed, and a closed panel looks the same as in 0.43.0 (#392, ZHA-9702).
+
+## 0.43.0 - 2026-12-07
+
+### Added
+
+- The Release workflow builds the Google Play App Bundle next to the APKs: job `android aab (google play)` (`.github/actions/build-android-aab`) compiles all four ABIs, signs with the release keystore and checks the certificate against `.github/android-release-cert.sha256`, scans the bundled JS with gitleaks, and attaches `kaitech-<build>-<sha>.aab` to the GitHub Release with its checksum; a debug-key AAB stops the draft and the unpacked AAB is scanned again from the draft ([Google Play](play-store.md), [CI: Release](ci.md#release)) (#387, no ZHA task).
+- [Google Play](play-store.md): what Play Console needs before the first upload, the Play App Signing choice (upload today's keystore so the certificate and `assetlinks.json` stay unchanged), the developer account, App content and Data safety answers, the sensitive permission declarations per service, the store listing, and the first internal-testing release (#387, no ZHA task).
+- The privacy policy of the app is published at `https://kaitech.io/privacy/mobile` (English and Indonesian on one page, not in the site menu) and recorded in [Google Play](play-store.md) (#388, no ZHA task).
+
+### Changed
+
+- The Android build no longer declares `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO` and `READ_MEDIA_VISUAL_USER_SELECTED`: the `expo-media-library` plugin runs with `granularPermissions: []` and `android.blockedPermissions` removes the three from the merged manifest. The app never reads the gallery (media is picked through the system photo picker) and the chat media viewer's Save button writes through MediaStore, which needs no read permission on Android 10 and newer; Google Play refuses these permissions unless broad gallery access is the app's core purpose (#389, no ZHA task).
+
+### Known gaps
+
+- The reference screens are unchanged: nothing in this release changes how a screen looks (#387, #388, #389).
+- The Save button of the chat media viewer has not been tried on a physical phone with a build that lacks the `READ_MEDIA_*` permissions (Android 13 and newer, and Android 10 to 12); the native code path says it needs none (#389, no ZHA task).
+- There is no Google Play developer account yet: the AAB is built but not uploaded, and uploading from CI is not built; the first upload is manual from the GitHub Release ([Google Play](play-store.md)) (#387, no ZHA task).
+- The draft GitHub Release still waits for the iOS job: a tag whose `ios ipa (unsigned)` job is cancelled gets no release page and no AAB on it (#387, no ZHA task).
+
 ## 0.42.1 - 2026-12-07
 
 ### Added
