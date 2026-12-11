@@ -95,3 +95,17 @@ export function labelBox(text: string, anchor: Point, fontSize = 11): Rect {
   const height = fontSize + 8;
   return { x: anchor[0] - width / 2, y: anchor[1] - height - 6, w: width, h: height };
 }
+
+export type ServerBox = { x: number; y: number; w: number; h: number; shape: string | null; lines: string[]; lineH: number };
+
+export function serverText(box: ServerBox, system: boolean) {
+  const room = box.shape === 'rect' && system ? 18 : 0;
+  const block = box.lines.length * box.lineH;
+  const top = (box.h - room - block) / 2;
+  const anchor: 'start' | 'middle' = box.shape === 'rect' ? 'start' : 'middle';
+  return {
+    no: { x: box.x + 9, y: box.y + 15 },
+    line: (index: number) => ({ x: box.shape === 'rect' ? box.x + 14 : box.x + box.w / 2, y: box.y + top + index * box.lineH + box.lineH * 0.78, anchor }),
+    system: { x: box.x + box.w - 10, y: box.y + box.h - 8, anchor: 'end' as const },
+  };
+}

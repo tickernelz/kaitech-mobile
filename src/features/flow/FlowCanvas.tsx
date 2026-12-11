@@ -7,7 +7,7 @@ import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { laneById, type Box, type FlowDoc, type Layout, type Level, type Step } from './model';
 import { FlowViewport, type ZoomRequest } from './canvas/FlowViewport';
-import { arrowHead, diamondPoints, labelAnchor, labelBox, place, trim } from './canvas/geometry';
+import { arrowHead, diamondPoints, labelAnchor, labelBox, place, serverText, trim } from './canvas/geometry';
 import { lineGap } from './canvas/textMetrics';
 
 const face = Platform.select({ ios: { fontFamily: 'PlusJakartaSans-SemiBold' }, default: { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' } }) as { fontFamily: string; fontWeight?: '600' };
@@ -36,7 +36,8 @@ function StepView({ step, layout, colors, selected, onPress, editable, scale }: 
   const strokeColor = selected ? colors.focus : decision ? colors.warnInk : colors.lineStrong;
   const hit = Math.max(0, (minTouch / Math.max(scale, 0.01) - drawn.w) / 2);
   const hitY = Math.max(0, (minTouch / Math.max(scale, 0.01) - drawn.h) / 2);
-  const top = area.y + (area.h - (lines.length * lineH - (lineH - fontSize))) / 2;
+  const served = server ? serverText(box, Boolean(box.system || step.system)) : null;
+  const top = served ? 0 : area.y + (area.h - (lines.length * lineH - (lineH - fontSize))) / 2;
   return (
     <G key={step.id}>
       {decision ? (
@@ -57,23 +58,23 @@ function StepView({ step, layout, colors, selected, onPress, editable, scale }: 
       {hit > 0 || hitY > 0 ? (
         <Rect x={drawn.x - hit} y={drawn.y - hitY} width={drawn.w + hit * 2} height={drawn.h + hitY * 2} rx={12} fill={colors.canvas} fillOpacity={0} onPress={() => onPress(step)} />
       ) : null}
-      <SvgText x={drawn.x + 12} y={drawn.y + 17} fontSize={small} fill={colors.inkFaint} {...(server ? {} : face)}>
+      <SvgText x={served ? served.no.x : drawn.x + 12} y={served ? served.no.y : drawn.y + 17} fontSize={small} fill={colors.inkFaint} {...(server ? {} : face)}>
         {server ? box.no : step.no === null ? '' : String(step.no)}
       </SvgText>
       {lines.map((line, index) => (
         <SvgText
           key={index}
-          x={drawn.x + drawn.w / 2}
-          y={top + index * lineH + fontSize * 0.72}
+          x={served ? served.line(index).x : drawn.x + drawn.w / 2}
+          y={served ? served.line(index).y : top + index * lineH + fontSize * 0.72}
           fontSize={fontSize}
           fill={colors.ink}
-          textAnchor="middle"
+          textAnchor={served ? served.line(index).anchor : 'middle'}
           {...(server ? {} : face)}>
           {line}
         </SvgText>
       ))}
       {step.system || box.system ? (
-        <SvgText x={drawn.x + drawn.w / 2} y={drawn.y + drawn.h - 8} fontSize={small} fill={colors.inkSoft} textAnchor="middle" {...(server ? {} : face)}>
+        <SvgText x={served ? served.system.x : drawn.x + drawn.w / 2} y={served ? served.system.y : drawn.y + drawn.h - 8} fontSize={small} fill={colors.inkSoft} textAnchor={served ? served.system.anchor : 'middle'} {...(server ? {} : face)}>
           {server ? box.system : step.systemName || step.system}
         </SvgText>
       ) : null}
