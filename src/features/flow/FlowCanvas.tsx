@@ -106,7 +106,7 @@ function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][numbe
           <Rect x={label.x} y={label.y} width={label.w} height={label.h} rx={radius.sm} fill={colors.surface} stroke={colors.line} strokeWidth={stroke.thin} />
           <SvgText
             x={server ? label.x : label.x + label.w / 2}
-            y={server ? label.y + label.h - 4 : label.y + label.h - 7}
+            y={server ? label.y + label.h : label.y + label.h - 7}
             fontSize={11}
             fill={colors.inkSoft}
             textAnchor={server ? 'start' : 'middle'}
