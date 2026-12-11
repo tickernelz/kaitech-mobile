@@ -134,7 +134,7 @@ export function FlowViewport({
     <View style={styles.fill} testID={testID} onLayout={(event) => setViewport({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
       <GestureDetector gesture={gesture}>
         <Animated.View style={[styles.fill, style]}>
-          <View style={{ width, height }}>{children}</View>
+          <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
         </Animated.View>
       </GestureDetector>
     </View>
