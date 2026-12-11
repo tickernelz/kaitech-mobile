@@ -34,8 +34,11 @@ function StepView({ step, layout, colors, selected, onPress, editable, scale }: 
   const decision = server ? diamond : step.kind === 'decision';
   const terminal = server ? pill : step.kind === 'start' || step.kind === 'end';
   const strokeColor = selected ? colors.focus : decision ? colors.warnInk : colors.lineStrong;
-  const hit = Math.max(0, (minTouch / Math.max(scale, 0.01) - drawn.w) / 2);
-  const hitY = Math.max(0, (minTouch / Math.max(scale, 0.01) - drawn.h) / 2);
+  const touch = minTouch / Math.max(scale, 0.01);
+  const hitW = Math.max(drawn.w, 120, touch);
+  const hitH = Math.max(drawn.h, 88, touch);
+  const hit = (hitW - drawn.w) / 2;
+  const hitY = (hitH - drawn.h) / 2;
   const served = server ? serverText(box, Boolean(box.system || step.system)) : null;
   const top = served ? 0 : area.y + (area.h - (lines.length * lineH - (lineH - fontSize))) / 2;
   return (
@@ -56,7 +59,7 @@ function StepView({ step, layout, colors, selected, onPress, editable, scale }: 
         />
       )}
       {hit > 0 || hitY > 0 ? (
-        <Rect x={drawn.x - hit} y={drawn.y - hitY} width={drawn.w + hit * 2} height={drawn.h + hitY * 2} rx={12} fill={colors.canvas} fillOpacity={0} onPress={() => onPress(step)} />
+        <Rect x={drawn.x - hit} y={drawn.y - hitY} width={hitW} height={hitH} rx={12} fill={colors.canvas} fillOpacity={0} onPress={() => onPress(step)} />
       ) : null}
       <SvgText x={served ? served.no.x : drawn.x + 12} y={served ? served.no.y : drawn.y + 17} fontSize={small} fill={colors.inkFaint} {...(server ? {} : face)}>
         {server ? box.no : step.no === null ? '' : String(step.no)}
