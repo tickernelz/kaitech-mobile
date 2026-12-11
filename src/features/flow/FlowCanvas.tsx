@@ -1,101 +1,149 @@
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { space, useTheme, type Colors } from '../../theme';
+import { useCallback, useMemo, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { radius, space, stroke, useTheme, type Colors } from '../../theme';
 import { Text } from '../../ui/Text';
-import { Zoomable } from '../chat/ui/media/Zoomable';
-import { laneById, type FlowDoc, type Layout, type Level, type Step } from './model';
+import { laneById, type Box, type FlowDoc, type Layout, type Level, type Step } from './model';
+import { FlowViewport } from './canvas/FlowViewport';
+import { arrowHead, diamondPoints, labelAnchor, labelBox, place, serverText, trim } from './canvas/geometry';
+import { lineGap } from './canvas/textMetrics';
 
-const minBoxText = 12;
+const face = Platform.select({ ios: { fontFamily: 'PlusJakartaSans-SemiBold' }, default: { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' } }) as { fontFamily: string; fontWeight?: '600' };
+const minTouch = 44;
 
-function linesOf(text: string, width: number, fontSize: number): string[] {
-  const perLine = Math.max(6, Math.floor((width - 12) / (fontSize * 0.58)));
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = '';
-  for (const word of words) {
-    if (!line) line = word;
-    else if (line.length + 1 + word.length <= perLine) line += ' ' + word;
-    else {
-      lines.push(line);
-      line = word;
-    }
-  }
-  if (line) lines.push(line);
-  return lines.slice(0, 4);
+type StepViewProps = { step: Step; layout: Layout; colors: Colors; selected: boolean; onPress: (step: Step) => void; editable: boolean; scale: number };
+
+function shapeOf(box: Box): { pill: boolean; diamond: boolean } {
+  return { pill: box.shape === 'pill', diamond: box.shape === 'diamond' };
 }
 
-function StepShape({ step, layout, colors, selected, onPress, editable }: { step: Step; layout: Layout; colors: Colors; selected: boolean; onPress: (step: Step) => void; editable: boolean }) {
+function StepView({ step, layout, colors, selected, onPress, editable, scale }: StepViewProps) {
   const box = layout.boxes[String(step.id)];
-  if (!box) return null;
-  const pill = step.kind === 'start' || step.kind === 'end';
-  const decision = step.kind === 'decision';
-  const fontSize = Math.max(minBoxText, Math.min(16, box.w / 9));
-  const lines = linesOf(step.text || step.kind, box.w, fontSize);
-  const stroke = selected ? colors.focus : decision ? colors.warnInk : colors.lineStrong;
+  const served2 = layout.schema === 2 && Boolean(box && box.shape !== null);
+  const placed = useMemo(() => (box && !served2 ? place(box, step.kind, step.text || step.kind) : null), [box, served2, step.kind, step.text]);
+  if (!box || (!served2 && !placed)) return null;
+  const server = served2;
+  const fit = placed ?? { lines: [], fontSize: 12, area: box, drawn: box };
+  const drawn = server ? box : fit.drawn;
+  const area = server ? box : fit.area;
+  const lines = server ? (box.lines.length ? box.lines : [step.text || step.kind]) : fit.lines;
+  const fontSize = server ? box.font : fit.fontSize;
+  const lineH = server ? box.lineH : fontSize + lineGap;
+  const small = server ? box.small : 10;
+  const { pill, diamond } = shapeOf(box);
+  const decision = server ? diamond : step.kind === 'decision';
+  const terminal = server ? pill : step.kind === 'start' || step.kind === 'end';
+  const strokeColor = selected ? colors.focus : decision ? colors.warnInk : colors.lineStrong;
+  const touch = minTouch / Math.max(scale, 0.01);
+  const hitW = Math.max(drawn.w, 120, touch);
+  const hitH = Math.max(drawn.h, 88, touch);
+  const hit = (hitW - drawn.w) / 2;
+  const hitY = (hitH - drawn.h) / 2;
+  const served = server ? serverText(box, Boolean(box.system || step.system)) : null;
+  const top = served ? 0 : area.y + (area.h - (lines.length * lineH - (lineH - fontSize))) / 2;
   return (
     <G key={step.id}>
-      <Rect
-        x={box.x}
-        y={box.y}
-        width={box.w}
-        height={box.h}
-        rx={pill ? box.h / 2 : decision ? 4 : 10}
-        fill={selected ? colors.select : colors.surface}
-        stroke={stroke}
-        strokeWidth={selected ? 2.5 : 1.2}
-        onPress={() => onPress(step)}
-      />
-      <SvgText x={box.x + 6} y={box.y + 14} fontSize={Math.max(10, fontSize - 2)} fontWeight="600" fill={colors.inkFaint}>
-        {step.no === null ? '' : String(step.no)}
+      {decision ? (
+        <Path d={diamondPoints(drawn)} fill={selected ? colors.select : colors.surface} stroke={strokeColor} strokeWidth={selected ? 2 : 1.2} onPress={() => onPress(step)} />
+      ) : (
+        <Rect
+          x={drawn.x}
+          y={drawn.y}
+          width={drawn.w}
+          height={drawn.h}
+          rx={terminal ? drawn.h / 2 : 10}
+          fill={selected ? colors.select : colors.surface}
+          stroke={strokeColor}
+          strokeWidth={selected ? 2 : 1.2}
+          onPress={() => onPress(step)}
+        />
+      )}
+      {hit > 0 || hitY > 0 ? (
+        <Rect x={drawn.x - hit} y={drawn.y - hitY} width={hitW} height={hitH} rx={12} fill={colors.canvas} fillOpacity={0} onPress={() => onPress(step)} />
+      ) : null}
+      <SvgText x={served ? served.no.x : drawn.x + 12} y={served ? served.no.y : drawn.y + 17} fontSize={small} fill={colors.inkFaint} {...(server ? {} : face)}>
+        {server ? box.no : step.no === null ? '' : String(step.no)}
       </SvgText>
       {lines.map((line, index) => (
         <SvgText
           key={index}
-          x={box.x + box.w / 2}
-          y={box.y + box.h / 2 + fontSize * 0.35 + (index - (lines.length - 1) / 2) * (fontSize + 3) - 6}
+          x={served ? served.line(index).x : drawn.x + drawn.w / 2}
+          y={served ? served.line(index).y : top + index * lineH + fontSize * 0.72}
           fontSize={fontSize}
-          fontWeight={decision ? '600' : '400'}
           fill={colors.ink}
-          textAnchor="middle">
+          textAnchor={served ? served.line(index).anchor : 'middle'}
+          {...(server ? {} : face)}>
           {line}
         </SvgText>
       ))}
-      {step.system ? (
-        <SvgText x={box.x + box.w / 2} y={box.y + box.h - 7} fontSize={Math.max(10, fontSize - 2)} fill={colors.inkSoft} textAnchor="middle">
-          {step.systemName || step.system}
+      {step.system || box.system ? (
+        <SvgText x={served ? served.system.x : drawn.x + drawn.w / 2} y={served ? served.system.y : drawn.y + drawn.h - 8} fontSize={small} fill={colors.inkSoft} textAnchor={served ? served.system.anchor : 'middle'} {...(server ? {} : face)}>
+          {server ? box.system : step.systemName || step.system}
         </SvgText>
       ) : null}
-      {editable ? <Circle cx={box.x + box.w} cy={box.y + box.h / 2} r={7} fill={colors.primary} stroke={colors.surface} strokeWidth={2} /> : null}
+      {editable ? <Rect x={drawn.x + drawn.w - 7} y={drawn.y + drawn.h / 2 - 7} width={14} height={14} rx={7} fill={colors.primary} stroke={colors.surface} strokeWidth={2} /> : null}
     </G>
   );
 }
 
-function Edges({ layout, colors }: { layout: Layout; colors: Colors }) {
+function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][number]; layout: Layout; colors: Colors; boxes: Record<string, Box> }) {
+  if (edge.points.length < 2) return null;
+  const from = edge.from === null ? null : boxes[String(edge.from)];
+  const to = edge.to === null ? null : boxes[String(edge.to)];
+  const points = from && to ? trim(edge.points, from, to) : edge.points;
+  const d = points.map(([x, y], at) => (at === 0 ? 'M' : 'L') + x + ' ' + y).join(' ');
+  const tip = points[points.length - 1];
+  const before = points[points.length - 2];
+  const server = edge.labelAt !== null;
+  const sized = server && edge.labelW > 0;
+  const label = edge.label
+    ? server
+      ? { x: edge.labelAt![0] - 4, y: edge.labelAt![1] - (edge.labelH > 0 ? edge.labelH : 13), w: sized ? edge.labelW : 0, h: edge.labelH > 0 ? edge.labelH : 13 }
+      : labelBox(edge.label, labelAnchor(points))
+    : null;
   return (
     <G>
-      {layout.edges.map((edge, index) => {
-        if (edge.points.length < 2) return null;
-        const d = edge.points.map(([x, y], at) => `${at === 0 ? 'M' : 'L'}${x} ${y}`).join(' ');
-        const [endX, endY] = edge.points[edge.points.length - 1];
-        const [prevX, prevY] = edge.points[edge.points.length - 2];
-        const angle = Math.atan2(endY - prevY, endX - prevX);
-        const tip = 8;
-        const head = `M${endX} ${endY} L${endX - tip * Math.cos(angle - 0.4)} ${endY - tip * Math.sin(angle - 0.4)} L${endX - tip * Math.cos(angle + 0.4)} ${endY - tip * Math.sin(angle + 0.4)} Z`;
-        return (
-          <G key={index}>
-            <Path d={d} fill="none" stroke={colors.edge} strokeWidth={1.3} strokeLinejoin="round" />
-            <Path d={head} fill={colors.edge} />
-            {edge.label ? (
-              <SvgText x={endX} y={endY - 8} fontSize={11} fill={colors.inkSoft} textAnchor="middle">
-                {edge.label}
-              </SvgText>
-            ) : null}
-          </G>
-        );
-      })}
+      <Path d={d} fill="none" stroke={colors.edge} strokeWidth={1.4} strokeLinejoin="round" />
+      <Path d={arrowHead(tip, before)} fill={colors.edge} />
+      {label && (!server || sized) ? (
+        <G>
+          <Rect x={label.x} y={label.y} width={label.w} height={label.h} rx={radius.sm} fill={colors.surface} stroke={colors.line} strokeWidth={stroke.thin} />
+          <SvgText
+            x={server ? label.x + 4 : label.x + label.w / 2}
+            y={server ? label.y + label.h : label.y + label.h - 7}
+            fontSize={11}
+            fill={colors.inkSoft}
+            textAnchor={server ? 'start' : 'middle'}
+            {...(server ? {} : face)}>
+            {edge.label}
+          </SvgText>
+        </G>
+      ) : label && server ? (
+        <SvgText x={edge.labelAt![0]} y={edge.labelAt![1]} fontSize={11} fill={colors.inkSoft} textAnchor="start">
+          {edge.label}
+        </SvgText>
+      ) : null}
     </G>
+  );
+}
+
+function LaneLegend({ doc, layout, colors }: { doc: FlowDoc; layout: Layout; colors: Colors }) {
+  const lanes = layout.lanes.map((band) => ({ ...band, lane: laneById(doc, band.id) }));
+  if (lanes.length < 2) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.legend} contentContainerStyle={styles.legendContent} testID="flow-lane-legend">
+      {lanes.map((entry, index) => (
+        <View key={entry.id} style={[styles.legendLane, { borderColor: colors.line, backgroundColor: index % 2 === 0 ? colors.canvas : colors.surface2 }]}>
+          <Text variant="label">{entry.lane?.name ?? entry.id}</Text>
+          {entry.lane?.role ? (
+            <Text variant="footnote" tone="inkSoft">
+              {entry.lane.role}
+            </Text>
+          ) : null}
+        </View>
+      ))}
+    </ScrollView>
   );
 }
 
@@ -116,39 +164,44 @@ export function FlowCanvas({
 }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [zoom, setZoom] = useState(1);
+  const onZoom = useCallback((scale: number) => setZoom(scale), []);
   const layout = doc.layouts[level];
-  const ratio = layout.width && layout.height ? layout.height / layout.width : 0;
-  const fitWidth = Math.min(viewport.width || layout.width, layout.width || viewport.width);
-  const fitHeight = ratio ? fitWidth * ratio : layout.height;
-  const bars = layout.lanes.map((lane) => ({ ...lane, name: laneById(doc, lane.id)?.name ?? lane.id }));
+  const empty = !layout.width || !layout.height || Object.keys(layout.boxes).length === 0;
+  const headerW = layout.schema === 2 ? layout.headerW ?? 0 : 0;
   return (
-    <View style={styles.fill} testID={testID} onLayout={(event) => setViewport({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
-      {!layout.width || !layout.height || Object.keys(layout.boxes).length === 0 ? (
-        <View style={styles.fallback} testID={testID ? `${testID}-fallback` : undefined}>
+    <View style={styles.fill} testID={testID}>
+      {empty ? (
+        <View style={styles.fallback} testID={testID ? testID + '-fallback' : undefined}>
           <Text variant="callout" tone="inkSoft">
             {level === 'swimlane' ? t('flow.canvasEmptySwimlane') : t('flow.canvasEmpty')}
           </Text>
         </View>
       ) : (
-        <View style={styles.center}>
-          <Zoomable width={fitWidth} height={fitHeight} testID={testID ? `${testID}-zoom` : undefined}>
-            <Svg width={fitWidth} height={fitHeight} viewBox={`0 0 ${layout.width} ${layout.height}`} accessible={false}>
-              {bars.map((bar, index) => (
-                <G key={bar.id}>
-                  <Rect x={0} y={bar.y} width={layout.width} height={bar.h} fill={index % 2 === 0 ? colors.canvas : colors.surface} />
-                  <Line x1={0} y1={bar.y} x2={layout.width} y2={bar.y} stroke={colors.line} strokeWidth={1} />
-                  <SvgText x={10} y={bar.y + 18} fontSize={13} fontWeight="600" fill={colors.inkSoft}>
-                    {bar.name}
-                  </SvgText>
-                </G>
-              ))}
-              <Edges layout={layout} colors={colors} />
-              {doc.steps.map((step) => (
-                <StepShape key={step.id} step={step} layout={layout} colors={colors} selected={step.id === selectedId} onPress={onSelect} editable={editable} />
-              ))}
-            </Svg>
-          </Zoomable>
+        <View style={styles.fill}>
+          <LaneLegend doc={doc} layout={layout} colors={colors} />
+          <View style={styles.canvas}>
+            <FlowViewport key={level} width={layout.width} height={layout.height} fitLabel={t('flow.canvasFit')} onZoom={onZoom} testID={testID ? testID + '-viewport' : undefined}>
+              <Svg width={layout.width} height={layout.height} viewBox={'0 0 ' + layout.width + ' ' + layout.height} accessible={false}>
+                {layout.lanes.map((band, index) => (
+                  <G key={band.id}>
+                    <Rect x={0} y={band.y} width={layout.width} height={band.h} fill={index % 2 === 0 ? colors.surface : colors.canvas} />
+                    {headerW > 0 ? <Rect x={0} y={band.y} width={headerW} height={band.h} fill={index % 2 === 0 ? colors.surface2 : colors.canvas} /> : null}
+                    <Rect x={0} y={band.y} width={layout.width} height={stroke.thin} fill={colors.line} />
+                    <SvgText x={12} y={band.y + 20} fontSize={12} fill={colors.inkSoft}>
+                      {laneById(doc, band.id)?.name ?? band.id}
+                    </SvgText>
+                  </G>
+                ))}
+                {layout.edges.map((edge, index) => (
+                  <EdgeView key={index} edge={edge} layout={layout} colors={colors} boxes={layout.boxes} />
+                ))}
+                {doc.steps.map((step) => (
+                  <StepView key={step.id} step={step} layout={layout} colors={colors} selected={step.id === selectedId} onPress={onSelect} editable={editable} scale={zoom} />
+                ))}
+              </Svg>
+            </FlowViewport>
+          </View>
         </View>
       )}
     </View>
@@ -157,6 +210,9 @@ export function FlowCanvas({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, overflow: 'hidden' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  canvas: { flex: 1 },
   fallback: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  legend: { flexGrow: 0, maxHeight: 52, marginBottom: space.xs },
+  legendContent: { paddingHorizontal: space.lg, gap: space.xs, flexDirection: 'row', alignItems: 'stretch' },
+  legendLane: { borderRadius: radius.sm, borderWidth: stroke.thin, paddingHorizontal: space.sm, paddingVertical: space.xs, gap: space.x3 },
 });

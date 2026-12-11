@@ -39,10 +39,24 @@ export type Step = {
   links: StepLink[];
 };
 
-export type Box = { x: number; y: number; w: number; h: number };
+export type BoxShape = 'pill' | 'diamond' | 'rect';
+export type Box = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  shape: BoxShape | null;
+  lines: string[];
+  no: string;
+  system: string;
+  font: number;
+  lineH: number;
+  small: number;
+  count: number | null;
+};
 export type LaneBand = { id: string; y: number; h: number };
-export type LayoutEdge = { from: number; to: number; label: string; points: [number, number][] };
-export type Layout = { width: number; height: number; editable: boolean; lanes: LaneBand[]; boxes: Record<string, Box>; edges: LayoutEdge[] };
+export type LayoutEdge = { from: number | null; to: number | null; label: string; points: [number, number][]; labelAt: [number, number] | null; labelW: number; labelH: number; back: boolean };
+export type Layout = { schema?: number | null; width: number; height: number; headerW?: number; editable: boolean; lanes: LaneBand[]; boxes: Record<string, Box>; edges: LayoutEdge[] };
 
 export type FlowDoc = { flow: FlowMeta; lanes: Lane[]; steps: Step[]; layouts: Record<Level, Layout> };
 
@@ -73,7 +87,7 @@ const systems: readonly StepSystem[] = ['odoo', 'external'];
 const linkKinds: readonly StepLink['kind'][] = ['flow', 'yes', 'no', 'exception'];
 export const levels: readonly Level[] = ['executive', 'detail', 'swimlane'];
 
-export const emptyLayout: Layout = { width: 0, height: 0, editable: false, lanes: [], boxes: {}, edges: [] };
+export const emptyLayout: Layout = { schema: null, width: 0, height: 0, headerW: 0, editable: false, lanes: [], boxes: {}, edges: [] };
 
 function isRecord(value: unknown): value is Raw {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -165,7 +179,22 @@ function boxFrom(value: unknown): Box | null {
   const w = value.w;
   const h = value.h;
   if (typeof x !== 'number' || typeof y !== 'number' || typeof w !== 'number' || typeof h !== 'number') return null;
-  return { x, y, w, h };
+  const shape = value.shape;
+  const lines = Array.isArray(value.lines) ? value.lines.filter((line): line is string => typeof line === 'string') : [];
+  return {
+    x,
+    y,
+    w,
+    h,
+    shape: shape === 'pill' || shape === 'diamond' || shape === 'rect' ? shape : null,
+    lines,
+    no: text(value.no),
+    system: text(value.system),
+    font: numberOr(value.font, 13),
+    lineH: numberOr(value.line_h, 18),
+    small: numberOr(value.small, 10),
+    count: typeof value.count === 'number' ? value.count : null,
+  };
 }
 
 function pointsFrom(value: unknown): [number, number][] {
@@ -186,8 +215,10 @@ export function layoutFrom(value: unknown): Layout {
     }
   }
   return {
+    schema: typeof value.schema === 'number' ? value.schema : null,
     width: numberOr(value.width, 0),
     height: numberOr(value.height, 0),
+    headerW: numberOr(value.header_w, 0),
     editable: value.editable === true,
     lanes: Array.isArray(value.lanes)
       ? value.lanes.flatMap((lane) => (isRecord(lane) && typeof lane.id === 'string' ? [{ id: lane.id, y: numberOr(lane.y, 0), h: numberOr(lane.h, 0) }] : []))
@@ -195,8 +226,21 @@ export function layoutFrom(value: unknown): Layout {
     boxes,
     edges: Array.isArray(value.edges)
       ? value.edges.flatMap((edge) => {
-          if (!isRecord(edge) || typeof edge.from !== 'number' || typeof edge.to !== 'number') return [];
-          return [{ from: edge.from, to: edge.to, label: text(edge.label), points: pointsFrom(edge.points) }];
+          if (!isRecord(edge)) return [];
+          const at = edge.label_at;
+          const labelAt = Array.isArray(at) && typeof at[0] === 'number' && typeof at[1] === 'number' ? ([at[0], at[1]] as [number, number]) : null;
+          return [
+            {
+              from: typeof edge.from === 'number' ? edge.from : null,
+              to: typeof edge.to === 'number' ? edge.to : null,
+              label: text(edge.label),
+              points: pointsFrom(edge.points),
+              labelAt,
+              labelW: numberOr(edge.label_w, 0),
+              labelH: numberOr(edge.label_h, 0),
+              back: edge.back === true,
+            },
+          ];
         })
       : [],
   };

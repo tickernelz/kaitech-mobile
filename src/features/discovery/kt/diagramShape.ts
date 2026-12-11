@@ -1,4 +1,5 @@
 import type { DiagramBlock, DiagramEdge, DiagramNode, Tone } from './read';
+import { wrap as wrapMeasured } from '../../flow/canvas/textMetrics';
 import { dayOf } from './format';
 
 const DAY = 86400000;
@@ -83,6 +84,12 @@ class Canvas {
     this.shapes.push({ el: 'text', key: this.shapes.length, x: round(x), y: round(y), text, cls, anchor });
   }
 
+  labelLines(x: number, cy: number, lines: string[], size: number, cls: string, anchor: Anchor = 'middle'): number {
+    const top = cy - ((lines.length - 1) * (size + 3)) / 2 + size * 0.35;
+    lines.forEach((line, index) => this.text(x, top + index * (size + 3), line, cls, anchor));
+    return lines.length;
+  }
+
   label(x: number, cy: number, text: string, chars: number, most: number, cls: string, anchor: Anchor = 'middle'): number {
     const lines = wrap(text, chars, most);
     const top = cy - ((lines.length - 1) * LINE) / 2 + 4;
@@ -126,6 +133,7 @@ type Item = {
   y: number;
   w: number;
   h: number;
+  size: number;
   left: number;
   right: number;
   top: number;
@@ -136,7 +144,7 @@ type Item = {
 
 function graphOf(nodes: DiagramNode[], edges: DiagramEdge[]): Map<string, Item> {
   const byId = new Map<string, Item>(
-    nodes.map((node, order) => [node.id, { node, order, out: [], in: [], lane: 0, col: 0, x: 0, y: 0, w: 0, h: 0, left: 0, right: 0, top: 0, bottom: 0, cellLeft: 0, cellRight: 0 }]),
+    nodes.map((node, order) => [node.id, { node, order, out: [], in: [], lane: 0, col: 0, x: 0, y: 0, w: 0, h: 0, size: 14, left: 0, right: 0, top: 0, bottom: 0, cellLeft: 0, cellRight: 0 }]),
   );
   for (const edge of edges) {
     byId.get(edge.from)!.out.push(edge);
@@ -275,7 +283,17 @@ export function flowLayout(block: DiagramBlock): Picture {
     canvas.label((FLOW.head - 12) / 2, top + FLOW.lane / 2, lane, 15, 4, 'lane_label');
   });
   for (const item of order) {
-    const [w, h] = flowSize(item.node.shape);
+    const [w, base] = flowSize(item.node.shape);
+    const wanted = item.node.shape === 'decision' ? 12 : item.node.shape === 'start' || item.node.shape === 'end' ? 15 : 14;
+    const ceiling = FLOW.lane - 10;
+    let size = wanted;
+    let lines = wrapMeasured(item.node.label, w - 16, size);
+    while (size > 11 && lines.length * (size + 3) + 10 > ceiling) {
+      size -= 1;
+      lines = wrapMeasured(item.node.label, w - 16, size);
+    }
+    const h = Math.max(base, lines.length ? lines.length * (size + 3) + 10 : base);
+    item.size = size;
     item.x = FLOW.head + item.col * FLOW.col + FLOW.col / 2;
     item.y = item.lane * FLOW.lane + FLOW.lane / 2;
     item.w = w;
@@ -407,7 +425,7 @@ export function flowLayout(block: DiagramBlock): Picture {
       draw(route, '', label);
     }
   }
-  for (const { x, y, w, h, node } of order) {
+  for (const { x, y, w, h, size, node } of order) {
     const tone = toneClass(node.tone);
     if (node.shape === 'decision') {
       canvas.line(
@@ -420,13 +438,13 @@ export function flowLayout(block: DiagramBlock): Picture {
         ],
         'decision' + tone,
       );
-      canvas.label(x, y, node.label, 12, 2, 'text small');
+      canvas.labelLines(x, y, wrapMeasured(node.label, w - 16, size), size, 'text small');
     } else if (node.shape === 'start' || node.shape === 'end') {
       canvas.rect(x - w / 2, y - h / 2, w, h, 'term ' + node.shape + tone, h / 2);
-      canvas.label(x, y, node.label, 15, 1, 'term_text');
+      canvas.labelLines(x, y, wrapMeasured(node.label, w - 16, size), size, 'term_text');
     } else {
       canvas.rect(x - w / 2, y - h / 2, w, h, 'node' + tone, 7);
-      canvas.label(x, y, node.label, 18, 3, 'text');
+      canvas.labelLines(x, y, wrapMeasured(node.label, w - 16, size), size, 'text');
     }
   }
   const steps: Step[] = order.map((item, index) => ({
