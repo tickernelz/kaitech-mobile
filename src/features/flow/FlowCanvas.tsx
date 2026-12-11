@@ -7,7 +7,7 @@ import { Text } from '../../ui/Text';
 import { laneById, type Box, type FlowDoc, type Layout, type Level, type Step } from './model';
 import { FlowViewport } from './canvas/FlowViewport';
 import { arrowHead, diamondPoints, labelAnchor, labelBox, place, serverText, trim } from './canvas/geometry';
-import { lineGap, measure } from './canvas/textMetrics';
+import { lineGap } from './canvas/textMetrics';
 
 const face = Platform.select({ ios: { fontFamily: 'PlusJakartaSans-SemiBold' }, default: { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' } }) as { fontFamily: string; fontWeight?: '600' };
 const minTouch = 44;
@@ -96,16 +96,17 @@ function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][numbe
   const tip = points[points.length - 1];
   const before = points[points.length - 2];
   const server = edge.labelAt !== null;
+  const sized = server && edge.labelW > 0;
   const label = edge.label
     ? server
-      ? { x: edge.labelAt![0] - 4, y: edge.labelAt![1] - (edge.labelH > 0 ? edge.labelH : 13), w: edge.labelW > 0 ? edge.labelW : measure(edge.label, 11) + 8, h: edge.labelH > 0 ? edge.labelH : 13 }
+      ? { x: edge.labelAt![0] - 4, y: edge.labelAt![1] - (edge.labelH > 0 ? edge.labelH : 13), w: sized ? edge.labelW : 0, h: edge.labelH > 0 ? edge.labelH : 13 }
       : labelBox(edge.label, labelAnchor(points))
     : null;
   return (
     <G>
       <Path d={d} fill="none" stroke={colors.edge} strokeWidth={1.4} strokeLinejoin="round" />
       <Path d={arrowHead(tip, before)} fill={colors.edge} />
-      {label ? (
+      {label && (!server || sized) ? (
         <G>
           <Rect x={label.x} y={label.y} width={label.w} height={label.h} rx={radius.sm} fill={colors.surface} stroke={colors.line} strokeWidth={stroke.thin} />
           <SvgText
@@ -118,6 +119,10 @@ function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][numbe
             {edge.label}
           </SvgText>
         </G>
+      ) : label && server ? (
+        <SvgText x={edge.labelAt![0]} y={edge.labelAt![1]} fontSize={11} fill={colors.inkSoft} textAnchor="start">
+          {edge.label}
+        </SvgText>
       ) : null}
     </G>
   );
