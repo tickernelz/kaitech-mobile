@@ -89,14 +89,13 @@ function StepView({ step, layout, colors, selected, onPress, editable, scale }: 
 
 function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][number]; layout: Layout; colors: Colors; boxes: Record<string, Box> }) {
   if (edge.points.length < 2) return null;
-  const from = boxes[String(edge.from)];
-  const to = boxes[String(edge.to)];
-  if (!from || !to) return null;
-  const points = trim(edge.points, from, to);
+  const from = edge.from === null ? null : boxes[String(edge.from)];
+  const to = edge.to === null ? null : boxes[String(edge.to)];
+  const points = from && to ? trim(edge.points, from, to) : edge.points;
   const d = points.map(([x, y], at) => (at === 0 ? 'M' : 'L') + x + ' ' + y).join(' ');
   const tip = points[points.length - 1];
   const before = points[points.length - 2];
-  const server = layout.schema === 2 && edge.labelAt !== null && edge.labelW > 0 && edge.labelH > 0;
+  const server = edge.labelAt !== null && edge.labelW > 0 && edge.labelH > 0;
   const label = edge.label ? (server ? { x: edge.labelAt![0], y: edge.labelAt![1] - edge.labelH, w: edge.labelW, h: edge.labelH } : labelBox(edge.label, labelAnchor(points))) : null;
   return (
     <G>

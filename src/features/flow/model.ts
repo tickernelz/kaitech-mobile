@@ -55,7 +55,7 @@ export type Box = {
   count: number | null;
 };
 export type LaneBand = { id: string; y: number; h: number };
-export type LayoutEdge = { from: number; to: number; label: string; points: [number, number][]; labelAt: [number, number] | null; labelW: number; labelH: number; back: boolean };
+export type LayoutEdge = { from: number | null; to: number | null; label: string; points: [number, number][]; labelAt: [number, number] | null; labelW: number; labelH: number; back: boolean };
 export type Layout = { schema?: number | null; width: number; height: number; headerW?: number; editable: boolean; lanes: LaneBand[]; boxes: Record<string, Box>; edges: LayoutEdge[] };
 
 export type FlowDoc = { flow: FlowMeta; lanes: Lane[]; steps: Step[]; layouts: Record<Level, Layout> };
@@ -226,13 +226,13 @@ export function layoutFrom(value: unknown): Layout {
     boxes,
     edges: Array.isArray(value.edges)
       ? value.edges.flatMap((edge) => {
-          if (!isRecord(edge) || typeof edge.from !== 'number' || typeof edge.to !== 'number') return [];
+          if (!isRecord(edge)) return [];
           const at = edge.label_at;
           const labelAt = Array.isArray(at) && typeof at[0] === 'number' && typeof at[1] === 'number' ? ([at[0], at[1]] as [number, number]) : null;
           return [
             {
-              from: edge.from,
-              to: edge.to,
+              from: typeof edge.from === 'number' ? edge.from : null,
+              to: typeof edge.to === 'number' ? edge.to : null,
               label: text(edge.label),
               points: pointsFrom(edge.points),
               labelAt,
