@@ -3,10 +3,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { radius, space, stroke, useTheme, type Colors } from '../../theme';
-import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
 import { laneById, type Box, type FlowDoc, type Layout, type Level, type Step } from './model';
-import { FlowViewport, type ZoomRequest } from './canvas/FlowViewport';
+import { FlowViewport } from './canvas/FlowViewport';
 import { arrowHead, diamondPoints, labelAnchor, labelBox, place, serverText, trim } from './canvas/geometry';
 import { lineGap } from './canvas/textMetrics';
 
@@ -21,13 +20,15 @@ function shapeOf(box: Box): { pill: boolean; diamond: boolean } {
 
 function StepView({ step, layout, colors, selected, onPress, editable, scale }: StepViewProps) {
   const box = layout.boxes[String(step.id)];
-  const placed = useMemo(() => (box ? place(box, step.kind, step.text || step.kind) : null), [box, step.kind, step.text]);
-  if (!box || !placed) return null;
-  const server = layout.schema === 2 && box.shape !== null;
-  const drawn = server ? box : placed.drawn;
-  const area = server ? box : placed.area;
-  const lines = server ? (box.lines.length ? box.lines : [step.text || step.kind]) : placed.lines;
-  const fontSize = server ? box.font : placed.fontSize;
+  const served2 = layout.schema === 2 && Boolean(box && box.shape !== null);
+  const placed = useMemo(() => (box && !served2 ? place(box, step.kind, step.text || step.kind) : null), [box, served2, step.kind, step.text]);
+  if (!box || (!served2 && !placed)) return null;
+  const server = served2;
+  const fit = placed ?? { lines: [], fontSize: 12, area: box, drawn: box };
+  const drawn = server ? box : fit.drawn;
+  const area = server ? box : fit.area;
+  const lines = server ? (box.lines.length ? box.lines : [step.text || step.kind]) : fit.lines;
+  const fontSize = server ? box.font : fit.fontSize;
   const lineH = server ? box.lineH : fontSize + lineGap;
   const small = server ? box.small : 10;
   const { pill, diamond } = shapeOf(box);
@@ -155,12 +156,10 @@ export function FlowCanvas({
 }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const [zoomRequest, setZoomRequest] = useState<ZoomRequest>({ kind: 'fit', token: 0 });
-  const [zoom, setZoom] = useState({ scale: 1, fit: 1 });
-  const onZoom = useCallback((scale: number, fit: number) => setZoom({ scale, fit }), []);
+  const [zoom, setZoom] = useState(1);
+  const onZoom = useCallback((scale: number) => setZoom(scale), []);
   const layout = doc.layouts[level];
   const empty = !layout.width || !layout.height || Object.keys(layout.boxes).length === 0;
-  const percent = Math.round((zoom.scale / zoom.fit) * 100);
   const headerW = layout.schema === 2 ? layout.headerW ?? 0 : 0;
   return (
     <View style={styles.fill} testID={testID}>
@@ -174,12 +173,12 @@ export function FlowCanvas({
         <View style={styles.fill}>
           <LaneLegend doc={doc} layout={layout} colors={colors} />
           <View style={styles.canvas}>
-            <FlowViewport width={layout.width} height={layout.height} zoomRequest={zoomRequest} onZoom={onZoom} testID={testID ? testID + '-viewport' : undefined}>
+            <FlowViewport width={layout.width} height={layout.height} fitLabel={t('flow.canvasFit')} onZoom={onZoom} testID={testID ? testID + '-viewport' : undefined}>
               <Svg width={layout.width} height={layout.height} viewBox={'0 0 ' + layout.width + ' ' + layout.height} accessible={false}>
                 {layout.lanes.map((band, index) => (
                   <G key={band.id}>
                     <Rect x={0} y={band.y} width={layout.width} height={band.h} fill={index % 2 === 0 ? colors.canvas : colors.surface2} />
-                    {headerW > 0 ? <Rect x={0} y={band.y} width={headerW} height={band.h} fill={index % 2 === 0 ? colors.canvas : colors.surface2} /> : null}
+                    {headerW > 0 ? <Rect x={0} y={band.y} width={headerW} height={band.h} fill={index % 2 === 0 ? colors.surface2 : colors.canvas} /> : null}
                     <Rect x={0} y={band.y} width={layout.width} height={stroke.thin} fill={colors.line} />
                     {headerW > 0 ? (
                       <SvgText x={12} y={band.y + 20} fontSize={12} fill={colors.inkSoft}>
@@ -192,27 +191,10 @@ export function FlowCanvas({
                   <EdgeView key={index} edge={edge} layout={layout} colors={colors} boxes={layout.boxes} />
                 ))}
                 {doc.steps.map((step) => (
-                  <StepView key={step.id} step={step} layout={layout} colors={colors} selected={step.id === selectedId} onPress={onSelect} editable={editable} scale={zoom.scale} />
+                  <StepView key={step.id} step={step} layout={layout} colors={colors} selected={step.id === selectedId} onPress={onSelect} editable={editable} scale={zoom} />
                 ))}
               </Svg>
             </FlowViewport>
-            <View style={styles.zoom}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('flow.canvasFit')}
-                onPress={() => setZoomRequest((current) => ({ kind: 'fit', token: current.token + 1 }))}
-                style={[styles.zoomButton, { borderColor: colors.line, backgroundColor: colors.surface }]}
-                testID={testID ? testID + '-fit' : undefined}>
-                <Text variant="label">{t('flow.canvasFit')}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setZoomRequest((current) => ({ kind: 'actual', token: current.token + 1 }))}
-                style={[styles.zoomButton, { borderColor: colors.line, backgroundColor: colors.surface }]}
-                testID={testID ? testID + '-actual' : undefined}>
-                <Text variant="label">{percent}%</Text>
-              </Pressable>
-            </View>
           </View>
         </View>
       )}
@@ -227,6 +209,4 @@ const styles = StyleSheet.create({
   legend: { flexGrow: 0, maxHeight: 52, marginBottom: space.xs },
   legendContent: { paddingHorizontal: space.lg, gap: space.xs, flexDirection: 'row', alignItems: 'stretch' },
   legendLane: { borderRadius: radius.sm, borderWidth: stroke.thin, paddingHorizontal: space.sm, paddingVertical: space.xs, gap: space.x3 },
-  zoom: { position: 'absolute', right: space.md, bottom: space.md, gap: space.xs, alignItems: 'flex-end' },
-  zoomButton: { minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.sm, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
 });

@@ -419,8 +419,6 @@
         "items_other": "{{count}} items",
         "fullScreen": "Full screen",
         "asList": "As a list",
-        "zoomIn": "Zoom in",
-        "zoomOut": "Zoom out",
         "fit": "Fit",
         "today": "Today"
       },

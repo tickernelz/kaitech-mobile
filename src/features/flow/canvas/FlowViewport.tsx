@@ -3,19 +3,23 @@ import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { radius, space, stroke, useTheme } from '../../../theme';
+import { Pressable } from '../../../ui/Pressable';
+import { Text } from '../../../ui/Text';
+import { centeredOffset, fitScale } from './viewport';
 
 export type ZoomRequest = { kind: 'fit' | 'actual'; token: number };
 
 const maxScale = 3;
 const tapSlop = 12;
 
-function clampAxis(value: number, content: number, viewport: number, factor: number) {
+function clampPan(value: number, content: number, viewport: number, scale: number) {
   'worklet';
-  const limit = Math.max(0, (content * factor - viewport) / 2);
+  const limit = Math.max(0, (content * scale - viewport) / 2);
   return Math.min(limit, Math.max(-limit, value));
 }
 
-function zoomTo(
+function applyZoom(
   scale: SharedValue<number>,
   x: SharedValue<number>,
   y: SharedValue<number>,
@@ -24,18 +28,17 @@ function zoomTo(
   contentHeight: number,
   viewportWidth: number,
   viewportHeight: number,
-  fit: number,
 ) {
   'worklet';
   scale.value = withTiming(next);
-  x.value = withTiming(clampAxis(x.value, contentWidth, viewportWidth, next / fit));
-  y.value = withTiming(clampAxis(y.value, contentHeight, viewportHeight, next / fit));
+  x.value = withTiming(clampPan(x.value, contentWidth, viewportWidth, next));
+  y.value = withTiming(clampPan(y.value, contentHeight, viewportHeight, next));
 }
 
 export function FlowViewport({
   width,
   height,
-  zoomRequest,
+  fitLabel,
   onZoom,
   onBackgroundPress,
   children,
@@ -43,35 +46,36 @@ export function FlowViewport({
 }: {
   width: number;
   height: number;
-  zoomRequest?: ZoomRequest;
-  onZoom?: (scale: number, fit: number) => void;
+  fitLabel?: string;
+  onZoom?: (scale: number) => void;
   onBackgroundPress?: () => void;
   children: ReactNode;
   testID?: string;
 }) {
+  const { colors } = useTheme();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
-  const fit = viewport.width && viewport.height ? Math.min(viewport.width / width, viewport.height / height) : 1;
+  const [percent, setPercent] = useState(100);
   const scale = useSharedValue(1);
   const startScale = useSharedValue(1);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
+  const fitRef = useRef(1);
+  const started = useRef(false);
   const zoomRef = useRef(onZoom);
-  const fitRef = useRef(fit);
+  const press = useCallback(() => onBackgroundPress?.(), [onBackgroundPress]);
+  const report = useCallback((next: number) => {
+    setPercent(Math.round(next * 100));
+    zoomRef.current?.(next);
+  }, []);
   useEffect(() => {
     zoomRef.current = onZoom;
-    fitRef.current = fit;
   });
-  const report = useCallback((next: number) => zoomRef.current?.(next, fitRef.current), []);
-  const press = useCallback(() => onBackgroundPress?.(), [onBackgroundPress]);
-  const settle = (next: number) => {
-    'worklet';
-    scale.value = withTiming(next);
-    x.value = withTiming(clampAxis(x.value, viewport.width * fit, viewport.width, next / fit));
-    y.value = withTiming(clampAxis(y.value, viewport.height * fit, viewport.height, next / fit));
-    scheduleOnRN(report, next);
-  };
+  const fit = fitScale({ width, height }, viewport);
+  useEffect(() => {
+    fitRef.current = fit;
+  }, [fit]);
   const pinch = usePinchGesture({
     onBegin: () => {
       'worklet';
@@ -79,10 +83,10 @@ export function FlowViewport({
     },
     onUpdate: (event) => {
       'worklet';
-      const next = Math.min(maxScale, Math.max(fit, startScale.value * event.scale));
+      const next = Math.min(maxScale, Math.max(fitRef.current, startScale.value * event.scale));
       scale.value = next;
-      x.value = clampAxis(x.value, viewport.width * fit, viewport.width, next / fit);
-      y.value = clampAxis(y.value, viewport.height * fit, viewport.height, next / fit);
+      x.value = clampPan(x.value, width, viewport.width, next);
+      y.value = clampPan(y.value, height, viewport.height, next);
     },
     onDeactivate: () => {
       'worklet';
@@ -97,8 +101,8 @@ export function FlowViewport({
     },
     onUpdate: (event) => {
       'worklet';
-      x.value = clampAxis(startX.value + event.translationX, viewport.width * fit, viewport.width, scale.value / fit);
-      y.value = clampAxis(startY.value + event.translationY, viewport.height * fit, viewport.height, scale.value / fit);
+      x.value = clampPan(startX.value + event.translationX, width, viewport.width, scale.value);
+      y.value = clampPan(startY.value + event.translationY, height, viewport.height, scale.value);
     },
   });
   const doubleTap = useTapGesture({
@@ -107,7 +111,11 @@ export function FlowViewport({
     onDeactivate: (event) => {
       'worklet';
       if (event.canceled) return;
-      settle(scale.value > fit * 1.05 ? fit : Math.min(maxScale, fit * 2));
+      const next = scale.value > fitRef.current * 1.05 ? fitRef.current : Math.min(maxScale, Math.max(fitRef.current * 2, 1));
+      scale.value = withTiming(next);
+      x.value = withTiming(clampPan(x.value, width, viewport.width, next));
+      y.value = withTiming(clampPan(y.value, height, viewport.height, next));
+      scheduleOnRN(report, next);
     },
   });
   const singleTap = useTapGesture({
@@ -122,23 +130,60 @@ export function FlowViewport({
   const taps = useExclusiveGestures(doubleTap, singleTap);
   const gesture = useSimultaneousGestures(pinch, pan, taps);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }, { scale: scale.value }] }));
-  const requestToken = zoomRequest?.token ?? 0;
-  const requestKind = zoomRequest?.kind ?? 'fit';
-  useEffect(() => {
-    if (!requestToken || !viewport.width) return;
-    const next = requestKind === 'fit' ? fit : 1;
-    zoomTo(scale, x, y, next, viewport.width * fit, viewport.height * fit, viewport.width, viewport.height, fit);
-    zoomRef.current?.(next, fit);
-  }, [requestToken, requestKind, viewport.width, viewport.height, fit, scale, x, y]);
   return (
-    <View style={styles.fill} testID={testID} onLayout={(event) => setViewport({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}>
+    <View
+      style={styles.fill}
+      testID={testID}
+      onLayout={(event) => {
+        const next = { width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height };
+        setViewport(next);
+        if (!started.current) {
+          started.current = true;
+          applyZoom(scale, x, y, fitScale({ width, height }, next), width, height, next.width, next.height);
+          report(fitScale({ width, height }, next));
+        }
+      }}>
       <GestureDetector gesture={gesture}>
-        <Animated.View style={[styles.fill, style]}>
-          <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+        <Animated.View
+          style={[
+            { position: 'absolute', left: centeredOffset(width, viewport.width), top: centeredOffset(height, viewport.height), width, height },
+            style,
+          ]}>
+          <View style={{ width, height }}>{children}</View>
         </Animated.View>
       </GestureDetector>
+      {fitLabel ? (
+        <View style={styles.controls}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={fitLabel}
+            onPress={() => {
+              const next = fitScale({ width, height }, viewport);
+              applyZoom(scale, x, y, next, width, height, viewport.width, viewport.height);
+              report(next);
+            }}
+            style={[styles.button, { borderColor: colors.line, backgroundColor: colors.surface }]}
+            testID={testID ? testID + '-fit' : undefined}>
+            <Text variant="label">{fitLabel}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              applyZoom(scale, x, y, 1, width, height, viewport.width, viewport.height);
+              report(1);
+            }}
+            style={[styles.button, { borderColor: colors.line, backgroundColor: colors.surface }]}
+            testID={testID ? testID + '-actual' : undefined}>
+            <Text variant="label">{percent}%</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1, overflow: 'hidden' } });
+const styles = StyleSheet.create({
+  fill: { flex: 1, overflow: 'hidden' },
+  controls: { position: 'absolute', right: space.md, bottom: space.md, gap: space.xs, alignItems: 'flex-end' },
+  button: { minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.sm, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
+});

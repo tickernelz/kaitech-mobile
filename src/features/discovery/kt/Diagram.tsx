@@ -1,16 +1,15 @@
-import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Overlay } from '../../../ui/Overlay';
 import { Pressable } from '../../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { radius, space, stroke, useTheme, type Colors } from '../../../theme';
+import { radius, space, useTheme, type Colors } from '../../../theme';
 import { Text } from '../../../ui/Text';
 import { architectureLayout, flowLayout, ganttLayout, orgLayout, relationLayout, timelineLayout, type Picture, type Shape } from './diagramShape';
 import { dayOf, useNumbers, type Numbers } from './format';
 import type { DiagramBlock, Tone } from './read';
-import type { ZoomRequest } from '../../flow/canvas/FlowViewport';
 import { BlockTitle, Tool, toneColors, useWidth, styles as shared } from './ui';
 
 const FlowViewport = lazy(() => import('../../flow/canvas/FlowViewport').then((module) => ({ default: module.FlowViewport })));
@@ -155,9 +154,6 @@ function Steps({ picture, numbered }: { picture: Picture; numbered: boolean }) {
 function Screen({ title, summary, picture, onClose }: { title: string; summary: string; picture: Picture; onClose: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [zoomRequest, setZoomRequest] = useState<ZoomRequest>({ kind: 'fit', token: 0 });
-  const [percent, setPercent] = useState(100);
-  const onZoom = useCallback((scale: number, fit: number) => setPercent(Math.round((scale / fit) * 100)), []);
   return (
     <Overlay visible animationType="slide" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]}>
@@ -169,26 +165,18 @@ function Screen({ title, summary, picture, onClose }: { title: string; summary: 
         </View>
         <View style={[styles.viewport, styles.pad]}>
           <Suspense fallback={null}>
-            <FlowViewport width={picture.width} height={picture.height} zoomRequest={zoomRequest} onZoom={onZoom} testID="kt-diagram-viewport">
+            <FlowViewport width={picture.width} height={picture.height} fitLabel={t('discovery.block.diagram.fit')} testID="kt-diagram-viewport">
               <DrawnPicture picture={picture} width={picture.width} colors={colors} />
             </FlowViewport>
           </Suspense>
         </View>
-        <View style={[shared.tools, styles.pad]}>
-          <Tool icon="expand" label={t('discovery.block.diagram.fit')} onPress={() => setZoomRequest((current) => ({ kind: 'fit', token: current.token + 1 }))} testID="kt-diagram-fit" />
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setZoomRequest((current) => ({ kind: 'actual', token: current.token + 1 }))}
-            style={[styles.zoom, { borderColor: colors.line, backgroundColor: colors.surface }]}
-            testID="kt-diagram-actual">
-            <Text variant="label">{percent}%</Text>
-          </Pressable>
-          {summary ? (
-            <Text variant="footnote" tone="inkSoft" style={shared.grow} numberOfLines={2}>
+        {summary ? (
+          <ScrollView style={[styles.summary, styles.pad]} contentContainerStyle={styles.summaryText}>
+            <Text variant="footnote" tone="inkSoft">
               {summary}
             </Text>
-          ) : null}
-        </View>
+          </ScrollView>
+        ) : null}
       </SafeAreaView>
     </Overlay>
   );
@@ -248,8 +236,8 @@ const styles = StyleSheet.create({
   chip: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 1 },
   screen: { flex: 1 },
   viewport: { flex: 1 },
-  zoom: { minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.sm, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
+  summaryText: { paddingBottom: space.md },
   screenHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.lg },
   pad: { paddingHorizontal: space.lg, paddingBottom: space.md },
-  summary: { marginTop: space.md },
+  summary: { flexGrow: 0, maxHeight: 120 },
 });
