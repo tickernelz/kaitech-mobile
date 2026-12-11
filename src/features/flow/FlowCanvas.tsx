@@ -98,7 +98,7 @@ function EdgeView({ edge, layout, colors, boxes }: { edge: Layout['edges'][numbe
   const server = edge.labelAt !== null;
   const label = edge.label
     ? server
-      ? { x: edge.labelAt![0] - 4, y: edge.labelAt![1] - 13, w: edge.labelW > 0 ? edge.labelW : measure(edge.label, 11) + 8, h: edge.labelH > 0 ? edge.labelH : 17 }
+      ? { x: edge.labelAt![0] - 4, y: edge.labelAt![1] - (edge.labelH > 0 ? edge.labelH : 13), w: edge.labelW > 0 ? edge.labelW : measure(edge.label, 11) + 8, h: edge.labelH > 0 ? edge.labelH : 13 }
       : labelBox(edge.label, labelAnchor(points))
     : null;
   return (

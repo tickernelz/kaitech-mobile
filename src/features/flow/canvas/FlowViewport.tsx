@@ -8,8 +8,6 @@ import { Pressable } from '../../../ui/Pressable';
 import { Text } from '../../../ui/Text';
 import { centeredOffset, fitScale } from './viewport';
 
-export type ZoomRequest = { kind: 'fit' | 'actual'; token: number };
-
 const maxScale = 3;
 const tapSlop = 12;
 
