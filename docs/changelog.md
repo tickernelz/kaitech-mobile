@@ -2,6 +2,34 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.46.0 - 2026-12-11
+
+### Added
+
+- The flow canvas supports pan, pinch (fit to 3x), double tap and two controls, Fit and 100%; the step touch target stays 44 dp at any zoom and the lane legend stays above the canvas (#397, ZHA-10631).
+- Phone and web draw one geometry: a `flow_document` layout with `schema: 2` is rendered as served, including wrapped lines, pill/diamond/rect shapes, step numbers, system tags, lane headers and branch label sizes; a payload without the schema keeps the previous measured layout (#397, ZHA-10631).
+- The Discovery diagram opens full screen with the same viewport (Fit, 100%, pan, pinch) instead of a horizontal scroll view (#397, ZHA-10631).
+- Phone and web now agree on the contract from ZHA-10630: the phone renders the server's `label_at`, `label_w` and `label_h`; a legacy payload with `label_at` alone draws plain text on that baseline, never an undersized chip (#397, ZHA-10631).
+
+### Changed
+
+- Decisions are diamonds and start/end are pills on the phone canvas and in the chat flow card, matching the web (#397, ZHA-10631).
+- Text is measured from the real Plus Jakarta Sans advance table (`scripts/font-metrics.mjs`) instead of a 0.58 x font-size estimate; a box shrinks the font to 11 and grows instead of clipping a word (#397, ZHA-10631).
+- Arrow tips stop at the drawn box edge and follow the last segment's direction; branch labels sit on the served baseline with a surface chip only when the server sends a label width (#397, ZHA-10631).
+
+### Fixed
+
+- The flow canvas had never shown a diagram wider than the viewport: the transformed view is now the diagram-sized view, so Fit shows the whole flow and 100% can pan to both edges (#397, ZHA-10631).
+- Legacy edges that carry only `points` (no `from`/`to`) were dropped and drew no arrows; they are drawn again (#397, ZHA-10631).
+- Switching between Ringkas, Detail and Swimlane refits the viewport instead of keeping the previous scale (#397, ZHA-10631).
+
+### Known gaps
+
+- The client approval screen (`/flow-approval/<id>`) was not captured on the phone in this release: the test programme has no client approver in its sign-off matrix; it uses the same canvas as the team flow screen (#397, ZHA-10631).
+- At Fit a wide flow's 13 px text renders at 7-8 px; pinch and 100% are the way to read it (#397, ZHA-10631).
+- lab0 still serves the geometry before `schema: 2` (ZHA-10630 not deployed), so schema-2 rendering is covered by unit tests and the schema-1 fallback by the phone capture (#397, ZHA-10631).
+- The reference screens are unchanged: the flow screens and the Discovery diagram block are not among them (#397, ZHA-10631).
+
 ## 0.45.0 - 2026-12-08
 
 ### Added
