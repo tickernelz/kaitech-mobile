@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
+import { scheduleOnRN } from 'react-native-worklets';
 
 export type ZoomRequest = { kind: 'fit' | 'actual'; token: number };
 
@@ -127,7 +127,7 @@ export function FlowViewport({
   useEffect(() => {
     if (!requestToken || !viewport.width) return;
     const next = requestKind === 'fit' ? fit : 1;
-    scheduleOnUI(zoomTo, scale, x, y, next, viewport.width * fit, viewport.height * fit, viewport.width, viewport.height, fit);
+    zoomTo(scale, x, y, next, viewport.width * fit, viewport.height * fit, viewport.width, viewport.height, fit);
     zoomRef.current?.(next, fit);
   }, [requestToken, requestKind, viewport.width, viewport.height, fit, scale, x, y]);
   return (

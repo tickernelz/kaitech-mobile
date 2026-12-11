@@ -61,6 +61,7 @@ export function Fold({
   const box = useRef<ComponentRef<typeof View>>(null);
   const probes = useRef(emptyProbes(signature));
   const settleLater = useRef<() => void>(() => undefined);
+  const mounted = useRef(true);
 
   useEffect(() => {
     if (known !== undefined) setFolded(foldKey, known !== null);
@@ -68,12 +69,14 @@ export function Fold({
 
   useEffect(
     () => () => {
+      mounted.current = false;
       if (probes.current.frame) cancelAnimationFrame(probes.current.frame);
     },
     [],
   );
 
   const settle = useCallback(() => {
+    if (!mounted.current) return;
     const probe = probes.current;
     probe.frame = 0;
     if (probe.signature !== signature) return;

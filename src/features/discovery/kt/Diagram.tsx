@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Overlay } from '../../../ui/Overlay';
@@ -10,8 +10,10 @@ import { Text } from '../../../ui/Text';
 import { architectureLayout, flowLayout, ganttLayout, orgLayout, relationLayout, timelineLayout, type Picture, type Shape } from './diagramShape';
 import { dayOf, useNumbers, type Numbers } from './format';
 import type { DiagramBlock, Tone } from './read';
-import { FlowViewport, type ZoomRequest } from '../../flow/canvas/FlowViewport';
+import type { ZoomRequest } from '../../flow/canvas/FlowViewport';
 import { BlockTitle, Tool, toneColors, useWidth, styles as shared } from './ui';
+
+const FlowViewport = lazy(() => import('../../flow/canvas/FlowViewport').then((module) => ({ default: module.FlowViewport })));
 
 const SMALLEST = 0.6;
 const DAY = 86400000;
@@ -166,9 +168,11 @@ function Screen({ title, summary, picture, onClose }: { title: string; summary: 
           <Tool icon="close" label={t('discovery.block.close')} hideLabel onPress={onClose} testID="kt-diagram-close" />
         </View>
         <View style={[styles.viewport, styles.pad]}>
-          <FlowViewport width={picture.width} height={picture.height} zoomRequest={zoomRequest} onZoom={onZoom} testID="kt-diagram-viewport">
-            <DrawnPicture picture={picture} width={picture.width} colors={colors} />
-          </FlowViewport>
+          <Suspense fallback={null}>
+            <FlowViewport width={picture.width} height={picture.height} zoomRequest={zoomRequest} onZoom={onZoom} testID="kt-diagram-viewport">
+              <DrawnPicture picture={picture} width={picture.width} colors={colors} />
+            </FlowViewport>
+          </Suspense>
         </View>
         <View style={[shared.tools, styles.pad]}>
           <Tool icon="expand" label={t('discovery.block.diagram.fit')} onPress={() => setZoomRequest((current) => ({ kind: 'fit', token: current.token + 1 }))} testID="kt-diagram-fit" />
