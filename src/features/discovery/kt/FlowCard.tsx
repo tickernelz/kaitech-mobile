@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { memo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Path, Text as SvgText } from 'react-native-svg';
 import { ApiError, bearerHeaders } from '../../../api/odoo';
 import { AppError } from '../../../auth/errors';
 import { radius, space, stroke, useTheme, type Colors } from '../../../theme';
@@ -192,20 +193,26 @@ function Lanes({ lanes, explain, testID }: { lanes: CardLane[]; explain: boolean
             const next = stepNext(step, words);
             return (
               <View key={step.id} style={[styles.step, { backgroundColor: markFill[step.mark] }]} testID={`${testID}-step-${step.id}`}>
-                <View
-                  style={[
-                    styles.no,
-                    step.kind === 'decision' ? styles.decision : null,
-                    { borderColor: step.kind === 'decision' ? colors.warnInk : colors.lineStrong, backgroundColor: colors.surface },
-                  ]}>
-                  {terminal ? (
-                    <Icon name={step.kind === 'start' ? 'play' : 'stop'} size={16} color={colors.inkSoft} />
-                  ) : (
+                {terminal ? (
+                  <View style={[styles.terminal, { borderColor: colors.lineStrong, backgroundColor: colors.surface }]}>
+                    <Text variant="label" tone="inkSoft">
+                      {t(`flow.kind.${step.kind}` as never, { defaultValue: step.kind })}
+                    </Text>
+                  </View>
+                ) : step.kind === 'decision' ? (
+                  <Svg width={26} height={26} viewBox="0 0 26 26" accessible={false}>
+                    <Path d="M13 1 L25 13 L13 25 L1 13 Z" fill={colors.surface} stroke={colors.warnInk} strokeWidth={1.2} />
+                    <SvgText x={13} y={17} fontSize={10} fill={colors.ink} textAnchor="middle">
+                      {step.no ?? ''}
+                    </SvgText>
+                  </Svg>
+                ) : (
+                  <View style={[styles.no, { borderColor: colors.lineStrong, backgroundColor: colors.surface }]}>
                     <Text variant="footnote" style={styles.noText}>
                       {step.no ?? ''}
                     </Text>
-                  )}
-                </View>
+                  </View>
+                )}
                 <View style={styles.stepBody}>
                   <Text>{step.text || t(`flow.kind.${step.kind}` as never, { defaultValue: step.kind })}</Text>
                   {step.mark ? (
@@ -557,7 +564,7 @@ const styles = StyleSheet.create({
   laneName: { fontWeight: '600' },
   step: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', borderRadius: radius.sm, paddingVertical: space.xs, paddingHorizontal: space.xs },
   no: { width: 28, height: 28, borderRadius: 14, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
-  decision: { borderRadius: radius.sm },
+  terminal: { borderRadius: radius.pill, borderWidth: stroke.thin, paddingHorizontal: space.sm, minHeight: 24, alignItems: 'center', justifyContent: 'center' },
   noText: { fontWeight: '600' },
   stepBody: { flex: 1, gap: 2 },
   file: { borderWidth: stroke.thin, borderRadius: radius.md, padding: space.md, gap: space.md },
