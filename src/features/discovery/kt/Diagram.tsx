@@ -1,19 +1,19 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Overlay } from '../../../ui/Overlay';
 import { Pressable } from '../../../ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { radius, space, useTheme, type Colors } from '../../../theme';
+import { radius, space, stroke, useTheme, type Colors } from '../../../theme';
 import { Text } from '../../../ui/Text';
 import { architectureLayout, flowLayout, ganttLayout, orgLayout, relationLayout, timelineLayout, type Picture, type Shape } from './diagramShape';
 import { dayOf, useNumbers, type Numbers } from './format';
 import type { DiagramBlock, Tone } from './read';
+import { FlowViewport, type ZoomRequest } from '../../flow/canvas/FlowViewport';
 import { BlockTitle, Tool, toneColors, useWidth, styles as shared } from './ui';
 
 const SMALLEST = 0.6;
-const ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3];
 const DAY = 86400000;
 
 type Paint = { fill?: string; stroke?: string; strokeWidth?: number; strokeDasharray?: string; fontSize?: number; fontWeight?: '600' | '400' };
@@ -153,9 +153,9 @@ function Steps({ picture, numbered }: { picture: Picture; numbered: boolean }) {
 function Screen({ title, summary, picture, onClose }: { title: string; summary: string; picture: Picture; onClose: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [room, onLayout] = useWidth();
-  const [zoom, setZoom] = useState(1);
-  const step = (by: number) => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (ZOOMS.indexOf(zoom) === -1 ? 2 : ZOOMS.indexOf(zoom)) + by))]);
+  const [zoomRequest, setZoomRequest] = useState<ZoomRequest>({ kind: 'fit', token: 0 });
+  const [percent, setPercent] = useState(100);
+  const onZoom = useCallback((scale: number, fit: number) => setPercent(Math.round((scale / fit) * 100)), []);
   return (
     <Overlay visible animationType="slide" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <SafeAreaView style={[styles.screen, { backgroundColor: colors.canvas }]}>
@@ -165,21 +165,26 @@ function Screen({ title, summary, picture, onClose }: { title: string; summary: 
           </Text>
           <Tool icon="close" label={t('discovery.block.close')} hideLabel onPress={onClose} testID="kt-diagram-close" />
         </View>
-        <View style={[shared.tools, styles.pad]}>
-          <Tool icon="zoomOut" label={t('discovery.block.diagram.zoomOut')} onPress={() => step(-1)} />
-          <Tool icon="expand" label={t('discovery.block.diagram.fit')} onPress={() => setZoom(Math.min(3, Math.max(0.25, (room - 16) / picture.width)))} />
-          <Tool icon="zoomIn" label={t('discovery.block.diagram.zoomIn')} onPress={() => step(1)} />
+        <View style={[styles.viewport, styles.pad]}>
+          <FlowViewport width={picture.width} height={picture.height} zoomRequest={zoomRequest} onZoom={onZoom} testID="kt-diagram-viewport">
+            <DrawnPicture picture={picture} width={picture.width} colors={colors} />
+          </FlowViewport>
         </View>
-        <ScrollView style={shared.grow} onLayout={onLayout} contentContainerStyle={styles.pad}>
-          <ScrollView horizontal nestedScrollEnabled>
-            <DrawnPicture picture={picture} width={Math.round(picture.width * zoom)} colors={colors} />
-          </ScrollView>
+        <View style={[shared.tools, styles.pad]}>
+          <Tool icon="expand" label={t('discovery.block.diagram.fit')} onPress={() => setZoomRequest((current) => ({ kind: 'fit', token: current.token + 1 }))} testID="kt-diagram-fit" />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setZoomRequest((current) => ({ kind: 'actual', token: current.token + 1 }))}
+            style={[styles.zoom, { borderColor: colors.line, backgroundColor: colors.surface }]}
+            testID="kt-diagram-actual">
+            <Text variant="label">{percent}%</Text>
+          </Pressable>
           {summary ? (
-            <Text variant="footnote" tone="inkSoft" style={styles.summary}>
+            <Text variant="footnote" tone="inkSoft" style={shared.grow} numberOfLines={2}>
               {summary}
             </Text>
           ) : null}
-        </ScrollView>
+        </View>
       </SafeAreaView>
     </Overlay>
   );
@@ -238,6 +243,8 @@ const styles = StyleSheet.create({
   stepText: { flexShrink: 1 },
   chip: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 1 },
   screen: { flex: 1 },
+  viewport: { flex: 1 },
+  zoom: { minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.sm, borderWidth: stroke.thin, alignItems: 'center', justifyContent: 'center' },
   screenHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.lg },
   pad: { paddingHorizontal: space.lg, paddingBottom: space.md },
   summary: { marginTop: space.md },
