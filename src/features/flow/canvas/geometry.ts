@@ -1,7 +1,6 @@
-import type { Box } from '../model';
 import { fitLines, lineGap, measure } from './textMetrics';
 
-export type Rect = Box;
+export type Rect = { x: number; y: number; w: number; h: number };
 export type Point = [number, number];
 export type Placement = { lines: string[]; fontSize: number; area: Rect; drawn: Rect };
 
