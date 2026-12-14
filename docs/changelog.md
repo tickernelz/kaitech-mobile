@@ -7,7 +7,7 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 ### Fixed
 
 - The release checks drove the to-do sheet that 0.47.0 replaced, so 0.47.0 stayed a draft: its signed-in rows flow failed on every cell. The rows flow and the Tasks journey now create a personal task with New task, open it, and finish it from the row, the swipe action and the task screen (#400, ZHA-11460).
-- Finishing a personal task left its To-Do reminder under Needs action as a second row. A reminder on any task assigned to me, finished or not, now stays folded into that task (#400, ZHA-11460).
+- Finishing a personal task left its To-Do reminder under Needs action as a second row. A reminder on my personal task, finished or not, now stays folded into that task; a reminder on a team task folds only while the task is still listed, so one left on a finished team task stays under Needs action (#400, ZHA-11460).
 - The release checks' clean-up closed only activities, so personal tasks left by earlier runs pushed the new task past the first page. It now finishes the test account's leftover E2E personal tasks too (#400, ZHA-11460).
 
 ### Known gaps
