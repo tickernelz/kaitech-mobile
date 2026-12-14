@@ -2,6 +2,16 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.47.1 - 2026-12-14
+
+### Fixed
+
+- The release checks drove the to-do sheet that 0.47.0 replaced, so 0.47.0 stayed a draft: its signed-in rows flow failed on every cell. The rows flow and the Tasks journey now create a personal task with New task, open it, and finish it from the row, the swipe action and the task screen (#400, ZHA-11460).
+
+### Known gaps
+
+- 0.47.0 was never published; this release carries all of its changes (#400, ZHA-11460).
+
 ## 0.47.0 - 2026-12-14
 
 ### Added
