@@ -1,6 +1,6 @@
 import type { Account } from '../../auth/oauth';
 import { route, rpc, serverLanguage } from '../../api/odoo';
-import { coveredTasks } from '../tasks/project';
+import { assignedTasks } from '../tasks/project';
 
 export type ActivityState = 'overdue' | 'today' | 'planned';
 
@@ -184,8 +184,8 @@ export async function overview(account: Account): Promise<Overview> {
   ]);
   const activities = rows.map(activityFrom).filter((row): row is Activity => row !== null);
   const onTasks = activities.filter((activity) => activity.resModel === 'project.task');
-  const covered = new Set(onTasks.length ? await coveredTasks(account, [...new Set(onTasks.map((activity) => activity.resId))]) : []);
-  return { groups, meetings, activities, truncated: rows.length >= overviewLimit, merged: onTasks.filter((activity) => covered.has(activity.resId)).map((activity) => activity.id) };
+  const mine = new Set(onTasks.length ? await assignedTasks(account, [...new Set(onTasks.map((activity) => activity.resId))]) : []);
+  return { groups, meetings, activities, truncated: rows.length >= overviewLimit, merged: onTasks.filter((activity) => mine.has(activity.resId)).map((activity) => activity.id) };
 }
 
 export function lateOutsideTasks(groups: ActivityGroup[]): number {

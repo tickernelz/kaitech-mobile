@@ -204,7 +204,7 @@ describe('server calls', () => {
     expect(result.truncated).toBe(false);
   });
 
-  it('folds a reminder on my own open task into that task, and keeps every other activity as needing action', async () => {
+  it('folds a reminder on a task assigned to me into that task, finished or not, and keeps every other activity as needing action', async () => {
     mockAnswers.push(
       {},
       [
@@ -215,7 +215,7 @@ describe('server calls', () => {
       [50],
     );
     const result = await overview(account);
-    expect(mockCalls[2]).toMatchObject({ target: 'project.task', method: 'search', args: [[['id', 'in', [50, 51]], ['user_ids', 'in', [9]], ['state', 'not in', ['1_done', '1_canceled']], '|', ['stage_id', '=', false], ['stage_id.fold', '=', false]]] });
+    expect(mockCalls[2]).toMatchObject({ target: 'project.task', method: 'search', args: [[['id', 'in', [50, 51]], ['user_ids', 'in', [9]]]], kwargs: { context: { active_test: false } } });
     expect(result.merged).toEqual([1]);
     expect(needingAction(result).map((activity) => activity.id)).toEqual([2, 3]);
   });
