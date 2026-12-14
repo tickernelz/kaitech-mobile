@@ -1,5 +1,6 @@
 import type { Account } from '../../auth/oauth';
-import { bearer, route, rpc, serverLanguage } from '../../api/odoo';
+import { route, rpc, serverLanguage } from '../../api/odoo';
+import { coveredTasks } from '../tasks/project';
 
 export type ActivityState = 'overdue' | 'today' | 'planned';
 
@@ -25,7 +26,7 @@ export type Meeting = { id: number; name: string; start: string; allDay: boolean
 
 export type ActivityGroup = { model: string; name: string; overdue: number; today: number; planned: number; total: number };
 
-export type Overview = { groups: ActivityGroup[]; meetings: Meeting[]; activities: Activity[]; truncated: boolean };
+export type Overview = { groups: ActivityGroup[]; meetings: Meeting[]; activities: Activity[]; truncated: boolean; merged?: number[] };
 
 export const overviewLimit = 500;
 
@@ -181,26 +182,20 @@ export async function overview(account: Account): Promise<Overview> {
       limit: overviewLimit,
     }),
   ]);
-  return { groups, meetings, activities: rows.map(activityFrom).filter((row): row is Activity => row !== null), truncated: rows.length >= overviewLimit };
+  const activities = rows.map(activityFrom).filter((row): row is Activity => row !== null);
+  const onTasks = activities.filter((activity) => activity.resModel === 'project.task');
+  const covered = new Set(onTasks.length ? await coveredTasks(account, [...new Set(onTasks.map((activity) => activity.resId))]) : []);
+  return { groups, meetings, activities, truncated: rows.length >= overviewLimit, merged: onTasks.filter((activity) => covered.has(activity.resId)).map((activity) => activity.id) };
 }
 
-export async function assignedByMe(account: Account): Promise<Activity[]> {
-  const rows = await rpc<Record<string, unknown>[]>(account, 'mail.activity', 'search_read', [[['create_uid', '=', account.userId], ['user_id', '!=', account.userId]]], {
-    fields: activityFields,
-    order: 'date_deadline asc, id asc',
-    limit: overviewLimit,
-  });
-  return rows.map(activityFrom).filter((row): row is Activity => row !== null);
+export function lateOutsideTasks(groups: ActivityGroup[]): number {
+  return lateCount(groups.filter((group) => group.model !== 'project.task'));
 }
 
-export async function followedByMe(account: Account): Promise<Activity[]> {
-  const { ids } = await bearer<{ ids: number[] }>(account, '/kaitech_mobile/tasks/followed');
-  if (!ids.length) return [];
-  const rows = await rpc<Record<string, unknown>[]>(account, 'mail.activity', 'search_read', [[['id', 'in', ids]]], {
-    fields: activityFields,
-    order: 'date_deadline asc, id asc',
-  });
-  return rows.map(activityFrom).filter((row): row is Activity => row !== null);
+export function needingAction(overview: Overview | undefined): Activity[] {
+  if (!overview) return [];
+  const merged = new Set(overview.merged ?? []);
+  return overview.activities.filter((activity) => !merged.has(activity.id));
 }
 
 export type DueSection = { key: ActivityState; data: Activity[] };

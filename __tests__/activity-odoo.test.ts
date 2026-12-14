@@ -11,7 +11,8 @@ import {
   noteHtml,
   overview,
   lateCount,
-  assignedByMe,
+  lateOutsideTasks,
+  needingAction,
   byDue,
   plainNote,
   schedule,
@@ -173,7 +174,7 @@ describe('choices', () => {
 describe('empty and refused answers', () => {
   it('shows no activities and no meetings when the user has none', async () => {
     mockAnswers.push({ Store: {} }, []);
-    expect(await overview(account)).toEqual({ groups: [], meetings: [], activities: [], truncated: false });
+    expect(await overview(account)).toEqual({ groups: [], meetings: [], activities: [], truncated: false, merged: [] });
     expect(groupsFrom(undefined)).toEqual({ groups: [], meetings: [] });
     expect(lateCount([])).toBe(0);
     expect(byDue([])).toEqual([]);
@@ -203,11 +204,36 @@ describe('server calls', () => {
     expect(result.truncated).toBe(false);
   });
 
-  it('reads what I assigned to others, never my own activities', async () => {
-    mockAnswers.push([row({ id: 4, user_id: [12, 'Sari'] })]);
-    const rows = await assignedByMe(account);
-    expect(mockCalls[0]).toMatchObject({ kind: 'rpc', target: 'mail.activity', method: 'search_read', args: [[['create_uid', '=', 9], ['user_id', '!=', 9]]] });
-    expect(rows.map((activity) => [activity.id, activity.userName])).toEqual([[4, 'Sari']]);
+  it('folds a reminder on my own open task into that task, and keeps every other activity as needing action', async () => {
+    mockAnswers.push(
+      {},
+      [
+        row({ id: 1, res_model: 'project.task', res_id: 50 }),
+        row({ id: 2, res_model: 'project.task', res_id: 51 }),
+        row({ id: 3, res_model: 'ck.mom.recording', res_id: 7 }),
+      ],
+      [50],
+    );
+    const result = await overview(account);
+    expect(mockCalls[2]).toMatchObject({ target: 'project.task', method: 'search', args: [[['id', 'in', [50, 51]], ['user_ids', 'in', [9]], ['state', 'not in', ['1_done', '1_canceled']], '|', ['stage_id', '=', false], ['stage_id.fold', '=', false]]] });
+    expect(result.merged).toEqual([1]);
+    expect(needingAction(result).map((activity) => activity.id)).toEqual([2, 3]);
+  });
+
+  it('asks nothing about tasks when no activity sits on one, and keeps an old cached answer whole', async () => {
+    mockAnswers.push({}, [row({ id: 3 })]);
+    const result = await overview(account);
+    expect(mockCalls.map((call) => call.target)).toEqual(['/mail/data', 'mail.activity']);
+    expect(needingAction({ ...result, merged: undefined }).map((activity) => activity.id)).toEqual([3]);
+    expect(needingAction(undefined)).toEqual([]);
+  });
+
+  it('leaves task activities out of the late count the badge takes from the systray', () => {
+    const groups = [
+      { model: 'project.task', name: 'Task', overdue: 4, today: 0, planned: 0, total: 4 },
+      { model: 'crm.lead', name: 'Lead', overdue: 2, today: 0, planned: 0, total: 2 },
+    ];
+    expect(lateOutsideTasks(groups)).toBe(2);
   });
 
   it('says when the list stops at the limit instead of hiding the rest', async () => {

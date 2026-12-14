@@ -88,15 +88,48 @@ const activity = (id: number, state: string, over: Record<string, unknown> = {})
   ...over,
 });
 let mockMine: unknown = { activities: [], groups: [], meetings: [], truncated: false };
-let mockAssigned: unknown = undefined;
-let mockFollowed: unknown = undefined;
+type TaskPage = import('../src/features/tasks/project').TaskPage;
+const mockTasks: Record<string, TaskPage | undefined> = {};
 let mockSuggestions: unknown = undefined;
+const projectTask = (id: number, over: Partial<import('../src/features/tasks/project').ProjectTask> = {}) => ({
+  id,
+  name: `Project task ${id}`,
+  projectId: 4,
+  projectName: 'IT Internal',
+  stageId: 9,
+  stageName: 'To Do',
+  userIds: [9],
+  userNames: ['Budi Santoso'],
+  deadline: '',
+  reminder: '',
+  priority: 0,
+  state: '01_in_progress',
+  ...over,
+});
+const mockTasksCall = jest.fn();
+const mockFinish = jest.fn();
+jest.mock('../src/features/tasks/project', () => ({
+  ...jest.requireActual('../src/features/tasks/project'),
+  tasks: (...args: unknown[]) => mockTasksCall(...args),
+  finish: (...args: unknown[]) => mockFinish(...args),
+}));
+jest.mock('../src/features/tasks/TaskDetail', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { TaskDetail: ({ id }: { id: number }) => <Text testID="task-panel">{String(id)}</Text> };
+});
+jest.mock('../src/features/tasks/NewTaskSheet', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { NewTaskSheet: () => <Text testID="task-new-stub">new</Text> };
+});
+jest.mock('../src/auth/useAccess', () => ({ useCan: () => true }));
 jest.mock('../src/api/resource', () => ({
   useResource: (path: string | null) => {
     if (path === null) return { data: undefined, loading: false, error: undefined, refresh: mockRefresh, key: null };
     if (path === 'activity.odoo') return { data: mockMine, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
-    if (path === 'activity.assigned') return { data: mockAssigned, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
-    if (path === 'activity.followed') return { data: mockFollowed, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
+    if (path.startsWith('tasks.project.')) {
+      const whose = path.replace('tasks.project.', '');
+      return { data: mockTasks[whose], loading: mockTasks[whose] === undefined && !mockErrors[path], error: mockErrors[path], refresh: mockRefresh, key: 'u1_a:' + path };
+    }
     if (path === 'tasks.suggestions') return { data: mockSuggestions, loading: false, error: undefined, refresh: mockRefresh, key: 'u1_a:' + path };
     const scope = path.replace('tickets.list.', '');
     return { data: mockPages[scope], loading: mockPages[scope] === undefined && !mockErrors[scope], error: mockErrors[scope], refresh: mockRefresh, key: 'u1_a:' + path };
@@ -178,8 +211,12 @@ beforeEach(() => {
   mockWindow.split = false;
   mockActiveId = 'u1_a';
   mockMine = { activities: [], groups: [], meetings: [], truncated: false };
-  mockAssigned = undefined;
-  mockFollowed = undefined;
+  for (const key of Object.keys(mockTasks)) delete mockTasks[key];
+  mockTasks.mine = { rows: [], total: 0 };
+  mockTasks.followed = { rows: [], total: 0 };
+  mockTasks.assigned = { rows: [], total: 0 };
+  mockTasksCall.mockReset();
+  mockFinish.mockReset();
   mockSuggestions = undefined;
   mockConfirmed = true;
   mockAccept.mockClear();
@@ -189,15 +226,59 @@ beforeEach(() => {
 });
 
 describe('Tugas mode', () => {
-  test('groups my tasks under Late, Today and Upcoming, with no filter row, as the design draws them', async () => {
-    mockMine = { activities: [activity(1, 'planned'), activity(2, 'overdue'), activity(3, 'today')], groups: [], meetings: [], truncated: false };
+  test('groups my project tasks by due date, with activities on other records under Needs action first and my task reminders folded into their task', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 14, 10, 0), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'queueMicrotask'] });
+    mockMine = { activities: [activity(1, 'overdue'), activity(2, 'today', { resModel: 'project.task', resId: 51 })], groups: [], meetings: [], truncated: false, merged: [2] };
+    mockTasks.mine = {
+      rows: [
+        projectTask(50, { deadline: '2026-12-13' }),
+        projectTask(51, { reminder: '2026-12-14' }),
+        projectTask(52, { deadline: '2026-12-20 00:00:00' }),
+      ],
+      total: 3,
+    };
     await show();
-    expect(screen.getByTestId('activities-section-overdue')).toBeTruthy();
-    expect(screen.getByTestId('activities-section-today')).toBeTruthy();
-    expect(screen.getByTestId('activities-section-planned')).toBeTruthy();
-    expect(screen.queryByTestId('activities-filter')).toBeNull();
+    const order = screen.getAllByTestId(/^activities-section-/).map((node) => node.props.testID);
+    expect(order).toEqual(['activities-section-action', 'activities-section-overdue', 'activities-section-today', 'activities-section-planned']);
+    expect(screen.getByTestId('activities-section-action')).toHaveTextContent('Needs action', { exact: false });
     expect(screen.getByTestId('activity-open-1')).toBeTruthy();
-    expect(screen.getByTestId('activity-open-2')).toBeTruthy();
+    expect(screen.queryByTestId('activity-open-2')).toBeNull();
+    expect(screen.getByTestId('task-open-50')).toHaveTextContent('Late', { exact: false });
+    expect(screen.getByTestId('task-open-51')).toHaveTextContent('Today', { exact: false });
+    expect(screen.getByTestId('task-open-50')).toHaveTextContent('IT Internal · To Do', { exact: false });
+    expect(screen.queryByTestId('activities-filter')).toBeNull();
+    jest.useRealTimers();
+  });
+
+  test('a project task opens its own screen on a phone, and its check marks it done on the server; a refusal is said', async () => {
+    mockTasks.mine = { rows: [projectTask(60, { projectId: null, projectName: '', stageId: null, stageName: '' })], total: 1 };
+    mockFinish.mockResolvedValueOnce(true);
+    await show();
+    expect(screen.getByTestId('task-open-60')).toHaveTextContent('Personal', { exact: false });
+    await act(async () => fireEvent.press(screen.getByTestId('task-open-60')));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/task/[id]', params: { id: '60' } });
+    await act(async () => fireEvent.press(screen.getByTestId('task-done-60')));
+    expect(mockFinish).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 60);
+    expect(mockRefresh).toHaveBeenCalled();
+    mockFinish.mockRejectedValueOnce(Object.assign(new Error('forbidden'), { code: 'forbidden' }));
+    await act(async () => fireEvent.press(screen.getByTestId('task-done-60')));
+    expect(mockNotice).toHaveBeenLastCalledWith(expect.not.stringContaining('done'));
+  });
+
+  test('the list asks for the next page at its end and keeps the rows it has; a failed page offers Try again', async () => {
+    mockTasks.mine = { rows: [projectTask(100), projectTask(101)], total: 3 };
+    mockTasksCall.mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce({ rows: [projectTask(200)], total: 3 });
+    await show();
+    expect(screen.queryByTestId('task-open-200')).toBeNull();
+    await act(async () => fireEvent(screen.getByTestId('tasks-list'), 'endReached'));
+    expect(mockTasksCall).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1_a' }), 'mine', 2);
+    expect(screen.getByTestId('tasks-more-retry')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId('tasks-more-retry')));
+    expect(screen.getByTestId('task-open-100')).toBeTruthy();
+    expect(screen.getByTestId('task-open-200')).toBeTruthy();
+    expect(screen.queryByTestId('tasks-more-retry')).toBeNull();
+    await act(async () => fireEvent(screen.getByTestId('tasks-list'), 'endReached'));
+    expect(mockTasksCall).toHaveBeenCalledTimes(2);
   });
 
   test('a task title keeps one line at normal text size and wraps to two at large text', async () => {
@@ -230,11 +311,11 @@ describe('Tugas mode', () => {
   });
 
   test('I assigned shows who owns each task and offers no done check, since the owner closes it', async () => {
-    mockAssigned = [activity(7, 'planned', { userName: 'Sari', userId: 12 })];
+    mockTasks.assigned = { rows: [projectTask(7, { userIds: [12], userNames: ['Sari'] })], total: 1 };
     await show();
     await fireEvent.press(screen.getByTestId('tasks-whose-assigned'));
-    expect(screen.queryByTestId('activity-done-7')).toBeNull();
-    expect(screen.getByTestId('activity-open-7')).toHaveTextContent('Sari', { exact: false });
+    expect(screen.queryByTestId('task-done-7')).toBeNull();
+    expect(screen.getByTestId('task-open-7')).toHaveTextContent('Sari', { exact: false });
   });
 
   test('the three task segments sit in a scrolling strip aligned with the list, so a long label is never squeezed at 360 dp', async () => {
@@ -246,13 +327,21 @@ describe('Tugas mode', () => {
     expect(StyleSheet.flatten(screen.getByTestId('tasks-whose').parent?.parent?.props.contentContainerStyle)).toMatchObject({ paddingHorizontal: 0 });
   });
 
-  test('I follow lists open tasks others hold on records I follow, with their owner and no done check', async () => {
-    mockFollowed = [activity(8, 'today', { userName: 'Rian', userId: 14 })];
+  test('I follow lists open tasks others hold that I follow, with their owner and no done check', async () => {
+    mockTasks.followed = { rows: [projectTask(8, { userIds: [14], userNames: ['Rian'] })], total: 1 };
     await show();
     expect(screen.getByTestId('tasks-whose-followed')).toHaveTextContent('I follow');
     await fireEvent.press(screen.getByTestId('tasks-whose-followed'));
-    expect(screen.queryByTestId('activity-done-8')).toBeNull();
-    expect(screen.getByTestId('activity-open-8')).toHaveTextContent('Rian', { exact: false });
+    expect(screen.queryByTestId('task-done-8')).toBeNull();
+    expect(screen.getByTestId('task-open-8')).toHaveTextContent('Rian', { exact: false });
+  });
+
+  test('a failed first load of tasks offers Try again instead of an empty list', async () => {
+    mockTasks.mine = undefined;
+    mockErrors['tasks.project.mine'] = Object.assign(new Error('network'), { code: 'network' });
+    await show();
+    expect(screen.queryByTestId('activities-empty')).toBeNull();
+    expect(screen.getByTestId('activities-error')).toBeTruthy();
   });
 
   test('Coworker suggestions sit above my tasks: Accept agrees a ready one, one without owner or date opens the meeting tasks, Reject asks first', async () => {
@@ -283,9 +372,11 @@ describe('Tugas mode', () => {
     expect(screen.getByTestId('activities-empty')).toBeTruthy();
   });
 
-  test('New task floats as a labelled button, and moves into the bar on a short window', async () => {
+  test('New task floats as a labelled button that opens the task form, and moves into the bar on a short window', async () => {
     const view = await show();
     expect(screen.getByTestId('activities-add-todo-surface')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByTestId('activities-add-todo')));
+    expect(screen.getByTestId('task-new-stub')).toBeTruthy();
     mockWindow.short = true;
     await view.rerender(<SafeAreaProvider initialMetrics={{ frame, insets }}><TasksScreen /></SafeAreaProvider>);
     expect(within(screen.getByTestId('app-bar')).getByTestId('activities-add-todo')).toBeTruthy();
@@ -306,6 +397,17 @@ describe('Tugas on a landscape tablet (figcraft Tablet · Tugas)', () => {
     expect(screen.queryByTestId('activity-sheet')).toBeNull();
     expect(selected('activity-open-1')).toBe(true);
     expect(selected('activity-open-2')).toBe(false);
+  });
+
+  test('a project task opens beside the list on a tablet instead of pushing its screen', async () => {
+    mockWindow.split = true;
+    mockTasks.mine = { rows: [projectTask(70), projectTask(71)], total: 2 };
+    await show();
+    await act(async () => fireEvent.press(screen.getByTestId('task-open-70')));
+    expect(screen.getByTestId('task-panel')).toHaveTextContent('70');
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(selected('task-open-70')).toBe(true);
+    expect(selected('task-open-71')).toBe(false);
   });
 
   test('switching account drops the task picked under the other account instead of acting on it with the new one', async () => {

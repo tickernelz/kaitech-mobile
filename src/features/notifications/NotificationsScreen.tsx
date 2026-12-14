@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import * as Linking from 'expo-linking';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
@@ -23,7 +22,8 @@ import { Text } from '../../ui/Text';
 import { showNotice } from '../../ui/undo';
 import { useChatFormat } from '../chat/ui/format';
 import { useActivityOverview } from '../activity/useActivityOverview';
-import { rememberProgramme } from '../discovery/store';
+import { useTaskPage } from '../tasks/useTasks';
+import { useOpenTarget } from './target';
 import { heldRecords, inbox, markAllRead, markRead, targetOf, waitsOnMe, type Notice, type NoticePage } from './inbox';
 
 export const inboxPath = 'notifications.inbox';
@@ -36,6 +36,7 @@ type Look = { icon: IconName; band: 'select' | 'warnBand' | 'neutralBand'; ink: 
 function lookOf(notice: Notice): Look {
   if (notice.model === 'discuss.channel') return { icon: 'chat', band: 'select', ink: 'selectInk' };
   if (notice.model === 'ck.engagement') return { icon: 'chatHelp', band: 'warnBand', ink: 'warnInk' };
+  if (notice.model === 'project.task') return { icon: 'task', band: 'neutralBand', ink: 'neutralInk' };
   if (notice.model === 'mail.activity' || notice.kind === 'user_notification') return { icon: 'clock', band: 'neutralBand', ink: 'neutralInk' };
   return { icon: 'bell', band: 'select', ink: 'selectInk' };
 }
@@ -53,6 +54,7 @@ export function NotificationsScreen() {
   const { listTime } = useChatFormat();
   const bottom = useBottomInset(space.lg);
   const page = useInbox();
+  const openTarget = useOpenTarget();
   const team = useCan('team');
   const mine = useActivityOverview(team);
   const [older, setOlder] = useState<Notice[]>([]);
@@ -64,7 +66,11 @@ export function NotificationsScreen() {
     const seen = new Set<number>();
     return [...(page.data?.items ?? []), ...older].filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
   }, [page.data, older]);
-  const held = useMemo(() => heldRecords(mine.data?.activities ?? []), [mine.data]);
+  const myTasks = useTaskPage('mine', team);
+  const held = useMemo(
+    () => heldRecords([...(mine.data?.activities ?? []), ...(myTasks.data?.rows ?? []).map((task) => ({ resModel: 'project.task', resId: task.id }))]),
+    [mine.data, myTasks.data],
+  );
   const shown = useMemo(() => items.filter((item) => filter === 'all' || waitsOnMe(item, held) === (filter === 'action')), [items, filter, held]);
   const waiting = useMemo(() => items.filter((item) => waitsOnMe(item, held)).length, [items, held]);
   const hasMore = more ?? page.data?.more ?? false;
@@ -81,17 +87,11 @@ export function NotificationsScreen() {
 
   const open = async (notice: Notice) => {
     if (!active) return;
-    const target = targetOf(notice);
     void markRead(active, [notice.id]).then(
       () => forget([notice.id]),
       () => undefined,
     );
-    if (!target) return;
-    if (target.kind === 'chat') router.navigate({ pathname: '/', params: { channel: String(target.channelId), message: String(target.messageId) } });
-    else if (target.kind === 'programme') {
-      rememberProgramme(active.id, target.id);
-      router.navigate('/discovery');
-    } else await Linking.openURL(`${active.origin}/odoo/${target.model}/${target.id}`);
+    await openTarget(targetOf(notice));
   };
 
   const readOne = async (notice: Notice) => {

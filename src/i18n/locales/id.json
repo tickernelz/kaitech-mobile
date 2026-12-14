@@ -2392,7 +2392,9 @@
     "section": {
       "overdue": "Terlambat",
       "today": "Hari ini",
-      "planned": "Mendatang"
+      "planned": "Direncanakan",
+      "action": "Perlu tindakan",
+      "none": "Tanpa tenggat"
     },
     "state": {
       "overdue": "Terlambat",
@@ -2421,13 +2423,58 @@
       "medium": "Sedang",
       "low": "Rendah"
     },
-    "emptyBody": "Tambahkan to-do, atau aktivitas yang dijadwalkan orang lain untuk Anda muncul di sini.",
+    "emptyBody": "Tugas yang ditugaskan kepada Anda dan aktivitas yang menunggu tindakan Anda muncul di sini.",
     "new": "Tugas baru",
     "markDone": "Tandai {{name}} selesai",
     "done": "{{name}} selesai",
     "badgeMore_one": "sedikitnya {{count}} terlambat atau menunggu Anda",
     "badgeMore_other": "sedikitnya {{count}} terlambat atau menunggu Anda",
-    "pick": "Pilih tugas untuk melihatnya di sini."
+    "pick": "Pilih tugas untuk melihatnya di sini.",
+    "taskState": {
+      "overdue": "Terlambat",
+      "today": "Hari ini",
+      "planned": "Sesuai jalur",
+      "none": "Tanpa tenggat"
+    },
+    "personal": "Pribadi",
+    "personalHint": "Hanya Anda yang melihatnya, dengan pengingat To-Do di hari tenggat",
+    "finish": "Selesai",
+    "reopen": "Buka lagi",
+    "reopened": "{{name}} dibuka lagi",
+    "closed": "Selesai",
+    "loadMore": "Coba lagi",
+    "loadingMore": "Memuat lagi…",
+    "one": "Tugas",
+    "goneTitle": "Tugas ini tidak tersedia",
+    "goneBody": "Tugas sudah dihapus atau Anda tidak lagi punya akses.",
+    "facts": {
+      "assignees": "Penanggung jawab",
+      "due": "Tenggat",
+      "project": "Project",
+      "createdBy": "Dibuat oleh",
+      "stage": "Tahap"
+    },
+    "noDue": "Tanpa tenggat",
+    "noStage": "Tanpa tahap",
+    "change": "Ubah",
+    "changeStage": "Ubah tahap",
+    "description": "Deskripsi",
+    "comments": "Komentar",
+    "noComments": "Belum ada komentar",
+    "loadingComments": "Memuat komentar…",
+    "writeComment": "Tulis komentar",
+    "sendComment": "Kirim komentar",
+    "openWeb": "Buka di web",
+    "fields": {
+      "name": "Judul",
+      "project": "Daftar",
+      "assignee": "Penanggung jawab",
+      "due": "Tenggat",
+      "urgency": "Urgensi"
+    },
+    "findProject": "Cari project",
+    "nameNeeded": "Isi judul tugas",
+    "save": "Simpan tugas"
   },
   "notices": {
     "title": "Notifikasi",

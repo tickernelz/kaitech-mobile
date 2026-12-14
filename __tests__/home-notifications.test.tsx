@@ -307,7 +307,7 @@ describe('Notifikasi', () => {
   const notice = (id: number, model: string, over: Record<string, unknown> = {}) => ({ id, title: `Note ${id}`, body: 'Body', author: 'Sari', at: Date.UTC(2026, 11, 4, 5), model, resId: 4, kind: 'comment', unread: true, ...over });
 
   test('lists inbox items; a tap marks it read and opens its place', async () => {
-    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'ck.engagement'), notice(3, 'crm.lead')], more: false };
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'ck.engagement'), notice(3, 'crm.lead'), notice(4, 'project.task', { resId: 4185 })], more: false };
     mockMarkRead.mockResolvedValue(true);
     await render(framed(<NotificationsScreen />));
     await act(async () => fireEvent.press(screen.getByTestId('notification-open-1')));
@@ -317,6 +317,9 @@ describe('Notifikasi', () => {
     expect(mockNavigate).toHaveBeenLastCalledWith('/discovery');
     await act(async () => fireEvent.press(screen.getByTestId('notification-open-3')));
     expect(mockOpenURL).toHaveBeenLastCalledWith('https://a.test/odoo/crm.lead/4');
+    await act(async () => fireEvent.press(screen.getByTestId('notification-open-4')));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/task/[id]', params: { id: '4185' } });
+    expect(mockOpenURL).toHaveBeenCalledTimes(1);
   });
 
   test('marking one read removes it, and a refusal is said', async () => {
@@ -358,12 +361,14 @@ describe('Notifikasi', () => {
   });
 
   test('Needs action holds notices on records where an open activity waits on me; Info holds the rest', async () => {
-    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'crm.lead'), notice(3, 'crm.lead', { resId: 9 })], more: false };
+    mockData['notifications.inbox'] = { items: [notice(1, 'discuss.channel'), notice(2, 'crm.lead'), notice(3, 'crm.lead', { resId: 9 }), notice(5, 'project.task', { resId: 77 })], more: false };
     mockData['activity.odoo'] = { activities: [activity(1, 'today', iso(0))], groups: [], meetings: [], truncated: false };
+    mockData['tasks.project.mine'] = { rows: [{ id: 77 }], total: 1 };
     await render(framed(<NotificationsScreen />));
-    expect(screen.getByTestId('notifications-filter-action')).toHaveTextContent('Needs action 1', { exact: true });
+    expect(screen.getByTestId('notifications-filter-action')).toHaveTextContent('Needs action 2', { exact: true });
     await fireEvent.press(screen.getByTestId('notifications-filter-action'));
     expect(screen.getByTestId('notification-2')).toBeTruthy();
+    expect(screen.getByTestId('notification-5')).toBeTruthy();
     expect(screen.queryByTestId('notification-1')).toBeNull();
     expect(screen.queryByTestId('notification-3')).toBeNull();
     await fireEvent.press(screen.getByTestId('notifications-filter-info'));
@@ -401,6 +406,7 @@ describe('Notifikasi', () => {
     expect(page.more).toBe(false);
     expect(targetOf(page.items[0])).toEqual({ kind: 'chat', channelId: 4, messageId: 11 });
     expect(targetOf(page.items[1])).toEqual({ kind: 'web', model: 'crm.lead', id: 8 });
+    expect(targetOf({ ...page.items[1], model: 'project.task', resId: 4185 })).toEqual({ kind: 'task', id: 4185 });
     expect(noticesFrom(null)).toEqual({ items: [], more: false });
   });
 });

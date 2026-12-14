@@ -12,11 +12,12 @@ import { Fab } from '../../ui/Fab';
 import { IconButton } from '../../ui/IconButton';
 import { Pressable } from '../../ui/Pressable';
 import { Text } from '../../ui/Text';
-import { ScheduleSheet } from '../activity/ScheduleSheet';
 import { useActivityOverview } from '../activity/useActivityOverview';
 import { useChat } from '../chat/chat';
 import { setTasksMode, useTasksMode, type TasksMode } from './mode';
+import { NewTaskSheet } from './NewTaskSheet';
 import { TasksPane } from './TasksPane';
+import { useTaskPage } from './useTasks';
 import { TicketsPane } from './TicketsPane';
 
 const modes: TasksMode[] = ['tasks', 'tickets'];
@@ -34,6 +35,7 @@ export function TasksScreen() {
   const mode: TasksMode = agents ? remembered : 'tasks';
   const [adding, setAdding] = useState(false);
   const mine = useActivityOverview();
+  const mineTasks = useTaskPage('mine');
   useEffect(() => {
     if (params.mode !== 'tickets' && params.mode !== 'tasks') return;
     if (active) setTasksMode(active.id, params.mode);
@@ -70,7 +72,7 @@ export function TasksScreen() {
       switcher={switcher}
       actions={
         <>
-          {(short || split) && mode === 'tasks' ? <IconButton icon="add" label={t('activities.addTodo')} onPress={add} testID="activities-add-todo" /> : null}
+          {(short || split) && mode === 'tasks' ? <IconButton icon="add" label={t('tasks.new')} onPress={add} testID="activities-add-todo" /> : null}
           <SearchButton />
         </>
       }
@@ -81,12 +83,11 @@ export function TasksScreen() {
       {mode === 'tickets' ? <TicketsPane header={header} /> : <TasksPane mine={mine} header={header} />}
       {short || split || mode !== 'tasks' ? null : <Fab icon="add" label={t('tasks.new')} onPress={add} testID="activities-add-todo" />}
       {adding ? (
-        <ScheduleSheet
-          mode={{ kind: 'todo' }}
+        <NewTaskSheet
           onClose={() => setAdding(false)}
           onSaved={() => {
             setAdding(false);
-            void mine.refresh();
+            void Promise.all([mine.refresh(), mineTasks.refresh()]);
           }}
         />
       ) : null}
