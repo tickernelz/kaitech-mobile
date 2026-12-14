@@ -217,6 +217,8 @@ onFlowComplete:
     id: task-new-name
 - inputText: ${output.todo}
 - runFlow: ../shared/dismiss-keyboard.yaml
+- tapOn:
+    id: task-new-due-today
 - scrollUntilVisible:
     element:
       id: task-new-save
