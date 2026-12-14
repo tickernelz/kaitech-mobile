@@ -8,6 +8,7 @@ import {
   lateTasks,
   moveTo,
   reopen,
+  serverMoment,
   stages,
   task,
   taskFrom,
@@ -88,8 +89,8 @@ describe('due groups', () => {
   it('a date-only deadline stays due until the end of that day, a timed one until its minute', () => {
     expect(dueOfTask(at({ deadline: '2026-12-14 00:00:00' }), now)).toBe('today');
     expect(dueOfTask(at({ deadline: '2026-12-13' }), now)).toBe('overdue');
-    expect(dueOfTask(at({ deadline: '2026-12-14 01:00:00' }), now)).toBe('overdue');
-    expect(dueOfTask(at({ deadline: '2026-12-14 09:00:00' }), now)).toBe('today');
+    expect(dueOfTask(at({ deadline: serverMoment(new Date(now.getTime() - 3_600_000)) }), now)).toBe('overdue');
+    expect(dueOfTask(at({ deadline: serverMoment(new Date(now.getTime() + 3_600_000)) }), now)).toBe('today');
     expect(dueOfTask(at({ deadline: '2026-12-20 00:00:00' }), now)).toBe('planned');
   });
 
