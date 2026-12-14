@@ -2,6 +2,7 @@ import { route, rpc } from '../../api/odoo';
 import type { Account } from '../../auth/oauth';
 import { plainText } from '../chat/html';
 import { utc } from '../chat/odoo';
+import { recordTarget, type Target } from './target';
 
 export type Notice = {
   id: number;
@@ -95,11 +96,6 @@ export function waitsOnMe(notice: Notice, held: Set<string>): boolean {
   return !!notice.model && notice.resId > 0 && held.has(`${notice.model}:${notice.resId}`);
 }
 
-export type Target = { kind: 'chat'; channelId: number; messageId: number } | { kind: 'programme'; id: number } | { kind: 'web'; model: string; id: number } | null;
-
 export function targetOf(notice: Notice): Target {
-  if (!notice.model || !notice.resId) return null;
-  if (notice.model === 'discuss.channel') return { kind: 'chat', channelId: notice.resId, messageId: notice.id };
-  if (notice.model === 'ck.engagement') return { kind: 'programme', id: notice.resId };
-  return { kind: 'web', model: notice.model, id: notice.resId };
+  return recordTarget(notice.model, notice.resId, notice.id);
 }

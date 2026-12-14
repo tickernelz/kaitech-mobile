@@ -2392,7 +2392,9 @@
     "section": {
       "overdue": "Late",
       "today": "Today",
-      "planned": "Upcoming"
+      "planned": "Planned",
+      "action": "Needs action",
+      "none": "No due date"
     },
     "state": {
       "overdue": "Late",
@@ -2421,13 +2423,58 @@
       "medium": "Medium",
       "low": "Low"
     },
-    "emptyBody": "Add a to-do, or the activities others schedule for you show up here.",
+    "emptyBody": "Tasks assigned to you and activities waiting on you show up here.",
     "new": "New task",
     "markDone": "Mark {{name}} done",
     "done": "{{name}} is done",
     "badgeMore_one": "at least {{count}} late or waiting on you",
     "badgeMore_other": "at least {{count}} late or waiting on you",
-    "pick": "Choose a task to see it here."
+    "pick": "Choose a task to see it here.",
+    "taskState": {
+      "overdue": "Late",
+      "today": "Today",
+      "planned": "On track",
+      "none": "No due date"
+    },
+    "personal": "Personal",
+    "personalHint": "Only you see it, with a To-Do reminder on the due date",
+    "finish": "Mark done",
+    "reopen": "Reopen",
+    "reopened": "{{name}} is open again",
+    "closed": "Done",
+    "loadMore": "Try again",
+    "loadingMore": "Loading more…",
+    "one": "Task",
+    "goneTitle": "This task is not available",
+    "goneBody": "It was deleted or you no longer have access to it.",
+    "facts": {
+      "assignees": "Assignees",
+      "due": "Due",
+      "project": "Project",
+      "createdBy": "Created by",
+      "stage": "Stage"
+    },
+    "noDue": "No due date",
+    "noStage": "No stage",
+    "change": "Change",
+    "changeStage": "Change stage",
+    "description": "Description",
+    "comments": "Comments",
+    "noComments": "No comments yet",
+    "loadingComments": "Loading comments…",
+    "writeComment": "Write a comment",
+    "sendComment": "Send comment",
+    "openWeb": "Open on the web",
+    "fields": {
+      "name": "Title",
+      "project": "List",
+      "assignee": "Assignee",
+      "due": "Due",
+      "urgency": "Urgency"
+    },
+    "findProject": "Find a project",
+    "nameNeeded": "Give the task a title",
+    "save": "Save task"
   },
   "notices": {
     "title": "Notifications",

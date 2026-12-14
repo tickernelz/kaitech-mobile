@@ -8,6 +8,7 @@ import { useLanguage } from '../../i18n';
 import { callNative, onMessageOpen, type MessageOpen } from '../call/native';
 import { routeForPush } from '../discovery/push';
 import { kaispacePushHref } from '../kaispace/links';
+import { pushTarget, useOpenTarget } from '../notifications/target';
 import { startChat, stopChat, useChat } from './chat';
 import { mirrorLanguage, mirrorMuted, mirrorOpen } from './notify';
 import { channelFromNotification, pushData, refreshPush } from './push';
@@ -19,6 +20,7 @@ let waitingOpen: MessageOpen | null = null;
 
 export function ChatRuntime({ account }: { account: Account | null }) {
   const router = useRouter();
+  const openTarget = useOpenTarget();
   const { language } = useLanguage();
   const response = Notifications.useLastNotificationResponse();
   const openChannels = useChat((state) => state.openChannels);
@@ -112,8 +114,12 @@ export function ChatRuntime({ account }: { account: Account | null }) {
       return;
     }
     const route = routeForPush(data);
-    if (route) router.push(route);
-  }, [account, response, router]);
+    if (route) {
+      router.push(route);
+      return;
+    }
+    void openTarget(pushTarget(data));
+  }, [account, response, router, openTarget]);
 
   return null;
 }
