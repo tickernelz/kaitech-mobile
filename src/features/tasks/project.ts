@@ -182,9 +182,12 @@ export function lateTasks(account: Account, now = new Date()): Promise<number> {
   return rpc<number>(account, 'project.task', 'search_count', [[...whoseDomain('mine', account.userId), ...lateDomain(now)]]);
 }
 
-export async function coveredTasks(account: Account, ids: number[]): Promise<number[]> {
+export async function assignedTasks(account: Account, ids: number[]): Promise<number[]> {
   if (!ids.length) return [];
-  return rpc<number[]>(account, 'project.task', 'search', [[['id', 'in', ids], ...whoseDomain('mine', account.userId)]]);
+  const listed = ['&', ['active', '=', true], '&', ...openTask];
+  return rpc<number[]>(account, 'project.task', 'search', [[['id', 'in', ids], ['user_ids', 'in', [account.userId]], '|', ['project_id', '=', false], ...listed]], {
+    context: { active_test: false },
+  });
 }
 
 export async function task(account: Account, id: number): Promise<TaskDetail> {

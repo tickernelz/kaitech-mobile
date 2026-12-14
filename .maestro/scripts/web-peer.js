@@ -183,6 +183,15 @@ if (ACTION === 'tidy') {
     }
   }
   if (kept.length) throw new Error('could not close activities ' + kept.join(','));
+  var tasks = callKw('project.task', 'search', [[
+    ['user_ids', 'in', [me]],
+    ['project_id', '=', false],
+    ['state', 'not in', ['1_done', '1_canceled']],
+    '|', ['name', 'ilike', RUN],
+    '&', ['create_date', '<', hourAgo],
+    '|', '|', ['name', '=ilike', 'Uji baris todo E2E%'], ['name', '=like', 'E2E todo %'], ['name', '=like', 'E2E cancel %'],
+  ]]);
+  for (var b = 0; b < tasks.length; b += 100) callKw('project.task', 'write', [tasks.slice(b, b + 100), { state: '1_done' }]);
   var partner = rpc('/web/session/get_session_info', {}, cookie).result.partner_id;
   var memberships = callKw('discuss.channel.member', 'search_read', [[
     ['partner_id', '=', partner],
@@ -197,5 +206,5 @@ if (ACTION === 'tidy') {
     '&', ['create_date', '<', hourAgo], '|', ['name', '=like', 'Uji baris E2E%'], ['name', '=like', 'Uji ganti %'],
   ]]);
   for (var c = 0; c < conversations.length; c++) callKw('ck.conversation', 'action_archive_or_unlink', [[conversations[c]]]);
-  output.peer = { tidied: stale.length, left: memberships.length, putAway: conversations.length };
+  output.peer = { tidied: stale.length, finished: tasks.length, left: memberships.length, putAway: conversations.length };
 }

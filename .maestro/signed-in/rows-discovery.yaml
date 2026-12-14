@@ -211,20 +211,22 @@ onFlowComplete:
     id: activities-add-todo
 - extendedWaitUntil:
     visible:
-      id: activity-summary
+      id: task-new-name
     timeout: 10000
 - tapOn:
-    id: activity-summary
+    id: task-new-name
 - inputText: ${output.todo}
 - runFlow: ../shared/dismiss-keyboard.yaml
+- tapOn:
+    id: task-new-due-today
 - scrollUntilVisible:
     element:
-      id: activity-schedule-save
+      id: task-new-save
 - tapOn:
-    id: activity-schedule-save
+    id: task-new-save
 - extendedWaitUntil:
     notVisible:
-      id: activity-schedule
+      id: task-new
     timeout: 15000
 - scrollUntilVisible:
     element:
@@ -234,25 +236,25 @@ onFlowComplete:
     text: ${output.todo}
 - extendedWaitUntil:
     visible:
-      id: row-action-edit
+      id: row-action-open
     timeout: 5000
 - assertVisible:
-    id: row-action-record
+    id: row-action-done
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: r14-activity-odoo-more
 - tapOn:
-    id: row-action-edit
+    id: row-action-open
 - extendedWaitUntil:
     visible:
-      id: activity-schedule
-    timeout: 10000
+      id: task-finish
+    timeout: 15000
 - back
 - extendedWaitUntil:
-    notVisible:
-      id: activity-schedule
-    timeout: 5000
+    visible:
+      id: tab-tasks
+    timeout: 10000
 - swipe:
     from:
       text: ${output.todo}
@@ -260,7 +262,7 @@ onFlowComplete:
 - runFlow:
     when:
       notVisible:
-        id: activity-odoo-[0-9]+-swipe-edit
+        id: task-odoo-[0-9]+-swipe-done
     commands:
       - swipe:
           from:
@@ -268,30 +270,14 @@ onFlowComplete:
           direction: RIGHT
 - extendedWaitUntil:
     visible:
-      id: activity-odoo-[0-9]+-swipe-edit
+      id: task-odoo-[0-9]+-swipe-done
     timeout: 5000
 - runFlow:
     file: ../shared/screenshot.yaml
     env:
       SCREEN: r15-activity-odoo-swipe
 - tapOn:
-    id: activity-odoo-[0-9]+-swipe-edit
-- extendedWaitUntil:
-    visible:
-      id: activity-schedule
-    timeout: 10000
-- back
-- extendedWaitUntil:
-    notVisible:
-      id: activity-schedule
-    timeout: 5000
-- tapOn:
-    text: ${output.todo}
-- scrollUntilVisible:
-    element:
-      id: activity-done
-- tapOn:
-    id: activity-done
+    id: task-odoo-[0-9]+-swipe-done
 - extendedWaitUntil:
     notVisible:
       text: ${output.todo}
