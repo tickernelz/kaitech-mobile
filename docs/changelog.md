@@ -23,6 +23,8 @@ Every release of Kaitech Mobile, newest first. Each version has one section, `##
 ### Known gaps
 
 - The task screen has no checklist (sub-tasks) or attachments; Open on the web covers them (#399, ZHA-11460).
+- Groups are built from the pages already loaded: a task whose only due date is a late reminder is ordered after dated tasks by the server and joins Late once its page loads, section counts cover loaded rows while the badge counts all, and Needs action in Notifications knows only the first 30 of my tasks (#399, ZHA-11460).
+- When I hold activities on project tasks, the Tugas overview makes one more request to fold them into their tasks: about 12 ms on lab0 plus one round trip (92 ms from the office network); with no such activity it makes none (#399, ZHA-11460).
 - Proven on the Mblu 21 with the non-admin account `zha7238_phone` (task list, assignment push tap, Mark done); iOS only through unit tests (#399, ZHA-11460).
 - Measured on the Mblu 21 (2 rounds each, v0.46.0 against this build): first visit to Tugas ready in 66 ms against 73 ms, a later visit 116 ms against 23 ms, frame p90 on the first visit 89 ms against 150 ms (#399, ZHA-11460).
 

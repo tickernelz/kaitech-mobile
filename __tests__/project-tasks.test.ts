@@ -1,4 +1,5 @@
 import type { Account } from '../src/auth/oauth';
+import { isoDay } from '../src/features/activity/odoo';
 import {
   byTaskDue,
   createTask,
@@ -47,6 +48,26 @@ const raw = (over: Record<string, unknown> = {}) => ({
 });
 
 const at = (over: Partial<ProjectTask>) => ({ ...(taskFrom(raw()) as ProjectTask), ...over });
+
+function leaf([field, op, value]: [string, string, unknown], row: ProjectTask): boolean {
+  const actual = field === 'date_deadline' ? row.deadline || false : row.reminder || false;
+  if (op === '=') return actual === value;
+  if (actual === false) return false;
+  if (op === '<') return String(actual) < String(value);
+  if (op === 'not in') return !(value as string[]).includes(String(actual));
+  throw new Error(op);
+}
+
+function matches(domain: unknown[], row: ProjectTask): boolean {
+  const stack: boolean[] = [];
+  for (const term of [...domain].reverse()) {
+    if (term === '|' || term === '&') {
+      const [left, right] = [stack.pop() as boolean, stack.pop() as boolean];
+      stack.push(term === '|' ? left || right : left && right);
+    } else stack.push(leaf(term as [string, string, unknown], row));
+  }
+  return stack.every(Boolean);
+}
 
 beforeEach(() => {
   mockCalls.length = 0;
@@ -110,22 +131,37 @@ describe('due groups', () => {
     expect(byTaskDue([], now)).toEqual([]);
   });
 
-  it('counts late tasks for the badge with the same rule as the list', async () => {
+  it('asks the server to count late tasks for the badge', async () => {
     mockAnswers.push(2);
     expect(await lateTasks(account, now)).toBe(2);
     expect(mockCalls[0]).toMatchObject({ model: 'project.task', method: 'search_count', args: [[...whoseDomain('mine', 887), ...lateDomain(now)]] });
-    const moment = now.toISOString().slice(0, 19).replace('T', ' ');
-    expect(lateDomain(now)).toEqual([
-      '|',
-      '|',
-      ['date_deadline', '<', '2026-12-14 00:00:00'],
-      '&',
-      ['date_deadline', '<', moment],
-      ['date_deadline', '!=', '2026-12-14 00:00:00'],
-      '&',
-      ['date_deadline', '=', false],
-      ['my_activity_date_deadline', '<', '2026-12-14'],
-    ]);
+  });
+
+  it.each([
+    ['just after midnight', new Date(2026, 11, 14, 0, 30)],
+    ['early morning', new Date(2026, 11, 14, 2, 0)],
+    ['mid morning', new Date(2026, 11, 14, 10, 0)],
+    ['late evening', new Date(2026, 11, 14, 22, 30)],
+  ])('the badge calls a task late exactly when the list puts it under Late, %s', (_label, moment) => {
+    const hour = 3_600_000;
+    const day = (offset: number) => isoDay(new Date(moment.getFullYear(), moment.getMonth(), moment.getDate() + offset));
+    const cases: Partial<ProjectTask>[] = [
+      { deadline: serverMoment(new Date(moment.getTime() - hour)) },
+      { deadline: serverMoment(new Date(moment.getTime() + hour)) },
+      { deadline: serverMoment(new Date(moment.getTime() - 9 * hour)) },
+      { deadline: serverMoment(new Date(moment.getTime() + 9 * hour)) },
+      { deadline: `${day(-1)} 00:00:00` },
+      { deadline: `${day(0)} 00:00:00` },
+      { deadline: `${day(1)} 00:00:00` },
+      { reminder: day(-1) },
+      { reminder: day(0) },
+      { deadline: `${day(1)} 00:00:00`, reminder: day(-1) },
+      {},
+    ];
+    for (const over of cases) {
+      const row = at(over);
+      expect([over, matches(lateDomain(moment), row)]).toEqual([over, dueOfTask(row, moment) === 'overdue']);
+    }
   });
 });
 

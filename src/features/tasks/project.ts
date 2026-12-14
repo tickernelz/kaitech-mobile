@@ -165,14 +165,13 @@ export async function tasks(account: Account, whose: TaskWhose, offset = 0): Pro
 }
 
 export function lateDomain(now: Date): unknown[] {
-  const today = `${isoDay(now)} 00:00:00`;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const dueToday = [`${isoDay(now)} 00:00:00`, `${isoDay(tomorrow)} 00:00:00`];
   return [
     '|',
-    '|',
-    ['date_deadline', '<', today],
     '&',
     ['date_deadline', '<', serverMoment(now)],
-    ['date_deadline', '!=', today],
+    ['date_deadline', 'not in', dueToday],
     '&',
     ['date_deadline', '=', false],
     ['my_activity_date_deadline', '<', isoDay(now)],
