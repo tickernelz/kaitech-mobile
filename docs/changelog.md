@@ -2,6 +2,30 @@
 
 Every release of Kaitech Mobile, newest first. Each version has one section, `## X.Y.Z - YYYY-MM-DD` (the day its tag was pushed, UTC), with the groups Added, Changed, Fixed and Known gaps; a group with nothing in it is left out. Every line names its pull request and task. The Release workflow copies the section into the body of the GitHub Release and stops a tag that has no section here. How to cut a release: [Releases](releases.md#cutting-a-release).
 
+## 0.47.0 - 2026-12-14
+
+### Added
+
+- Tugas lists lab0 project tasks: Mine (assigned to me), I follow and I assigned, 30 rows at a time with the next page loaded at the end of the list, grouped Late, Today, Planned and No due date. A task counts as open until its state is done or cancelled or it sits in a folded stage, as lab0 closes tasks by stage (#399, ZHA-11460).
+- A task screen (`/task/<id>`, beside the list on a tablet): assignees, due date, project, creator, stage with a picker, description, comments with a field that posts to the task's followers, and Mark done or Reopen (#399, ZHA-11460).
+- New task creates a project task: a personal task through Odoo's To-Do wizard (with its reminder), or a task in a chosen project with an assignee and urgency (#399, ZHA-11460).
+
+### Changed
+
+- The To-Do reminder on one of my own tasks shows on that task's row instead of as a second row; activities on other records (MoM failures, leave, contracts) sit under Needs action at the top of Mine (#399, ZHA-11460).
+- The Tasks badge also counts my late open tasks (#399, ZHA-11460).
+- I follow and I assigned list project tasks instead of activities (#399, ZHA-11460).
+
+### Fixed
+
+- Tapping a task-assignment push, or a task row in Notifications, opens the task in the app; before, the push opened nothing and the row opened the browser. Pushes and Notifications share one target function, and records without their own screen still open the web (#399, ZHA-11460).
+
+### Known gaps
+
+- The task screen has no checklist (sub-tasks) or attachments; Open on the web covers them (#399, ZHA-11460).
+- Proven on the Mblu 21 with the non-admin account `zha7238_phone` (task list, assignment push tap, Mark done); iOS only through unit tests (#399, ZHA-11460).
+- Measured on the Mblu 21 (2 rounds each, v0.46.0 against this build): first visit to Tugas ready in 66 ms against 73 ms, a later visit 116 ms against 23 ms, frame p90 on the first visit 89 ms against 150 ms (#399, ZHA-11460).
+
 ## 0.46.0 - 2026-12-11
 
 ### Added
